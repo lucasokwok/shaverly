@@ -130,6 +130,8 @@ export const agendamentos = pgTable(
     situacao: text("situacao", { enum: SITUACOES }).notNull().default("agendado"),
     // Momento da ultima alteracao feita pela barbearia.
     situacaoAlteradaEm: timestamp("situacao_alterada_em", { withTimezone: true }),
+    // Quando o atendimento terminou, se concluido antes do fim.
+    terminadoEm: timestamp("terminado_em", { withTimezone: true }),
   },
   (t) => [
     foreignKey({
@@ -160,6 +162,10 @@ export const agendamentos = pgTable(
     check(
       "agendamentos_conclusao_a_partir_do_inicio",
       sql`${t.situacao} <> 'concluido' or (${t.situacaoAlteradaEm} is not null and ${t.situacaoAlteradaEm} >= ${t.inicio})`,
+    ),
+    check(
+      "agendamentos_termino_dentro_do_horario",
+      sql`${t.terminadoEm} is null or (${t.terminadoEm} >= ${t.inicio} and ${t.terminadoEm} < ${t.fim})`,
     ),
     index("agendamentos_agenda").on(t.barbeariaId, t.inicio),
   ],

@@ -412,6 +412,19 @@ describe("POST /api/agendamentos/:id/situacao", () => {
     expect(await livres()).not.toContain("14:30");
   });
 
+  it("volta para concluido mantendo o tempo ja liberado e vendido", async () => {
+    const { id, alterar, agendar, listar, avancarPara } = await comAgendamento();
+    avancarPara("2026-12-01T14:35");
+    await alterar(id, "concluido");
+    await agendar({ telefone: "", nome: "Ana", inicio: "2026-12-01T14:45" });
+    avancarPara("2026-12-01T16:00");
+    await alterar(id, "falta");
+
+    expect((await alterar(id, "concluido")).statusCode).toBe(204);
+
+    expect(await listar()).toMatchObject([{ situacao: "concluido" }, { atendido: "Ana" }]);
+  });
+
   it.each(["falta", "concluido"])("desfaz %s registrado por engano", async (situacao) => {
     const { id, alterar, listar, avancarPara } = await comAgendamento();
     avancarPara("2026-12-01T14:35");

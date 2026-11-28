@@ -40,6 +40,7 @@ const registro = {
   fim: agendamentos.fim,
   situacao: agendamentos.situacao,
   situacaoAlteradaEm: agendamentos.situacaoAlteradaEm,
+  terminadoEm: agendamentos.terminadoEm,
 };
 
 type Linha = {
@@ -57,6 +58,7 @@ function paraLeitura({ agendamento: a, cadastro, servico, profissional, fuso }: 
     fim: a.fim,
     situacao: a.situacao,
     situacaoAlteradaEm: a.situacaoAlteradaEm,
+    terminadoEm: a.terminadoEm,
     fuso,
     precoCentavos: a.precoCentavos,
     servico,
@@ -256,10 +258,10 @@ export function criarRepositorio({ db }: Banco) {
         const decisao = decidir(atual!);
         if (!decisao.ok) return decisao.erro;
 
-        const { situacao, situacaoAlteradaEm } = decisao;
+        const { situacao, situacaoAlteradaEm, terminadoEm } = decisao;
         await tx
           .update(agendamentos)
-          .set({ situacao, situacaoAlteradaEm })
+          .set({ situacao, situacaoAlteradaEm, terminadoEm })
           .where(doAgendamento);
         return "alterado" as const;
       });

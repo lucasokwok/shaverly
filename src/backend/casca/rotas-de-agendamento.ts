@@ -105,14 +105,14 @@ export function registrarRotasDeAgendamento(
 
     return {
       data,
-      agendamentos: doDia.map(({ situacaoAlteradaEm, ...a }) => {
-        const registro = { ...a, situacaoAlteradaEm };
-        return {
-          ...a,
-          situacao: situacaoAtual(registro, agora),
-          mudancas: mudancasPermitidas(registro, agora),
-        };
-      }),
+      agendamentos: doDia.map((a) => ({
+        ...a,
+        // Os momentos das alteracoes ficam no servidor.
+        situacaoAlteradaEm: undefined,
+        terminadoEm: undefined,
+        situacao: situacaoAtual(a, agora),
+        mudancas: mudancasPermitidas(a, agora),
+      })),
     };
   });
 

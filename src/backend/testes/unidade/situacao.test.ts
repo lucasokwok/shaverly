@@ -10,12 +10,19 @@ import {
 
 const as = (hora: string) => new Date(`2026-12-01T${hora}:00Z`);
 
-const registro = (situacao: Situacao = "agendado", alteradaEm: Date | null = null): Registro => ({
+const registro = (
+  situacao: Situacao = "agendado",
+  alteradaEm: Date | null = null,
+  terminadoEm: Date | null = null,
+): Registro => ({
   inicio: as("10:00"),
   fim: as("10:30"),
   situacao,
   situacaoAlteradaEm: alteradaEm,
+  terminadoEm,
 });
+
+const concluidoCedo = () => registro("concluido", as("10:15"), as("10:15"));
 
 describe("situacao atual", () => {
   it.each([
@@ -51,7 +58,7 @@ describe("mudancas permitidas", () => {
     ],
     [
       "concluido antes do fim",
-      registro("concluido", as("10:15")),
+      registro("concluido", as("10:15"), as("10:15")),
       "10:20",
       ["agendado", "falta", "cancelado"],
     ],
@@ -67,7 +74,29 @@ describe("alterar a situacao", () => {
       ok: true,
       situacao: "falta",
       situacaoAlteradaEm: as("10:05"),
+      terminadoEm: null,
     });
+  });
+
+  it.each([
+    ["ao concluir antes do fim", registro(), "concluido", "10:15", "10:15"],
+    ["ao trocar uma conclusao antecipada", concluidoCedo(), "falta", "11:00", "10:15"],
+    [
+      "ao voltar para concluido",
+      registro("falta", as("11:00"), as("10:15")),
+      "concluido",
+      "11:01",
+      "10:15",
+    ],
+  ] as const)("guarda quando o atendimento terminou %s", (_caso, atual, nova, hora, termino) => {
+    expect(alterarSituacao(atual, nova, as(hora))).toMatchObject({ terminadoEm: as(termino) });
+  });
+
+  it.each([
+    ["ao concluir depois do fim", registro("falta", as("10:05")), "concluido", "11:00"],
+    ["ao desfazer a conclusao", concluidoCedo(), "agendado", "10:20"],
+  ] as const)("nao guarda termino %s", (_caso, atual, nova, hora) => {
+    expect(alterarSituacao(atual, nova, as(hora))).toMatchObject({ ok: true, terminadoEm: null });
   });
 
   it.each([
@@ -88,7 +117,7 @@ describe("alterar a situacao", () => {
 describe("intervalo ocupado", () => {
   it.each([
     ["agendado", registro(), "10:30"],
-    ["concluido antes do fim", registro("concluido", as("10:15")), "10:15"],
+    ["concluido antes do fim", registro("concluido", as("10:15"), as("10:15")), "10:15"],
     ["concluido depois do fim", registro("concluido", as("12:00")), "10:30"],
   ])("%s ocupa ate %s", (_caso, atual, fim) => {
     expect(intervaloOcupado(atual)).toEqual({ inicio: as("10:00"), fim: as(fim) });
@@ -97,7 +126,7 @@ describe("intervalo ocupado", () => {
   it.each([
     ["cancelado", registro("cancelado", as("09:00"))],
     ["falta", registro("falta", as("10:05"))],
-    ["concluido no instante do inicio", registro("concluido", as("10:00"))],
+    ["concluido no instante do inicio", registro("concluido", as("10:00"), as("10:00"))],
   ])("%s nao ocupa horario", (_caso, atual) => {
     expect(intervaloOcupado(atual)).toBeNull();
   });

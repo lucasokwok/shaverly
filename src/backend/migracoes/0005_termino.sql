@@ -1,0 +1,2 @@
+ALTER TABLE "agendamentos" ADD COLUMN "terminado_em" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "agendamentos" ADD CONSTRAINT "agendamentos_termino_dentro_do_horario" CHECK ("agendamentos"."terminado_em" is null or ("agendamentos"."terminado_em" >= "agendamentos"."inicio" and "agendamentos"."terminado_em" < "agendamentos"."fim"));

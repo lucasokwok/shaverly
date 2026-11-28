@@ -6,10 +6,12 @@ export type Situacao = (typeof SITUACOES)[number];
 export type Registro = Intervalo & {
   situacao: Situacao;
   situacaoAlteradaEm: Date | null;
+  // Quando o atendimento terminou, se concluido antes do fim.
+  terminadoEm: Date | null;
 };
 
 export type DecisaoDeSituacao =
-  | { ok: true; situacao: Situacao; situacaoAlteradaEm: Date }
+  | { ok: true; situacao: Situacao; situacaoAlteradaEm: Date; terminadoEm: Date | null }
   | { ok: false; erro: "mudanca-nao-permitida" };
 
 // Sem intervencao da barbearia, o atendimento que passou do fim e presumido concluido (RD-015).
@@ -33,16 +35,23 @@ export function alterarSituacao(registro: Registro, nova: Situacao, agora: Date)
   if (!mudancasPermitidas(registro, agora).includes(nova)) {
     return { ok: false, erro: "mudanca-nao-permitida" };
   }
-  return { ok: true, situacao: nova, situacaoAlteradaEm: agora };
+  const terminadoEm = termino(registro, nova, agora);
+  return { ok: true, situacao: nova, situacaoAlteradaEm: agora, terminadoEm };
+}
+
+// O termino antecipado e lembrado nas trocas de resultado, para voltar a concluido sem
+// reocupar o tempo liberado. Voltar a agendado o descarta.
+function termino({ fim, terminadoEm }: Registro, nova: Situacao, agora: Date): Date | null {
+  if (nova === "agendado") return null;
+  if (terminadoEm) return terminadoEm;
+  return nova === "concluido" && agora < fim ? agora : null;
 }
 
 // Cancelamento e falta liberam o horario; concluir antes do fim libera o restante.
 // A restricao do banco repete esta regra (ADR 0006).
 export function intervaloOcupado(registro: Registro): Intervalo | null {
-  const { inicio, situacao, situacaoAlteradaEm } = registro;
+  const { inicio, situacao, terminadoEm } = registro;
   if (situacao === "cancelado" || situacao === "falta") return null;
-  const concluidoAntes =
-    situacao === "concluido" && situacaoAlteradaEm !== null && situacaoAlteradaEm < registro.fim;
-  const fim = concluidoAntes ? situacaoAlteradaEm : registro.fim;
+  const fim = (situacao === "concluido" && terminadoEm) || registro.fim;
   return fim > inicio ? { inicio, fim } : null;
 }
