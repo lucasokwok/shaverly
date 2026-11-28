@@ -6,7 +6,7 @@
 | 25/11 | Visão geral da arquitetura | [PR #1](https://github.com/lucasokwok/shaverly/pull/1) |
 | 27/11 | Paleta e cores operacionais | [PR #2](https://github.com/lucasokwok/shaverly/pull/2) |
 | 28/11 | Organização do processo | [issue #3](https://github.com/lucasokwok/shaverly/issues/3), [PR #19](https://github.com/lucasokwok/shaverly/pull/19) |
-| 28/11 | Agendamento pela barbearia | [issue #24](https://github.com/lucasokwok/shaverly/issues/24) |
+| 28/11 | Agendamento pela barbearia | [issue #24](https://github.com/lucasokwok/shaverly/issues/24), [PR #25](https://github.com/lucasokwok/shaverly/pull/25) |
 
 Issues e PRs: <https://github.com/lucasokwok/shaverly/issues?q=>
 
