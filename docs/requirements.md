@@ -1,7 +1,7 @@
 # Shaverly — Descoberta de requisitos
 
 > Documento vivo. Decisões confirmadas são separadas de hipóteses e questões em aberto.
-> Atualizado em 28/11/2026. As RDs são lidas em sequência: RD-007 a RD-014, ao final, atualizam o escopo e o planejamento, e a RD-009 e a RD-010 alteram a RD-003 e a RD-008. Menções a sprints em registros anteriores se referem ao plano substituído pela RD-013.
+> Atualizado em 28/11/2026. As RDs são lidas em sequência: RD-007 a RD-015, ao final, atualizam o escopo e o planejamento, e a RD-009 e a RD-010 alteram a RD-003 e a RD-008. Menções a sprints em registros anteriores se referem ao plano substituído pela RD-013.
 
 ## Visão do produto (fornecida pela equipe)
 
@@ -166,6 +166,25 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **RF-036:** a tela oferece somente os horários livres, e o backend recusa os demais, inclusive em pedidos simultâneos. Não há encaixe.
 - **Permitido:** o mesmo cliente ter agendamentos simultâneos com profissionais diferentes.
 - **Fora:** tela de expediente, bloqueios, feriados e férias (complementos); cancelamento e conclusão (outra entrega).
+
+## RD-015 — Cancelamento, conclusão, falta e histórico
+
+- **Status:** confirmado por Lucas em 28/11/2026.
+- **RF-037:** o agendamento nasce **Agendado** e pode ficar **concluído**, **falta** (o cliente não apareceu) ou **cancelado** (desfeito por outro motivo). Só a barbearia faz essas mudanças.
+- **RF-038:** cancela-se antes, durante ou depois do horário. Conclusão e falta são permitidas a partir do início, inclusive antes do fim, sem tolerância imposta pelo sistema.
+- **RF-039:** o agendamento que passa do fim sem cancelamento nem falta é presumido concluído.
+- **RF-040:** cancelamento e falta liberam o horário. Concluir antes do fim libera o tempo restante. Horários que já começaram continuam não sendo oferecidos (RD-014).
+- **RF-041:** a barbearia pode trocar o resultado entre concluído, falta e cancelado sem prazo. Antes do fim, pode desfazer qualquer um deles, voltando a Agendado. A troca é recusada se o horário já estiver ocupado por outro agendamento.
+- **RF-042:** nada é apagado. Guardam-se a situação atual, o momento da última alteração e, na conclusão antecipada, quando o atendimento terminou.
+- **RF-046:** o término antecipado é mantido nas trocas de resultado. Voltar a concluído reaproveita esse horário e não reocupa o tempo liberado. Voltar a Agendado o descarta.
+- **RF-043:** a barbearia vê uma agenda por dia, que abre em hoje e permite datas passadas e futuras.
+- **RF-044:** a barbearia consulta o histórico pelo telefone: nome do cadastro e agendamentos concluídos, faltas e cancelados, do responsável e dos dependentes, com data, serviço, profissional e preço. Agendamento sem telefone não aparece (RD-009).
+- **RF-045:** o cancelamento pede confirmação antes de ser gravado.
+- **Complementa a RD-011:** a falta não conta no critério de menos atendimentos.
+- **Atendimento sem agendamento:** fica fora. O barbeiro só atende quem puder ser registrado pela tela.
+- **Fora:** multa, bloqueio de cliente, motivo do cancelamento e lista de todas as alterações.
+- **Intenção para o login (a detalhar antes do código):** logins de dono, barbeiro e cliente, além de um login da barbearia, que fica conectado no estabelecimento, agenda e cancela e pergunta quem está cancelando. Cada mudança de situação passará a guardar se foi feita pelo cliente ou pela barbearia.
+- **Não definido:** cancelamento pelo cliente, permissões de cada login e identificação da pessoa no login compartilhado.
 
 ## Pergunta de descoberta pendente — Q-007
 

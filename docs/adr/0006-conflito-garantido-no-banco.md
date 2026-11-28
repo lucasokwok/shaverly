@@ -26,3 +26,9 @@ Dois pedidos simultâneos podem consultar a agenda antes de qualquer um gravar, 
 - A regra de sobreposição existe em dois lugares e os testes cobrem ambos.
 - O banco precisa permitir a extensão `btree_gist`; no Neon isso ainda precisa ser conferido na publicação.
 - O cancelamento terá de retirar os agendamentos cancelados da restrição.
+
+## Atualização — 28/11/2026 (RD-015)
+
+- A restrição passou a considerar só agendamentos agendados e concluídos. Quem foi concluído antes do fim ocupa apenas até o término, guardado em `terminado_em` para sobreviver a trocas de resultado.
+- A mudança de situação usa a mesma trava por profissional: o agendamento é relido, o núcleo decide e o banco recusa a sobreposição.
+- A regra do horário ocupado está em `nucleo/situacao.ts` e na migração `0006`; os testes cobrem as duas.
