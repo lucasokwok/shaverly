@@ -38,7 +38,7 @@ Para parar o banco: `npm run db:down`.
 - [Visão geral da arquitetura conceitual](docs/architecture/overview.md)
 - [Decisões de arquitetura (ADRs)](docs/adr/)
 - [Gateways de pagamento](docs/architecture/gateways-de-pagamento.md)
-- [Sprints](docs/sprints.md)
+- [Prioridades](docs/prioridades.md)
 - [Guia das aulas](docs/guia-das-aulas.md)
 - [Registro de uso de IA](docs/ai/README.md)
 - [Material da apresentação](docs/apresentacao/README.md)

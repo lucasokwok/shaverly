@@ -39,7 +39,7 @@
 | Cobrança direta (na conta da barbearia) | R$ 3,58 | Barbearia | R$ 68,42 | R$ 8,00 |
 | Com destino (na conta do Shaverly) | R$ 3,58 | Shaverly | R$ 72,00 | R$ 4,42 |
 
-Pela condição da [Sprint 3](../sprints.md), o adapter Stripe é viável. A escolha entre os dois modelos **não foi feita**. Também não foram testados renovação, falha de pagamento, cancelamento, reembolso, *webhooks* nem o ambiente de produção.
+O resultado indica que o adapter Stripe é viável. A escolha entre os dois modelos **não foi feita**. Também não foram testados renovação, falha de pagamento, cancelamento, reembolso, *webhooks* nem o ambiente de produção.
 
 Depois do teste, a conta conectada paga foi excluída. Os scripts usados foram descartáveis e não fazem parte do repositório.
 

@@ -1,0 +1,54 @@
+# Prioridades
+
+O trabalho é organizado por prioridade, sem datas por etapa. A ordem indica o que vem primeiro:
+
+- Pode-se adiantar tarefas de qualquer prioridade.
+- Uma tarefa parada por fator externo não segura as demais.
+- Com falta de tempo, corta-se de baixo para cima.
+- As issues são criadas quando cada mudança é planejada.
+
+**Datas fixas:** em 06/12 não entram funcionalidades novas, apenas estabilização e material da apresentação. **Apresentação: 07/12/2026.**
+
+## Definição de pronto
+
+Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
+
+## 1. Fundação e agendamento — a barbearia marca um horário
+
+- [x] Organização do repositório: regras do agente, skill, guia das aulas, templates e ADRs
+- [x] Estrutura em TypeScript, Docker para o banco local e CI
+- [x] `main` protegida
+- [x] A barbearia cria um agendamento, da tela ao banco ([PR #25](https://github.com/lucasokwok/shaverly/pull/25))
+
+## 2. Agenda confiável — sem horários conflitantes
+
+- [ ] Expediente, disponibilidade e conflito de horário
+- [ ] Cancelamento, conclusão e histórico
+
+## 3. Acesso e publicação — sistema no ar, com login
+
+- [ ] Conta de acesso e login
+- [ ] Isolamento entre barbearias com usuários autenticados
+- [ ] Publicação na Vercel com Neon, logo após o login (RD-012)
+- [ ] Autoagendamento
+
+## 4. Assinaturas — o cliente assina um plano
+
+- [ ] Teste de assinatura com split ([issue #26](https://github.com/lucasokwok/shaverly/issues/26)): Stripe aprovada na primeira cobrança; Asaas aguarda a análise da conta ([resultados](architecture/gateways-de-pagamento.md))
+- [ ] Planos da barbearia, assinatura e regras de atraso, carência e bloqueio
+- [ ] Adapter falso e um adapter de gateway real, com *webhook*
+
+## 5. Complementos — o que couber, nesta ordem
+
+- [ ] Tela de serviços e vínculo com profissionais
+- [ ] Segundo adapter de gateway real
+- [ ] Verificação de telefone com envio simulado
+- [ ] Agendamento sem preferência de profissional e destaque
+
+## Replanejamento
+
+**28/11/2026:** as três sprints de 3 dias foram substituídas por prioridades (RD-013). No primeiro dia, a maior parte da Sprint 1 já estava entregue, a Sprint 2 acumulava sete entregas e todo o pagamento ficava na última. O quadro de tarefas previsto no plano anterior foi descartado. O plano anterior está no [histórico do arquivo](https://github.com/lucasokwok/shaverly/commits/main/docs/sprints.md).
+
+## Retrospectivas
+
+Uma curta ao concluir cada prioridade: o que funcionou, o que atrapalhou e o que muda.
