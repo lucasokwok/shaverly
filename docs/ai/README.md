@@ -14,3 +14,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 28/11 | [Tipos de issue](2026-11-28-tipos-de-issue.md) | Padrão de projetos reais adotado após explicação |
 | 28/11 | [Estrutura TypeScript, Docker e CI](2026-11-28-estrutura-typescript.md) | Regra de arquitetura virou teste automático |
 | 28/11 | [Agendamento pela barbearia](2026-11-28-agendamento-pela-barbearia.md) | Perguntas da IA revelaram regras que mudaram duas decisões |
+| 28/11 | [Teste dos gateways](2026-11-28-teste-dos-gateways.md) | Teste real revelou uma restrição de conta antes dos adapters |
