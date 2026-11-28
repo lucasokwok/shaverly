@@ -66,7 +66,7 @@ O CI ([`ci.yml`](.github/workflows/ci.yml)) roda as mesmas verificações e é o
 |---|---|
 | Termos do domínio | [`CONTEXT.md`](CONTEXT.md) |
 | Requisitos e decisões de produto | [`docs/requirements.md`](docs/requirements.md) |
-| Sprints e entregas | [`docs/sprints.md`](docs/sprints.md) |
+| Prioridades e entregas | [`docs/prioridades.md`](docs/prioridades.md) |
 | Arquitetura conceitual | [`docs/architecture/overview.md`](docs/architecture/overview.md) |
 | Decisões de arquitetura | [`docs/adr/`](docs/adr/) |
 | Gateways de pagamento | [`docs/architecture/gateways-de-pagamento.md`](docs/architecture/gateways-de-pagamento.md) |

@@ -24,7 +24,7 @@ A vinculação e a visualização de histórico anterior exigem comprovação da
 
 ## Referências e limites
 
-Os [requisitos](docs/requirements.md) preservam as decisões confirmadas RD-001 a RD-012, propostas da IA e critérios preliminares com seus respectivos estados de validação. Os registros devem ser lidos em sequência: decisões posteriores esclarecem pendências dos registros anteriores.
+Os [requisitos](docs/requirements.md) preservam as decisões confirmadas RD-001 a RD-013, propostas da IA e critérios preliminares com seus respectivos estados de validação. Os registros devem ser lidos em sequência: decisões posteriores esclarecem pendências dos registros anteriores.
 
 Q-007 permanece em aberto: ainda não foi decidido se o cliente verá seus próprios agendamentos e históricos reunidos ou separados por barbearia. Assinaturas de planos entram no MVP (RD-007). Lembretes por WhatsApp continuam fora.
 

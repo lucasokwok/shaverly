@@ -1,7 +1,7 @@
 # Shaverly — Descoberta de requisitos
 
 > Documento vivo. Decisões confirmadas são separadas de hipóteses e questões em aberto.
-> Atualizado em 28/11/2026. As RDs são lidas em sequência: RD-007 a RD-012, ao final, atualizam o escopo, e a RD-009 e a RD-010 alteram a RD-003 e a RD-008.
+> Atualizado em 28/11/2026. As RDs são lidas em sequência: RD-007 a RD-013, ao final, atualizam o escopo e o planejamento, e a RD-009 e a RD-010 alteram a RD-003 e a RD-008. Menções a sprints em registros anteriores se referem ao plano substituído pela RD-013.
 
 ## Visão do produto (fornecida pela equipe)
 
@@ -148,6 +148,13 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Fora da primeira fatia:** busca de cliente cadastrado (RF-003), conflito de horário, expediente e intervalos fixos. Registrar atendimento já ocorrido pertence ao fluxo de conclusão.
 - **Publicação:** nada é publicado na internet antes do login. A publicação passa da Sprint 1 para a Sprint 2.
 - **Ordem de corte (altera a ordem anterior):** sem preferência (RD-011), verificação de telefone, adapter Stripe e tela de serviços.
+
+## RD-013 — Planejamento por prioridades
+
+- **Status:** confirmado por Lucas em 28/11/2026.
+- **Decisão humana:** a divisão por sprints é substituída por [prioridades de tarefas](prioridades.md), para que o plano não bloqueie o trabalho.
+- **Altera a RD-012:** a publicação continua condicionada ao login, sem sprint definida. Na ordem de corte, o item "adapter Stripe" passa a ser o segundo adapter de gateway real, pois o primeiro ainda será escolhido entre os testados.
+- **Datas mantidas:** sem funcionalidades novas em 06/12 e apresentação em 07/12.
 
 ## Pergunta de descoberta pendente — Q-007
 

@@ -1,6 +1,6 @@
 ---
 name: shaverly-fluxo
-description: "Fluxo obrigatório de trabalho no repositório Shaverly. Use antes de iniciar qualquer tarefa que altere o repositório: funcionalidade, correção, refatoração, documentação, abertura de PR ou fechamento de sprint."
+description: "Fluxo obrigatório de trabalho no repositório Shaverly. Use antes de iniciar qualquer tarefa que altere o repositório: funcionalidade, correção, refatoração, documentação, abertura de PR ou conclusão de uma prioridade."
 ---
 
 # Fluxo de uma tarefa
@@ -10,6 +10,7 @@ As regras permanentes estão em `AGENTS.md`. Aqui está o passo a passo.
 ## 1. Entender
 
 - Se a issue já existir, leia-a (`gh issue view <n>`). Se não, crie-a assim que a mudança for planejada com a pessoa e execute em seguida.
+- Escolha o trabalho pela ordem de `docs/prioridades.md`.
 - Crie issues somente para o que será feito agora. Não antecipe trabalho futuro nem use marcos.
 - Marque o tipo com uma label e use o modelo correspondente em `.github/ISSUE_TEMPLATE/`:
 
@@ -63,10 +64,10 @@ Registre somente o que aconteceu. Se não souber o que a pessoa decidiu, pergunt
 - Avise que o PR está pronto. A revisão do outro integrante é opcional e não bloqueia o merge, que é decisão de uma pessoa, sem squash. Só execute o merge se ela pedir.
 - Se houver revisão, responda com novos commits, sem reescrever o histórico já publicado.
 
-## Fim de sprint
+## Ao concluir uma prioridade
 
-Ao encerrar uma sprint de `docs/sprints.md`:
+Ao entregar uma tarefa, marque-a em `docs/prioridades.md`. Quando uma prioridade terminar, ou for cortada:
 
-1. Marque o que foi entregue e mova o resto, com o motivo.
+1. Registre o que foi cortado ou movido, com o motivo.
 2. Escreva uma retrospectiva curta: o que funcionou, o que atrapalhou, o que muda.
 3. Atualize `docs/apresentacao/` com links para PRs, testes e demonstrações.

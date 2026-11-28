@@ -9,8 +9,8 @@ Os números indicam a página do slide. A coluna **Prática** é o compromisso d
 | Princípio | Prática no Shaverly |
 |---|---|
 | Software evolui; estimativa é hipótese (2, 3) | Escopo com ordem de corte e retrospectivas |
-| Lotes pequenos dão feedback cedo (5, 10) | PRs pequenos e sprints de 3 dias |
-| Entrega só vale se gerar resultado (8) | Cada sprint termina com algo demonstrável |
+| Lotes pequenos dão feedback cedo (5, 10) | PRs pequenos, integrados ao longo do dia |
+| Entrega só vale se gerar resultado (8) | Cada prioridade entrega algo demonstrável |
 | Não construir o que não é necessário (12) | Lista explícita do que está fora do escopo |
 | Agilidade exige excelência técnica (13, 14) | Testes e CI desde a primeira fatia |
 
@@ -26,11 +26,11 @@ Os números indicam a página do slide. A coluna **Prática** é o compromisso d
 | Princípio | Prática no Shaverly |
 |---|---|
 | Trabalho começa no problema e no comportamento (2) | Issues descrevem comportamento |
-| Backlog priorizado por valor, risco e aprendizado (3) | Teste dos gateways logo na Sprint 1 |
+| Backlog priorizado por valor, risco e aprendizado (3) | Prioridades revistas e teste dos gateways antecipado |
 | História é início de conversa (4) | `/grill-me` antes do código |
 | Fatiar na vertical (5) | Fatia da tela ao banco |
 | Limitar trabalho em andamento (7, 8) | Terminar e revisar antes de começar outra |
-| Definição de pronto (12) | Registrada em [sprints](sprints.md) |
+| Definição de pronto (12) | Registrada em [prioridades](prioridades.md) |
 
 ## Aula 4 — High Performance Git
 

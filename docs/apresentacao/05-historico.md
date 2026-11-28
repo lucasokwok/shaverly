@@ -10,4 +10,4 @@
 
 Issues e PRs: <https://github.com/lucasokwok/shaverly/issues?q=>
 
-Sprints e retrospectivas: [sprints](../sprints.md).
+Prioridades, replanejamento e retrospectivas: [prioridades](../prioridades.md).

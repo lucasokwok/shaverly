@@ -1,6 +1,6 @@
 # Material da apresentação — 07/12/2026
 
-Um arquivo por item exigido no enunciado. Preencher ao longo das sprints, sempre com link para a evidência (PR, issue, teste ou tela). Registrar só o que existe.
+Um arquivo por item exigido no enunciado. Preencher ao longo do desenvolvimento, sempre com link para a evidência (PR, issue, teste ou tela). Registrar só o que existe.
 
 | Item exigido | Arquivo |
 |---|---|
