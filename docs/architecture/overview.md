@@ -1,8 +1,8 @@
 # Shaverly — Visão geral da arquitetura conceitual
 
 > Documento vivo. Descreve o **domínio e as fronteiras** do sistema, não a tecnologia.
-> Nenhuma stack, banco de dados ou estilo arquitetural (monólito, microsserviços etc.) foi escolhido; essas decisões pertencem a ADRs em `docs/adr/`.
-> Atualizado em 25/11/2026.
+> Stack, estilo arquitetural, hospedagem e pagamentos estão propostos nos [ADRs](../adr/).
+> Atualizado em 28/11/2026.
 
 ## Como ler este documento
 
@@ -17,7 +17,7 @@ Cada item indica sua origem:
 
 Plataforma para **várias barbearias independentes** gerenciarem agendamentos, clientes e profissionais **[Decisão: RD-005]**. Clientes usam uma **única conta** para agendar em qualquer barbearia **[Decisão: RD-006]**.
 
-Assinaturas, pagamentos e lembretes por WhatsApp fazem parte da visão futura e **não** estão aprovados para o MVP.
+Planos, assinaturas e split entram no MVP **[Decisão: RD-007]**. Lembretes por WhatsApp continuam fora.
 
 ## 2. Conceitos do domínio
 
@@ -130,9 +130,8 @@ sequenceDiagram
 
 ## 7. O que este documento não decide
 
-- Linguagem, framework, banco de dados e provedor de autenticação.
+- Provedor de autenticação.
 - Modelo físico de isolamento entre barbearias (banco único com escopo por barbearia, schemas, bancos separados).
-- Monólito versus serviços separados.
 - Provedor de SMS ou WhatsApp.
 - Esquema físico de tabelas e APIs.
 
@@ -151,7 +150,7 @@ sequenceDiagram
 ## 9. Próximos passos sugeridos
 
 1. Revisar este documento com o parceiro e ajustar as **[Proposta]**.
-2. Escolher a stack e registrar em `docs/adr/0001-stack.md`.
+2. Revisar os ADRs 0001 a 0004.
 3. Registrar em ADR a estratégia de isolamento entre barbearias.
 4. Transformar os critérios de aceitação das RD em testes de comportamento antes da primeira fatia vertical.
 

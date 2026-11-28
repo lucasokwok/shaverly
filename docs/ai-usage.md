@@ -1,6 +1,6 @@
 # Shaverly — Registro de uso de IA na engenharia
 
-> Este documento registra contribuição da IA, decisão humana e fundamentos utilizados. Atualizado em 22/11/2026.
+> Este documento registra contribuição da IA, decisão humana e fundamentos utilizados. Histórico até 27/11/2026. Novos registros em [`ai/`](ai/README.md).
 
 ## IA-001 — Descoberta dos atores que criam agendamentos
 

@@ -1,0 +1,61 @@
+---
+name: shaverly-fluxo
+description: "Fluxo obrigatório de trabalho no repositório Shaverly. Use antes de iniciar qualquer tarefa que altere o repositório: funcionalidade, correção, refatoração, documentação, abertura de PR ou fechamento de sprint."
+---
+
+# Fluxo de uma tarefa
+
+As regras permanentes estão em `AGENTS.md`. Aqui está o passo a passo.
+
+## 1. Entender
+
+- Se a issue já existir, leia-a (`gh issue view <n>`). Se não, crie-a assim que a mudança for planejada com a pessoa e execute em seguida.
+- Crie issues somente para o que será feito agora. Não antecipe trabalho futuro nem use marcos.
+- Leia `CONTEXT.md` e as RDs e ADRs relacionadas.
+- Se faltar alguma regra de negócio, faça `/grill-me` com a pessoa. Registre a decisão em `docs/requirements.md` (nova RD) e os termos novos no `CONTEXT.md`.
+- Escreva na issue os critérios de aceitação em **Dado / Quando / Então**.
+
+## 2. Preparar
+
+- Atualize a `main` e crie uma branch curta: `<tipo>/<numero-da-issue>-<assunto>`.
+- Fatie na vertical: cada PR entrega um comportamento observável. Se ficar grande, divida a issue.
+
+## 3. Implementar com TDD
+
+1. Escreva um teste de comportamento e veja-o falhar.
+2. Implemente o mínimo para passar.
+3. Refatore com os testes verdes.
+
+- Regras no núcleo puro, testadas sem mocks. Se um teste de regra exigir mock, revise o desenho.
+- Banco, HTTP e gateways na casca, com testes de integração.
+- Todo adapter de pagamento passa pelos mesmos testes de contrato.
+- Commits pequenos e coerentes, que expliquem o que mudou e por quê.
+
+## 4. Verificar
+
+- Rode as verificações listadas em `AGENTS.md` e mostre a saída.
+- Confira autorização por barbearia, validação de entrada e ausência de segredos.
+- Informe claramente o que não foi testado.
+
+## 5. Registrar
+
+- Mudança relevante: crie `docs/ai/AAAA-MM-DD-assunto.md` a partir de `docs/ai/modelo.md` e adicione a linha no índice. Registre o que a pessoa decidiu ou rejeitou e os erros da IA.
+- Decisão de arquitetura: ADR em `docs/adr/`.
+- Algo que valha mostrar na apresentação: acrescente a evidência no arquivo correspondente de `docs/apresentacao/`.
+
+Registre somente o que aconteceu. Se não souber o que a pessoa decidiu, pergunte.
+
+## 6. Entregar
+
+- Abra o PR com o modelo do repositório e `Closes #<n>`.
+- Preencha o link do PR no registro de IA.
+- Avise que o PR está pronto. A revisão do outro integrante é opcional e não bloqueia o merge, que é feito por uma pessoa, sem squash.
+- Se houver revisão, responda com novos commits, sem reescrever o histórico já publicado.
+
+## Fim de sprint
+
+Ao encerrar uma sprint de `docs/sprints.md`:
+
+1. Marque o que foi entregue e mova o resto, com o motivo.
+2. Escreva uma retrospectiva curta: o que funcionou, o que atrapalhou, o que muda.
+3. Atualize `docs/apresentacao/` com links para PRs, testes e demonstrações.

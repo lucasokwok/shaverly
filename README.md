@@ -2,7 +2,7 @@
 
 Plataforma de gestão para barbearias, voltada ao gerenciamento de agendamentos, clientes e profissionais.
 
-O projeto acadêmico está em fase inicial de levantamento de requisitos. Tecnologias e arquitetura ainda não foram definidas.
+Projeto acadêmico em fase inicial: ainda não há código da aplicação. Stack e arquitetura estão propostas nos [ADRs](docs/adr/).
 
 ## Integrantes
 
@@ -12,11 +12,15 @@ O projeto acadêmico está em fase inicial de levantamento de requisitos. Tecnol
 ## Documentação
 
 - [Requisitos e decisões de produto](docs/requirements.md)
-- [Registros de uso da IA e relações com as aulas](docs/ai-usage.md)
 - [Contexto e termos do domínio](CONTEXT.md)
 - [Visão geral da arquitetura conceitual](docs/architecture/overview.md)
-
-Em `docs/`, a pasta `architecture/` contém a visão geral da arquitetura conceitual (sem escolha de stack), e a pasta `adr/` segue reservada para futuros registros de decisões arquiteturais. As decisões de produto confirmadas vão até RD-006; Q-007 permanece em aberto.
+- [Decisões de arquitetura (ADRs)](docs/adr/)
+- [Gateways de pagamento](docs/architecture/gateways-de-pagamento.md)
+- [Sprints](docs/sprints.md)
+- [Guia das aulas](docs/guia-das-aulas.md)
+- [Registro de uso de IA](docs/ai/README.md)
+- [Material da apresentação](docs/apresentacao/README.md)
+- [Regras para agentes de IA](AGENTS.md)
 
 ## Protótipo visual da landing page — V0.3
 
