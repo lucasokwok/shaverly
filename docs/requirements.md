@@ -1,7 +1,7 @@
 # Shaverly — Descoberta de requisitos
 
 > Documento vivo. Decisões confirmadas são separadas de hipóteses e questões em aberto.
-> Atualizado em 28/11/2026. RD-007 e RD-008, ao final, atualizam o escopo.
+> Atualizado em 28/11/2026. As RDs são lidas em sequência: RD-007 a RD-012, ao final, atualizam o escopo, e a RD-009 e a RD-010 alteram a RD-003 e a RD-008.
 
 ## Visão do produto (fornecida pela equipe)
 
@@ -107,6 +107,47 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 3. **Dado** um funcionário autorizado apenas na Barbearia A, **quando** tentar obter dados internos da Barbearia B por conhecer a identidade global de um cliente, **então** não deverá receber acesso por esse motivo. *(Critério de segurança elaborado pela IA para validação humana; consistente com RD-005.)*
 
 > **Não é uma decisão arquitetural:** este registro não escolhe banco de dados único/separado, esquema multi-tenant, microsserviços, provedor de autenticação ou mecanismos de login. Tais decisões devem ser justificadas somente quando houver informação suficiente.
+
+## RD-009 — Cliente e dependente no agendamento pela barbearia
+
+- **Status:** confirmado por Lucas em 28/11/2026.
+- **Altera a RD-003:** no agendamento feito pela barbearia, o telefone passa a ser opcional. O nome é obrigatório e basta não estar vazio. No autoagendamento, o telefone continua obrigatório.
+- **RF-019:** o telefone, quando informado, identifica um único cadastro de cliente por barbearia. Aceita-se número brasileiro com DDD, de 10 ou 11 dígitos, ignorando espaços, parênteses e traços. Número incompleto é recusado.
+- **RF-020:** primeiro informa-se o telefone. Havendo cadastro, o sistema mostra o nome e pergunta se o agendamento é para essa pessoa ou para um dependente. Não havendo, pede o nome do dono do número e faz a mesma pergunta. O nome de um cadastro existente não é sobrescrito.
+- **RF-021:** no agendamento para dependente, informa-se o nome dele. O agendamento fica ligado ao cadastro do responsável, e o atendimento entra no histórico do responsável, identificado com o nome do dependente. Não há cadastro próprio de dependentes.
+- **RF-022:** sem telefone, informa-se apenas o nome de quem será atendido. Não se cria cadastro de cliente, o sistema avisa que o agendamento não entrará no histórico e não há vínculo posterior.
+- **Não definido:** mudança de dono de um telefone e edição de cadastro.
+
+## RD-010 — Serviços e profissionais da barbearia
+
+- **Status:** confirmado por Lucas em 28/11/2026.
+- **Altera a RD-008:** a barbearia terá tela para cadastrar serviços e vincular a eles os profissionais aptos (Sprint 2). Os profissionais continuam vindo de dados iniciais.
+- **RF-023:** cada serviço tem duração estimada e preço, iguais para todos os profissionais vinculados.
+- **RF-024:** a barbearia vincula a cada serviço os profissionais que podem prestá-lo. Um agendamento só aceita profissional vinculado ao serviço.
+
+## RD-011 — Agendamento sem preferência de profissional
+
+- **Status:** confirmado por Lucas em 28/11/2026.
+- **Quando:** depois de disponibilidade e conflito de horário. Vale no autoagendamento e no agendamento pela barbearia.
+- **RF-025:** na opção "sem preferência", mostrar os horários livres de todos os profissionais vinculados ao serviço e atribuir um deles ao horário escolhido.
+- **RF-026:** o dono da barbearia pode ligar ou desligar a priorização do destaque. Em outra configuração, escolhe o profissional destaque de cada mês.
+- **RF-027:** o destaque recebe o agendamento quando a priorização está ligada, há destaque para o mês do horário escolhido e ele está livre e apto. O destaque de um mês anterior não se repete automaticamente.
+- **RF-028:** nos demais casos, vale o critério configurado: menos atendimentos (padrão) ou aleatório.
+- **Contagem:** agendamentos não cancelados (marcados e concluídos) no mês do horário escolhido. Empate decidido por sorteio.
+- **Configuração padrão:** sem priorização do destaque.
+- **Fora:** comissão e escolha automática do destaque.
+- **Não definido:** expediente, necessário para calcular horários livres, e quem exerce o papel de dono.
+
+## RD-012 — Regras da primeira fatia e publicação
+
+- **Status:** confirmado por Lucas em 28/11/2026.
+- **RF-029:** cada agendamento tem exatamente um serviço e um profissional. Combinações como corte e barba são um serviço próprio.
+- **RF-030:** o início deve estar no futuro. O agendamento grava início, fim calculado pela duração e preço do momento da marcação.
+- **RF-031:** cada barbearia tem fuso horário configurável, com padrão `America/Sao_Paulo`. A tela de configuração fica para depois.
+- **Temporário:** até existir login, o backend assume uma única barbearia dos dados iniciais, sem aceitar sua identificação vinda do navegador.
+- **Fora da primeira fatia:** busca de cliente cadastrado (RF-003), conflito de horário, expediente e intervalos fixos. Registrar atendimento já ocorrido pertence ao fluxo de conclusão.
+- **Publicação:** nada é publicado na internet antes do login. A publicação passa da Sprint 1 para a Sprint 2.
+- **Ordem de corte (altera a ordem anterior):** sem preferência (RD-011), verificação de telefone, adapter Stripe e tela de serviços.
 
 ## Pergunta de descoberta pendente — Q-007
 
