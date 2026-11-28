@@ -1,8 +1,8 @@
 ---
-name: História
-about: Um comportamento observável para quem usa o sistema
+name: Feature
+about: Comportamento novo para quem usa o sistema
 title: ""
-labels: historia
+labels: enhancement
 ---
 
 ## História
