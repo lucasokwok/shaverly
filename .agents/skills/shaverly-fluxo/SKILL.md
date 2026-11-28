@@ -60,7 +60,7 @@ Registre somente o que aconteceu. Se não souber o que a pessoa decidiu, pergunt
 
 - Abra o PR com o modelo do repositório e `Closes #<n>`.
 - Preencha o link do PR no registro de IA.
-- Avise que o PR está pronto. A revisão do outro integrante é opcional e não bloqueia o merge, que é feito por uma pessoa, sem squash.
+- Avise que o PR está pronto. A revisão do outro integrante é opcional e não bloqueia o merge, que é decisão de uma pessoa, sem squash. Só execute o merge se ela pedir.
 - Se houver revisão, responda com novos commits, sem reescrever o histórico já publicado.
 
 ## Fim de sprint
