@@ -11,3 +11,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 19/11 | [IA-001 a IA-006](../ai-usage.md) | A IA fez perguntas e a equipe decidiu as regras |
 | 22–27/11 | [Identidade visual e protótipo](../ai-usage.md) | Iterações da landing com verificações e limites |
 | 28/11 | [Organização do projeto](2026-11-28-organizacao-do-projeto.md) | Propostas da IA rejeitadas ou revistas |
+| 28/11 | [Tipos de issue](2026-11-28-tipos-de-issue.md) | Padrão de projetos reais adotado após explicação |

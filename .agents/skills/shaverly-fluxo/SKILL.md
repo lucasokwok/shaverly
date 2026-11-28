@@ -11,6 +11,17 @@ As regras permanentes estão em `AGENTS.md`. Aqui está o passo a passo.
 
 - Se a issue já existir, leia-a (`gh issue view <n>`). Se não, crie-a assim que a mudança for planejada com a pessoa e execute em seguida.
 - Crie issues somente para o que será feito agora. Não antecipe trabalho futuro nem use marcos.
+- Marque o tipo com uma label e use o modelo correspondente em `.github/ISSUE_TEMPLATE/`:
+
+| Trabalho | Label | Modelo | Commit e branch |
+|---|---|---|---|
+| Comportamento novo | `enhancement` | feature | `feat` |
+| Defeito | `bug` | bug | `fix` |
+| Documentação | `documentation` | tarefa técnica | `docs` |
+| Refatoração | `refactor` | tarefa técnica | `refactor` |
+| Manutenção, configuração, CI | `chore` | tarefa técnica | `chore` |
+| Investigação com tempo limitado | `spike` | tarefa técnica | conforme o que for entregue |
+
 - Leia `CONTEXT.md` e as RDs e ADRs relacionadas.
 - Se faltar alguma regra de negócio, faça `/grill-me` com a pessoa. Registre a decisão em `docs/requirements.md` (nova RD) e os termos novos no `CONTEXT.md`.
 - Escreva na issue os critérios de aceitação em **Dado / Quando / Então**.
