@@ -1,8 +1,9 @@
 import { sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/node-postgres";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import pg from "pg";
 
 export type Banco = {
+  db: NodePgDatabase;
   responde(): Promise<boolean>;
   encerrar(): Promise<void>;
 };
@@ -14,6 +15,7 @@ export function criarBanco(url: string): Banco {
   const db = drizzle(pool);
 
   return {
+    db,
     async responde() {
       try {
         await db.execute(sql`select 1`);
