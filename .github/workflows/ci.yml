@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      banco:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: shaverly
+          POSTGRES_PASSWORD: shaverly_local
+          POSTGRES_DB: shaverly
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shaverly -d shaverly"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgres://shaverly:shaverly_local@127.0.0.1:5432/shaverly
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
