@@ -22,6 +22,20 @@
       "when": 1795901207751,
       "tag": "0002_sem_sobreposicao",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795904598442,
+      "tag": "0003_situacao",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795904600079,
+      "tag": "0004_sobreposicao_por_situacao",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,10 @@
-import { and, asc, eq, gt } from "drizzle-orm";
+import { and, asc, desc, eq, gt, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
+import {
+  intervaloOcupado,
+  type DecisaoDeSituacao,
+  type Registro,
+} from "../nucleo/situacao.js";
 import type { Banco } from "./banco.js";
 import {
   agendamentos,
@@ -11,6 +16,7 @@ import {
   vinculos,
 } from "./esquema.js";
 
+type Transacao = Parameters<Parameters<Banco["db"]["transaction"]>[0]>[0];
 type AgendamentoAceito = Extract<DecisaoDeAgendamento, { ok: true }>;
 
 // Codigo do PostgreSQL para a restricao que impede sobreposicao (ADR 0006).
@@ -19,8 +25,69 @@ function violouExclusao(erro: unknown) {
   return typeof causa === "object" && causa !== null && "code" in causa && causa.code === "23P01";
 }
 
+// Uma gravacao por vez para cada profissional. Sem esta trava, a restricao de
+// exclusao pode terminar em deadlock entre pedidos simultaneos (ADR 0006).
+function travarProfissional(tx: Transacao, barbeariaId: string, profissionalId: string) {
+  return tx
+    .select({ id: profissionais.id })
+    .from(profissionais)
+    .where(and(eq(profissionais.barbeariaId, barbeariaId), eq(profissionais.id, profissionalId)))
+    .for("no key update");
+}
+
+const registro = {
+  inicio: agendamentos.inicio,
+  fim: agendamentos.fim,
+  situacao: agendamentos.situacao,
+  situacaoAlteradaEm: agendamentos.situacaoAlteradaEm,
+};
+
+type Linha = {
+  agendamento: typeof agendamentos.$inferSelect;
+  cadastro: typeof cadastrosDeClientes.$inferSelect | null;
+  servico: string;
+  profissional: string;
+  fuso: string;
+};
+
+function paraLeitura({ agendamento: a, cadastro, servico, profissional, fuso }: Linha) {
+  return {
+    id: a.id,
+    inicio: a.inicio,
+    fim: a.fim,
+    situacao: a.situacao,
+    situacaoAlteradaEm: a.situacaoAlteradaEm,
+    fuso,
+    precoCentavos: a.precoCentavos,
+    servico,
+    profissional,
+    atendido: a.nomeDoAtendido ?? cadastro!.nome,
+    responsavel: a.nomeDoAtendido && cadastro ? cadastro.nome : null,
+    telefone: cadastro?.telefone ?? null,
+  };
+}
+
 // Toda consulta recebe a barbearia e filtra por ela (RD-005).
 export function criarRepositorio({ db }: Banco) {
+  // Agendamentos da barbearia com os nomes usados na agenda e no historico.
+  function consultarAgendamentos(condicao: SQL | undefined, ordem: SQL[]) {
+    return db
+      .select({
+        agendamento: agendamentos,
+        cadastro: cadastrosDeClientes,
+        servico: servicos.nome,
+        profissional: profissionais.nome,
+        fuso: barbearias.fuso,
+      })
+      .from(agendamentos)
+      .innerJoin(barbearias, eq(barbearias.id, agendamentos.barbeariaId))
+      .innerJoin(servicos, eq(servicos.id, agendamentos.servicoId))
+      .innerJoin(profissionais, eq(profissionais.id, agendamentos.profissionalId))
+      .leftJoin(cadastrosDeClientes, eq(cadastrosDeClientes.id, agendamentos.cadastroId))
+      .where(condicao)
+      .orderBy(...ordem);
+  }
+
   async function nomeDoCadastro(barbeariaId: string, telefone: string) {
     const [cadastro] = await db
       .select({ nome: cadastrosDeClientes.nome })
@@ -60,8 +127,8 @@ export function criarRepositorio({ db }: Banco) {
             eq(expedientes.profissionalId, profissionalId),
           ),
         );
-      const ocupados = await db
-        .select({ inicio: agendamentos.inicio, fim: agendamentos.fim })
+      const registros = await db
+        .select(registro)
         .from(agendamentos)
         .where(
           and(
@@ -70,6 +137,7 @@ export function criarRepositorio({ db }: Banco) {
             gt(agendamentos.fim, agora),
           ),
         );
+      const ocupados = registros.flatMap((r) => intervaloOcupado(r) ?? []);
       return { expediente, ocupados };
     },
 
@@ -138,18 +206,7 @@ export function criarRepositorio({ db }: Banco) {
       { agendamento, cliente }: AgendamentoAceito,
     ) {
       const gravacao = db.transaction(async (tx) => {
-        // Uma gravacao por vez para cada profissional. Sem esta trava, a restricao de
-        // exclusao pode terminar em deadlock entre pedidos simultaneos (ADR 0006).
-        await tx
-          .select({ id: profissionais.id })
-          .from(profissionais)
-          .where(
-            and(
-              eq(profissionais.barbeariaId, barbeariaId),
-              eq(profissionais.id, ids.profissionalId),
-            ),
-          )
-          .for("no key update");
+        await travarProfissional(tx, barbeariaId, ids.profissionalId);
 
         let cadastroId: string | null = null;
         if (cliente) {
@@ -177,35 +234,65 @@ export function criarRepositorio({ db }: Banco) {
       });
     },
 
-    async proximos(barbeariaId: string, agora: Date) {
-      const linhas = await db
-        .select({
-          agendamento: agendamentos,
-          cadastro: cadastrosDeClientes,
-          servico: servicos.nome,
-          profissional: profissionais.nome,
-          fuso: barbearias.fuso,
-        })
-        .from(agendamentos)
-        .innerJoin(barbearias, eq(barbearias.id, agendamentos.barbeariaId))
-        .innerJoin(servicos, eq(servicos.id, agendamentos.servicoId))
-        .innerJoin(profissionais, eq(profissionais.id, agendamentos.profissionalId))
-        .leftJoin(cadastrosDeClientes, eq(cadastrosDeClientes.id, agendamentos.cadastroId))
-        .where(and(eq(agendamentos.barbeariaId, barbeariaId), gt(agendamentos.fim, agora)))
-        .orderBy(asc(agendamentos.inicio), asc(agendamentos.id));
+    // A decisao e tomada com o agendamento relido sob a trava do profissional.
+    async alterarSituacao(
+      barbeariaId: string,
+      id: string,
+      decidir: (atual: Registro) => DecisaoDeSituacao,
+    ) {
+      const doAgendamento = and(
+        eq(agendamentos.barbeariaId, barbeariaId),
+        eq(agendamentos.id, id),
+      );
+      const gravacao = db.transaction(async (tx) => {
+        const [alvo] = await tx
+          .select({ profissionalId: agendamentos.profissionalId })
+          .from(agendamentos)
+          .where(doAgendamento);
+        if (!alvo) return "agendamento-nao-encontrado" as const;
 
-      return linhas.map(({ agendamento: a, cadastro, servico, profissional, fuso }) => ({
-        id: a.id,
-        inicio: a.inicio.toISOString(),
-        fim: a.fim.toISOString(),
-        fuso,
-        precoCentavos: a.precoCentavos,
-        servico,
-        profissional,
-        atendido: a.nomeDoAtendido ?? cadastro!.nome,
-        responsavel: a.nomeDoAtendido && cadastro ? cadastro.nome : null,
-        telefone: cadastro?.telefone ?? null,
-      }));
+        await travarProfissional(tx, barbeariaId, alvo.profissionalId);
+        const [atual] = await tx.select(registro).from(agendamentos).where(doAgendamento);
+        const decisao = decidir(atual!);
+        if (!decisao.ok) return decisao.erro;
+
+        const { situacao, situacaoAlteradaEm } = decisao;
+        await tx
+          .update(agendamentos)
+          .set({ situacao, situacaoAlteradaEm })
+          .where(doAgendamento);
+        return "alterado" as const;
+      });
+
+      return gravacao.catch((erro: unknown) => {
+        if (violouExclusao(erro)) return "horario-ocupado" as const;
+        throw erro;
+      });
+    },
+
+    // data e um dia ("AAAA-MM-DD") no fuso da barbearia.
+    async doDia(barbeariaId: string, data: string) {
+      const linhas = await consultarAgendamentos(
+        and(
+          eq(agendamentos.barbeariaId, barbeariaId),
+          sql`(${agendamentos.inicio} at time zone ${barbearias.fuso})::date = ${data}::date`,
+        ),
+        [asc(agendamentos.inicio), asc(agendamentos.id)],
+      );
+      return linhas.map(paraLeitura);
+    },
+
+    // O que ja tem resultado: alterado pela barbearia ou terminado (RD-015).
+    async historico(barbeariaId: string, telefone: string, agora: Date) {
+      const linhas = await consultarAgendamentos(
+        and(
+          eq(agendamentos.barbeariaId, barbeariaId),
+          eq(cadastrosDeClientes.telefone, telefone),
+          or(ne(agendamentos.situacao, "agendado"), lte(agendamentos.fim, agora)),
+        ),
+        [desc(agendamentos.inicio), desc(agendamentos.id)],
+      );
+      return linhas.map(paraLeitura);
     },
   };
 }

@@ -1,0 +1,4 @@
+ALTER TABLE "agendamentos" ADD COLUMN "situacao" text DEFAULT 'agendado' NOT NULL;--> statement-breakpoint
+ALTER TABLE "agendamentos" ADD COLUMN "situacao_alterada_em" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "agendamentos" ADD CONSTRAINT "agendamentos_situacao_valida" CHECK ("agendamentos"."situacao" in ('agendado', 'concluido', 'falta', 'cancelado'));--> statement-breakpoint
+ALTER TABLE "agendamentos" ADD CONSTRAINT "agendamentos_conclusao_a_partir_do_inicio" CHECK ("agendamentos"."situacao" <> 'concluido' or ("agendamentos"."situacao_alterada_em" is not null and "agendamentos"."situacao_alterada_em" >= "agendamentos"."inicio"));
