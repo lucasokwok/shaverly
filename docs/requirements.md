@@ -181,7 +181,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 
 ## RD-007 — Planos da barbearia, assinatura e split
 
-- **Status:** confirmado por Lucas em 28/11/2026; revisão do João pendente.
+- **Status:** confirmado por Lucas em 28/11/2026.
 - **Decisão humana:** a barbearia configura os valores dos planos; o cliente assina e é cobrado automaticamente todo mês no cartão de crédito; o Shaverly retém uma taxa sobre o valor. Deve ser possível trocar de gateway de pagamento.
 - **RF-015:** permitir que a barbearia crie planos mensais com preço próprio.
 - **RF-016:** permitir que o cliente assine um plano, cadastrando o cartão na página do gateway.
@@ -191,7 +191,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 
 ## RD-008 — Escopo do MVP para 07/12/2026
 
-- **Status:** confirmado por Lucas em 28/11/2026; revisão do João pendente.
+- **Status:** confirmado por Lucas em 28/11/2026.
 - **Essencial:** autoagendamento e agendamento pela barbearia; disponibilidade e conflito; cancelamento, conclusão e histórico; isolamento entre barbearias; login; planos, assinatura e split (RD-007).
 - **Extra:** verificação de telefone com envio simulado (RD-004). Enquanto não existir, o histórico anterior não é vinculado nem exibido à conta (RF-010).
 - **Fora:** WhatsApp e SMS reais, filiais, visão consolidada do histórico (Q-007), cartão de débito.
