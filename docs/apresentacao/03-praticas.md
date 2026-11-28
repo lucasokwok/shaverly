@@ -9,5 +9,5 @@ Princípios e fontes no [guia das aulas](../guia-das-aulas.md). Aqui entram as e
 | Uso de IA com decisão humana | [Registro](../ai/README.md) |
 | Pull request e revisão | [PR #1](https://github.com/lucasokwok/shaverly/pull/1) |
 | TDD | pendente |
-| Integração contínua | pendente |
+| Integração contínua | [workflow](../../.github/workflows/ci.yml), introduzido no [PR #23](https://github.com/lucasokwok/shaverly/pull/23) |
 | Publicação contínua | pendente |
