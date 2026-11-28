@@ -138,6 +138,19 @@ export function criarRepositorio({ db }: Banco) {
       { agendamento, cliente }: AgendamentoAceito,
     ) {
       const gravacao = db.transaction(async (tx) => {
+        // Uma gravacao por vez para cada profissional. Sem esta trava, a restricao de
+        // exclusao pode terminar em deadlock entre pedidos simultaneos (ADR 0006).
+        await tx
+          .select({ id: profissionais.id })
+          .from(profissionais)
+          .where(
+            and(
+              eq(profissionais.barbeariaId, barbeariaId),
+              eq(profissionais.id, ids.profissionalId),
+            ),
+          )
+          .for("no key update");
+
         let cadastroId: string | null = null;
         if (cliente) {
           // Se o telefone ja existir, inclusive por um pedido simultaneo, o nome e mantido.

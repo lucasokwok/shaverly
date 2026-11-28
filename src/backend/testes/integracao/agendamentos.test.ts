@@ -224,8 +224,9 @@ describe("disponibilidade e conflito", () => {
   });
 
   it("grava apenas um de dois pedidos simultaneos para o mesmo horario", async () => {
-    // Repete para provocar a disputa entre a consulta e a gravacao.
-    for (let tentativa = 0; tentativa < 5; tentativa++) {
+    // Repete para provocar as disputas entre a consulta e a gravacao, inclusive o
+    // deadlock do PostgreSQL, que so aparece em parte das execucoes.
+    for (let tentativa = 0; tentativa < 150; tentativa++) {
       const { agendar, listar, barbearia } = await preparar();
 
       const respostas = await Promise.all([
@@ -239,7 +240,7 @@ describe("disponibilidade e conflito", () => {
       // O pedido recusado nao deixa um cadastro para tras.
       expect(await barbearia.contarCadastros()).toBe(1);
     }
-  });
+  }, 60_000);
 
   it("aceita o mesmo horario com outro profissional", async () => {
     const { agendar, barbearia } = await preparar();
