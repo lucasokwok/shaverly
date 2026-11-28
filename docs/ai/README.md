@@ -1,0 +1,13 @@
+# Registro de uso de IA
+
+Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md), no mesmo PR da mudança. Os registros anteriores a 28/11/2026 continuam em [`../ai-usage.md`](../ai-usage.md).
+
+É relevante o que envolve regra de negócio, arquitetura, segurança, processo ou um erro que ensinou algo. Correções triviais não precisam de entrada.
+
+## Índice
+
+| Data | Entrada | Destaque para a apresentação |
+|---|---|---|
+| 19/11 | [IA-001 a IA-006](../ai-usage.md) | A IA fez perguntas e a equipe decidiu as regras |
+| 22–27/11 | [Identidade visual e protótipo](../ai-usage.md) | Iterações da landing com verificações e limites |
+| 28/11 | [Organização do projeto](2026-11-28-organizacao-do-projeto.md) | Propostas da IA rejeitadas ou revistas |
