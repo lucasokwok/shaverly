@@ -263,6 +263,46 @@ describe("agenda do dia e historico", () => {
     );
   });
 
+  it("so cancela depois da confirmacao", async () => {
+    const pedidos = simularDia();
+    render(<Agenda />);
+    await screen.findByText(/Rafael · Agendado/);
+    const enviados = () => pedidos.filter((p) => p.includes("/situacao"));
+
+    clicar("Cancelar");
+    expect(screen.getByText("Cancelar este agendamento?")).toBeTruthy();
+    clicar("Voltar");
+    expect(screen.queryByText("Cancelar este agendamento?")).toBeNull();
+    expect(enviados()).toEqual([]);
+
+    clicar("Cancelar");
+    clicar("Confirmar cancelamento");
+
+    await vi.waitFor(() =>
+      expect(enviados()).toEqual([
+        `/api/agendamentos/${salvo.id}/situacao {"situacao":"cancelado"}`,
+      ]),
+    );
+  });
+
+  it.each([
+    ["cancelado", "Desfazer cancelamento"],
+    ["falta", "Desfazer falta"],
+    ["concluido", "Desfazer conclusão"],
+  ])("oferece desfazer para %s", async (situacao, botao) => {
+    vi.stubGlobal("fetch", async (url: string) =>
+      url === "/api/catalogo"
+        ? Response.json(catalogo)
+        : Response.json({
+            data: "2026-12-01",
+            agendamentos: [{ ...salvo, situacao, mudancas: ["agendado"] }],
+          }),
+    );
+    render(<Agenda />);
+
+    expect(await screen.findByRole("button", { name: botao })).toBeTruthy();
+  });
+
   it("explica por que a mudanca foi recusada", async () => {
     simularDia({ recusa: "horario-ocupado" });
     render(<Agenda />);
