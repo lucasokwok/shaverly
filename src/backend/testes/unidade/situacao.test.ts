@@ -43,8 +43,18 @@ describe("mudancas permitidas", () => {
       ["agendado", "concluido", "falta"],
     ],
     ["cancelado depois do fim", registro("cancelado", as("09:00")), "11:00", ["concluido", "falta"]],
-    ["falta durante", registro("falta", as("10:05")), "10:10", ["concluido", "cancelado"]],
-    ["concluido antes do fim", registro("concluido", as("10:15")), "10:20", ["falta", "cancelado"]],
+    [
+      "falta durante",
+      registro("falta", as("10:05")),
+      "10:10",
+      ["agendado", "concluido", "cancelado"],
+    ],
+    [
+      "concluido antes do fim",
+      registro("concluido", as("10:15")),
+      "10:20",
+      ["agendado", "falta", "cancelado"],
+    ],
     ["falta muito depois", registro("falta", as("10:05")), "23:00", ["concluido", "cancelado"]],
   ])("%s", (_caso, atual, hora, esperadas) => {
     expect(mudancasPermitidas(atual, as(hora))).toEqual(esperadas);
@@ -65,7 +75,8 @@ describe("alterar a situacao", () => {
     ["registrar falta antes do inicio", registro(), "falta", "09:59"],
     ["repetir a situacao", registro("falta", as("10:05")), "falta", "10:10"],
     ["concluir o que ja se presume concluido", registro(), "concluido", "11:00"],
-    ["reativar depois do fim", registro("cancelado", as("09:00")), "agendado", "10:30"],
+    ["voltar a agendado depois do fim", registro("cancelado", as("09:00")), "agendado", "10:30"],
+    ["voltar a agendado apos falta, no fim", registro("falta", as("10:05")), "agendado", "10:30"],
   ] as const)("recusa %s", (_caso, atual, nova, hora) => {
     expect(alterarSituacao(atual, nova, as(hora))).toEqual({
       ok: false,

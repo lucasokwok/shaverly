@@ -21,8 +21,8 @@ export function mudancasPermitidas(registro: Registro, agora: Date): Situacao[] 
   const atual = situacaoAtual(registro, agora);
   return SITUACOES.filter((nova) => {
     if (nova === atual) return false;
-    // Desfazer um cancelamento so antes do fim.
-    if (nova === "agendado") return atual === "cancelado" && agora < registro.fim;
+    // Desfazer, voltando a agendado, so antes do fim.
+    if (nova === "agendado") return agora < registro.fim;
     if (nova === "cancelado") return true;
     // Concluido e falta, a partir do inicio.
     return agora >= registro.inicio;
