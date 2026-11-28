@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Agenda } from "./Agenda.js";
 import { consultarSituacao, type SituacaoDoSistema } from "./saude.js";
 
 const mensagens: Record<SituacaoDoSistema, string> = {
@@ -19,6 +20,7 @@ export function App() {
     <main>
       <h1>Shaverly</h1>
       <p role="status">{mensagens[situacao]}</p>
+      <Agenda />
     </main>
   );
 }

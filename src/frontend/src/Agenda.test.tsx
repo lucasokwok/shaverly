@@ -1,0 +1,173 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Agenda } from "./Agenda.js";
+
+const servicoId = "00000000-0000-4000-8000-000000000021";
+const outroServicoId = "00000000-0000-4000-8000-000000000022";
+const rafael = { id: "00000000-0000-4000-8000-000000000011", nome: "Rafael" };
+const marcos = { id: "00000000-0000-4000-8000-000000000012", nome: "Marcos" };
+
+const catalogo = {
+  servicos: [
+    {
+      id: servicoId,
+      nome: "Corte",
+      duracaoMinutos: 45,
+      precoCentavos: 5000,
+      profissionais: [rafael],
+    },
+    {
+      id: outroServicoId,
+      nome: "Barba",
+      duracaoMinutos: 30,
+      precoCentavos: 3500,
+      profissionais: [marcos],
+    },
+  ],
+};
+
+const salvo = {
+  id: "00000000-0000-4000-8000-000000000099",
+  inicio: "2026-12-01T17:30:00.000Z",
+  fim: "2026-12-01T18:15:00.000Z",
+  fuso: "America/Sao_Paulo",
+  precoCentavos: 5000,
+  servico: "Corte",
+  profissional: "Rafael",
+  atendido: "Pedro",
+  responsavel: "Carlos",
+  telefone: "11999990000",
+};
+
+// A rede e a fronteira do frontend, por isso apenas o fetch e substituido.
+function simularApi({
+  cadastro = null as { nome: string } | null,
+  recusa = null as string | null,
+} = {}) {
+  const enviados: unknown[] = [];
+  vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
+    if (url === "/api/catalogo") return Response.json(catalogo);
+    if (url.startsWith("/api/cadastro")) {
+      return url.includes("123")
+        ? Response.json({ erro: "telefone-invalido" }, { status: 422 })
+        : Response.json({ cadastro });
+    }
+    if (opcoes?.method === "POST") {
+      if (recusa) return Response.json({ erro: recusa }, { status: 422 });
+      enviados.push(JSON.parse(String(opcoes.body)));
+      return Response.json({ id: salvo.id }, { status: 201 });
+    }
+    return Response.json({ agendamentos: enviados.length ? [salvo] : [] });
+  });
+  return enviados;
+}
+
+const campo = (rotulo: string) => screen.getByLabelText(rotulo);
+const preencher = (rotulo: string, valor: string) =>
+  fireEvent.change(campo(rotulo), { target: { value: valor } });
+const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { name: nome }));
+
+async function continuarCom(telefone: string) {
+  render(<Agenda />);
+  await screen.findByText("Nenhum agendamento futuro.");
+  preencher("Telefone (opcional)", telefone);
+  clicar("Continuar");
+}
+
+async function preencherHorario() {
+  preencher("Serviço", servicoId);
+  preencher("Profissional", rafael.id);
+  preencher("Data e hora", "2026-12-01T14:30");
+}
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("agendamento pela barbearia", () => {
+  it("mostra o nome cadastrado e agenda para um dependente", async () => {
+    const enviados = simularApi({ cadastro: { nome: "Carlos" } });
+    await continuarCom("11999990000");
+
+    expect(await screen.findByText("Cadastro encontrado: Carlos")).toBeTruthy();
+    expect(screen.queryByLabelText("Nome do dono do telefone")).toBeNull();
+    fireEvent.click(campo("Um dependente"));
+    preencher("Nome do dependente", "Pedro");
+    await preencherHorario();
+    clicar("Agendar");
+
+    expect(await screen.findByText("Agendamento salvo.")).toBeTruthy();
+    expect(await screen.findByText(/Pedro \(dependente de Carlos\)/)).toBeTruthy();
+    expect(enviados).toEqual([
+      {
+        telefone: "11999990000",
+        nome: "",
+        paraDependente: true,
+        nomeDoDependente: "Pedro",
+        servicoId,
+        profissionalId: rafael.id,
+        inicio: "2026-12-01T14:30",
+      },
+    ]);
+  });
+
+  it("pede o nome do dono quando o telefone e novo", async () => {
+    const enviados = simularApi();
+    await continuarCom("11999990000");
+
+    await screen.findByLabelText("Nome do dono do telefone");
+    preencher("Nome do dono do telefone", "Carlos");
+    fireEvent.click(campo("Para o dono do telefone"));
+    await preencherHorario();
+    clicar("Agendar");
+
+    await screen.findByText("Agendamento salvo.");
+    expect(enviados).toMatchObject([{ nome: "Carlos", paraDependente: false }]);
+  });
+
+  it("avisa que sem telefone nao entra no historico", async () => {
+    const enviados = simularApi();
+    await continuarCom("");
+
+    expect(await screen.findByText(/não entrará no histórico/)).toBeTruthy();
+    expect(screen.queryByLabelText("Um dependente")).toBeNull();
+    preencher("Nome de quem será atendido", "Ana");
+    await preencherHorario();
+    clicar("Agendar");
+
+    await screen.findByText("Agendamento salvo.");
+    expect(enviados).toMatchObject([{ telefone: "", nome: "Ana", paraDependente: false }]);
+  });
+
+  it("oferece apenas os profissionais do servico escolhido", async () => {
+    simularApi();
+    await continuarCom("");
+    await screen.findByLabelText("Serviço");
+
+    preencher("Serviço", outroServicoId);
+
+    expect(screen.queryByRole("option", { name: "Rafael" })).toBeNull();
+    expect(screen.getByRole("option", { name: "Marcos" })).toBeTruthy();
+  });
+
+  it("nao avanca com telefone invalido", async () => {
+    simularApi();
+    await continuarCom("123");
+
+    expect(await screen.findByText(/Informe o telefone com DDD/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Agendar" })).toBeNull();
+  });
+
+  it("explica a recusa do servidor e mantem o que foi digitado", async () => {
+    simularApi({ recusa: "inicio-no-passado" });
+    await continuarCom("");
+    preencher("Nome de quem será atendido", "Ana");
+    await preencherHorario();
+
+    clicar("Agendar");
+
+    expect(await screen.findByText("O horário precisa estar no futuro.")).toBeTruthy();
+    expect((campo("Nome de quem será atendido") as HTMLInputElement).value).toBe("Ana");
+  });
+});
