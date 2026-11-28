@@ -11,6 +11,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import { SITUACOES } from "../nucleo/situacao.js";
 
 // As chaves estrangeiras compostas com barbearia_id impedem, no proprio banco,
 // ligar registros de barbearias diferentes (RD-005).
@@ -125,6 +126,12 @@ export const agendamentos = pgTable(
     inicio: timestamp("inicio", { withTimezone: true }).notNull(),
     fim: timestamp("fim", { withTimezone: true }).notNull(),
     precoCentavos: integer("preco_centavos").notNull(),
+    // "concluido" tambem e presumido na leitura depois do fim (RD-015).
+    situacao: text("situacao", { enum: SITUACOES }).notNull().default("agendado"),
+    // Momento da ultima alteracao feita pela barbearia.
+    situacaoAlteradaEm: timestamp("situacao_alterada_em", { withTimezone: true }),
+    // Quando o atendimento terminou, se concluido antes do fim.
+    terminadoEm: timestamp("terminado_em", { withTimezone: true }),
   },
   (t) => [
     foreignKey({
@@ -148,6 +155,18 @@ export const agendamentos = pgTable(
       sql`${t.cadastroId} is not null or ${t.nomeDoAtendido} is not null`,
     ),
     check("agendamentos_fim_depois_do_inicio", sql`${t.fim} > ${t.inicio}`),
+    check(
+      "agendamentos_situacao_valida",
+      sql`${t.situacao} in ('agendado', 'concluido', 'falta', 'cancelado')`,
+    ),
+    check(
+      "agendamentos_conclusao_a_partir_do_inicio",
+      sql`${t.situacao} <> 'concluido' or (${t.situacaoAlteradaEm} is not null and ${t.situacaoAlteradaEm} >= ${t.inicio})`,
+    ),
+    check(
+      "agendamentos_termino_dentro_do_horario",
+      sql`${t.terminadoEm} is null or (${t.terminadoEm} >= ${t.inicio} and ${t.terminadoEm} < ${t.fim})`,
+    ),
     index("agendamentos_agenda").on(t.barbeariaId, t.inicio),
   ],
 );

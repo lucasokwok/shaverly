@@ -13,20 +13,34 @@ const catalogo = z.object({
   ),
 });
 
+const situacao = z.enum(["agendado", "concluido", "falta", "cancelado"]);
+
+const atendimento = z.object({
+  id: z.string(),
+  inicio: z.string(),
+  fuso: z.string(),
+  precoCentavos: z.number(),
+  servico: z.string(),
+  profissional: z.string(),
+  situacao,
+});
+
 const agenda = z.object({
+  data: z.string(),
   agendamentos: z.array(
-    z.object({
-      id: z.string(),
-      inicio: z.string(),
-      fuso: z.string(),
-      precoCentavos: z.number(),
-      servico: z.string(),
-      profissional: z.string(),
+    atendimento.extend({
       atendido: z.string(),
       responsavel: z.string().nullable(),
       telefone: z.string().nullable(),
+      // As situacoes para as quais o servidor aceita mudar agora.
+      mudancas: z.array(situacao),
     }),
   ),
+});
+
+const historico = z.object({
+  cadastro: z.object({ nome: z.string() }).nullable(),
+  agendamentos: z.array(atendimento.extend({ dependente: z.string().nullable() })),
 });
 
 const consulta = z.object({ cadastro: z.object({ nome: z.string() }).nullable() });
@@ -36,7 +50,9 @@ const livres = z.object({ horarios: z.array(z.string()) });
 
 export type Catalogo = z.infer<typeof catalogo>;
 export type Servico = Catalogo["servicos"][number];
-export type Agendamento = z.infer<typeof agenda>["agendamentos"][number];
+export type Situacao = z.infer<typeof situacao>;
+export type AgendaDeUmDia = z.infer<typeof agenda>;
+export type HistoricoDoCliente = z.infer<typeof historico>;
 
 export type PedidoDeAgendamento = {
   telefone: string;
@@ -50,7 +66,7 @@ export type PedidoDeAgendamento = {
 
 const mensagens: Record<string, string> = {
   "telefone-invalido":
-    "Informe o telefone com DDD, com 10 ou 11 dígitos, ou deixe em branco.",
+    "Informe o telefone com DDD, com 10 ou 11 dígitos.",
   "nome-obrigatorio": "Informe o nome.",
   "nome-do-dependente-obrigatorio": "Informe o nome do dependente.",
   "servico-nao-encontrado": "Serviço não encontrado.",
@@ -60,6 +76,8 @@ const mensagens: Record<string, string> = {
   "inicio-alem-do-limite": "Agende de hoje até no máximo 7 dias depois.",
   "fora-do-expediente": "O profissional não atende neste horário.",
   "horario-ocupado": "Este horário já está ocupado.",
+  "mudanca-nao-permitida": "Esta mudança não é mais permitida.",
+  "agendamento-nao-encontrado": "Agendamento não encontrado.",
 };
 
 async function corpo(resposta: Response): Promise<unknown> {
@@ -87,8 +105,26 @@ export async function buscarHorarios(consulta: {
   return livres.parse(await corpo(await fetch(`/api/horarios?${query}`))).horarios;
 }
 
-export const buscarAgenda = async () =>
-  agenda.parse(await corpo(await fetch("/api/agendamentos"))).agendamentos;
+// Sem data, o servidor devolve o dia de hoje.
+export async function buscarAgenda(data: string) {
+  const query = data ? `?${new URLSearchParams({ data })}` : "";
+  return agenda.parse(await corpo(await fetch(`/api/agendamentos${query}`)));
+}
+
+export async function alterarSituacao(id: string, nova: string) {
+  const resposta = await fetch(`/api/agendamentos/${id}/situacao`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ situacao: nova }),
+  });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
+
+export async function buscarHistorico(telefone: string) {
+  const query = new URLSearchParams({ telefone });
+  return historico.parse(await corpo(await fetch(`/api/historico?${query}`)));
+}
 
 export async function buscarCadastro(telefone: string) {
   const query = new URLSearchParams({ telefone });

@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { buscarCadastro, enviarAgendamento, explicar, type Catalogo } from "./api.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
+import { moeda } from "./textos.js";
 
 type Cliente = { telefone: string; nomeDoCadastro: string | null };
 
-const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const diaPorExtenso = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "UTC",
   weekday: "long",
@@ -14,9 +14,11 @@ const diaPorExtenso = new Intl.DateTimeFormat("pt-BR", {
 
 export function NovoAgendamento({
   catalogo,
+  versao,
   aoSalvar,
 }: {
   catalogo: Catalogo;
+  versao: number;
   aoSalvar: () => void;
 }) {
   // null enquanto o telefone nao foi confirmado: ele vem antes de tudo (RD-009).
@@ -70,7 +72,7 @@ export function NovoAgendamento({
         <Detalhes
           cliente={cliente}
           catalogo={catalogo}
-          recusas={recusas}
+          consultas={`${versao} ${recusas}`}
           ocupado={ocupado}
           aoVoltar={() => {
             setAviso("");
@@ -95,14 +97,14 @@ export function NovoAgendamento({
 function Detalhes({
   cliente,
   catalogo: { servicos, dias },
-  recusas,
+  consultas,
   ocupado,
   aoVoltar,
   aoEnviar,
 }: {
   cliente: Cliente;
   catalogo: Catalogo;
-  recusas: number;
+  consultas: string;
   ocupado: boolean;
   aoVoltar: () => void;
   aoEnviar: (pedido: Parameters<typeof enviarAgendamento>[0]) => void;
@@ -227,8 +229,9 @@ function Detalhes({
         </select>
       </p>
       <EscolhaDeHorario
-        // Trocar a consulta ou receber uma recusa descarta a lista e a escolha anteriores.
-        key={`${servicoId} ${profissionalId} ${data} ${recusas}`}
+        // Trocar a consulta, receber uma recusa ou alterar a agenda descarta a lista e a
+        // escolha anteriores.
+        key={`${servicoId} ${profissionalId} ${data} ${consultas}`}
         consulta={{ servicoId, profissionalId, data }}
         aoEscolher={setHorario}
       />

@@ -15,12 +15,17 @@ afterAll(() => banco.encerrar());
 // Cada teste usa a sua propria barbearia, sem limpar o banco.
 async function preparar() {
   const barbearia = await criarBarbeariaDeTeste(banco);
+  let momento = agora;
   const app = criarApp({
     banco,
     repositorio: criarRepositorio(banco),
     barbeariaAtual: () => barbearia.id,
-    relogio: () => agora,
+    relogio: () => momento,
   });
+  const agenda = async (data?: string) =>
+    (
+      await app.inject({ method: "GET", url: "/api/agendamentos", query: data ? { data } : {} })
+    ).json();
 
   const pedido = {
     telefone: "(11) 99999-0000",
@@ -38,8 +43,20 @@ async function preparar() {
     pedido,
     agendar: (mudancas: Partial<typeof pedido> = {}) =>
       app.inject({ method: "POST", url: "/api/agendamentos", payload: { ...pedido, ...mudancas } }),
-    listar: async () =>
-      (await app.inject({ method: "GET", url: "/api/agendamentos" })).json().agendamentos,
+    // O relogio da barbearia, em horario de Sao Paulo.
+    avancarPara: (local: string) => {
+      momento = new Date(`${local}:00-03:00`);
+    },
+    agenda,
+    listar: async (data = "2026-12-01") => (await agenda(data)).agendamentos,
+    alterar: (id: string, situacao: string) =>
+      app.inject({
+        method: "POST",
+        url: `/api/agendamentos/${id}/situacao`,
+        payload: { situacao },
+      }),
+    historico: (telefone: string) =>
+      app.inject({ method: "GET", url: "/api/historico", query: { telefone } }),
     buscarCadastro: (telefone: string) =>
       app.inject({ method: "GET", url: "/api/cadastro", query: { telefone } }),
   };
@@ -96,6 +113,8 @@ describe("POST /api/agendamentos", () => {
         atendido: "Carlos",
         responsavel: null,
         telefone: "11999990000",
+        situacao: "agendado",
+        mudancas: ["cancelado"],
       },
     ]);
   });
@@ -109,10 +128,7 @@ describe("POST /api/agendamentos", () => {
     expect((await buscarCadastro("11 99999-0000")).json()).toEqual({
       cadastro: { nome: "Carlos" },
     });
-    expect((await listar()).map((a: { atendido: string }) => a.atendido)).toEqual([
-      "Carlos",
-      "Carlos",
-    ]);
+    expect(await listar("2026-12-02")).toMatchObject([{ atendido: "Carlos" }]);
   });
 
   it("cria um unico cadastro em pedidos simultaneos", async () => {
@@ -305,24 +321,249 @@ describe("isolamento entre barbearias", () => {
 });
 
 describe("GET /api/agendamentos", () => {
-  it("mostra apenas os que ainda nao terminaram, em ordem de inicio", async () => {
-    const { agendar, listar, app, barbearia } = await preparar();
-    await agendar({ inicio: "2026-12-03T09:00" });
+  it("mostra o dia pedido, em ordem de inicio", async () => {
+    const { agendar, listar } = await preparar();
+    await agendar({ inicio: "2026-12-01T16:00" });
+    await agendar({ inicio: "2026-12-01T09:00" });
     await agendar({ inicio: "2026-12-02T09:00" });
-    const depois = criarApp({
-      banco,
-      repositorio: criarRepositorio(banco),
-      barbeariaAtual: () => barbearia.id,
-      relogio: () => new Date("2026-12-02T13:00:00Z"),
-    });
 
     expect((await listar()).map((a: { inicio: string }) => a.inicio)).toEqual([
-      "2026-12-02T12:00:00.000Z",
-      "2026-12-03T12:00:00.000Z",
+      "2026-12-01T12:00:00.000Z",
+      "2026-12-01T19:00:00.000Z",
     ]);
-    const restantes = await depois.inject({ method: "GET", url: "/api/agendamentos" });
-    expect(restantes.json().agendamentos).toHaveLength(1);
-    await app.close();
+  });
+
+  it("abre em hoje, no fuso da barbearia, e mantem os que ja passaram", async () => {
+    const { agendar, agenda, avancarPara } = await preparar();
+    await agendar();
+    // 02:30 do dia 2 em UTC.
+    avancarPara("2026-12-01T23:30");
+
+    expect(await agenda()).toMatchObject({
+      data: "2026-12-01",
+      agendamentos: [{ situacao: "concluido", mudancas: ["falta", "cancelado"] }],
+    });
+  });
+
+  it("responde 400 para data invalida", async () => {
+    const { app } = await preparar();
+
+    const resposta = await app.inject({ method: "GET", url: "/api/agendamentos?data=hoje" });
+
+    expect(resposta.statusCode).toBe(400);
+  });
+});
+
+describe("POST /api/agendamentos/:id/situacao", () => {
+  // Um corte das 14:30 as 15:15.
+  async function comAgendamento() {
+    const cenario = await preparar();
+    const { id } = (await cenario.agendar()).json();
+    const livres = async () =>
+      (
+        await cenario.app.inject({
+          method: "GET",
+          url: "/api/horarios",
+          query: {
+            servicoId: cenario.barbearia.corte,
+            profissionalId: cenario.barbearia.rafael,
+            data: "2026-12-01",
+          },
+        })
+      ).json().horarios as string[];
+    return { ...cenario, id: id as string, livres };
+  }
+
+  it("libera o horario cancelado e guarda o registro", async () => {
+    const { id, alterar, listar, agendar, livres } = await comAgendamento();
+    expect(await livres()).not.toContain("14:30");
+
+    expect((await alterar(id, "cancelado")).statusCode).toBe(204);
+
+    expect(await livres()).toContain("14:30");
+    expect((await agendar({ telefone: "", nome: "Ana" })).statusCode).toBe(201);
+    expect((await listar()).map((a: { situacao: string }) => a.situacao).sort()).toEqual([
+      "agendado",
+      "cancelado",
+    ]);
+  });
+
+  it.each(["falta", "cancelado", "concluido"])(
+    "libera o tempo restante com %s durante o horario",
+    async (situacao) => {
+      const { id, alterar, agendar, livres, avancarPara } = await comAgendamento();
+      avancarPara("2026-12-01T14:35");
+      expect(await livres()).not.toContain("14:45");
+
+      expect((await alterar(id, situacao)).statusCode).toBe(204);
+
+      expect(await livres()).toContain("14:45");
+      expect((await agendar({ inicio: "2026-12-01T14:45" })).statusCode).toBe(201);
+    },
+  );
+
+  it("desfaz um cancelamento antes do fim", async () => {
+    const { id, alterar, listar, livres } = await comAgendamento();
+    await alterar(id, "cancelado");
+
+    expect((await alterar(id, "agendado")).statusCode).toBe(204);
+
+    expect(await listar()).toMatchObject([{ situacao: "agendado" }]);
+    expect(await livres()).not.toContain("14:30");
+  });
+
+  it("volta para concluido mantendo o tempo ja liberado e vendido", async () => {
+    const { id, alterar, agendar, listar, avancarPara } = await comAgendamento();
+    avancarPara("2026-12-01T14:35");
+    await alterar(id, "concluido");
+    await agendar({ telefone: "", nome: "Ana", inicio: "2026-12-01T14:45" });
+    avancarPara("2026-12-01T16:00");
+    await alterar(id, "falta");
+
+    expect((await alterar(id, "concluido")).statusCode).toBe(204);
+
+    expect(await listar()).toMatchObject([{ situacao: "concluido" }, { atendido: "Ana" }]);
+  });
+
+  it.each(["falta", "concluido"])("desfaz %s registrado por engano", async (situacao) => {
+    const { id, alterar, listar, avancarPara } = await comAgendamento();
+    avancarPara("2026-12-01T14:35");
+    await alterar(id, situacao);
+
+    expect((await alterar(id, "agendado")).statusCode).toBe(204);
+
+    expect(await listar()).toMatchObject([{ situacao: "agendado" }]);
+  });
+
+  it("troca o resultado dias depois", async () => {
+    const { id, alterar, listar, avancarPara } = await comAgendamento();
+    avancarPara("2026-12-05T10:00");
+
+    await alterar(id, "falta");
+    expect(await listar()).toMatchObject([{ situacao: "falta" }]);
+    await alterar(id, "concluido");
+    expect(await listar()).toMatchObject([{ situacao: "concluido" }]);
+  });
+
+  it.each([
+    ["reativar", "2026-11-28T10:00", "cancelado", "agendado"],
+    ["concluir", "2026-12-01T16:00", "falta", "concluido"],
+    ["desfazer a falta", "2026-12-01T14:40", "falta", "agendado"],
+  ])("recusa %s quando o horario ja foi ocupado", async (_caso, momento, antes, depois) => {
+    const { id, alterar, agendar, listar, avancarPara } = await comAgendamento();
+    if (antes === "falta") avancarPara("2026-12-01T14:35");
+    await alterar(id, antes);
+    await agendar({ telefone: "", nome: "Ana", inicio: "2026-12-01T14:45" });
+    avancarPara(momento);
+
+    const resposta = await alterar(id, depois);
+
+    expect(resposta.statusCode).toBe(422);
+    expect(resposta.json()).toEqual({ erro: "horario-ocupado" });
+    expect(await listar()).toMatchObject([{ situacao: antes }, { situacao: expect.any(String) }]);
+  });
+
+  it("recusa falta antes do inicio sem alterar nada", async () => {
+    const { id, alterar, listar } = await comAgendamento();
+
+    const resposta = await alterar(id, "falta");
+
+    expect(resposta.statusCode).toBe(422);
+    expect(resposta.json()).toEqual({ erro: "mudanca-nao-permitida" });
+    expect(await listar()).toMatchObject([{ situacao: "agendado" }]);
+  });
+
+  it("nao permite alterar agendamento de outra barbearia", async () => {
+    const outra = await comAgendamento();
+    const minha = await preparar();
+
+    const resposta = await minha.alterar(outra.id, "cancelado");
+
+    expect(resposta.statusCode).toBe(404);
+    expect(await outra.listar()).toMatchObject([{ situacao: "agendado" }]);
+  });
+
+  it.each([
+    ["situacao desconhecida", undefined, "remarcado"],
+    ["identificador invalido", "1", "cancelado"],
+  ])("responde 400 para %s", async (_caso, outroId, situacao) => {
+    const { id, alterar } = await comAgendamento();
+
+    expect((await alterar(outroId ?? id, situacao)).statusCode).toBe(400);
+  });
+
+  it("aceita apenas um entre reativar e agendar o mesmo horario ao mesmo tempo", async () => {
+    for (let tentativa = 0; tentativa < 50; tentativa++) {
+      const { id, alterar, agendar, listar } = await comAgendamento();
+      await alterar(id, "cancelado");
+
+      const respostas = await Promise.all([
+        alterar(id, "agendado"),
+        agendar({ telefone: "", nome: "Ana" }),
+      ]);
+
+      expect(respostas.filter((r) => r.statusCode === 422)).toHaveLength(1);
+      const ativos = (await listar()).filter((a: { situacao: string }) => a.situacao === "agendado");
+      expect(ativos).toHaveLength(1);
+    }
+  }, 60_000);
+});
+
+describe("GET /api/historico", () => {
+  it("mostra concluidos, faltas e cancelados do responsavel e dos dependentes", async () => {
+    const { agendar, alterar, historico, avancarPara } = await preparar();
+    await agendar({ inicio: "2026-12-01T09:00" });
+    await agendar({
+      inicio: "2026-12-01T10:00",
+      paraDependente: true,
+      nomeDoDependente: "Pedro",
+    });
+    const cancelado = (await agendar({ inicio: "2026-12-03T09:00" })).json().id;
+    await agendar({ inicio: "2026-12-04T09:00" });
+    await alterar(cancelado, "cancelado");
+    avancarPara("2026-12-01T12:00");
+
+    const resposta = await historico("(11) 99999-0000");
+
+    // Do mais recente para o mais antigo, sem o que ainda esta por vir.
+    expect(resposta.json()).toMatchObject({
+      cadastro: { nome: "Carlos" },
+      agendamentos: [
+        { inicio: "2026-12-03T12:00:00.000Z", situacao: "cancelado", dependente: null },
+        {
+          inicio: "2026-12-01T13:00:00.000Z",
+          situacao: "concluido",
+          dependente: "Pedro",
+          servico: "Corte",
+          profissional: "Rafael",
+          precoCentavos: 5000,
+          fuso: "America/Sao_Paulo",
+        },
+        { inicio: "2026-12-01T12:00:00.000Z", situacao: "concluido", dependente: null },
+      ],
+    });
+    expect(resposta.json().agendamentos).toHaveLength(3);
+  });
+
+  it("nao mostra o historico de outra barbearia", async () => {
+    const outra = await preparar();
+    await outra.agendar();
+    outra.avancarPara("2026-12-02T09:00");
+    const minha = await preparar();
+    minha.avancarPara("2026-12-02T09:00");
+
+    const resposta = await minha.historico("11999990000");
+
+    expect(resposta.json()).toEqual({ cadastro: null, agendamentos: [] });
+  });
+
+  it.each(["", "123"])("responde 422 para o telefone '%s'", async (telefone) => {
+    const { historico } = await preparar();
+
+    const resposta = await historico(telefone);
+
+    expect(resposta.statusCode).toBe(422);
+    expect(resposta.json()).toEqual({ erro: "telefone-invalido" });
   });
 });
 

@@ -12,6 +12,8 @@ Ainda não há.
 | Agendar sem telefone | Aviso e nenhum cadastro (RD-009) | os mesmos | #25 |
 | Trocar o serviço e o dia | Só profissionais vinculados; só horários livres (RD-010, RD-014) | os mesmos | #25 |
 | Disputar o mesmo horário em duas abas | A segunda é recusada e a lista se atualiza (RD-014) | os mesmos | #31 |
+| Cancelar um agendamento, confirmar e desfazer | O horário volta a ser oferecido (RD-015) | os mesmos | #33 |
+| Registrar falta, concluir e consultar o histórico | Ações conforme o momento; dependente no histórico do responsável (RD-015) | um agendamento já iniciado | #33 |
 
 ## Plano B
 

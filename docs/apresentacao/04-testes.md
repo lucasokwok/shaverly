@@ -11,6 +11,7 @@ Há testes da estrutura e do agendamento pela barbearia. O protótipo da landing
 | Isolamento | Uma barbearia não usa nem vê dados de outra | `npm run db:up && npm test` | `testes/integracao/agendamentos.test.ts` |
 | Disponibilidade | Expediente, sobreposição, limite de 7 dias | `npm test` | `testes/unidade/disponibilidade.test.ts` |
 | Concorrência | Um só agendamento por horário | `npm run db:up && npm test` | `testes/integracao/agendamentos.test.ts` |
+| Situações | O que pode mudar e quando; horário liberado | `npm test` | `testes/unidade/situacao.test.ts` |
 | Interface | Mensagens e fluxo de agendamento | `npm test` | `src/frontend/src/App.test.tsx` |
 | Contrato dos gateways | | | |
 | Ponta a ponta | | | |

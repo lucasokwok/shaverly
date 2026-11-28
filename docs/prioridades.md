@@ -23,7 +23,7 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 ## 2. Agenda confiável — sem horários conflitantes
 
 - [x] Expediente, disponibilidade e conflito de horário ([PR #31](https://github.com/lucasokwok/shaverly/pull/31))
-- [ ] Cancelamento, conclusão e histórico
+- [x] Cancelamento, conclusão e histórico ([PR #33](https://github.com/lucasokwok/shaverly/pull/33))
 
 ## 3. Acesso e publicação — sistema no ar, com login
 
@@ -52,3 +52,15 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 ## Retrospectivas
 
 Uma curta ao concluir cada prioridade: o que funcionou, o que atrapalhou e o que muda.
+
+### Prioridade 2 — Agenda confiável (registrada em 28/11/2026)
+
+- **Funcionou:** o banco garantiu o conflito mesmo em pedidos simultâneos; as perguntas antes do código mudaram as regras de cancelamento e conclusão.
+- **Atrapalhou:** um *deadlock* só apareceu depois de o teste já ter passado; as perguntas não cobriram como desfazer um registro feito por engano.
+- **Muda:** as perguntas passam a incluir como desfazer cada ação.
+
+### Prioridade 1 — Fundação e agendamento (registrada em 28/11/2026)
+
+- **Funcionou:** as perguntas do `/grill-me` antes do código fizeram surgir regras como dependente e telefone opcional; os testes foram escritos antes; a primeira fatia foi entregue da tela ao banco.
+- **Atrapalhou:** o plano em sprints ficou desatualizado já no primeiro dia; a IA decidiu pontos sem discussão (ADR 0005, limite de nomes, textos da tela); a tela saiu sem design visual.
+- **Muda:** a IA lista as escolhas que fez sozinha e pede confirmação antes do PR.
