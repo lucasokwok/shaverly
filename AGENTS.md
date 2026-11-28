@@ -13,7 +13,7 @@ Siga o procedimento da skill [`shaverly-fluxo`](.agents/skills/shaverly-fluxo/SK
 ## Regras inegociáveis
 
 1. Toda mudança tem uma issue, uma branch curta e um pull request. Nunca commite na `main`. A issue é criada quando a mudança é planejada, para ser executada em seguida; não crie backlog antecipado.
-2. Aprovação não é obrigatória; a revisão do outro integrante é bem-vinda. O merge é decisão de uma pessoa: o agente não aprova nem faz merge.
+2. Aprovação não é obrigatória; a revisão do outro integrante é bem-vinda. O merge é decisão de uma pessoa: o agente não aprova PRs e só faz merge quando uma pessoa pedir explicitamente, para aquele PR.
 3. Regra de negócio começa por um teste que falha (TDD).
 4. Não invente regra de negócio. Se algo não está definido, pergunte (use `/grill-me`) e registre a decisão.
 5. Autorização é verificada no backend, e todo acesso a dados de gestão é limitado à barbearia do usuário.
@@ -43,7 +43,21 @@ Stack: Fastify, React, Vite, Zod, PostgreSQL, Vitest, Playwright, npm workspaces
 
 ## Comandos
 
-Ainda não há código da aplicação. Quem criar a estrutura registra aqui os comandos de instalação, execução, testes e verificação.
+| Comando | O que faz |
+|---|---|
+| `npm ci` | Instala as dependências |
+| `npm run db:up` / `npm run db:down` | Sobe ou para o PostgreSQL no Docker |
+| `npm run dev` | API e frontend em modo de desenvolvimento |
+| `npm run check` | Tipos, lint, testes e build (exige o banco no ar) |
+
+O CI ([`ci.yml`](.github/workflows/ci.yml)) roda as mesmas verificações e é obrigatório para o merge.
+
+## Estrutura
+
+- `src/backend/nucleo/`: funções puras. O ESLint impede importar banco, HTTP, sistema ou a casca.
+- `src/backend/casca/`: HTTP, banco e inicialização.
+- `src/backend/testes/unidade/` (sem I/O de rede ou banco) e `testes/integracao/` (banco real).
+- `src/frontend/src/`: interface React; testes ao lado do componente.
 
 ## Mapa dos documentos
 

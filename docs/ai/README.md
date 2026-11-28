@@ -12,3 +12,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 22–27/11 | [Identidade visual e protótipo](../ai-usage.md) | Iterações da landing com verificações e limites |
 | 28/11 | [Organização do projeto](2026-11-28-organizacao-do-projeto.md) | Propostas da IA rejeitadas ou revistas |
 | 28/11 | [Tipos de issue](2026-11-28-tipos-de-issue.md) | Padrão de projetos reais adotado após explicação |
+| 28/11 | [Estrutura TypeScript, Docker e CI](2026-11-28-estrutura-typescript.md) | Regra de arquitetura virou teste automático |

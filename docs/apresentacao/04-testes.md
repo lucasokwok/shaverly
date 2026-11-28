@@ -1,11 +1,13 @@
 # Testes automatizados
 
-Ainda não há testes do produto. O protótipo da landing tem [verificações de navegador](../../prototypes/landing-page/README.md).
+Já há testes da estrutura; regras de negócio ainda não. O protótipo da landing tem [verificações de navegador](../../prototypes/landing-page/README.md).
 
 | Tipo | O que protege | Como executar | Exemplo para mostrar |
 |---|---|---|---|
-| Núcleo, sem I/O | | | |
-| Integração | | | |
+| Núcleo, sem I/O | Decisões puras | `npm test` | `testes/unidade/saude.test.ts` |
+| Restrição de arquitetura | Núcleo sem banco, HTTP, relógio ou acaso | `npm test` | `testes/unidade/fronteira-do-nucleo.test.ts` |
+| Integração | API com PostgreSQL real e banco fora do ar | `npm run db:up && npm test` | `testes/integracao/saude.test.ts` |
+| Interface | Mensagens da tela | `npm test` | `src/frontend/src/App.test.tsx` |
 | Contrato dos gateways | | | |
 | Ponta a ponta | | | |
 

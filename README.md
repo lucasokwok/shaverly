@@ -2,7 +2,28 @@
 
 Plataforma de gestão para barbearias, voltada ao gerenciamento de agendamentos, clientes e profissionais.
 
-Projeto acadêmico em fase inicial: ainda não há código da aplicação. Stack e arquitetura estão propostas nos [ADRs](docs/adr/).
+Projeto acadêmico em fase inicial: há a estrutura da aplicação, ainda sem funcionalidades. Stack e arquitetura estão nos [ADRs](docs/adr/).
+
+## Como executar
+
+Requisitos: Node.js 24 ou superior e Docker com Compose.
+
+```bash
+npm ci
+cp .env.example .env
+npm run db:up
+npm run dev
+```
+
+Abra <http://localhost:5173>. A tela deve mostrar "Sistema no ar.". A porta 5432 precisa estar livre para o banco.
+
+Para rodar tipos, lint, testes e build, com o banco no ar:
+
+```bash
+npm run check
+```
+
+Para parar o banco: `npm run db:down`.
 
 ## Integrantes
 
