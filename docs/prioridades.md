@@ -18,7 +18,6 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 - [x] Organização do repositório: regras do agente, skill, guia das aulas, templates e ADRs
 - [x] Estrutura em TypeScript, Docker para o banco local e CI
 - [x] `main` protegida
-- [ ] Quadro de tarefas (situação não confirmada)
 - [x] A barbearia cria um agendamento, da tela ao banco ([PR #25](https://github.com/lucasokwok/shaverly/pull/25))
 
 ## 2. Agenda confiável — sem horários conflitantes
@@ -48,7 +47,7 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 
 ## Replanejamento
 
-**28/11/2026:** as três sprints de 3 dias foram substituídas por prioridades (RD-013). No primeiro dia, a maior parte da Sprint 1 já estava entregue, a Sprint 2 acumulava sete entregas e todo o pagamento ficava na última. O plano anterior está no [histórico do arquivo](https://github.com/lucasokwok/shaverly/commits/main/docs/sprints.md).
+**28/11/2026:** as três sprints de 3 dias foram substituídas por prioridades (RD-013). No primeiro dia, a maior parte da Sprint 1 já estava entregue, a Sprint 2 acumulava sete entregas e todo o pagamento ficava na última. O quadro de tarefas previsto no plano anterior foi descartado. O plano anterior está no [histórico do arquivo](https://github.com/lucasokwok/shaverly/commits/main/docs/sprints.md).
 
 ## Retrospectivas
 

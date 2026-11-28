@@ -15,12 +15,11 @@ Cinco prioridades, cada uma com algo demonstrável, sem datas além de 06/12 e 0
 
 ## O que a equipe decidiu ou rejeitou
 
-Lucas pediu para remover a divisão por sprints e organizar por prioridades.
+Lucas pediu para remover a divisão por sprints e organizar por prioridades, confirmou que a disciplina não exige sprints e descartou o quadro de tarefas.
 
 ## Erros ou limites da IA
 
 - O plano anterior concentrava entregas na segunda sprint, agravado por itens acrescentados durante o levantamento de requisitos.
-- Não foi confirmado se a disciplina exige sprints.
 
 ## Como foi verificado
 
