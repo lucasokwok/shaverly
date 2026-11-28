@@ -12,8 +12,8 @@ Siga o procedimento da skill [`shaverly-fluxo`](.agents/skills/shaverly-fluxo/SK
 
 ## Regras inegociáveis
 
-1. Toda mudança tem uma issue, uma branch curta e um pull request. Nunca commite na `main`.
-2. Quem aprova e faz o merge é uma pessoa: o outro integrante. O agente não aprova nem faz merge.
+1. Toda mudança tem uma issue, uma branch curta e um pull request. Nunca commite na `main`. A issue é criada quando a mudança é planejada, para ser executada em seguida; não crie backlog antecipado.
+2. Aprovação não é obrigatória; a revisão do outro integrante é bem-vinda. O merge é decisão de uma pessoa: o agente não aprova nem faz merge.
 3. Regra de negócio começa por um teste que falha (TDD).
 4. Não invente regra de negócio. Se algo não está definido, pergunte (use `/grill-me`) e registre a decisão.
 5. Autorização é verificada no backend, e todo acesso a dados de gestão é limitado à barbearia do usuário.

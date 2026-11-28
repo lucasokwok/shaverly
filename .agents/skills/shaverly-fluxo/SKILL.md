@@ -9,7 +9,8 @@ As regras permanentes estão em `AGENTS.md`. Aqui está o passo a passo.
 
 ## 1. Entender
 
-- Leia a issue (`gh issue view <n>`). Se não houver, proponha uma e peça confirmação antes de criá-la.
+- Se a issue já existir, leia-a (`gh issue view <n>`). Se não, crie-a assim que a mudança for planejada com a pessoa e execute em seguida.
+- Crie issues somente para o que será feito agora. Não antecipe trabalho futuro nem use marcos.
 - Leia `CONTEXT.md` e as RDs e ADRs relacionadas.
 - Se faltar alguma regra de negócio, faça `/grill-me` com a pessoa. Registre a decisão em `docs/requirements.md` (nova RD) e os termos novos no `CONTEXT.md`.
 - Escreva na issue os critérios de aceitação em **Dado / Quando / Então**.
@@ -48,8 +49,8 @@ Registre somente o que aconteceu. Se não souber o que a pessoa decidiu, pergunt
 
 - Abra o PR com o modelo do repositório e `Closes #<n>`.
 - Preencha o link do PR no registro de IA.
-- Peça a revisão do outro integrante. Não aprove nem faça merge.
-- Responda à revisão com novos commits, sem reescrever o histórico já publicado.
+- Avise que o PR está pronto. A revisão do outro integrante é opcional e não bloqueia o merge, que é feito por uma pessoa, sem squash.
+- Se houver revisão, responda com novos commits, sem reescrever o histórico já publicado.
 
 ## Fim de sprint
 

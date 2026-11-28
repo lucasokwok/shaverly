@@ -24,6 +24,9 @@ Perguntas em rodadas, com recomendação em cada uma; agente em três camadas (`
 | Barbearia paga mensalidade ao Shaverly | **Rejeitada:** cliente assina plano da barbearia e o Shaverly retém percentual |
 | Cobrança mensal por link, paga manualmente | **Rejeitada:** cobrança automática no cartão de crédito |
 | Mercado Pago como segundo gateway | **Retirada pela IA:** não encontrou split em cobrança recorrente |
+| Marcos de sprint no GitHub | **Rejeitados:** liberdade para adiantar trabalho |
+| Aprovação obrigatória em cada PR | **Rejeitada:** atrasaria o projeto |
+| Issues criadas antecipadamente para todas as sprints | **Rejeitadas e apagadas:** criar quando a mudança for planejada |
 
 Pagar.me foi sugerida por Lucas e registrada para pesquisa futura.
 
@@ -31,11 +34,12 @@ Pagar.me foi sugerida por Lucas e registrada para pesquisa futura.
 
 - Propôs cobrança manual para facilitar a troca de gateway, sacrificando um requisito de uso.
 - Recomendou o Mercado Pago antes de verificar o débito automático com split.
+- Criou marcos e issues para todas as sprints, além do necessário.
 - Nenhum gateway ou serviço de hospedagem foi testado; parte das informações vem de fontes de terceiros.
 
 ## Como foi verificado
 
-Inspeção do repositório e do GitHub; leitura das 14 aulas por OCR; buscas em documentação. Escopo confirmado pelo integrante na conversa. Revisão do outro integrante pendente no PR.
+Inspeção do repositório e do GitHub; leitura das 14 aulas por OCR; buscas em documentação. Escopo confirmado pelo integrante na conversa.
 
 ## Aula relacionada
 

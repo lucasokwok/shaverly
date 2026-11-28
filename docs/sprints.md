@@ -1,12 +1,12 @@
 # Sprints
 
-Sprints de 3 dias. Cada uma termina com algo demonstrável, publicado e registrado. O acompanhamento fica nas issues e marcos do GitHub.
+Sprints de 3 dias, como entrega mínima de referência. Pode-se adiantar trabalho de sprints seguintes a qualquer momento. As issues são criadas quando cada mudança é planejada.
 
 **Apresentação: 07/12/2026.**
 
 ## Definição de pronto
 
-Testes passando, CI verde, revisão do outro integrante, merge na `main` e documentação atualizada.
+Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 
 ## Sprint 1 — fundação e primeira fatia (28–30/11)
 

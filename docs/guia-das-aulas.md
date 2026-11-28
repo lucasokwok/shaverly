@@ -38,7 +38,7 @@ Os números indicam a página do slide. A coluna **Prática** é o compromisso d
 |---|---|
 | Commit coerente que explica o porquê (4, 5) | Mensagens convencionais e commits pequenos |
 | PR é espaço de discussão (8) | Modelo de PR |
-| Revisão de design, testes, complexidade e legibilidade (9) | Aprovação do outro integrante |
+| Revisão de design, testes, complexidade e legibilidade (9) | Revisão do outro integrante quando possível, sem bloquear o merge |
 | Branches curtas, integração em torno da `main` (10–12) | Uma branch por issue |
 | Separar integrar de lançar com *feature flags* (13) | Usar se algo incompleto precisar entrar |
 | O histórico é a memória da equipe (14) | Merge sem squash |
