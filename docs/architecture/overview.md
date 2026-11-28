@@ -45,14 +45,14 @@ erDiagram
     BARBEARIA ||--o{ CADASTRO_CLIENTE : mantem
     BARBEARIA ||--o{ AGENDAMENTO : recebe
     CONTA_ACESSO |o--o{ CADASTRO_CLIENTE : "vinculada apos verificacao"
-    CADASTRO_CLIENTE ||--o{ AGENDAMENTO : possui
+    CADASTRO_CLIENTE |o--o{ AGENDAMENTO : possui
     PROFISSIONAL ||--o{ AGENDAMENTO : atende
     SERVICO ||--o{ AGENDAMENTO : "e do tipo"
     AGENDAMENTO |o--o| ATENDIMENTO_REALIZADO : "resulta em"
 
     CADASTRO_CLIENTE {
-        string nome_completo "obrigatorio"
-        string telefone "obrigatorio"
+        string nome "obrigatorio"
+        string telefone "identifica o cadastro"
     }
     CONTA_ACESSO {
         string telefone
@@ -94,11 +94,10 @@ Vêm das RD-004, RD-005 e RD-006 e das aulas de *Secure Systems Architecture*.
 
 ### 6.1 Barbearia cria agendamento para cliente sem conta (RF-004, RF-005, RF-006)
 
-1. Usuário autorizado informa **nome completo** e **telefone** (ambos obrigatórios).
-2. O sistema cria (ou reutiliza) um Cadastro de Cliente **dentro daquela barbearia**.
-3. O Agendamento é criado associado a esse cadastro, ao profissional e ao serviço.
-
-> **[Em aberto]** Como reutilizar o cadastro quando o telefone já existe na mesma barbearia, e como evitar duplicidade.
+1. Usuário autorizado informa o **telefone**, opcional **[Decisão: RD-009]**.
+2. Com telefone, o sistema reutiliza o Cadastro de Cliente **daquela barbearia** ou cria um com o nome do responsável. O agendamento pode ser para o responsável ou para um dependente.
+3. Sem telefone, informa-se apenas o nome, e nenhum cadastro é criado.
+4. O Agendamento é criado com profissional e serviço vinculados entre si e início no futuro **[Decisão: RD-010, RD-012]**.
 
 ### 6.2 Cliente cria conta e recupera histórico (RF-008, RF-009, RF-010)
 
@@ -143,7 +142,7 @@ sequenceDiagram
 | Perfis internos autorizados a agendar | Modelo de permissões |
 | Quem pode editar ou cancelar agendamentos | Regras de agendamento e permissões |
 | Regras de disponibilidade e conflito de horário | Módulo de agendamento |
-| Telefone duplicado, reciclado ou alterado | Vínculo entre conta e cadastros |
+| Telefone reciclado ou alterado | Vínculo entre conta e cadastros |
 | Fluxo de cadastro e login | Módulo de identidade |
 | Unidades e filiais de uma barbearia | Modelo da Barbearia |
 

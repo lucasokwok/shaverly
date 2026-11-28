@@ -1,0 +1,125 @@
+import { sql } from "drizzle-orm";
+import {
+  check,
+  foreignKey,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+// As chaves estrangeiras compostas com barbearia_id impedem, no proprio banco,
+// ligar registros de barbearias diferentes (RD-005).
+const id = () => uuid("id").primaryKey().defaultRandom();
+const daBarbearia = () =>
+  uuid("barbearia_id")
+    .notNull()
+    .references(() => barbearias.id);
+
+export const barbearias = pgTable("barbearias", {
+  id: id(),
+  nome: text("nome").notNull(),
+  fuso: text("fuso").notNull().default("America/Sao_Paulo"),
+});
+
+export const profissionais = pgTable(
+  "profissionais",
+  { id: id(), barbeariaId: daBarbearia(), nome: text("nome").notNull() },
+  (t) => [unique("profissionais_da_barbearia").on(t.barbeariaId, t.id)],
+);
+
+export const servicos = pgTable(
+  "servicos",
+  {
+    id: id(),
+    barbeariaId: daBarbearia(),
+    nome: text("nome").notNull(),
+    duracaoMinutos: integer("duracao_minutos").notNull(),
+    precoCentavos: integer("preco_centavos").notNull(),
+  },
+  (t) => [
+    unique("servicos_da_barbearia").on(t.barbeariaId, t.id),
+    check("servicos_duracao_positiva", sql`${t.duracaoMinutos} > 0`),
+    check("servicos_preco_nao_negativo", sql`${t.precoCentavos} >= 0`),
+  ],
+);
+
+export const vinculos = pgTable(
+  "profissionais_servicos",
+  {
+    barbeariaId: daBarbearia(),
+    profissionalId: uuid("profissional_id").notNull(),
+    servicoId: uuid("servico_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.profissionalId, t.servicoId] }),
+    foreignKey({
+      name: "vinculos_profissional",
+      columns: [t.barbeariaId, t.profissionalId],
+      foreignColumns: [profissionais.barbeariaId, profissionais.id],
+    }),
+    foreignKey({
+      name: "vinculos_servico",
+      columns: [t.barbeariaId, t.servicoId],
+      foreignColumns: [servicos.barbeariaId, servicos.id],
+    }),
+  ],
+);
+
+export const cadastrosDeClientes = pgTable(
+  "cadastros_de_clientes",
+  {
+    id: id(),
+    barbeariaId: daBarbearia(),
+    nome: text("nome").notNull(),
+    telefone: text("telefone").notNull(),
+  },
+  (t) => [
+    unique("cadastros_telefone_unico").on(t.barbeariaId, t.telefone),
+    unique("cadastros_da_barbearia").on(t.barbeariaId, t.id),
+  ],
+);
+
+export const agendamentos = pgTable(
+  "agendamentos",
+  {
+    id: id(),
+    barbeariaId: daBarbearia(),
+    cadastroId: uuid("cadastro_id"),
+    // Preenchido para dependente ou agendamento sem telefone.
+    nomeDoAtendido: text("nome_do_atendido"),
+    profissionalId: uuid("profissional_id").notNull(),
+    servicoId: uuid("servico_id").notNull(),
+    inicio: timestamp("inicio", { withTimezone: true }).notNull(),
+    fim: timestamp("fim", { withTimezone: true }).notNull(),
+    precoCentavos: integer("preco_centavos").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "agendamentos_cadastro",
+      columns: [t.barbeariaId, t.cadastroId],
+      foreignColumns: [cadastrosDeClientes.barbeariaId, cadastrosDeClientes.id],
+    }),
+    // Nao referencia o vinculo: desfazer um vinculo no futuro nao pode apagar o historico.
+    foreignKey({
+      name: "agendamentos_profissional",
+      columns: [t.barbeariaId, t.profissionalId],
+      foreignColumns: [profissionais.barbeariaId, profissionais.id],
+    }),
+    foreignKey({
+      name: "agendamentos_servico",
+      columns: [t.barbeariaId, t.servicoId],
+      foreignColumns: [servicos.barbeariaId, servicos.id],
+    }),
+    check(
+      "agendamentos_atendido_identificado",
+      sql`${t.cadastroId} is not null or ${t.nomeDoAtendido} is not null`,
+    ),
+    check("agendamentos_fim_depois_do_inicio", sql`${t.fim} > ${t.inicio}`),
+    index("agendamentos_agenda").on(t.barbeariaId, t.inicio),
+  ],
+);

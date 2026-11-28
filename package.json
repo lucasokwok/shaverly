@@ -13,6 +13,7 @@
   "scripts": {
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
+    "db:preparar": "npm run db:preparar -w @shaverly/backend",
     "dev": "concurrently -k -n api,web \"npm run dev -w @shaverly/backend\" \"npm run dev -w @shaverly/frontend\"",
     "typecheck": "npm run typecheck --workspaces",
     "lint": "eslint .",

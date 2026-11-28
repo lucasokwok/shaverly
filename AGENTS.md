@@ -47,6 +47,7 @@ Stack: Fastify, React, Vite, Zod, PostgreSQL, Vitest, Playwright, npm workspaces
 |---|---|
 | `npm ci` | Instala as dependências |
 | `npm run db:up` / `npm run db:down` | Sobe ou para o PostgreSQL no Docker |
+| `npm run db:preparar` | Aplica as migrações e grava os dados iniciais |
 | `npm run dev` | API e frontend em modo de desenvolvimento |
 | `npm run check` | Tipos, lint, testes e build (exige o banco no ar) |
 

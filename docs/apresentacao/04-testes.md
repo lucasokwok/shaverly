@@ -1,13 +1,15 @@
 # Testes automatizados
 
-Já há testes da estrutura; regras de negócio ainda não. O protótipo da landing tem [verificações de navegador](../../prototypes/landing-page/README.md).
+Há testes da estrutura e do agendamento pela barbearia. O protótipo da landing tem [verificações de navegador](../../prototypes/landing-page/README.md).
 
 | Tipo | O que protege | Como executar | Exemplo para mostrar |
 |---|---|---|---|
 | Núcleo, sem I/O | Decisões puras | `npm test` | `testes/unidade/saude.test.ts` |
 | Restrição de arquitetura | Núcleo sem banco, HTTP, relógio ou acaso | `npm test` | `testes/unidade/fronteira-do-nucleo.test.ts` |
 | Integração | API com PostgreSQL real e banco fora do ar | `npm run db:up && npm test` | `testes/integracao/saude.test.ts` |
-| Interface | Mensagens da tela | `npm test` | `src/frontend/src/App.test.tsx` |
+| Regra de negócio | Telefone, dependente, vínculo e horário futuro | `npm test` | `testes/unidade/agendamento.test.ts` |
+| Isolamento | Uma barbearia não usa nem vê dados de outra | `npm run db:up && npm test` | `testes/integracao/agendamentos.test.ts` |
+| Interface | Mensagens e fluxo de agendamento | `npm test` | `src/frontend/src/App.test.tsx` |
 | Contrato dos gateways | | | |
 | Ponta a ponta | | | |
 
