@@ -41,6 +41,8 @@
 
 Pela condição da [Sprint 3](../sprints.md), o adapter Stripe é viável. A escolha entre os dois modelos **não foi feita**. Também não foram testados renovação, falha de pagamento, cancelamento, reembolso, *webhooks* nem o ambiente de produção.
 
+Depois do teste, a conta conectada paga foi excluída. Os scripts usados foram descartáveis e não fazem parte do repositório.
+
 **Requisito informado por Lucas:** a barbearia não deve precisar abrir por conta própria uma conta no Asaas. O caminho a testar é a criação de subconta pelo Shaverly. A equipe decidiu não criar uma segunda conta manual e aguardar a aprovação.
 
 ## Referências
