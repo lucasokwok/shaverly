@@ -1,15 +1,22 @@
 import { useState, type FormEvent } from "react";
-import { buscarCadastro, enviarAgendamento, explicar, type Servico } from "./api.js";
+import { buscarCadastro, enviarAgendamento, explicar, type Catalogo } from "./api.js";
+import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 
 type Cliente = { telefone: string; nomeDoCadastro: string | null };
 
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const diaPorExtenso = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "UTC",
+  weekday: "long",
+  day: "2-digit",
+  month: "2-digit",
+});
 
 export function NovoAgendamento({
-  servicos,
+  catalogo,
   aoSalvar,
 }: {
-  servicos: Servico[];
+  catalogo: Catalogo;
   aoSalvar: () => void;
 }) {
   // null enquanto o telefone nao foi confirmado: ele vem antes de tudo (RD-009).
@@ -17,6 +24,8 @@ export function NovoAgendamento({
   const [telefone, setTelefone] = useState("");
   const [aviso, setAviso] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  // Cada recusa faz os horarios serem consultados de novo.
+  const [recusas, setRecusas] = useState(0);
 
   async function executar(acao: () => Promise<void>) {
     setAviso("");
@@ -25,6 +34,7 @@ export function NovoAgendamento({
       await acao();
     } catch (erro) {
       setAviso(explicar(erro));
+      setRecusas((n) => n + 1);
     } finally {
       setOcupado(false);
     }
@@ -59,7 +69,8 @@ export function NovoAgendamento({
       ) : (
         <Detalhes
           cliente={cliente}
-          servicos={servicos}
+          catalogo={catalogo}
+          recusas={recusas}
           ocupado={ocupado}
           aoVoltar={() => {
             setAviso("");
@@ -83,13 +94,15 @@ export function NovoAgendamento({
 
 function Detalhes({
   cliente,
-  servicos,
+  catalogo: { servicos, dias },
+  recusas,
   ocupado,
   aoVoltar,
   aoEnviar,
 }: {
   cliente: Cliente;
-  servicos: Servico[];
+  catalogo: Catalogo;
+  recusas: number;
   ocupado: boolean;
   aoVoltar: () => void;
   aoEnviar: (pedido: Parameters<typeof enviarAgendamento>[0]) => void;
@@ -99,7 +112,8 @@ function Detalhes({
   const [nomeDoDependente, setNomeDoDependente] = useState("");
   const [servicoId, setServicoId] = useState("");
   const [profissionalId, setProfissionalId] = useState("");
-  const [inicio, setInicio] = useState("");
+  const [data, setData] = useState("");
+  const [horario, setHorario] = useState("");
   const profissionais = servicos.find((s) => s.id === servicoId)?.profissionais ?? [];
   const { telefone, nomeDoCadastro } = cliente;
 
@@ -112,7 +126,7 @@ function Detalhes({
       nomeDoDependente: paraDependente ? nomeDoDependente : "",
       servicoId,
       profissionalId,
-      inicio,
+      inicio: `${data}T${horario}`,
     });
   }
 
@@ -202,15 +216,22 @@ function Detalhes({
         </select>
       </p>
       <p>
-        <label htmlFor="inicio">Data e hora</label>{" "}
-        <input
-          id="inicio"
-          type="datetime-local"
-          required
-          value={inicio}
-          onChange={(e) => setInicio(e.target.value)}
-        />
+        <label htmlFor="dia">Dia</label>{" "}
+        <select id="dia" required value={data} onChange={(e) => setData(e.target.value)}>
+          <option value="">Escolha</option>
+          {dias.map((dia) => (
+            <option key={dia} value={dia}>
+              {diaPorExtenso.format(new Date(`${dia}T00:00:00Z`))}
+            </option>
+          ))}
+        </select>
       </p>
+      <EscolhaDeHorario
+        // Trocar a consulta ou receber uma recusa descarta a lista e a escolha anteriores.
+        key={`${servicoId} ${profissionalId} ${data} ${recusas}`}
+        consulta={{ servicoId, profissionalId, data }}
+        aoEscolher={setHorario}
+      />
       <button disabled={ocupado}>Agendar</button>
     </form>
   );

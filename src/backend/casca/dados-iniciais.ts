@@ -1,5 +1,5 @@
 import type { Banco } from "./banco.js";
-import { barbearias, profissionais, servicos, vinculos } from "./esquema.js";
+import { barbearias, expedientes, profissionais, servicos, vinculos } from "./esquema.js";
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
@@ -44,6 +44,30 @@ export async function semear({ db }: Banco) {
         barbeariaId,
         profissionalId: profissionalId!,
         servicoId: servicoId!,
+      })),
+    )
+    .onConflictDoNothing();
+
+  // Segunda a sexta com intervalo de almoco; no sabado, apenas Rafael e Marcos.
+  const manha = [9 * 60, 12 * 60];
+  const tarde = [13 * 60, 18 * 60];
+  const sabado = [9 * 60, 13 * 60];
+  const jornadas = [rafael, marcos, joana].flatMap((profissionalId) => [
+    ...[1, 2, 3, 4, 5].flatMap((dia) => [
+      { profissionalId, dia, periodo: manha },
+      { profissionalId, dia, periodo: tarde },
+    ]),
+    ...(profissionalId === joana ? [] : [{ profissionalId, dia: 6, periodo: sabado }]),
+  ]);
+  await db
+    .insert(expedientes)
+    .values(
+      jornadas.map(({ profissionalId, dia, periodo }) => ({
+        barbeariaId,
+        profissionalId: profissionalId!,
+        diaDaSemana: dia,
+        inicioMinutos: periodo[0]!,
+        fimMinutos: periodo[1]!,
       })),
     )
     .onConflictDoNothing();

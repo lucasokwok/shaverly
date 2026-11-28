@@ -16,3 +16,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 28/11 | [Agendamento pela barbearia](2026-11-28-agendamento-pela-barbearia.md) | Perguntas da IA revelaram regras que mudaram duas decisões |
 | 28/11 | [Teste dos gateways](2026-11-28-teste-dos-gateways.md) | Teste real revelou uma restrição de conta antes dos adapters |
 | 28/11 | [Sprints substituídas por prioridades](2026-11-28-prioridades.md) | Replanejamento registrado com o motivo |
+| 28/11 | [Disponibilidade e conflito](2026-11-28-disponibilidade.md) | Pedidos simultâneos protegidos pelo banco e comprovados por teste |

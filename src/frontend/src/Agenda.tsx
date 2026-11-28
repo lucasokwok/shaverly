@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { buscarAgenda, buscarServicos, type Agendamento, type Servico } from "./api.js";
+import { buscarAgenda, buscarCatalogo, type Agendamento, type Catalogo } from "./api.js";
 import { NovoAgendamento } from "./NovoAgendamento.js";
 
 function quando({ inicio, fuso }: Agendamento) {
@@ -11,7 +11,7 @@ function quando({ inicio, fuso }: Agendamento) {
 }
 
 export function Agenda() {
-  const [servicos, setServicos] = useState<Servico[]>([]);
+  const [catalogo, setCatalogo] = useState<Catalogo>({ dias: [], servicos: [] });
   const [agendamentos, setAgendamentos] = useState<Agendamento[] | null>(null);
   const [falhou, setFalhou] = useState(false);
 
@@ -20,14 +20,14 @@ export function Agenda() {
   }, []);
 
   useEffect(() => {
-    buscarServicos().then(setServicos, () => setFalhou(true));
+    buscarCatalogo().then(setCatalogo, () => setFalhou(true));
     carregarAgenda();
   }, [carregarAgenda]);
 
   return (
     <>
       {falhou && <p role="alert">Não foi possível carregar a agenda. Recarregue a página.</p>}
-      <NovoAgendamento servicos={servicos} aoSalvar={carregarAgenda} />
+      <NovoAgendamento catalogo={catalogo} aoSalvar={carregarAgenda} />
       <section>
         <h2>Próximos agendamentos</h2>
         {agendamentos?.length === 0 && <p>Nenhum agendamento futuro.</p>}

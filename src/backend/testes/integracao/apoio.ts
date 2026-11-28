@@ -4,6 +4,7 @@ import type { Banco } from "../../casca/banco.js";
 import {
   barbearias,
   cadastrosDeClientes,
+  expedientes,
   profissionais,
   servicos,
   vinculos,
@@ -32,6 +33,24 @@ export async function criarBarbeariaDeTeste({ db }: Banco) {
     { barbeariaId: id, servicoId: corte, profissionalId: marcos },
     { barbeariaId: id, servicoId: barba, profissionalId: marcos },
   ]);
+
+  // Segunda a sexta, 09:00-12:00 e 13:00-18:00.
+  await db.insert(expedientes).values(
+    [rafael, marcos].flatMap((profissionalId) =>
+      [1, 2, 3, 4, 5].flatMap((diaDaSemana) =>
+        [
+          [540, 720],
+          [780, 1080],
+        ].map(([inicioMinutos, fimMinutos]) => ({
+          barbeariaId: id,
+          profissionalId,
+          diaDaSemana,
+          inicioMinutos: inicioMinutos!,
+          fimMinutos: fimMinutos!,
+        })),
+      ),
+    ),
+  );
 
   return {
     id,

@@ -8,6 +8,7 @@ const rafael = { id: "00000000-0000-4000-8000-000000000011", nome: "Rafael" };
 const marcos = { id: "00000000-0000-4000-8000-000000000012", nome: "Marcos" };
 
 const catalogo = {
+  dias: ["2026-11-28", "2026-12-01"],
   servicos: [
     {
       id: servicoId,
@@ -45,8 +46,14 @@ function simularApi({
   recusa = null as string | null,
 } = {}) {
   const enviados: unknown[] = [];
+  let consultas = 0;
   vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
     if (url === "/api/catalogo") return Response.json(catalogo);
+    if (url.startsWith("/api/horarios")) {
+      if (url.includes("data=2026-11-28")) return Response.json({ horarios: [] });
+      // Depois de uma recusa, o horario das 14:30 deixa de estar livre.
+      return Response.json({ horarios: consultas++ ? ["15:15"] : ["14:30", "15:15"] });
+    }
     if (url.startsWith("/api/cadastro")) {
       return url.includes("123")
         ? Response.json({ erro: "telefone-invalido" }, { status: 422 })
@@ -77,7 +84,9 @@ async function continuarCom(telefone: string) {
 async function preencherHorario() {
   preencher("Serviço", servicoId);
   preencher("Profissional", rafael.id);
-  preencher("Data e hora", "2026-12-01T14:30");
+  preencher("Dia", "2026-12-01");
+  await screen.findByRole("option", { name: "14:30" });
+  preencher("Horário", "14:30");
 }
 
 afterEach(() => {
@@ -157,6 +166,30 @@ describe("agendamento pela barbearia", () => {
 
     expect(await screen.findByText(/Informe o telefone com DDD/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Agendar" })).toBeNull();
+  });
+
+  it("avisa quando nao ha horario livre no dia", async () => {
+    simularApi();
+    await continuarCom("");
+    preencher("Serviço", servicoId);
+    preencher("Profissional", rafael.id);
+
+    preencher("Dia", "2026-11-28");
+
+    expect(await screen.findByText("Nenhum horário livre neste dia.")).toBeTruthy();
+  });
+
+  it("atualiza os horarios quando o escolhido acabou de ser ocupado", async () => {
+    simularApi({ recusa: "horario-ocupado" });
+    await continuarCom("");
+    preencher("Nome de quem será atendido", "Ana");
+    await preencherHorario();
+
+    clicar("Agendar");
+
+    expect(await screen.findByText("Este horário já está ocupado.")).toBeTruthy();
+    await vi.waitFor(() => expect(screen.queryByRole("option", { name: "14:30" })).toBeNull());
+    expect((campo("Horário") as HTMLSelectElement).value).toBe("");
   });
 
   it("explica a recusa do servidor e mantem o que foi digitado", async () => {

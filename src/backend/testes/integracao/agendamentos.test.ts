@@ -52,6 +52,9 @@ describe("GET /api/catalogo", () => {
     const resposta = await app.inject({ method: "GET", url: "/api/catalogo" });
 
     expect(resposta.json()).toEqual({
+      dias: [28, 29, 30]
+        .map((d) => `2026-11-${d}`)
+        .concat([1, 2, 3, 4, 5].map((d) => `2026-12-0${d}`)),
       servicos: [
         {
           id: barbearia.barba,
@@ -115,7 +118,10 @@ describe("POST /api/agendamentos", () => {
   it("cria um unico cadastro em pedidos simultaneos", async () => {
     const { agendar, listar } = await preparar();
 
-    const respostas = await Promise.all([agendar({ nome: "Ana" }), agendar({ nome: "Bia" })]);
+    const respostas = await Promise.all([
+      agendar({ nome: "Ana" }),
+      agendar({ nome: "Bia", inicio: "2026-12-01T16:00" }),
+    ]);
 
     expect(respostas.map((r) => r.statusCode)).toEqual([201, 201]);
     const [primeiro, segundo] = await listar();
@@ -176,6 +182,89 @@ describe("POST /api/agendamentos", () => {
 
     expect(resposta.statusCode).toBe(400);
     expect(resposta.json()).toEqual({ erro: "entrada-invalida" });
+  });
+});
+
+describe("disponibilidade e conflito", () => {
+  const horarios = async (cenario: Awaited<ReturnType<typeof preparar>>, extra = {}) =>
+    cenario.app.inject({
+      method: "GET",
+      url: "/api/horarios",
+      query: {
+        servicoId: cenario.barbearia.corte,
+        profissionalId: cenario.barbearia.rafael,
+        data: "2026-12-01",
+        ...extra,
+      },
+    });
+
+  it("oferece os horarios sem os ocupados", async () => {
+    const cenario = await preparar();
+    await cenario.agendar({ inicio: "2026-12-01T09:45" });
+
+    const { horarios: livres } = (await horarios(cenario)).json();
+
+    // 09:00 termina as 09:45; o proximo livre comeca as 10:30.
+    expect(livres.slice(0, 3)).toEqual(["09:00", "10:30", "10:45"]);
+    expect(livres.at(-1)).toBe("17:15");
+  });
+
+  it.each([
+    ["horario ocupado", "2026-12-01T14:45", "horario-ocupado"],
+    ["fora do expediente", "2026-12-01T12:00", "fora-do-expediente"],
+    ["alem de 7 dias", "2026-12-07T14:30", "inicio-alem-do-limite"],
+  ])("recusa %s", async (_caso, inicio, erro) => {
+    const { agendar, listar } = await preparar();
+    await agendar();
+
+    const resposta = await agendar({ inicio, telefone: "", nome: "Ana" });
+
+    expect(resposta.json()).toEqual({ erro });
+    expect(await listar()).toHaveLength(1);
+  });
+
+  it("grava apenas um de dois pedidos simultaneos para o mesmo horario", async () => {
+    // Repete para provocar as disputas entre a consulta e a gravacao, inclusive o
+    // deadlock do PostgreSQL, que so aparece em parte das execucoes.
+    for (let tentativa = 0; tentativa < 150; tentativa++) {
+      const { agendar, listar, barbearia } = await preparar();
+
+      const respostas = await Promise.all([
+        agendar({ telefone: "11911111111" }),
+        agendar({ telefone: "11922222222" }),
+      ]);
+
+      expect(respostas.map((r) => r.statusCode).sort()).toEqual([201, 422]);
+      expect(respostas.map((r) => r.json().erro)).toContain("horario-ocupado");
+      expect(await listar()).toHaveLength(1);
+      // O pedido recusado nao deixa um cadastro para tras.
+      expect(await barbearia.contarCadastros()).toBe(1);
+    }
+  }, 60_000);
+
+  it("aceita o mesmo horario com outro profissional", async () => {
+    const { agendar, barbearia } = await preparar();
+    await agendar();
+
+    const resposta = await agendar({ profissionalId: barbearia.marcos });
+
+    expect(resposta.statusCode).toBe(201);
+  });
+
+  it("nao mostra horarios para profissional de outra barbearia", async () => {
+    const minha = await preparar();
+    const outra = await preparar();
+
+    const resposta = await horarios(minha, { profissionalId: outra.barbearia.rafael });
+
+    expect(resposta.statusCode).toBe(422);
+    expect(resposta.json()).toEqual({ erro: "profissional-nao-realiza-servico" });
+  });
+
+  it("responde 400 para consulta incompleta", async () => {
+    const resposta = await horarios(await preparar(), { data: "amanha" });
+
+    expect(resposta.statusCode).toBe(400);
   });
 });
 

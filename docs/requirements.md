@@ -1,7 +1,7 @@
 # Shaverly — Descoberta de requisitos
 
 > Documento vivo. Decisões confirmadas são separadas de hipóteses e questões em aberto.
-> Atualizado em 28/11/2026. As RDs são lidas em sequência: RD-007 a RD-013, ao final, atualizam o escopo e o planejamento, e a RD-009 e a RD-010 alteram a RD-003 e a RD-008. Menções a sprints em registros anteriores se referem ao plano substituído pela RD-013.
+> Atualizado em 28/11/2026. As RDs são lidas em sequência: RD-007 a RD-014, ao final, atualizam o escopo e o planejamento, e a RD-009 e a RD-010 alteram a RD-003 e a RD-008. Menções a sprints em registros anteriores se referem ao plano substituído pela RD-013.
 
 ## Visão do produto (fornecida pela equipe)
 
@@ -155,6 +155,17 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Decisão humana:** a divisão por sprints é substituída por [prioridades de tarefas](prioridades.md), para que o plano não bloqueie o trabalho.
 - **Altera a RD-012:** a publicação continua condicionada ao login, sem sprint definida. Na ordem de corte, o item "adapter Stripe" passa a ser o segundo adapter de gateway real, pois o primeiro ainda será escolhido entre os testados.
 - **Datas mantidas:** sem funcionalidades novas em 06/12 e apresentação em 07/12.
+
+## RD-014 — Expediente, disponibilidade e conflito
+
+- **Status:** confirmado por Lucas em 28/11/2026.
+- **RF-032:** cada profissional tem jornada semanal própria, com um ou mais períodos por dia. Dia sem período é folga. As jornadas vêm de dados iniciais.
+- **RF-033:** o atendimento precisa caber inteiro em um período e não pode se sobrepor a outro do mesmo profissional. Começar quando o anterior termina é permitido, sem tempo de preparo.
+- **RF-034:** os horários oferecidos partem do início de cada período, de 15 em 15 minutos, valor configurável por barbearia (sem tela por ora).
+- **RF-035:** agenda-se de hoje até no máximo 7 dias depois, no fuso da barbearia. Hoje, apenas horários que ainda não começaram, sem antecedência mínima.
+- **RF-036:** a tela oferece somente os horários livres, e o backend recusa os demais, inclusive em pedidos simultâneos. Não há encaixe.
+- **Permitido:** o mesmo cliente ter agendamentos simultâneos com profissionais diferentes.
+- **Fora:** tela de expediente, bloqueios, feriados e férias (complementos); cancelamento e conclusão (outra entrega).
 
 ## Pergunta de descoberta pendente — Q-007
 

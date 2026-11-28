@@ -5,12 +5,19 @@ import {
   agendamentos,
   barbearias,
   cadastrosDeClientes,
+  expedientes,
   profissionais,
   servicos,
   vinculos,
 } from "./esquema.js";
 
 type AgendamentoAceito = Extract<DecisaoDeAgendamento, { ok: true }>;
+
+// Codigo do PostgreSQL para a restricao que impede sobreposicao (ADR 0006).
+function violouExclusao(erro: unknown) {
+  const causa = erro instanceof Error ? erro.cause : undefined;
+  return typeof causa === "object" && causa !== null && "code" in causa && causa.code === "23P01";
+}
 
 // Toda consulta recebe a barbearia e filtra por ela (RD-005).
 export function criarRepositorio({ db }: Banco) {
@@ -30,13 +37,40 @@ export function criarRepositorio({ db }: Banco) {
   return {
     nomeDoCadastro,
 
-    async fuso(barbeariaId: string) {
+    async configuracao(barbeariaId: string) {
       const [barbearia] = await db
-        .select({ fuso: barbearias.fuso })
+        .select({ fuso: barbearias.fuso, intervaloMinutos: barbearias.intervaloMinutos })
         .from(barbearias)
         .where(eq(barbearias.id, barbeariaId));
       if (!barbearia) throw new Error("Barbearia nao encontrada. Rode npm run db:preparar.");
-      return barbearia.fuso;
+      return barbearia;
+    },
+
+    async agendaDoProfissional(barbeariaId: string, profissionalId: string, agora: Date) {
+      const expediente = await db
+        .select({
+          diaDaSemana: expedientes.diaDaSemana,
+          inicioMinutos: expedientes.inicioMinutos,
+          fimMinutos: expedientes.fimMinutos,
+        })
+        .from(expedientes)
+        .where(
+          and(
+            eq(expedientes.barbeariaId, barbeariaId),
+            eq(expedientes.profissionalId, profissionalId),
+          ),
+        );
+      const ocupados = await db
+        .select({ inicio: agendamentos.inicio, fim: agendamentos.fim })
+        .from(agendamentos)
+        .where(
+          and(
+            eq(agendamentos.barbeariaId, barbeariaId),
+            eq(agendamentos.profissionalId, profissionalId),
+            gt(agendamentos.fim, agora),
+          ),
+        );
+      return { expediente, ocupados };
     },
 
     async catalogo(barbeariaId: string) {
@@ -97,12 +131,26 @@ export function criarRepositorio({ db }: Banco) {
       };
     },
 
+    // Devolve null se outro agendamento ocupar o horario antes da gravacao.
     async salvar(
       barbeariaId: string,
       ids: { servicoId: string; profissionalId: string },
       { agendamento, cliente }: AgendamentoAceito,
     ) {
-      return db.transaction(async (tx) => {
+      const gravacao = db.transaction(async (tx) => {
+        // Uma gravacao por vez para cada profissional. Sem esta trava, a restricao de
+        // exclusao pode terminar em deadlock entre pedidos simultaneos (ADR 0006).
+        await tx
+          .select({ id: profissionais.id })
+          .from(profissionais)
+          .where(
+            and(
+              eq(profissionais.barbeariaId, barbeariaId),
+              eq(profissionais.id, ids.profissionalId),
+            ),
+          )
+          .for("no key update");
+
         let cadastroId: string | null = null;
         if (cliente) {
           // Se o telefone ja existir, inclusive por um pedido simultaneo, o nome e mantido.
@@ -121,6 +169,11 @@ export function criarRepositorio({ db }: Banco) {
           .values({ barbeariaId, cadastroId, ...ids, ...agendamento })
           .returning({ id: agendamentos.id });
         return salvo!.id;
+      });
+
+      return gravacao.catch((erro: unknown) => {
+        if (violouExclusao(erro)) return null;
+        throw erro;
       });
     },
 

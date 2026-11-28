@@ -15,6 +15,9 @@ O Shaverly é uma plataforma de gestão de agendamentos, clientes e profissionai
 - **Dependente:** pessoa atendida sob o cadastro de um responsável. Não tem cadastro próprio.
 - **Profissional:** barbeiro de uma barbearia, vinculado aos serviços que pode prestar.
 - **Serviço:** o que a barbearia oferece, com duração estimada e preço.
+- **Expediente:** jornada semanal de um profissional, formada por períodos.
+- **Período:** intervalo contínuo de trabalho em um dia da semana.
+- **Horário livre:** início em que o atendimento cabe em um período e não conflita com outro agendamento do profissional.
 - **Destaque:** profissional escolhido pelo dono para o mês, que pode ter prioridade no agendamento sem preferência.
 - **Conta de Acesso:** conta única Shaverly do cliente, reutilizável para se autenticar e agendar em diferentes barbearias. É exigida para o autoagendamento.
 - **Barbearia:** estabelecimento independente, com seus próprios profissionais, serviços, agendamentos e registros de clientes. A conta global do cliente não elimina essa separação.
@@ -24,7 +27,7 @@ A vinculação e a visualização de histórico anterior exigem comprovação da
 
 ## Referências e limites
 
-Os [requisitos](docs/requirements.md) preservam as decisões confirmadas RD-001 a RD-013, propostas da IA e critérios preliminares com seus respectivos estados de validação. Os registros devem ser lidos em sequência: decisões posteriores esclarecem pendências dos registros anteriores.
+Os [requisitos](docs/requirements.md) preservam as decisões confirmadas RD-001 a RD-014, propostas da IA e critérios preliminares com seus respectivos estados de validação. Os registros devem ser lidos em sequência: decisões posteriores esclarecem pendências dos registros anteriores.
 
 Q-007 permanece em aberto: ainda não foi decidido se o cliente verá seus próprios agendamentos e históricos reunidos ou separados por barbearia. Assinaturas de planos entram no MVP (RD-007). Lembretes por WhatsApp continuam fora.
 

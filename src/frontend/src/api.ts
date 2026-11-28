@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 const catalogo = z.object({
+  dias: z.array(z.string()),
   servicos: z.array(
     z.object({
       id: z.string(),
@@ -31,7 +32,10 @@ const agenda = z.object({
 const consulta = z.object({ cadastro: z.object({ nome: z.string() }).nullable() });
 const recusa = z.object({ erro: z.string() });
 
-export type Servico = z.infer<typeof catalogo>["servicos"][number];
+const livres = z.object({ horarios: z.array(z.string()) });
+
+export type Catalogo = z.infer<typeof catalogo>;
+export type Servico = Catalogo["servicos"][number];
 export type Agendamento = z.infer<typeof agenda>["agendamentos"][number];
 
 export type PedidoDeAgendamento = {
@@ -53,6 +57,9 @@ const mensagens: Record<string, string> = {
   "profissional-nao-realiza-servico": "Este profissional não faz o serviço escolhido.",
   "inicio-invalido": "Informe uma data e hora válidas.",
   "inicio-no-passado": "O horário precisa estar no futuro.",
+  "inicio-alem-do-limite": "Agende de hoje até no máximo 7 dias depois.",
+  "fora-do-expediente": "O profissional não atende neste horário.",
+  "horario-ocupado": "Este horário já está ocupado.",
 };
 
 async function corpo(resposta: Response): Promise<unknown> {
@@ -68,8 +75,17 @@ export class Recusa extends Error {}
 export const explicar = (erro: unknown) =>
   erro instanceof Recusa ? erro.message : "Não foi possível concluir. Tente de novo.";
 
-export const buscarServicos = async () =>
-  catalogo.parse(await corpo(await fetch("/api/catalogo"))).servicos;
+export const buscarCatalogo = async () =>
+  catalogo.parse(await corpo(await fetch("/api/catalogo")));
+
+export async function buscarHorarios(consulta: {
+  servicoId: string;
+  profissionalId: string;
+  data: string;
+}) {
+  const query = new URLSearchParams(consulta);
+  return livres.parse(await corpo(await fetch(`/api/horarios?${query}`))).horarios;
+}
 
 export const buscarAgenda = async () =>
   agenda.parse(await corpo(await fetch("/api/agendamentos"))).agendamentos;
