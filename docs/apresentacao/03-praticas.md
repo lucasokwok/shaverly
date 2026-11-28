@@ -8,6 +8,6 @@ Princípios e fontes no [guia das aulas](../guia-das-aulas.md). Aqui entram as e
 | Decisões registradas | [ADRs](../adr/) |
 | Uso de IA com decisão humana | [Registro](../ai/README.md) |
 | Pull request e revisão | [PR #1](https://github.com/lucasokwok/shaverly/pull/1) |
-| TDD | pendente |
+| TDD | [testes do agendamento](../../src/backend/testes/unidade/agendamento.test.ts), [issue #24](https://github.com/lucasokwok/shaverly/issues/24) |
 | Integração contínua | [workflow](../../.github/workflows/ci.yml), introduzido no [PR #23](https://github.com/lucasokwok/shaverly/pull/23) |
 | Publicação contínua | pendente |
