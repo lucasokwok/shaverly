@@ -1,0 +1,62 @@
+# AGENTS.md — regras para agentes de IA
+
+Instruções para qualquer agente (Claude Code, Codex ou outro) que trabalhe neste repositório. O `CLAUDE.md` apenas importa este arquivo.
+
+## Projeto
+
+Shaverly é uma plataforma de gestão para barbearias, desenvolvida em dupla para a disciplina de Engenharia de Software. **Apresentação em 07/12/2026.** O processo é avaliado tanto quanto o resultado.
+
+## Antes de qualquer tarefa
+
+Siga o procedimento da skill [`shaverly-fluxo`](.agents/skills/shaverly-fluxo/SKILL.md). Se o seu ambiente não carregar skills, leia o arquivo.
+
+## Regras inegociáveis
+
+1. Toda mudança tem uma issue, uma branch curta e um pull request. Nunca commite na `main`.
+2. Quem aprova e faz o merge é uma pessoa: o outro integrante. O agente não aprova nem faz merge.
+3. Regra de negócio começa por um teste que falha (TDD).
+4. Não invente regra de negócio. Se algo não está definido, pergunte (use `/grill-me`) e registre a decisão.
+5. Autorização é verificada no backend, e todo acesso a dados de gestão é limitado à barbearia do usuário.
+6. Segredos e chaves ficam em variáveis de ambiente. O repositório é público.
+7. Dados de cartão nunca passam pelo nosso sistema.
+8. Nunca commite `docs/aulas/` (material do professor). Adicione arquivos pelo nome; não use `git add -A` nem `git add .`.
+9. Não altere datas ou autoria de commits, e não declare como testado o que não foi executado.
+10. Mudança relevante inclui o registro de uso de IA em [`docs/ai/`](docs/ai/README.md).
+
+## Arquitetura
+
+Monólito modular em TypeScript, com *Functional Core / Imperative Shell* e *Ports & Adapters*.
+
+- **Núcleo:** funções puras que recebem valores e devolvem decisões. Sem banco, rede, relógio ou aleatoriedade. Testado sem mocks.
+- **Casca:** HTTP, banco, relógio e gateways. Testada com testes de integração.
+- **Gateway de pagamento:** o domínio conhece só a porta `GatewayDePagamento`.
+
+Decisões e justificativas em [`docs/adr/`](docs/adr/). Mudança de arquitetura exige um ADR novo.
+
+Stack: Fastify, React, Vite, Zod, PostgreSQL, Vitest, Playwright, npm workspaces. Hospedagem: Vercel e Neon. Docker no ambiente local.
+
+## Idioma
+
+- Domínio em português, sem acentos, com os termos do [`CONTEXT.md`](CONTEXT.md): `Agendamento`, `cancelarAgendamento`.
+- Termos técnicos em inglês: `Repository`, `handler`.
+- Commits (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`), issues, PRs e documentos em português.
+
+## Comandos
+
+Ainda não há código da aplicação. Quem criar a estrutura registra aqui os comandos de instalação, execução, testes e verificação.
+
+## Mapa dos documentos
+
+| Assunto | Arquivo |
+|---|---|
+| Termos do domínio | [`CONTEXT.md`](CONTEXT.md) |
+| Requisitos e decisões de produto | [`docs/requirements.md`](docs/requirements.md) |
+| Sprints e entregas | [`docs/sprints.md`](docs/sprints.md) |
+| Arquitetura conceitual | [`docs/architecture/overview.md`](docs/architecture/overview.md) |
+| Decisões de arquitetura | [`docs/adr/`](docs/adr/) |
+| Gateways de pagamento | [`docs/architecture/gateways-de-pagamento.md`](docs/architecture/gateways-de-pagamento.md) |
+| Práticas das aulas | [`docs/guia-das-aulas.md`](docs/guia-das-aulas.md) |
+| Registro de uso de IA | [`docs/ai/README.md`](docs/ai/README.md) |
+| Material da apresentação | [`docs/apresentacao/README.md`](docs/apresentacao/README.md) |
+
+A landing page em `prototypes/` está pausada até o essencial ficar pronto.
