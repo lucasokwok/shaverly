@@ -97,7 +97,7 @@ Vêm das RD-004, RD-005 e RD-006 e das aulas de *Secure Systems Architecture*.
 1. Usuário autorizado informa o **telefone**, opcional **[Decisão: RD-009]**.
 2. Com telefone, o sistema reutiliza o Cadastro de Cliente **daquela barbearia** ou cria um com o nome do responsável. O agendamento pode ser para o responsável ou para um dependente.
 3. Sem telefone, informa-se apenas o nome, e nenhum cadastro é criado.
-4. O Agendamento é criado com profissional e serviço vinculados entre si e início no futuro **[Decisão: RD-010, RD-012]**.
+4. O Agendamento é criado com profissional e serviço vinculados entre si, em um horário livre do expediente, de hoje até 7 dias depois **[Decisão: RD-010, RD-014]**.
 
 ### 6.2 Cliente cria conta e recupera histórico (RF-008, RF-009, RF-010)
 
@@ -141,7 +141,7 @@ sequenceDiagram
 | **Q-007**: visão consolidada ou separada por barbearia no histórico do cliente | Telas e consultas do próprio cliente; não bloqueia o fluxo de agendamento |
 | Perfis internos autorizados a agendar | Modelo de permissões |
 | Quem pode editar ou cancelar agendamentos | Regras de agendamento e permissões |
-| Regras de disponibilidade e conflito de horário | Módulo de agendamento |
+| Tela de expediente, bloqueios e feriados | Módulo de agendamento |
 | Telefone reciclado ou alterado | Vínculo entre conta e cadastros |
 | Fluxo de cadastro e login | Módulo de identidade |
 | Unidades e filiais de uma barbearia | Modelo da Barbearia |

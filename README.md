@@ -2,7 +2,7 @@
 
 Plataforma de gestão para barbearias, voltada ao gerenciamento de agendamentos, clientes e profissionais.
 
-Projeto acadêmico em fase inicial: a barbearia já cria agendamentos no ambiente local, ainda sem login nem publicação. Stack e arquitetura estão nos [ADRs](docs/adr/).
+Projeto acadêmico em fase inicial: a barbearia já cria agendamentos em horários livres no ambiente local, ainda sem login nem publicação. Stack e arquitetura estão nos [ADRs](docs/adr/).
 
 ## Como executar
 

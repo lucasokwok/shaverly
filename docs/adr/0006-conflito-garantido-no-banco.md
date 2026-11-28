@@ -1,0 +1,28 @@
+# ADR 0006 — Conflito de horário decidido no núcleo e garantido no banco
+
+- **Data:** 28/11/2026
+- **Status:** proposto, aguardando revisão no PR
+
+## Contexto
+
+Dois pedidos simultâneos podem consultar a agenda antes de qualquer um gravar, e ambos seriam aceitos (RD-014).
+
+## Decisão
+
+- O núcleo puro calcula os horários livres e explica a recusa.
+- O PostgreSQL impede a sobreposição com uma restrição de exclusão por profissional, sobre o intervalo `[inicio, fim)`, usando a extensão `btree_gist`.
+- Antes de gravar, a transação trava a linha do profissional (`FOR NO KEY UPDATE`), uma gravação por vez. Sem a trava, o teste de concorrência mostrou *deadlock* (`40P01`) na restrição.
+- O repositório traduz a violação (código `23P01`) na mesma recusa de horário ocupado.
+
+## Alternativas
+
+- Apenas travar a linha do profissional: depende de todo caminho de gravação lembrar da trava.
+- Apenas a restrição: pedidos simultâneos podem terminar em erro por *deadlock*.
+- Tratar o *deadlock* como horário ocupado: não há garantia de que o outro pedido foi gravado.
+- Transações serializáveis: exigem repetir transações em caso de falha.
+
+## Consequências
+
+- A regra de sobreposição existe em dois lugares e os testes cobrem ambos.
+- O banco precisa permitir a extensão `btree_gist`; no Neon isso ainda precisa ser conferido na publicação.
+- O cancelamento terá de retirar os agendamentos cancelados da restrição.

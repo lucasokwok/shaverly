@@ -22,7 +22,7 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 
 ## 2. Agenda confiável — sem horários conflitantes
 
-- [ ] Expediente, disponibilidade e conflito de horário
+- [x] Expediente, disponibilidade e conflito de horário ([issue #30](https://github.com/lucasokwok/shaverly/issues/30))
 - [ ] Cancelamento, conclusão e histórico
 
 ## 3. Acesso e publicação — sistema no ar, com login

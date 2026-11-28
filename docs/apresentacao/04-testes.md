@@ -9,10 +9,12 @@ Há testes da estrutura e do agendamento pela barbearia. O protótipo da landing
 | Integração | API com PostgreSQL real e banco fora do ar | `npm run db:up && npm test` | `testes/integracao/saude.test.ts` |
 | Regra de negócio | Telefone, dependente, vínculo e horário futuro | `npm test` | `testes/unidade/agendamento.test.ts` |
 | Isolamento | Uma barbearia não usa nem vê dados de outra | `npm run db:up && npm test` | `testes/integracao/agendamentos.test.ts` |
+| Disponibilidade | Expediente, sobreposição, limite de 7 dias | `npm test` | `testes/unidade/disponibilidade.test.ts` |
+| Concorrência | Um só agendamento por horário | `npm run db:up && npm test` | `testes/integracao/agendamentos.test.ts` |
 | Interface | Mensagens e fluxo de agendamento | `npm test` | `src/frontend/src/App.test.tsx` |
 | Contrato dos gateways | | | |
 | Ponta a ponta | | | |
 
 ## Para mostrar ao vivo
 
-Um ciclo em que o teste falhou antes da implementação, ou um defeito pego por teste.
+Um ciclo em que o teste falhou antes da implementação, ou um defeito pego por teste. Exemplo: sem a restrição no banco, o teste de pedidos simultâneos recebe duas confirmações (`[201, 201]`). Repetido muitas vezes, o mesmo teste revelou um *deadlock* que gerava erro 500.
