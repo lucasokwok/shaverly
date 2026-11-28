@@ -3,7 +3,7 @@
 - **Data:** 28/11/2026
 - **Integrante:** Lucas
 - **Agente:** Claude Code (skill `grill-me`)
-- **Issue / PR:** [#3](https://github.com/lucasokwok/shaverly/issues/3)
+- **Issue / PR:** [#3](https://github.com/lucasokwok/shaverly/issues/3) · [PR #19](https://github.com/lucasokwok/shaverly/pull/19)
 
 ## Pedido
 
