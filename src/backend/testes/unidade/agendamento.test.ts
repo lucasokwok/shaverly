@@ -15,6 +15,10 @@ const fatos = {
   servico: { duracaoMinutos: 45, precoCentavos: 5000 },
   profissionalRealizaServico: true,
   nomeDoCadastro: null as string | null,
+  intervaloMinutos: 15,
+  // Terca-feira, das 13:00 as 18:00.
+  expediente: [{ diaDaSemana: 2, inicioMinutos: 780, fimMinutos: 1080 }],
+  ocupados: [] as { inicio: Date; fim: Date }[],
 };
 
 function criar(mudancas: Partial<PedidoDeAgendamento> = {}, outros: Partial<typeof fatos> = {}) {
@@ -90,6 +94,21 @@ describe("criarAgendamento", () => {
     ["data inexistente", { inicio: "2026-02-30T10:00" }, {}, "inicio-invalido"],
     ["inicio no passado", { inicio: "2026-11-27T10:00" }, {}, "inicio-no-passado"],
     ["inicio igual a agora", { inicio: "2026-11-28T09:00" }, {}, "inicio-no-passado"],
+    ["mais de 7 dias depois", { inicio: "2026-12-08T14:00" }, {}, "inicio-alem-do-limite"],
+    ["dia de folga", { inicio: "2026-12-02T14:00" }, {}, "fora-do-expediente"],
+    ["antes do periodo", { inicio: "2026-12-01T12:45" }, {}, "fora-do-expediente"],
+    ["que nao cabe no periodo", { inicio: "2026-12-01T17:30" }, {}, "fora-do-expediente"],
+    ["fora do intervalo de horarios", { inicio: "2026-12-01T14:10" }, {}, "fora-do-expediente"],
+    [
+      "horario ocupado",
+      {},
+      {
+        ocupados: [
+          { inicio: new Date("2026-12-01T18:00:00Z"), fim: new Date("2026-12-01T19:00:00Z") },
+        ],
+      },
+      "horario-ocupado",
+    ],
   ])("recusa %s", (_caso, mudancas, outros, erro) => {
     expect(criar(mudancas, outros as Partial<typeof fatos>)).toEqual({ ok: false, erro });
   });

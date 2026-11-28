@@ -1,3 +1,10 @@
+import {
+  diasAgendaveis,
+  horariosLivres,
+  sobrepoe,
+  type Intervalo,
+  type Periodo,
+} from "./disponibilidade.js";
 import { instanteNoFuso } from "./horario.js";
 import { lerTelefone } from "./telefone.js";
 
@@ -15,6 +22,10 @@ export type FatosDoAgendamento = {
   servico: { duracaoMinutos: number; precoCentavos: number } | null;
   profissionalRealizaServico: boolean;
   nomeDoCadastro: string | null;
+  intervaloMinutos: number;
+  // Expediente e agendamentos do profissional escolhido.
+  expediente: Periodo[];
+  ocupados: Intervalo[];
 };
 
 export type ErroDeAgendamento =
@@ -25,7 +36,10 @@ export type ErroDeAgendamento =
   | "servico-nao-encontrado"
   | "profissional-nao-realiza-servico"
   | "inicio-invalido"
-  | "inicio-no-passado";
+  | "inicio-no-passado"
+  | "inicio-alem-do-limite"
+  | "fora-do-expediente"
+  | "horario-ocupado";
 
 export type DecisaoDeAgendamento =
   | {
@@ -74,6 +88,15 @@ export function criarAgendamento(
 
   const { duracaoMinutos, precoCentavos } = fatos.servico;
   const fim = new Date(inicio.getTime() + duracaoMinutos * 60_000);
+
+  const [data, horario] = pedido.inicio.split("T") as [string, string];
+  if (!diasAgendaveis(fatos.agora, fatos.fuso).includes(data)) {
+    return recusar("inicio-alem-do-limite");
+  }
+  // Sem considerar os ocupados, para distinguir o motivo da recusa.
+  const doExpediente = horariosLivres({ ...fatos, data, duracaoMinutos, ocupados: [] });
+  if (!doExpediente.includes(horario)) return recusar("fora-do-expediente");
+  if (fatos.ocupados.some((o) => sobrepoe({ inicio, fim }, o))) return recusar("horario-ocupado");
 
   return { ok: true, agendamento: { inicio, fim, precoCentavos, nomeDoAtendido }, cliente };
 }
