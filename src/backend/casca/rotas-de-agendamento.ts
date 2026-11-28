@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { criarAgendamento } from "../nucleo/agendamento.js";
+import { diasAgendaveis, horariosLivres } from "../nucleo/disponibilidade.js";
 import { lerTelefone } from "../nucleo/telefone.js";
 import type { Repositorio } from "./repositorio.js";
 
@@ -23,14 +24,52 @@ const pedidoDeAgendamento = z.object({
 });
 
 const consultaDeCadastro = z.object({ telefone: z.string().max(30) });
+const consultaDeHorarios = z.object({
+  servicoId: z.uuid(),
+  profissionalId: z.uuid(),
+  data: z.iso.date(),
+});
 
 export function registrarRotasDeAgendamento(
   app: FastifyInstance,
   { repositorio, barbeariaAtual, relogio }: DependenciasDeAgendamento,
 ) {
-  app.get("/api/catalogo", async () => ({
-    servicos: await repositorio.catalogo(barbeariaAtual()),
-  }));
+  app.get("/api/catalogo", async () => {
+    const barbeariaId = barbeariaAtual();
+    const { fuso } = await repositorio.configuracao(barbeariaId);
+    return {
+      dias: diasAgendaveis(relogio(), fuso),
+      servicos: await repositorio.catalogo(barbeariaId),
+    };
+  });
+
+  app.get("/api/horarios", async (request, reply) => {
+    const consulta = consultaDeHorarios.safeParse(request.query);
+    if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
+
+    const { servicoId, profissionalId, data } = consulta.data;
+    const barbeariaId = barbeariaAtual();
+    const agora = relogio();
+    const { servico, profissionalRealizaServico } = await repositorio.servicoEVinculo(
+      barbeariaId,
+      servicoId,
+      profissionalId,
+    );
+    if (!servico) return reply.code(422).send({ erro: "servico-nao-encontrado" });
+    if (!profissionalRealizaServico) {
+      return reply.code(422).send({ erro: "profissional-nao-realiza-servico" });
+    }
+
+    return {
+      horarios: horariosLivres({
+        data,
+        agora,
+        duracaoMinutos: servico.duracaoMinutos,
+        ...(await repositorio.configuracao(barbeariaId)),
+        ...(await repositorio.agendaDoProfissional(barbeariaId, profissionalId, agora)),
+      }),
+    };
+  });
 
   app.get("/api/cadastro", async (request, reply) => {
     const consulta = consultaDeCadastro.safeParse(request.query);
@@ -55,9 +94,11 @@ export function registrarRotasDeAgendamento(
     const barbeariaId = barbeariaAtual();
     const telefone = lerTelefone(pedido.telefone);
 
+    const agora = relogio();
     const decisao = criarAgendamento(pedido, {
-      agora: relogio(),
-      fuso: await repositorio.fuso(barbeariaId),
+      agora,
+      ...(await repositorio.configuracao(barbeariaId)),
+      ...(await repositorio.agendaDoProfissional(barbeariaId, profissionalId, agora)),
       nomeDoCadastro:
         telefone.tipo === "valido"
           ? await repositorio.nomeDoCadastro(barbeariaId, telefone.telefone)
@@ -67,6 +108,7 @@ export function registrarRotasDeAgendamento(
     if (!decisao.ok) return reply.code(422).send({ erro: decisao.erro });
 
     const id = await repositorio.salvar(barbeariaId, { servicoId, profissionalId }, decisao);
+    if (id === null) return reply.code(422).send({ erro: "horario-ocupado" });
     return reply.code(201).send({ id });
   });
 }

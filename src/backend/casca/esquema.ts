@@ -24,7 +24,9 @@ export const barbearias = pgTable("barbearias", {
   id: id(),
   nome: text("nome").notNull(),
   fuso: text("fuso").notNull().default("America/Sao_Paulo"),
-});
+  // De quantos em quantos minutos os horarios sao oferecidos (RD-014).
+  intervaloMinutos: integer("intervalo_minutos").notNull().default(15),
+}, (t) => [check("barbearias_intervalo_positivo", sql`${t.intervaloMinutos} > 0`)]);
 
 export const profissionais = pgTable(
   "profissionais",
@@ -67,6 +69,32 @@ export const vinculos = pgTable(
       columns: [t.barbeariaId, t.servicoId],
       foreignColumns: [servicos.barbeariaId, servicos.id],
     }),
+  ],
+);
+
+export const expedientes = pgTable(
+  "expedientes",
+  {
+    barbeariaId: daBarbearia(),
+    profissionalId: uuid("profissional_id").notNull(),
+    // 0 e domingo.
+    diaDaSemana: integer("dia_da_semana").notNull(),
+    // Minutos desde a meia-noite, no fuso da barbearia.
+    inicioMinutos: integer("inicio_minutos").notNull(),
+    fimMinutos: integer("fim_minutos").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.profissionalId, t.diaDaSemana, t.inicioMinutos] }),
+    foreignKey({
+      name: "expedientes_profissional",
+      columns: [t.barbeariaId, t.profissionalId],
+      foreignColumns: [profissionais.barbeariaId, profissionais.id],
+    }),
+    check("expedientes_dia_valido", sql`${t.diaDaSemana} between 0 and 6`),
+    check(
+      "expedientes_periodo_valido",
+      sql`${t.inicioMinutos} >= 0 and ${t.inicioMinutos} < ${t.fimMinutos} and ${t.fimMinutos} <= 1440`,
+    ),
   ],
 );
 
