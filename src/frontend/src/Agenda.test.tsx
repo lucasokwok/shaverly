@@ -38,6 +38,8 @@ const salvo = {
   atendido: "Pedro",
   responsavel: "Carlos",
   telefone: "11999990000",
+  situacao: "agendado",
+  mudancas: ["cancelado"],
 };
 
 // A rede e a fronteira do frontend, por isso apenas o fetch e substituido.
@@ -64,7 +66,10 @@ function simularApi({
       enviados.push(JSON.parse(String(opcoes.body)));
       return Response.json({ id: salvo.id }, { status: 201 });
     }
-    return Response.json({ agendamentos: enviados.length ? [salvo] : [] });
+    return Response.json({
+      data: "2026-11-28",
+      agendamentos: enviados.length ? [salvo] : [],
+    });
   });
   return enviados;
 }
@@ -76,7 +81,7 @@ const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { na
 
 async function continuarCom(telefone: string) {
   render(<Agenda />);
-  await screen.findByText("Nenhum agendamento futuro.");
+  await screen.findByText("Nenhum agendamento neste dia.");
   preencher("Telefone (opcional)", telefone);
   clicar("Continuar");
 }
@@ -202,5 +207,101 @@ describe("agendamento pela barbearia", () => {
 
     expect(await screen.findByText("O horário precisa estar no futuro.")).toBeTruthy();
     expect((campo("Nome de quem será atendido") as HTMLInputElement).value).toBe("Ana");
+  });
+});
+
+describe("agenda do dia e historico", () => {
+  // Uma API com um agendamento que muda de situacao.
+  function simularDia({ recusa = null as string | null } = {}) {
+    const pedidos: string[] = [];
+    let atual = { ...salvo, mudancas: ["concluido", "falta", "cancelado"] };
+    vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
+      if (url === "/api/catalogo") return Response.json(catalogo);
+      if (url.startsWith("/api/historico")) {
+        return Response.json({
+          cadastro: url.includes("11999990000") ? { nome: "Carlos" } : null,
+          agendamentos: url.includes("11999990000")
+            ? [{ ...salvo, situacao: "falta", dependente: "Pedro" }]
+            : [],
+        });
+      }
+      if (opcoes?.method === "POST") {
+        pedidos.push(`${url} ${String(opcoes.body)}`);
+        if (recusa) return Response.json({ erro: recusa }, { status: 422 });
+        atual = { ...atual, situacao: "falta", mudancas: ["concluido", "cancelado"] };
+        return new Response(null, { status: 204 });
+      }
+      pedidos.push(url);
+      return url.includes("data=2026-11-20")
+        ? Response.json({ data: "2026-11-20", agendamentos: [] })
+        : Response.json({ data: "2026-12-01", agendamentos: [atual] });
+    });
+    return pedidos;
+  }
+
+  it("mostra a situacao e apenas as acoes permitidas", async () => {
+    simularDia();
+    render(<Agenda />);
+
+    expect(await screen.findByText(/Rafael · Agendado/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Concluir" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Desfazer cancelamento" })).toBeNull();
+    expect((campo("Dia da agenda") as HTMLInputElement).value).toBe("2026-12-01");
+  });
+
+  it("registra a falta e atualiza a agenda", async () => {
+    const pedidos = simularDia();
+    render(<Agenda />);
+    await screen.findByText(/Rafael · Agendado/);
+
+    clicar("Registrar falta");
+
+    expect(await screen.findByText(/Rafael · Falta/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Registrar falta" })).toBeNull();
+    expect(pedidos).toContain(
+      `/api/agendamentos/${salvo.id}/situacao {"situacao":"falta"}`,
+    );
+  });
+
+  it("explica por que a mudanca foi recusada", async () => {
+    simularDia({ recusa: "horario-ocupado" });
+    render(<Agenda />);
+    await screen.findByText(/Rafael · Agendado/);
+
+    clicar("Concluir");
+
+    expect(await screen.findByText("Este horário já está ocupado.")).toBeTruthy();
+  });
+
+  it("mostra outro dia", async () => {
+    const pedidos = simularDia();
+    render(<Agenda />);
+    await screen.findByText(/Rafael · Agendado/);
+
+    preencher("Dia da agenda", "2026-11-20");
+
+    expect(await screen.findByText("Nenhum agendamento neste dia.")).toBeTruthy();
+    expect(pedidos).toContain("/api/agendamentos?data=2026-11-20");
+  });
+
+  it("mostra o historico do telefone, com o dependente", async () => {
+    simularDia();
+    render(<Agenda />);
+
+    preencher("Telefone do histórico", "11999990000");
+    clicar("Consultar");
+
+    expect(await screen.findByText("Histórico de Carlos")).toBeTruthy();
+    expect(screen.getByText(/dependente Pedro .*R\$\s50,00 · Falta/)).toBeTruthy();
+  });
+
+  it("avisa quando o telefone nao tem cadastro", async () => {
+    simularDia();
+    render(<Agenda />);
+
+    preencher("Telefone do histórico", "11888880000");
+    clicar("Consultar");
+
+    expect(await screen.findByText("Nenhum cadastro com este telefone.")).toBeTruthy();
   });
 });
