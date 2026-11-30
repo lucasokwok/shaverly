@@ -8,6 +8,8 @@ import {
   SITUACOES,
   situacaoAtual,
 } from "../nucleo/situacao.js";
+import { instanteNoFuso } from "../nucleo/horario.js";
+import { recusaDoCadastro, reservaDoTitular } from "../nucleo/reservas.js";
 import { lerTelefone } from "../nucleo/telefone.js";
 import type { Repositorio } from "./repositorio.js";
 
@@ -34,6 +36,13 @@ const consultaDeHorarios = z.object({
   servicoId: z.uuid(),
   profissionalId: z.uuid(),
   data: z.iso.date(),
+});
+
+const consultaDeConflito = z.object({
+  telefone: z.string().max(30),
+  servicoId: z.uuid(),
+  profissionalId: z.uuid(),
+  inicio: z.string().max(30),
 });
 
 const consultaDaAgenda = z.object({ data: z.iso.date().optional() });
@@ -90,6 +99,31 @@ export function registrarRotasDeAgendamento(
 
     const nome = await repositorio.nomeDoCadastro(barbeariaAtual(), telefone.telefone);
     return { cadastro: nome === null ? null : { nome } };
+  });
+
+  // Avisa, antes de gravar, se o titular do telefone pode reservar o horario (RD-016).
+  app.get("/api/conflito", async (request, reply) => {
+    const consulta = consultaDeConflito.safeParse(request.query);
+    if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
+
+    const { servicoId, profissionalId } = consulta.data;
+    const telefone = lerTelefone(consulta.data.telefone);
+    if (telefone.tipo !== "valido") return reply.code(422).send({ erro: "telefone-invalido" });
+
+    const barbeariaId = barbeariaAtual();
+    const { fuso } = await repositorio.configuracao(barbeariaId);
+    const inicio = instanteNoFuso(consulta.data.inicio, fuso);
+    if (!inicio) return reply.code(422).send({ erro: "inicio-invalido" });
+    const { servico } = await repositorio.servicoEVinculo(barbeariaId, servicoId, profissionalId);
+    if (!servico) return reply.code(422).send({ erro: "servico-nao-encontrado" });
+
+    const periodo = { inicio, fim: new Date(inicio.getTime() + servico.duracaoMinutos * 60_000) };
+    const reservas = await repositorio.reservasDoTelefone(barbeariaId, telefone.telefone, inicio);
+    const recusa = recusaDoCadastro({ ...periodo, titular: true }, reservas);
+    if (recusa !== "titular-ocupado") return { recusa };
+
+    const doTitular = reservaDoTitular(periodo, reservas)!;
+    return { recusa, reserva: { ...doTitular, titular: undefined, fuso } };
   });
 
   app.get("/api/agendamentos", async (request, reply) => {
@@ -168,20 +202,23 @@ export function registrarRotasDeAgendamento(
     const telefone = lerTelefone(pedido.telefone);
 
     const agora = relogio();
+    const doTelefone = telefone.tipo === "valido" ? telefone.telefone : null;
     const decisao = criarAgendamento(pedido, {
       agora,
       ...(await repositorio.configuracao(barbeariaId)),
       ...(await repositorio.agendaDoProfissional(barbeariaId, profissionalId, agora)),
-      nomeDoCadastro:
-        telefone.tipo === "valido"
-          ? await repositorio.nomeDoCadastro(barbeariaId, telefone.telefone)
-          : null,
+      nomeDoCadastro: doTelefone
+        ? await repositorio.nomeDoCadastro(barbeariaId, doTelefone)
+        : null,
+      reservasDoCadastro: doTelefone
+        ? await repositorio.reservasDoTelefone(barbeariaId, doTelefone, agora)
+        : [],
       ...(await repositorio.servicoEVinculo(barbeariaId, servicoId, profissionalId)),
     });
     if (!decisao.ok) return reply.code(422).send({ erro: decisao.erro });
 
-    const id = await repositorio.salvar(barbeariaId, { servicoId, profissionalId }, decisao);
-    if (id === null) return reply.code(422).send({ erro: "horario-ocupado" });
-    return reply.code(201).send({ id });
+    const gravado = await repositorio.salvar(barbeariaId, { servicoId, profissionalId }, decisao);
+    if (!gravado.ok) return reply.code(422).send({ erro: gravado.erro });
+    return reply.code(201).send({ id: gravado.id });
   });
 }

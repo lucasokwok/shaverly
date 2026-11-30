@@ -6,6 +6,7 @@ import {
   type Periodo,
 } from "./disponibilidade.js";
 import { instanteNoFuso } from "./horario.js";
+import { recusaDoCadastro, type RecusaDoCadastro, type Reserva } from "./reservas.js";
 import { lerTelefone } from "./telefone.js";
 
 export type PedidoDeAgendamento = {
@@ -26,6 +27,8 @@ export type FatosDoAgendamento = {
   // Expediente e agendamentos do profissional escolhido.
   expediente: Periodo[];
   ocupados: Intervalo[];
+  // Reservas do cadastro do telefone informado, com qualquer profissional.
+  reservasDoCadastro: Reserva[];
 };
 
 export type ErroDeAgendamento =
@@ -39,7 +42,8 @@ export type ErroDeAgendamento =
   | "inicio-no-passado"
   | "inicio-alem-do-limite"
   | "fora-do-expediente"
-  | "horario-ocupado";
+  | "horario-ocupado"
+  | RecusaDoCadastro;
 
 export type DecisaoDeAgendamento =
   | {
@@ -97,6 +101,12 @@ export function criarAgendamento(
   const doExpediente = horariosLivres({ ...fatos, data, duracaoMinutos, ocupados: [] });
   if (!doExpediente.includes(horario)) return recusar("fora-do-expediente");
   if (fatos.ocupados.some((o) => sobrepoe({ inicio, fim }, o))) return recusar("horario-ocupado");
+
+  if (cliente) {
+    const titular = nomeDoAtendido === null;
+    const recusa = recusaDoCadastro({ inicio, fim, titular }, fatos.reservasDoCadastro);
+    if (recusa) return recusar(recusa);
+  }
 
   return { ok: true, agendamento: { inicio, fim, precoCentavos, nomeDoAtendido }, cliente };
 }

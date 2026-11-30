@@ -35,8 +35,8 @@ export async function criarBarbeariaDeTeste({ db }: Banco) {
   ]);
 
   // Segunda a sexta, 09:00-12:00 e 13:00-18:00.
-  await db.insert(expedientes).values(
-    [rafael, marcos].flatMap((profissionalId) =>
+  const darExpediente = (...ids: string[]) => db.insert(expedientes).values(
+    ids.flatMap((profissionalId) =>
       [1, 2, 3, 4, 5].flatMap((diaDaSemana) =>
         [
           [540, 720],
@@ -51,6 +51,7 @@ export async function criarBarbeariaDeTeste({ db }: Banco) {
       ),
     ),
   );
+  await darExpediente(rafael, marcos);
 
   return {
     id,
@@ -58,6 +59,14 @@ export async function criarBarbeariaDeTeste({ db }: Banco) {
     barba,
     rafael,
     marcos,
+    // Mais um profissional apto ao corte, com o mesmo expediente.
+    async novoProfissional() {
+      const profissionalId = randomUUID();
+      await db.insert(profissionais).values({ id: profissionalId, barbeariaId: id, nome: "Extra" });
+      await db.insert(vinculos).values({ barbeariaId: id, servicoId: corte, profissionalId });
+      await darExpediente(profissionalId);
+      return profissionalId;
+    },
     contarCadastros: () =>
       db.$count(cadastrosDeClientes, eq(cadastrosDeClientes.barbeariaId, id)),
   };
