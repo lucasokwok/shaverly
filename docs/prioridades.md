@@ -24,6 +24,7 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 
 - [x] Expediente, disponibilidade e conflito de horário ([PR #31](https://github.com/lucasokwok/shaverly/pull/31))
 - [x] Cancelamento, conclusão e histórico ([PR #33](https://github.com/lucasokwok/shaverly/pull/33))
+- [x] Reservas simultâneas do mesmo cliente ([PR #36](https://github.com/lucasokwok/shaverly/pull/36))
 
 ## 3. Acesso e publicação — sistema no ar, com login
 

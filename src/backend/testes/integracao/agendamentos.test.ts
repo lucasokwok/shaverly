@@ -262,7 +262,7 @@ describe("disponibilidade e conflito", () => {
     const { agendar, barbearia } = await preparar();
     await agendar();
 
-    const resposta = await agendar({ profissionalId: barbearia.marcos });
+    const resposta = await agendar({ profissionalId: barbearia.marcos, telefone: "11911111111" });
 
     expect(resposta.statusCode).toBe(201);
   });
@@ -317,6 +317,154 @@ describe("isolamento entre barbearias", () => {
 
     expect(await outra.listar()).toEqual([]);
     expect(await minha.listar()).toHaveLength(1);
+  });
+});
+
+describe("reservas simultaneas do mesmo cliente", () => {
+  const dependente = { paraDependente: true, nomeDoDependente: "Pedro" };
+
+  // Corte do titular com Rafael, das 14:30 as 15:15.
+  async function comTitular() {
+    const cenario = await preparar();
+    const { id } = (await cenario.agendar()).json();
+    const comMarcos = (mudancas: Partial<typeof cenario.pedido> = {}) =>
+      cenario.agendar({ profissionalId: cenario.barbearia.marcos, ...mudancas });
+    const conflito = (consulta: Record<string, string> = {}) =>
+      cenario.app.inject({
+        method: "GET",
+        url: "/api/conflito",
+        query: {
+          telefone: "11999990000",
+          servicoId: cenario.barbearia.corte,
+          profissionalId: cenario.barbearia.marcos,
+          inicio: "2026-12-01T15:00",
+          ...consulta,
+        },
+      });
+    return { ...cenario, id: id as string, comMarcos, conflito };
+  }
+
+  it("recusa o titular com outro profissional no mesmo periodo", async () => {
+    const { comMarcos, listar } = await comTitular();
+
+    const resposta = await comMarcos({ inicio: "2026-12-01T15:00" });
+
+    expect(resposta.statusCode).toBe(422);
+    expect(resposta.json()).toEqual({ erro: "titular-ocupado" });
+    expect(await listar()).toHaveLength(1);
+  });
+
+  it("aceita dependentes no mesmo horario, ate quatro reservas", async () => {
+    const { agendar, listar, barbearia, comMarcos } = await comTitular();
+    expect((await comMarcos(dependente)).statusCode).toBe(201);
+    for (let n = 0; n < 2; n++) {
+      const profissionalId = await barbearia.novoProfissional();
+      expect((await agendar({ ...dependente, profissionalId })).statusCode).toBe(201);
+    }
+    const quinto = await barbearia.novoProfissional();
+
+    const resposta = await agendar({ ...dependente, profissionalId: quinto });
+
+    expect(resposta.json()).toEqual({ erro: "limite-de-reservas" });
+    expect(await listar()).toHaveLength(4);
+  });
+
+  it("nao passa de quatro reservas em pedidos simultaneos", async () => {
+    for (let tentativa = 0; tentativa < 20; tentativa++) {
+      const { agendar, listar, barbearia } = await preparar();
+      const profissionais = [barbearia.rafael, barbearia.marcos];
+      while (profissionais.length < 6) profissionais.push(await barbearia.novoProfissional());
+
+      const respostas = await Promise.all(
+        profissionais.map((profissionalId) => agendar({ ...dependente, profissionalId })),
+      );
+
+      expect(respostas.filter((r) => r.statusCode === 201)).toHaveLength(4);
+      expect(await listar()).toHaveLength(4);
+    }
+  }, 60_000);
+
+  it("nao conta reservas canceladas e recusa reativa-las em conflito", async () => {
+    const { id, alterar, comMarcos, listar } = await comTitular();
+    await alterar(id, "cancelado");
+    expect((await comMarcos()).statusCode).toBe(201);
+
+    const resposta = await alterar(id, "agendado");
+
+    expect(resposta.statusCode).toBe(422);
+    expect(resposta.json()).toEqual({ erro: "titular-ocupado" });
+    expect(await listar()).toHaveLength(2);
+  });
+
+  it("nao mistura cadastros de barbearias diferentes", async () => {
+    await comTitular();
+    const outra = await preparar();
+
+    expect((await outra.agendar()).statusCode).toBe(201);
+  });
+
+  it("grava apenas uma de duas reservas simultaneas do titular", async () => {
+    for (let tentativa = 0; tentativa < 50; tentativa++) {
+      const { agendar, listar, barbearia } = await preparar();
+
+      const respostas = await Promise.all([
+        agendar(),
+        agendar({ profissionalId: barbearia.marcos }),
+      ]);
+
+      expect(respostas.map((r) => r.statusCode).sort()).toEqual([201, 422]);
+      expect(respostas.map((r) => r.json().erro)).toContain("titular-ocupado");
+      expect(await listar()).toHaveLength(1);
+    }
+  }, 60_000);
+
+  it("aceita apenas um entre reativar e agendar o titular ao mesmo tempo", async () => {
+    for (let tentativa = 0; tentativa < 50; tentativa++) {
+      const { id, alterar, comMarcos } = await comTitular();
+      await alterar(id, "cancelado");
+
+      const respostas = await Promise.all([alterar(id, "agendado"), comMarcos()]);
+
+      expect(respostas.filter((r) => r.statusCode === 422)).toHaveLength(1);
+    }
+  }, 60_000);
+
+  it("informa a reserva do titular em conflito", async () => {
+    const { conflito } = await comTitular();
+
+    expect((await conflito()).json()).toEqual({
+      recusa: "titular-ocupado",
+      reserva: {
+        servico: "Corte",
+        profissional: "Rafael",
+        inicio: "2026-12-01T17:30:00.000Z",
+        fim: "2026-12-01T18:15:00.000Z",
+        fuso: "America/Sao_Paulo",
+      },
+    });
+    expect((await conflito({ inicio: "2026-12-01T15:15" })).json()).toEqual({ recusa: null });
+    expect((await conflito({ telefone: "11911111111" })).json()).toEqual({ recusa: null });
+  });
+
+  it("nao informa reserva de outra barbearia", async () => {
+    await comTitular();
+    const outra = await comTitular();
+    await outra.alterar(outra.id, "cancelado");
+
+    expect((await outra.conflito()).json()).toEqual({ recusa: null });
+  });
+
+  it.each([
+    [{ telefone: "123" }, 422, "telefone-invalido"],
+    [{ inicio: "amanha" }, 422, "inicio-invalido"],
+    [{ servicoId: "1" }, 400, "entrada-invalida"],
+  ])("recusa a consulta de conflito %j", async (consulta, codigo, erro) => {
+    const { conflito } = await comTitular();
+
+    const resposta = await conflito(consulta);
+
+    expect(resposta.statusCode).toBe(codigo);
+    expect(resposta.json()).toEqual({ erro });
   });
 });
 

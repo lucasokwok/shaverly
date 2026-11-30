@@ -19,6 +19,7 @@ const fatos = {
   // Terca-feira, das 13:00 as 18:00.
   expediente: [{ diaDaSemana: 2, inicioMinutos: 780, fimMinutos: 1080 }],
   ocupados: [] as { inicio: Date; fim: Date }[],
+  reservasDoCadastro: [] as { inicio: Date; fim: Date; titular: boolean }[],
 };
 
 function criar(mudancas: Partial<PedidoDeAgendamento> = {}, outros: Partial<typeof fatos> = {}) {
@@ -108,6 +109,20 @@ describe("criarAgendamento", () => {
         ],
       },
       "horario-ocupado",
+    ],
+    [
+      "titular ja reservado no horario",
+      {},
+      {
+        reservasDoCadastro: [
+          {
+            inicio: new Date("2026-12-01T17:30:00Z"),
+            fim: new Date("2026-12-01T18:15:00Z"),
+            titular: true,
+          },
+        ],
+      },
+      "titular-ocupado",
     ],
   ])("recusa %s", (_caso, mudancas, outros, erro) => {
     expect(criar(mudancas, outros as Partial<typeof fatos>)).toEqual({ ok: false, erro });

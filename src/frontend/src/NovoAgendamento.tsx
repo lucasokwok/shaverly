@@ -1,7 +1,14 @@
-import { useState, type FormEvent } from "react";
-import { buscarCadastro, enviarAgendamento, explicar, type Catalogo } from "./api.js";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  buscarCadastro,
+  enviarAgendamento,
+  explicar,
+  mensagens,
+  type Catalogo,
+} from "./api.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
-import { moeda } from "./textos.js";
+import { hora, moeda } from "./textos.js";
+import { useConflito } from "./useConflito.js";
 
 type Cliente = { telefone: string; nomeDoCadastro: string | null };
 
@@ -118,6 +125,28 @@ function Detalhes({
   const [horario, setHorario] = useState("");
   const profissionais = servicos.find((s) => s.id === servicoId)?.profissionais ?? [];
   const { telefone, nomeDoCadastro } = cliente;
+  // Por que o horario escolhido acabou de ser desmarcado.
+  const [motivo, setMotivo] = useState("");
+  const escolherHorario = useCallback((novo: string) => {
+    if (novo) setMotivo("");
+    setHorario(novo);
+  }, []);
+  const { conflito, pendente, falha } = useConflito(
+    telefone && horario
+      ? { telefone, servicoId, profissionalId, inicio: `${data}T${horario}` }
+      : null,
+  );
+  const reserva = paraDependente ? undefined : conflito?.reserva;
+
+  function desmarcar(recusa: string) {
+    setHorario("");
+    setMotivo(mensagens[recusa]!);
+  }
+
+  // O limite vale tambem para dependentes, por isso nao ha o que perguntar (RD-016).
+  useEffect(() => {
+    if (conflito?.recusa === "limite-de-reservas") desmarcar(conflito.recusa);
+  }, [conflito]);
 
   function enviar(evento: FormEvent) {
     evento.preventDefault();
@@ -156,22 +185,16 @@ function Detalhes({
       )}
 
       {telefone && (
-        <fieldset>
-          <legend>Para quem é o agendamento?</legend>
+        <p>
           <label>
             <input
-              type="radio"
-              name="para"
-              required
-              onChange={() => setParaDependente(false)}
-            />
-            {nomeDoCadastro !== null ? `Para ${nomeDoCadastro}` : "Para o dono do telefone"}
-          </label>{" "}
-          <label>
-            <input type="radio" name="para" onChange={() => setParaDependente(true)} />
-            Um dependente
+              type="checkbox"
+              checked={paraDependente}
+              onChange={(e) => setParaDependente(e.target.checked)}
+            />{" "}
+            É para um dependente
           </label>
-        </fieldset>
+        </p>
       )}
       {paraDependente && (
         <Campo
@@ -233,9 +256,26 @@ function Detalhes({
         // escolha anteriores.
         key={`${servicoId} ${profissionalId} ${data} ${consultas}`}
         consulta={{ servicoId, profissionalId, data }}
-        aoEscolher={setHorario}
+        escolhido={horario}
+        aoEscolher={escolherHorario}
       />
-      <button disabled={ocupado}>Agendar</button>
+      {reserva && (
+        <p>
+          <strong>
+            {nomeDoCadastro} já tem {reserva.servico} com {reserva.profissional} das{" "}
+            {hora(reserva.inicio, reserva.fuso)} às {hora(reserva.fim, reserva.fuso)}. Esta reserva
+            é para um dependente?
+          </strong>{" "}
+          <button type="button" onClick={() => setParaDependente(true)}>
+            Sim, é para um dependente
+          </button>{" "}
+          <button type="button" onClick={() => desmarcar("titular-ocupado")}>
+            Não
+          </button>
+        </p>
+      )}
+      <p role="alert">{motivo || falha}</p>
+      <button disabled={ocupado || pendente || Boolean(reserva)}>Agendar</button>
     </form>
   );
 }

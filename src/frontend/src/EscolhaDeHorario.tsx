@@ -6,14 +6,15 @@ type Consulta = { servicoId: string; profissionalId: string; data: string };
 // Quem usa este componente troca a key quando a consulta muda.
 export function EscolhaDeHorario({
   consulta,
+  escolhido,
   aoEscolher,
 }: {
   consulta: Consulta;
+  escolhido: string;
   aoEscolher: (horario: string) => void;
 }) {
   const [horarios, setHorarios] = useState<string[] | null>(null);
   const [falha, setFalha] = useState("");
-  const [escolhido, setEscolhido] = useState("");
   const { servicoId, profissionalId, data } = consulta;
 
   useEffect(() => {
@@ -38,10 +39,7 @@ export function EscolhaDeHorario({
           id="horario"
           required
           value={escolhido}
-          onChange={(e) => {
-            setEscolhido(e.target.value);
-            aoEscolher(e.target.value);
-          }}
+          onChange={(e) => aoEscolher(e.target.value)}
         >
           <option value="">Escolha</option>
           {horarios?.map((h) => (

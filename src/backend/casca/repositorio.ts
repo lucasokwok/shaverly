@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gt, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
+import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
 import {
   intervaloOcupado,
   type DecisaoDeSituacao,
@@ -35,6 +36,18 @@ function travarProfissional(tx: Transacao, barbeariaId: string, profissionalId: 
     .for("no key update");
 }
 
+// Uma gravacao por vez para cada cadastro, pois as regras de reservas simultaneas
+// nao tem restricao no banco (ADR 0006). Sempre depois da trava do profissional.
+function travarCadastro(tx: Transacao, barbeariaId: string, cadastroId: string) {
+  return tx
+    .select({ id: cadastrosDeClientes.id })
+    .from(cadastrosDeClientes)
+    .where(
+      and(eq(cadastrosDeClientes.barbeariaId, barbeariaId), eq(cadastrosDeClientes.id, cadastroId)),
+    )
+    .for("no key update");
+}
+
 const registro = {
   inicio: agendamentos.inicio,
   fim: agendamentos.fim,
@@ -67,6 +80,43 @@ function paraLeitura({ agendamento: a, cadastro, servico, profissional, fuso }: 
     responsavel: a.nomeDoAtendido && cadastro ? cadastro.nome : null,
     telefone: cadastro?.telefone ?? null,
   };
+}
+
+// Horarios ocupados por um cadastro, com qualquer profissional, que terminam depois de desde.
+async function reservas(
+  executor: Banco["db"] | Transacao,
+  barbeariaId: string,
+  cadastro: SQL,
+  desde: Date,
+  excetoId?: string,
+) {
+  const linhas = await executor
+    .select({
+      ...registro,
+      nomeDoAtendido: agendamentos.nomeDoAtendido,
+      servico: servicos.nome,
+      profissional: profissionais.nome,
+    })
+    .from(agendamentos)
+    .innerJoin(cadastrosDeClientes, eq(cadastrosDeClientes.id, agendamentos.cadastroId))
+    .innerJoin(servicos, eq(servicos.id, agendamentos.servicoId))
+    .innerJoin(profissionais, eq(profissionais.id, agendamentos.profissionalId))
+    .where(
+      and(
+        eq(agendamentos.barbeariaId, barbeariaId),
+        cadastro,
+        gt(agendamentos.fim, desde),
+        excetoId ? ne(agendamentos.id, excetoId) : undefined,
+      ),
+    )
+    .orderBy(asc(agendamentos.inicio), asc(agendamentos.id));
+
+  return linhas.flatMap((linha) => {
+    const intervalo = intervaloOcupado(linha);
+    if (!intervalo) return [];
+    const { nomeDoAtendido, servico, profissional } = linha;
+    return { ...intervalo, titular: nomeDoAtendido === null, servico, profissional };
+  });
 }
 
 // Toda consulta recebe a barbearia e filtra por ela (RD-005).
@@ -105,6 +155,10 @@ export function criarRepositorio({ db }: Banco) {
 
   return {
     nomeDoCadastro,
+
+    reservasDoTelefone(barbeariaId: string, telefone: string, desde: Date) {
+      return reservas(db, barbeariaId, eq(cadastrosDeClientes.telefone, telefone), desde);
+    },
 
     async configuracao(barbeariaId: string) {
       const [barbearia] = await db
@@ -201,7 +255,7 @@ export function criarRepositorio({ db }: Banco) {
       };
     },
 
-    // Devolve null se outro agendamento ocupar o horario antes da gravacao.
+    // As recusas cobrem o que outro pedido gravou depois da decisao.
     async salvar(
       barbeariaId: string,
       ids: { servicoId: string; profissionalId: string },
@@ -222,21 +276,28 @@ export function criarRepositorio({ db }: Banco) {
             })
             .returning({ id: cadastrosDeClientes.id });
           cadastroId = cadastro!.id;
+
+          await travarCadastro(tx, barbeariaId, cadastroId);
+          const nova = { ...agendamento, titular: agendamento.nomeDoAtendido === null };
+          const doCadastro = eq(agendamentos.cadastroId, cadastroId);
+          const outras = await reservas(tx, barbeariaId, doCadastro, nova.inicio);
+          const recusa = recusaDoCadastro(nova, outras);
+          if (recusa) return { ok: false as const, erro: recusa };
         }
         const [salvo] = await tx
           .insert(agendamentos)
           .values({ barbeariaId, cadastroId, ...ids, ...agendamento })
           .returning({ id: agendamentos.id });
-        return salvo!.id;
+        return { ok: true as const, id: salvo!.id };
       });
 
       return gravacao.catch((erro: unknown) => {
-        if (violouExclusao(erro)) return null;
+        if (violouExclusao(erro)) return { ok: false as const, erro: "horario-ocupado" as const };
         throw erro;
       });
     },
 
-    // A decisao e tomada com o agendamento relido sob a trava do profissional.
+    // A decisao e tomada com o agendamento relido sob as travas.
     async alterarSituacao(
       barbeariaId: string,
       id: string,
@@ -248,17 +309,30 @@ export function criarRepositorio({ db }: Banco) {
       );
       const gravacao = db.transaction(async (tx) => {
         const [alvo] = await tx
-          .select({ profissionalId: agendamentos.profissionalId })
+          .select({
+            profissionalId: agendamentos.profissionalId,
+            cadastroId: agendamentos.cadastroId,
+            nomeDoAtendido: agendamentos.nomeDoAtendido,
+          })
           .from(agendamentos)
           .where(doAgendamento);
         if (!alvo) return "agendamento-nao-encontrado" as const;
 
         await travarProfissional(tx, barbeariaId, alvo.profissionalId);
+        if (alvo.cadastroId) await travarCadastro(tx, barbeariaId, alvo.cadastroId);
         const [atual] = await tx.select(registro).from(agendamentos).where(doAgendamento);
         const decisao = decidir(atual!);
         if (!decisao.ok) return decisao.erro;
 
         const { situacao, situacaoAlteradaEm, terminadoEm } = decisao;
+        if (alvo.cadastroId) {
+          const doCadastro = eq(agendamentos.cadastroId, alvo.cadastroId);
+          const outras = await reservas(tx, barbeariaId, doCadastro, atual!.inicio, id);
+          const depois = { ...atual!, situacao, situacaoAlteradaEm, terminadoEm };
+          const titular = alvo.nomeDoAtendido === null;
+          const recusa = recusaDaMudanca(atual!, depois, titular, outras);
+          if (recusa) return recusa;
+        }
         await tx
           .update(agendamentos)
           .set({ situacao, situacaoAlteradaEm, terminadoEm })

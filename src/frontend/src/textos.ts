@@ -34,3 +34,9 @@ export function quando({ inicio, fuso }: { inicio: string; fuso: string }) {
     timeStyle: "short",
   }).format(new Date(inicio));
 }
+
+export function hora(instante: string, fuso: string) {
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: fuso, timeStyle: "short" }).format(
+    new Date(instante),
+  );
+}
