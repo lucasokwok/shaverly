@@ -34,7 +34,7 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 
 ## 4. Assinaturas — o cliente assina um plano
 
-- [ ] Teste de assinatura com split ([issue #26](https://github.com/lucasokwok/shaverly/issues/26)): Stripe aprovada na primeira cobrança; Asaas aguarda a análise da conta ([resultados](architecture/gateways-de-pagamento.md))
+- [x] Teste de assinatura com split ([issue #26](https://github.com/lucasokwok/shaverly/issues/26)): primeira cobrança aprovada no Asaas e na Stripe ([resultados](architecture/gateways-de-pagamento.md))
 - [ ] Planos da barbearia, assinatura e regras de atraso, carência e bloqueio
 - [ ] Adapter falso e um adapter de gateway real, com *webhook*
 

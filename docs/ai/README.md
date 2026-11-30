@@ -18,3 +18,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 28/11 | [Sprints substituídas por prioridades](2026-11-28-prioridades.md) | Replanejamento registrado com o motivo |
 | 28/11 | [Disponibilidade e conflito](2026-11-28-disponibilidade.md) | Pedidos simultâneos protegidos pelo banco e comprovados por teste |
 | 28/11 | [Cancelamento, conclusão e histórico](2026-11-28-cancelamento-e-historico.md) | A equipe rejeitou duas recomendações sobre quando cancelar e concluir |
+| 29/11 | [Novo teste do Asaas](2026-11-29-teste-do-asaas.md) | Assinatura com split funcionou depois de resolver pendências da conta |
