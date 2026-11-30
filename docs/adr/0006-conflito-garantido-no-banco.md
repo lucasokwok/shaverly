@@ -32,3 +32,10 @@ Dois pedidos simultâneos podem consultar a agenda antes de qualquer um gravar, 
 - A restrição passou a considerar só agendamentos agendados e concluídos. Quem foi concluído antes do fim ocupa apenas até o término, guardado em `terminado_em` para sobreviver a trocas de resultado.
 - A mudança de situação usa a mesma trava por profissional: o agendamento é relido, o núcleo decide e o banco recusa a sobreposição.
 - A regra do horário ocupado está em `nucleo/situacao.ts` e na migração `0006`; os testes cobrem as duas.
+
+## Atualização — 30/11/2026 (RD-016)
+
+- As regras de reservas simultâneas do cliente ficam no núcleo (`nucleo/reservas.ts`), sem restrição no banco: o limite de 4 não pode ser expresso por uma restrição de exclusão.
+- A gravação e a mudança de situação travam o cadastro do cliente (`FOR NO KEY UPDATE` ou a trava do *upsert*), sempre depois da trava do profissional, e repetem a conferência dentro da transação.
+- Consequência: todo novo caminho de gravação precisa usar a trava. Os testes de pedidos simultâneos cobrem os dois existentes.
+- A regra do titular poderia ter uma restrição no banco, mas ela falharia com as reservas anteriores à regra, que permanecem.
