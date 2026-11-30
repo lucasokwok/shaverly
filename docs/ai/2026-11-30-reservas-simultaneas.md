@@ -3,7 +3,7 @@
 - **Data:** 30/11/2026
 - **Integrante:** Lucas
 - **Agente:** Claude Code
-- **Issue / PR:** [#35](https://github.com/lucasokwok/shaverly/issues/35)
+- **Issue / PR:** [#35](https://github.com/lucasokwok/shaverly/issues/35) · [PR #36](https://github.com/lucasokwok/shaverly/pull/36)
 
 ## Pedido
 
@@ -20,6 +20,7 @@ Explicou o alcance da regra da RD-014 e recomendou mantê-la ou bloquear a mesma
 - **Rejeitou** avisar somente ao salvar: com o titular ocupado, a tela pergunta se a reserva é para um dependente.
 - **Rejeitou** a pergunta obrigatória "titular ou dependente": a reserva é do titular, com uma caixa desmarcada.
 - **Aceitou** as demais recomendações (RD-016).
+- **Aprovou**, antes do PR, as escolhas que a IA fez sozinha: botão desativado durante a consulta, pergunta na própria página, textos das mensagens, salvar permitido se a consulta falhar, caixa que continua marcada, conferência na troca de situação só quando ocupa mais tempo, prioridade da mensagem do limite, limite fixo no código e trava do cadastro sem restrição no banco.
 
 ## Erros ou limites da IA
 
