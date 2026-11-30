@@ -1,7 +1,7 @@
 # Shaverly — Descoberta de requisitos
 
 > Documento vivo. Decisões confirmadas são separadas de hipóteses e questões em aberto.
-> Atualizado em 28/11/2026. As RDs são lidas em sequência: RD-007 a RD-015, ao final, atualizam o escopo e o planejamento, e a RD-009 e a RD-010 alteram a RD-003 e a RD-008. Menções a sprints em registros anteriores se referem ao plano substituído pela RD-013.
+> Atualizado em 30/11/2026. As RDs são lidas em sequência: RD-007 a RD-016, ao final, atualizam o escopo e o planejamento, a RD-009 e a RD-010 alteram a RD-003 e a RD-008, e a RD-016 altera a RD-009 e a RD-014. Menções a sprints em registros anteriores se referem ao plano substituído pela RD-013.
 
 ## Visão do produto (fornecida pela equipe)
 
@@ -164,7 +164,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **RF-034:** os horários oferecidos partem do início de cada período, de 15 em 15 minutos, valor configurável por barbearia (sem tela por ora).
 - **RF-035:** agenda-se de hoje até no máximo 7 dias depois, no fuso da barbearia. Hoje, apenas horários que ainda não começaram, sem antecedência mínima.
 - **RF-036:** a tela oferece somente os horários livres, e o backend recusa os demais, inclusive em pedidos simultâneos. Não há encaixe.
-- **Permitido:** o mesmo cliente ter agendamentos simultâneos com profissionais diferentes.
+- **Permitido:** o mesmo cliente ter agendamentos simultâneos com profissionais diferentes. *(Alterado pela RD-016.)*
 - **Fora:** tela de expediente, bloqueios, feriados e férias (complementos); cancelamento e conclusão (outra entrega).
 
 ## RD-015 — Cancelamento, conclusão, falta e histórico
@@ -185,6 +185,19 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Fora:** multa, bloqueio de cliente, motivo do cancelamento e lista de todas as alterações.
 - **Intenção para o login (a detalhar antes do código):** logins de dono, barbeiro e cliente, além de um login da barbearia, que fica conectado no estabelecimento, agenda e cancela e pergunta quem está cancelando. Cada mudança de situação passará a guardar se foi feita pelo cliente ou pela barbearia.
 - **Não definido:** cancelamento pelo cliente, permissões de cada login e identificação da pessoa no login compartilhado.
+
+## RD-016 — Reservas simultâneas do mesmo cliente
+
+- **Status:** confirmado por Lucas em 30/11/2026.
+- **Altera a RD-014:** o mesmo cliente deixa de poder ter reservas simultâneas livremente. **Altera a RD-009 (RF-020):** no lugar da pergunta obrigatória, a reserva é do titular por padrão.
+- **RF-047:** o titular (dono do telefone) não pode ter reservas que se sobreponham, mesmo parcialmente. Começar quando a outra termina é permitido.
+- **RF-048:** dependentes podem ter reservas simultâneas entre si e com o titular. Os nomes não são comparados.
+- **RF-049:** um cadastro tem no máximo 4 reservas no mesmo instante, contando a do titular.
+- **RF-050:** contam as reservas agendadas e concluídas (a concluída antes do fim, só até o término). Canceladas e faltas não contam. A troca ou o desfazer de uma situação é recusado se violar a RF-047 ou a RF-049.
+- **RF-051:** a caixa "É para um dependente" vem desmarcada e só aparece com telefone. Marcada, exige o nome do dependente.
+- **RF-052:** se o titular já tiver reserva no horário escolhido e a caixa estiver desmarcada, a tela mostra essa reserva e pergunta se a nova é para um dependente. "Sim" marca a caixa e mantém o horário; "não" desmarca o horário. Desmarcar a caixa repete a pergunta. Com o limite atingido, a tela avisa e desmarca o horário, sem perguntar.
+- **Alcance:** vale por barbearia. Agendamentos sem telefone ficam fora. Não há exceção forçada. Reservas já gravadas permanecem.
+- **Complementa a RF-036:** a lista continua mostrando os horários livres do profissional; as regras do cliente são avisadas na escolha e verificadas ao salvar.
 
 ## Pergunta de descoberta pendente — Q-007
 

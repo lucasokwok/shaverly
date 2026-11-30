@@ -11,7 +11,8 @@ O Shaverly é uma plataforma de gestão de agendamentos, clientes e profissionai
 
 - **Cliente:** pessoa para quem são registrados agendamentos e atendimentos. No autoagendamento, o telefone é obrigatório; no agendamento pela barbearia é opcional, e o nome basta não estar vazio (RD-009).
 - **Cadastro de cliente:** registro operacional mantido pela barbearia, identificado pelo telefone, ao qual se associa o histórico de serviços efetivamente realizados. Pode existir sem conta de acesso.
-- **Responsável:** dono do telefone de um cadastro de cliente.
+- **Responsável:** dono do telefone de um cadastro de cliente. Na tela e nas regras de reserva, é o **titular**.
+- **Reservas simultâneas:** agendamentos de um mesmo cadastro que se sobrepõem. O titular tem no máximo uma por vez, e o cadastro, no máximo quatro (RD-016).
 - **Dependente:** pessoa atendida sob o cadastro de um responsável. Não tem cadastro próprio.
 - **Profissional:** barbeiro de uma barbearia, vinculado aos serviços que pode prestar.
 - **Serviço:** o que a barbearia oferece, com duração estimada e preço.
@@ -32,7 +33,7 @@ A vinculação e a visualização de histórico anterior exigem comprovação da
 
 ## Referências e limites
 
-Os [requisitos](docs/requirements.md) preservam as decisões confirmadas RD-001 a RD-015, propostas da IA e critérios preliminares com seus respectivos estados de validação. Os registros devem ser lidos em sequência: decisões posteriores esclarecem pendências dos registros anteriores.
+Os [requisitos](docs/requirements.md) preservam as decisões confirmadas RD-001 a RD-016, propostas da IA e critérios preliminares com seus respectivos estados de validação. Os registros devem ser lidos em sequência: decisões posteriores esclarecem pendências dos registros anteriores.
 
 Q-007 permanece em aberto: ainda não foi decidido se o cliente verá seus próprios agendamentos e históricos reunidos ou separados por barbearia. Assinaturas de planos entram no MVP (RD-007). Lembretes por WhatsApp continuam fora.
 
