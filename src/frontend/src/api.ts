@@ -46,6 +46,15 @@ const historico = z.object({
 const consulta = z.object({ cadastro: z.object({ nome: z.string() }).nullable() });
 const recusa = z.object({ erro: z.string() });
 
+const conflito = z.object({
+  recusa: z.enum(["titular-ocupado", "limite-de-reservas"]).nullable().default(null),
+  // A reserva do titular que ocupa o horario.
+  reserva: atendimento
+    .pick({ servico: true, profissional: true, inicio: true, fuso: true })
+    .extend({ fim: z.string() })
+    .optional(),
+});
+
 const livres = z.object({ horarios: z.array(z.string()) });
 
 export type Catalogo = z.infer<typeof catalogo>;
@@ -53,6 +62,8 @@ export type Servico = Catalogo["servicos"][number];
 export type Situacao = z.infer<typeof situacao>;
 export type AgendaDeUmDia = z.infer<typeof agenda>;
 export type HistoricoDoCliente = z.infer<typeof historico>;
+
+export type Conflito = z.infer<typeof conflito>;
 
 export type PedidoDeAgendamento = {
   telefone: string;
@@ -64,7 +75,9 @@ export type PedidoDeAgendamento = {
   inicio: string;
 };
 
-const mensagens: Record<string, string> = {
+export const mensagens: Record<string, string> = {
+  "titular-ocupado": "O titular já tem uma reserva neste horário.",
+  "limite-de-reservas": "Limite de 4 reservas simultâneas atingido para este cliente.",
   "telefone-invalido":
     "Informe o telefone com DDD, com 10 ou 11 dígitos.",
   "nome-obrigatorio": "Informe o nome.",
@@ -129,6 +142,16 @@ export async function buscarHistorico(telefone: string) {
 export async function buscarCadastro(telefone: string) {
   const query = new URLSearchParams({ telefone });
   return consulta.parse(await corpo(await fetch(`/api/cadastro?${query}`))).cadastro;
+}
+
+export async function buscarConflito(consulta: {
+  telefone: string;
+  servicoId: string;
+  profissionalId: string;
+  inicio: string;
+}) {
+  const query = new URLSearchParams(consulta);
+  return conflito.parse(await corpo(await fetch(`/api/conflito?${query}`)));
 }
 
 export async function enviarAgendamento(pedido: PedidoDeAgendamento) {

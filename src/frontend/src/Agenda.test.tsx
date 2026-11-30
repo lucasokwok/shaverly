@@ -46,6 +46,8 @@ const salvo = {
 function simularApi({
   cadastro = null as { nome: string } | null,
   recusa = null as string | null,
+  // A resposta do servidor sobre as reservas do telefone no horario escolhido.
+  conflito = { recusa: null } as object,
 } = {}) {
   const enviados: unknown[] = [];
   let consultas = 0;
@@ -56,6 +58,7 @@ function simularApi({
       // Depois de uma recusa, o horario das 14:30 deixa de estar livre.
       return Response.json({ horarios: consultas++ ? ["15:15"] : ["14:30", "15:15"] });
     }
+    if (url.startsWith("/api/conflito")) return Response.json(conflito);
     if (url.startsWith("/api/cadastro")) {
       return url.includes("123")
         ? Response.json({ erro: "telefone-invalido" }, { status: 422 })
@@ -78,6 +81,12 @@ const campo = (rotulo: string) => screen.getByLabelText(rotulo);
 const preencher = (rotulo: string, valor: string) =>
   fireEvent.change(campo(rotulo), { target: { value: valor } });
 const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { name: nome }));
+// Com telefone, o botao espera a consulta das reservas do cliente.
+const agendarQuandoLiberado = async () => {
+  const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
+  await vi.waitFor(() => expect(botao.disabled).toBe(false));
+  fireEvent.click(botao);
+};
 
 async function continuarCom(telefone: string) {
   render(<Agenda />);
@@ -106,10 +115,10 @@ describe("agendamento pela barbearia", () => {
 
     expect(await screen.findByText("Cadastro encontrado: Carlos")).toBeTruthy();
     expect(screen.queryByLabelText("Nome do dono do telefone")).toBeNull();
-    fireEvent.click(campo("Um dependente"));
+    fireEvent.click(campo("É para um dependente"));
     preencher("Nome do dependente", "Pedro");
     await preencherHorario();
-    clicar("Agendar");
+    await agendarQuandoLiberado();
 
     expect(await screen.findByText("Agendamento salvo.")).toBeTruthy();
     expect(await screen.findByText(/Pedro \(dependente de Carlos\)/)).toBeTruthy();
@@ -132,9 +141,10 @@ describe("agendamento pela barbearia", () => {
 
     await screen.findByLabelText("Nome do dono do telefone");
     preencher("Nome do dono do telefone", "Carlos");
-    fireEvent.click(campo("Para o dono do telefone"));
+    expect((campo("É para um dependente") as HTMLInputElement).checked).toBe(false);
+    expect(screen.queryByLabelText("Nome do dependente")).toBeNull();
     await preencherHorario();
-    clicar("Agendar");
+    await agendarQuandoLiberado();
 
     await screen.findByText("Agendamento salvo.");
     expect(enviados).toMatchObject([{ nome: "Carlos", paraDependente: false }]);
@@ -145,7 +155,7 @@ describe("agendamento pela barbearia", () => {
     await continuarCom("");
 
     expect(await screen.findByText(/não entrará no histórico/)).toBeTruthy();
-    expect(screen.queryByLabelText("Um dependente")).toBeNull();
+    expect(screen.queryByLabelText("É para um dependente")).toBeNull();
     preencher("Nome de quem será atendido", "Ana");
     await preencherHorario();
     clicar("Agendar");
@@ -207,6 +217,98 @@ describe("agendamento pela barbearia", () => {
 
     expect(await screen.findByText("O horário precisa estar no futuro.")).toBeTruthy();
     expect((campo("Nome de quem será atendido") as HTMLInputElement).value).toBe("Ana");
+  });
+});
+
+describe("reservas simultaneas", () => {
+  const ocupado = {
+    recusa: "titular-ocupado",
+    reserva: {
+      servico: "Corte",
+      profissional: "Marcos",
+      inicio: "2026-12-01T17:00:00.000Z",
+      fim: "2026-12-01T17:45:00.000Z",
+      fuso: "America/Sao_Paulo",
+    },
+  };
+  const pergunta =
+    "Carlos já tem Corte com Marcos das 14:00 às 14:45. Esta reserva é para um dependente?";
+  const horario = () => (campo("Horário") as HTMLSelectElement).value;
+  const caixa = () => campo("É para um dependente") as HTMLInputElement;
+  const agendar = () => screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
+
+  async function escolherHorario(conflito: object) {
+    const enviados = simularApi({ cadastro: { nome: "Carlos" }, conflito });
+    await continuarCom("11999990000");
+    await screen.findByLabelText("Serviço");
+    await preencherHorario();
+    return enviados;
+  }
+
+  it("pergunta se e para um dependente quando o titular ja tem reserva", async () => {
+    await escolherHorario(ocupado);
+
+    expect(await screen.findByText(pergunta)).toBeTruthy();
+    expect(agendar().disabled).toBe(true);
+  });
+
+  it("com sim, marca a caixa, mantem o horario e pede o nome", async () => {
+    const enviados = await escolherHorario(ocupado);
+    await screen.findByText(pergunta);
+
+    clicar("Sim, é para um dependente");
+
+    expect(caixa().checked).toBe(true);
+    expect(horario()).toBe("14:30");
+    expect(screen.queryByText(pergunta)).toBeNull();
+    preencher("Nome do dependente", "Pedro");
+    await agendarQuandoLiberado();
+    await screen.findByText("Agendamento salvo.");
+    expect(enviados).toMatchObject([{ paraDependente: true, nomeDoDependente: "Pedro" }]);
+  });
+
+  it("com nao, desmarca o horario, explica e nada grava", async () => {
+    const enviados = await escolherHorario(ocupado);
+    await screen.findByText(pergunta);
+
+    clicar("Não");
+
+    expect(horario()).toBe("");
+    expect(screen.getByText("O titular já tem uma reserva neste horário.")).toBeTruthy();
+    expect(enviados).toEqual([]);
+  });
+
+  it("repete a pergunta quando a caixa e desmarcada", async () => {
+    await escolherHorario(ocupado);
+    await screen.findByText(pergunta);
+    clicar("Sim, é para um dependente");
+
+    fireEvent.click(caixa());
+
+    expect(screen.getByText(pergunta)).toBeTruthy();
+  });
+
+  it("nao pergunta quando a caixa ja esta marcada", async () => {
+    simularApi({ cadastro: { nome: "Carlos" }, conflito: ocupado });
+    await continuarCom("11999990000");
+    await screen.findByLabelText("Serviço");
+    fireEvent.click(caixa());
+
+    await preencherHorario();
+
+    await vi.waitFor(() => expect(agendar().disabled).toBe(false));
+    expect(screen.queryByText(pergunta)).toBeNull();
+    expect(horario()).toBe("14:30");
+  });
+
+  it("com o limite atingido, avisa e desmarca o horario sem perguntar", async () => {
+    await escolherHorario({ recusa: "limite-de-reservas" });
+
+    expect(
+      await screen.findByText("Limite de 4 reservas simultâneas atingido para este cliente."),
+    ).toBeTruthy();
+    expect(horario()).toBe("");
+    expect(screen.queryByRole("button", { name: "Não" })).toBeNull();
   });
 });
 
