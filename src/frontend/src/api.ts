@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pedir } from "./pedido.js";
 
 const catalogo = z.object({
   dias: z.array(z.string()),
@@ -12,6 +13,8 @@ const catalogo = z.object({
     }),
   ),
 });
+
+const acesso = z.object({ perfil: z.enum(["dono", "subconta", "barbeiro"]) });
 
 const situacao = z.enum(["agendado", "concluido", "falta", "cancelado"]);
 
@@ -57,6 +60,7 @@ const conflito = z.object({
 
 const livres = z.object({ horarios: z.array(z.string()) });
 
+export type Perfil = z.infer<typeof acesso>["perfil"];
 export type Catalogo = z.infer<typeof catalogo>;
 export type Servico = Catalogo["servicos"][number];
 export type Situacao = z.infer<typeof situacao>;
@@ -106,8 +110,18 @@ export class Recusa extends Error {}
 export const explicar = (erro: unknown) =>
   erro instanceof Recusa ? erro.message : "Não foi possível concluir. Tente de novo.";
 
+// O perfil da conta, ou por que ela nao pode entrar. Usado antes de conectar a sessao.
+export async function buscarPerfil(token: string) {
+  const resposta = await fetch("/api/sessao", {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  if (resposta.status === 401) return "expirada" as const;
+  if (resposta.status === 403) return "sem-acesso" as const;
+  return acesso.parse(await corpo(resposta));
+}
+
 export const buscarCatalogo = async () =>
-  catalogo.parse(await corpo(await fetch("/api/catalogo")));
+  catalogo.parse(await corpo(await pedir("/api/catalogo")));
 
 export async function buscarHorarios(consulta: {
   servicoId: string;
@@ -115,17 +129,17 @@ export async function buscarHorarios(consulta: {
   data: string;
 }) {
   const query = new URLSearchParams(consulta);
-  return livres.parse(await corpo(await fetch(`/api/horarios?${query}`))).horarios;
+  return livres.parse(await corpo(await pedir(`/api/horarios?${query}`))).horarios;
 }
 
 // Sem data, o servidor devolve o dia de hoje.
 export async function buscarAgenda(data: string) {
   const query = data ? `?${new URLSearchParams({ data })}` : "";
-  return agenda.parse(await corpo(await fetch(`/api/agendamentos${query}`)));
+  return agenda.parse(await corpo(await pedir(`/api/agendamentos${query}`)));
 }
 
 export async function alterarSituacao(id: string, nova: string) {
-  const resposta = await fetch(`/api/agendamentos/${id}/situacao`, {
+  const resposta = await pedir(`/api/agendamentos/${id}/situacao`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ situacao: nova }),
@@ -136,12 +150,12 @@ export async function alterarSituacao(id: string, nova: string) {
 
 export async function buscarHistorico(telefone: string) {
   const query = new URLSearchParams({ telefone });
-  return historico.parse(await corpo(await fetch(`/api/historico?${query}`)));
+  return historico.parse(await corpo(await pedir(`/api/historico?${query}`)));
 }
 
 export async function buscarCadastro(telefone: string) {
   const query = new URLSearchParams({ telefone });
-  return consulta.parse(await corpo(await fetch(`/api/cadastro?${query}`))).cadastro;
+  return consulta.parse(await corpo(await pedir(`/api/cadastro?${query}`))).cadastro;
 }
 
 export async function buscarConflito(consulta: {
@@ -151,12 +165,12 @@ export async function buscarConflito(consulta: {
   inicio: string;
 }) {
   const query = new URLSearchParams(consulta);
-  return conflito.parse(await corpo(await fetch(`/api/conflito?${query}`)));
+  return conflito.parse(await corpo(await pedir(`/api/conflito?${query}`)));
 }
 
 export async function enviarAgendamento(pedido: PedidoDeAgendamento) {
   await corpo(
-    await fetch("/api/agendamentos", {
+    await pedir("/api/agendamentos", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(pedido),
