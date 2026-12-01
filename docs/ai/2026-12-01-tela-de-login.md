@@ -17,7 +17,7 @@ Implementou com testes primeiro a camada de sessão, a tela de login, o envio do
 
 As regras vêm da RD-018 e da divisão em dois PRs, decidida no [backend do login](2026-12-01-login-backend.md).
 
-## Escolhas feitas pela IA, a confirmar antes do PR
+## Escolhas feitas pela IA e confirmadas por Lucas antes do PR
 
 - A agenda mostra o telefone para todos os perfis. Antes, só indicava "sem telefone".
 - Textos "Sua sessão expirou. Entre novamente.", "Não foi possível entrar. Tente de novo.", "Não foi possível sair. Tente de novo." e "Não foi possível conferir o seu acesso.".
