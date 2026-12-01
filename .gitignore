@@ -147,3 +147,6 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Material do professor: nunca commitar (AGENTS.md, regra 8)
+docs/aulas/
