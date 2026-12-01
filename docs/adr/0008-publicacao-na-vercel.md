@@ -13,7 +13,8 @@ O [ADR 0003](0003-postgresql-vercel-neon-docker.md) escolheu Vercel e Neon, e a 
 - **A API é uma função** em `api/[...rota].js`, que entrega os pedidos ao Fastify de `criarAppDoSistema`, o mesmo código do servidor local. A função importa o resultado de `npm run build`, pois a Vercel não compila o TypeScript do backend.
 - **Node 24.x** pelo `engines` do `package.json` (o padrão da Vercel é o 26) e **uma única região, `gru1`**, perto do banco em São Paulo.
 - **Variáveis de ambiente** apenas `DATABASE_URL` e `NEON_AUTH_URL`. As senhas das contas fictícias e as chaves de pagamento não vão para a Vercel.
-- **O ambiente de produção do Neon é separado do de desenvolvimento**, com o Auth ativado e o endereço publicado cadastrado como domínio confiável.
+- **O Neon é o mesmo projeto do desenvolvimento**, com o Auth já ativado e o endereço publicado cadastrado como domínio confiável. O banco da aplicação na Vercel é o Postgres desse projeto, e o Docker continua só no ambiente local.
+- **Projeto único na Vercel:** dois projetos dariam duas origens, e o login depende da mesma origem.
 - **Migrações e contas** rodam do computador de quem publica, contra a produção (`npm run db:preparar` e `npm run contas:criar`), não no deploy.
 
 ## Alternativas
@@ -24,6 +25,7 @@ O [ADR 0003](0003-postgresql-vercel-neon-docker.md) escolheu Vercel e Neon, e a 
 
 ## Consequências
 
+- O desenvolvimento e a publicação compartilham as contas do Auth, aceitável com dados fictícios. Separar exigiria outro projeto ou branch do Neon, com outro endereço de login.
 - Cada deploy guarda o pacote da função e a tela no armazenamento do plano. A estimativa é de algumas dezenas de MB por deploy, a conferir no primeiro.
 - O primeiro pedido depois de um período parado pode demorar.
 - O Neon Auth confere o domínio exato. Cada endereço novo precisa ser cadastrado, e o curinga `*.vercel.app` não deve ser usado.
