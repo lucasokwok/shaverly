@@ -36,9 +36,11 @@ Dividir a #39 em três PRs. Implementou com testes primeiro o núcleo de permiss
 - O comando de contas e o repasse foram testados com um serviço de login falso, escrito a partir das respostas observadas no [teste do Neon Auth](../architecture/login.md).
 - Com todos os pedidos saindo do nosso servidor, o limite de tentativas do serviço pode valer para todos juntos. Não testado.
 
+- Na primeira execução de `contas:criar`, Lucas recebeu `ENOTFOUND` para o endereço do Neon Auth, e o comando terminou com o erro cru. Passou a informar `login-inacessivel`.
+
 ## Como foi verificado
 
-`npm run check` no ambiente local: 217 testes no backend, 27 no frontend, tipos, lint e build. Com o servidor no ar: saúde 200, rotas sem sessão ou com token falso 401 e `/api/auth/get-session` respondendo 200 pelo Neon Auth real. **Não verificados no serviço real:** criação das contas, entrada, token aceito pelo backend e cookies.
+`npm run check` no ambiente local: 218 testes no backend, 27 no frontend, tipos, lint e build. Com o servidor no ar: saúde 200, rotas sem sessão ou com token falso 401 e `/api/auth/get-session` respondendo 200 pelo Neon Auth real. **Não verificados no serviço real:** criação das contas, entrada, token aceito pelo backend e cookies.
 
 ## Aula relacionada
 
