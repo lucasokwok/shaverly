@@ -2,7 +2,7 @@
 
 Plataforma de gestão para barbearias, voltada ao gerenciamento de agendamentos, clientes e profissionais.
 
-Projeto acadêmico em fase inicial: a barbearia já cria agendamentos em horários livres no ambiente local. A equipe entra com e-mail e senha, com perfis de dono, subconta e barbeiro. Ainda não há publicação. Stack e arquitetura estão nos [ADRs](docs/adr/).
+Projeto acadêmico em fase inicial: a barbearia já cria agendamentos em horários livres no ambiente local. A equipe entra com e-mail e senha, com perfis de dono, subconta e barbeiro. O sistema está publicado em <https://shaverly.vercel.app>. Stack e arquitetura estão nos [ADRs](docs/adr/).
 
 ## Como executar
 

@@ -59,6 +59,25 @@ Aplicação completa em `localhost:5173` (`npm run dev`), por um script descart�
 | Liberação retirada com a tela aberta: volta ao login | Funcionou | Funcionou |
 | Dono agenda para dois profissionais, barbeiro vê só o seu e cancela, subconta cancela o outro | Funcionou | Não repetido |
 
+## Publicação na Vercel (01/12/2026)
+
+Endereço `https://shaverly.vercel.app`, com o Neon do desenvolvimento e o banco da aplicação no mesmo projeto ([issue #46](https://github.com/lucasokwok/shaverly/issues/46), [ADR 0008](../adr/0008-publicacao-na-vercel.md)). Scripts descartáveis, fora do repositório:
+
+| Teste | Resultado |
+|---|---|
+| Tela, rota qualquer da tela e `/api/saude` | 200, com o banco conectado |
+| Rotas da barbearia sem sessão | 401 |
+| Primeira configuração (`api/[...rota].js`) | **Falhou:** rotas de mais de um nível, como `/api/auth/*`, davam 404 da Vercel, e a tela mostrava "Não foi possível conferir o seu acesso." |
+| Segunda configuração (`api/index.js` com reescrita de `/api/(.*)`) | Funcionou |
+| Entrar, token, perfil, catálogo, token alterado e sair, nas quatro contas | Como no ambiente local |
+| Rota com identificador (`/api/agendamentos/:id/situacao`) | Chega ao Fastify: 404 `agendamento-nao-encontrado` e 400 para identificador inválido |
+| Origem não confiável no login | Recusada (404 sem corpo, diferente do 403 do teste inicial; não investigado) |
+| Chromium e Firefox bloqueando cookies de terceiros: senha errada, entrar, recarregar, sair, perfis e segunda barbearia | Funcionou |
+
+A região `gru1` aparece nos identificadores das respostas, então o plano aceitou a região.
+
+**Instabilidade:** a conexão do computador de teste oscilou várias vezes, com *timeout*, inclusive até a Vercel e o GitHub. Não houve falha atribuível à publicação depois da correção.
+
 ## Não testado
 
 Safari e iOS, o repasse na Vercel, o navegador depois de 15 minutos, fim da sessão de 7 dias, limite de tentativas de login, regras de senha, credenciais e domínio de produção e limites do plano gratuito.

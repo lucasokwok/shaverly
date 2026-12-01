@@ -31,4 +31,4 @@ O [ADR 0003](0003-postgresql-vercel-neon-docker.md) escolheu Vercel e Neon, e a 
 - O primeiro pedido depois de um período parado pode demorar.
 - O Neon Auth confere o domínio exato. Cada endereço novo precisa ser cadastrado, e o curinga `*.vercel.app` não deve ser usado.
 - A migração não é automática: um deploy com mudança de banco exige rodar `db:preparar` antes.
-- A forma de entregar os pedidos ao Fastify e as rotas `/api/*` pela função só foram simuladas localmente, e não testadas na Vercel.
+- A entrega dos pedidos ao Fastify e as rotas `/api/*` foram testadas na Vercel ([resultados](../architecture/login.md)). A primeira forma, sem reescrita, falhou nas rotas de mais de um nível.

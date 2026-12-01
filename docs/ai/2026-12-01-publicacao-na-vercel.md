@@ -21,7 +21,7 @@ Uma consulta à documentação da Vercel e do Neon, antes de desenhar a publica�
 - **Rejeitou** o pedido de um projeto de produção separado no Neon, já que o teste com o Neon e as contas já existiam. A IA aceitou e reaproveitou o projeto.
 - **Perguntou** se seriam dois projetos na Vercel, um para a tela e outro para a API. A IA respondeu que seria um só, pela origem única.
 
-## Escolhas feitas pela IA, a confirmar antes do PR
+## Escolhas feitas pela IA, a confirmar antes do PR (a confirmar)
 
 - A API como função `api/index.js`, com reescrita de `/api/(.*)`, que importa o `dist`, em vez do arquivo `src/server.*` detectado ou do Services (beta).
 - Uma única região, `gru1`, e Node 24.x.
@@ -31,14 +31,14 @@ Uma consulta à documentação da Vercel e do Neon, antes de desenhar a publica�
 ## Erros ou limites da IA
 
 - Pediu sem necessidade um projeto de produção separado e senhas diferentes das locais, em um trabalho com dados fictícios.
-- A configuração da Vercel é uma proposta baseada na documentação e em testes locais. Ainda não foi publicada.
+- A configuração da Vercel começou como uma proposta baseada na documentação e em testes locais. A primeira versão falhou no deploy e precisou de uma correção.
 - Vários pontos não puderam ser confirmados na documentação, entre eles os limites do plano gratuito, a região `gru1` e o *pool* do Neon.
 - A primeira configuração (`api/[...rota].js`) falhou no primeiro deploy: rotas com mais de um nível, como `/api/auth/*`, davam 404 da Vercel, e a tela mostrava "Não foi possível conferir o seu acesso.". A simulação local não detectou, pois não reproduz o roteamento da Vercel.
 - Na simulação local da função, o primeiro teste deu *timeout* na conexão com o Neon, e as três repetições passaram.
 
 ## Como foi verificado
 
-Simulação local da função, chamando o `handler` com o resultado do build: saúde, recusa sem sessão, login real com corpo pelo repasse e perfil com token, três vezes. O restante depende do deploy.
+Simulação local da função e, depois do deploy, testes no endereço publicado: rotas, login e perfis nas quatro contas, rotas de vários níveis e login no Chromium e no Firefox com cookies de terceiros bloqueados ([resultados](../architecture/login.md)). **Não verificados:** Safari, a origem não confiável com o código esperado (veio 404 em vez de 403), o tamanho real do deploy no armazenamento e a volta da branch de produção para a `main`.
 
 ## Aula relacionada
 
