@@ -20,7 +20,7 @@ Dividir a #39 em três PRs. Implementou com testes primeiro o núcleo de permiss
 - **Pediu** o comando para retirar a liberação (RF-070).
 - Perguntado sobre contas criadas por fora com e-mails da equipe, **informou** que ninguém criou.
 
-## Escolhas feitas pela IA, a confirmar antes do PR
+## Escolhas feitas pela IA e confirmadas por Lucas antes do PR
 
 - O barbeiro que tenta alterar o atendimento de um colega recebe "não encontrado" (404), como em outra barbearia.
 - Respostas de recusa: 401 sem sessão válida, 403 sem liberação ou sem permissão, 503 sem as chaves públicas e 502 sem o serviço de login.
