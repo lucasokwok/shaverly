@@ -31,9 +31,24 @@ O Neon Auth atende ao login da equipe (RD-018) com frontend e backend separados 
 
 O repasse foi um servidor local que encaminha `/auth/*` ao Neon, levando `Origin` e cookies e devolvendo `set-cookie` e o token.
 
+## Repasse no Fastify e comandos (01/12/2026)
+
+Com o código da [issue #43](https://github.com/lucasokwok/shaverly/issues/43), o banco local e as quatro contas fictícias, por um script descartável, fora do navegador:
+
+| Teste | Resultado |
+|---|---|
+| `npm run contas:criar` | As quatro contas liberadas |
+| Entrar por `/api/auth/sign-in/email` | 200, com o cookie de sessão repassado (7 dias) |
+| Token por `/api/auth/token`, aceito pelo backend | EdDSA, 15 minutos, emissor e público iguais à origem do Neon Auth, `sub` igual ao identificador da conta |
+| Perfil, catálogo e token alterado | Cada conta com o seu perfil e a sua barbearia; barbeiro sem catálogo (403); token alterado recusado (401) |
+| `npm run contas:retirar`, com o mesmo token | 403 `sem-acesso`; rodar `contas:criar` de novo devolveu o acesso |
+| Sair e pedir token com o cookie antigo | 401 |
+
+**Instabilidade observada:** uma execução de `contas:criar` falhou com `ENOTFOUND`, outra deu `login-inacessivel` em três contas, e em 30 conexões seguidas 3 passaram de 10 segundos sem resposta. A causa não foi investigada.
+
 ## Não testado
 
-Safari e iOS, o repasse no Vite, no Fastify e na Vercel, recarga no navegador depois de 15 minutos, fim da sessão de 7 dias, limite de tentativas de login, regras de senha, credenciais e domínio de produção e limites do plano gratuito.
+Safari e iOS, o repasse no navegador com o Vite, o repasse na Vercel, recarga no navegador depois de 15 minutos, fim da sessão de 7 dias, limite de tentativas de login, regras de senha, credenciais e domínio de produção e limites do plano gratuito.
 
 ## Recomendação
 
