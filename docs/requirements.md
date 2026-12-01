@@ -1,7 +1,7 @@
 # Shaverly — Descoberta de requisitos
 
 > Documento vivo. Decisões confirmadas são separadas de hipóteses e questões em aberto.
-> Atualizado em 30/11/2026. As RDs são lidas em sequência: RD-007 a RD-016, ao final, atualizam o escopo e o planejamento, a RD-009 e a RD-010 alteram a RD-003 e a RD-008, e a RD-016 altera a RD-009 e a RD-014. Menções a sprints em registros anteriores se referem ao plano substituído pela RD-013.
+> Atualizado em 30/11/2026. As RDs são lidas em sequência: RD-007 a RD-017, ao final, atualizam o escopo e o planejamento, a RD-009 e a RD-010 alteram a RD-003 e a RD-008, a RD-016 altera a RD-009 e a RD-014, e a RD-017 altera a RD-004, a RD-008 e a RD-015. Menções a sprints em registros anteriores se referem ao plano substituído pela RD-013.
 
 ## Visão do produto (fornecida pela equipe)
 
@@ -56,7 +56,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 
 ## RD-004 — Verificação de telefone antes de vincular histórico prévio
 
-- **Status:** confirmado pela equipe em 19/11/2026.
+- **Status:** confirmado pela equipe em 19/11/2026. *(Suspensa na primeira versão pela RD-017.)*
 - **Decisão humana:** quando o cliente cria uma conta com um telefone associado a atendimentos registrados anteriormente pela barbearia, o Shaverly **deverá comprovar a posse do número por um código enviado via SMS ou WhatsApp antes de vincular e exibir o histórico**.
 - **RF-009:** enviar um código de verificação ao telefone informado, por SMS ou WhatsApp, no fluxo de vinculação do histórico preexistente.
 - **RF-010:** exigir verificação bem-sucedida do código antes de associar à conta os registros preexistentes vinculados ao número e antes de disponibilizá-los para consulta.
@@ -183,8 +183,8 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Complementa a RD-011:** a falta não conta no critério de menos atendimentos.
 - **Atendimento sem agendamento:** fica fora. O barbeiro só atende quem puder ser registrado pela tela.
 - **Fora:** multa, bloqueio de cliente, motivo do cancelamento e lista de todas as alterações.
-- **Intenção para o login (a detalhar antes do código):** logins de dono, barbeiro e cliente, além de um login da barbearia, que fica conectado no estabelecimento, agenda e cancela e pergunta quem está cancelando. Cada mudança de situação passará a guardar se foi feita pelo cliente ou pela barbearia.
-- **Não definido:** cancelamento pelo cliente, permissões de cada login e identificação da pessoa no login compartilhado.
+- **Intenção para o login (a detalhar antes do código; o cancelamento pelo cliente foi definido na RD-017):** logins de dono, barbeiro e cliente, além de um login da barbearia, que fica conectado no estabelecimento, agenda e cancela e pergunta quem está cancelando. Cada mudança de situação passará a guardar se foi feita pelo cliente ou pela barbearia.
+- **Não definido:** permissões de cada login e identificação da pessoa no login compartilhado.
 
 ## RD-016 — Reservas simultâneas do mesmo cliente
 
@@ -199,11 +199,37 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Alcance:** vale por barbearia. Agendamentos sem telefone ficam fora. Não há exceção forçada. Reservas já gravadas permanecem.
 - **Complementa a RF-036:** a lista continua mostrando os horários livres do profissional; as regras do cliente são avisadas na escolha e verificadas ao salvar.
 
-## Pergunta de descoberta pendente — Q-007
+## RD-017 — Área do cliente
+
+- **Status:** confirmado por Lucas em 30/11/2026.
+- **Resolve a Q-007:** o cliente vê seus agendamentos e históricos separados por barbearia. Não há visão consolidada.
+- **Altera a RD-004:** a primeira versão não verifica o telefone, e a RF-009 e a RF-010 ficam suspensas. **Altera a RD-008:** a área do cliente entra no MVP, e a verificação de telefone, inclusive a simulada, fica para uma versão futura. **Altera a RD-015:** o cliente passa a cancelar.
+- **RF-053:** depois do login, o cliente vê a lista das barbearias cadastradas. Ao escolher uma, vê os próximos agendamentos e o histórico (concluídos, faltas e cancelados) nela.
+- **RF-054:** a conta tem no máximo uma barbearia favorita, guardada na conta e selecionada automaticamente no login. Pode ser trocada ou removida, e abrir outra barbearia não a muda. Sem favorita, o login abre na lista. Barbearia sem registros do cliente informa isso.
+- **RF-055:** cada telefone pertence a uma única conta.
+- **RF-056:** o cliente vê todos os agendamentos do cadastro com o seu telefone, inclusive os criados pela barbearia, os anteriores à conta e os dos dependentes.
+- **RF-057:** cada item mostra data, horário, serviço, profissional, preço, situação e o nome do dependente, se houver.
+- **RF-058:** o cliente pode cancelar os próprios agendamentos e os dos dependentes, somente antes do início, sem antecedência mínima. O cancelamento pede confirmação e o cliente não o desfaz. A barbearia continua podendo desfazer (RF-041).
+- **RF-059:** o sistema registra se o cancelamento foi feito pelo cliente ou pela barbearia, e a agenda mostra isso.
+- **RF-060:** o cliente pode agendar para um dependente pela própria conta, com as regras da RD-016.
+- **Versão futura:** a verificação do telefone será feita no cadastro da conta. Contas já criadas verificam o número no próximo login, antes de ver o histórico anterior.
+- **Risco aceito:** sem verificação, quem criar uma conta com o telefone de outra pessoa verá os agendamentos dela, com serviços, preços e nomes de dependentes, poderá cancelá-los e impedirá o dono do número de se cadastrar. Vale também para clientes reais. A IA recomendou restringir o uso a dados fictícios, e Lucas optou por aceitar o risco. Implicações legais (LGPD) não foram analisadas.
+- **Ordem de corte:** com falta de tempo, corta-se primeiro a favorita e depois a consulta com o cancelamento.
+- **Não definido:** fluxo de cadastro e login e posição desta área na ordem de corte em relação às demais entregas.
+
+### Critérios de aceitação preliminares — RD-017
+
+1. **Dado** um cliente com agendamentos em duas barbearias, **quando** escolher uma, **então** verá somente os dessa barbearia.
+2. **Dado** um cadastro criado pela barbearia, **quando** uma conta for criada com o mesmo telefone, **então** verá os agendamentos desse cadastro.
+3. **Dado** um telefone já usado por uma conta, **quando** alguém tentar criar outra com ele, **então** o cadastro será recusado.
+4. **Dado** um agendamento do cliente ou de um dependente que ainda não começou, **quando** o cliente confirmar o cancelamento, **então** o horário será liberado e a agenda mostrará que o cliente cancelou.
+5. **Dado** um agendamento que já começou ou pertence a outro cadastro, **quando** o cliente tentar cancelá-lo, **então** o backend recusará.
+
+## Pergunta de descoberta — Q-007
 
 **Na conta única do cliente, seus próprios agendamentos e históricos de atendimentos de diferentes barbearias deverão aparecer em uma visão consolidada ou separados por barbearia?**
 
-**Status:** aberto; é uma decisão de experiência e permissão de visualização do **próprio cliente**, não uma autorização para compartilhar cadastros administrativos entre estabelecimentos.
+**Status:** resolvida em 30/11/2026 pela RD-017 (separados por barbearia). É uma decisão de experiência e permissão de visualização do **próprio cliente**, não uma autorização para compartilhar cadastros administrativos entre estabelecimentos.
 
 ## Referências às aulas
 
@@ -243,6 +269,6 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 
 - **Status:** confirmado por Lucas em 28/11/2026.
 - **Essencial:** autoagendamento e agendamento pela barbearia; disponibilidade e conflito; cancelamento, conclusão e histórico; isolamento entre barbearias; login; planos, assinatura e split (RD-007).
-- **Extra:** verificação de telefone com envio simulado (RD-004). Enquanto não existir, o histórico anterior não é vinculado nem exibido à conta (RF-010).
+- *(Alterado pela RD-017.)* **Extra:** verificação de telefone com envio simulado (RD-004). Enquanto não existir, o histórico anterior não é vinculado nem exibido à conta (RF-010).
 - **Fora:** WhatsApp e SMS reais, filiais, visão consolidada do histórico (Q-007), cartão de débito.
 - **Dados de apoio:** barbearias, profissionais e serviços vêm de dados iniciais, sem telas de cadastro.

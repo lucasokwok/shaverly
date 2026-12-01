@@ -32,6 +32,10 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 - [ ] Isolamento entre barbearias com usuários autenticados
 - [ ] Publicação na Vercel com Neon, logo após o login (RD-012)
 - [ ] Autoagendamento
+- [ ] Área do cliente: lista de barbearias, consulta e cancelamento (RD-017)
+- [ ] Barbearia favorita (RD-017)
+
+Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento. A ordem destas duas em relação às demais entregas ainda não foi definida.
 
 ## 4. Assinaturas — o cliente assina um plano
 
@@ -43,12 +47,13 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 
 - [ ] Tela de serviços e vínculo com profissionais
 - [ ] Segundo adapter de gateway real
-- [ ] Verificação de telefone com envio simulado
 - [ ] Agendamento sem preferência de profissional e destaque
 
 ## Replanejamento
 
 **28/11/2026:** as três sprints de 3 dias foram substituídas por prioridades (RD-013). No primeiro dia, a maior parte da Sprint 1 já estava entregue, a Sprint 2 acumulava sete entregas e todo o pagamento ficava na última. O quadro de tarefas previsto no plano anterior foi descartado. O plano anterior está no [histórico do arquivo](https://github.com/lucasokwok/shaverly/commits/main/docs/sprints.md).
+
+**30/11/2026:** a área do cliente entrou na prioridade 3, e a verificação de telefone saiu dos complementos para uma versão futura (RD-017).
 
 ## Retrospectivas
 
