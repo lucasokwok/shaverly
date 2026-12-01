@@ -2,7 +2,7 @@
 
 > Documento vivo. Descreve o **domínio e as fronteiras** do sistema, não a tecnologia.
 > Stack, estilo arquitetural, hospedagem e pagamentos estão propostos nos [ADRs](../adr/).
-> Atualizado em 28/11/2026.
+> Atualizado em 30/11/2026.
 
 ## Como ler este documento
 
@@ -30,7 +30,7 @@ A linguagem segue o `CONTEXT.md`. Conceitos distintos não devem ser confundidos
 | **Cadastro de Cliente** | Registro operacional **local a uma barbearia**; pode existir sem conta | RD-003 |
 | **Agendamento** | Marcação criada pelo cliente (com conta) ou por usuário autorizado da barbearia | RD-001, RD-002 |
 | **Atendimento realizado** | Serviço efetivamente prestado; compõe o histórico | RD-003 (RF-007) |
-| **Verificação de telefone** | Comprovação de posse do número por código (SMS ou WhatsApp) | RD-004 |
+| **Verificação de telefone** | Comprovação de posse do número por código (SMS ou WhatsApp); versão futura | RD-004, RD-017 |
 
 > **[Proposta]** Separar **Agendamento** (intenção futura) de **Atendimento realizado** (fato ocorrido). A RD-003 diz que o histórico é composto por "serviços efetivamente realizados", o que sugere dois conceitos distintos. Validar com a equipe.
 
@@ -65,7 +65,7 @@ erDiagram
 Leitura das relações:
 
 - Profissionais, serviços, cadastros de cliente e agendamentos pertencem **a uma única barbearia** **[Decisão: RD-005, RF-012]**.
-- Uma **Conta de Acesso** pode ser vinculada a vários Cadastros de Cliente, no máximo um por barbearia **[Derivado: RD-006]**. O vínculo só existe depois da verificação do telefone **[Decisão: RD-004]**.
+- Uma **Conta de Acesso** pode ser vinculada a vários Cadastros de Cliente, no máximo um por barbearia **[Derivado: RD-006]**. Na primeira versão, o vínculo é pelo telefone, sem verificação, e cada telefone pertence a uma única conta **[Decisão: RD-017]**.
 - Um Cadastro de Cliente **pode existir sem Conta de Acesso** **[Decisão: RD-003]**.
 
 ## 4. Fronteiras e responsabilidades
@@ -87,8 +87,8 @@ Vêm das RD-004, RD-005 e RD-006 e das aulas de *Secure Systems Architecture*.
 1. **Autorização no backend [Decisão: RD-005].** A separação entre barbearias é imposta pelo servidor, nunca só pela interface.
 2. **Autenticação não é autorização [Derivado: RD-006].** Ter uma conta global não dá acesso a dados de nenhuma barbearia.
 3. **Escopo por barbearia [Derivado: RD-005].** Toda consulta ou alteração de dados de gestão é limitada à barbearia do usuário autorizado. Um usuário da Barbearia A não acessa registros da Barbearia B.
-4. **Telefone igual não basta [Decisão: RD-004].** O histórico anterior só é vinculado e exibido após código válido. Enquanto a verificação estiver pendente ou falhar, a consulta é negada.
-5. **Falha fechada [Proposta].** Na dúvida (verificação ausente, vínculo ambíguo), negar acesso.
+4. **Telefone sem verificação [Decisão: RD-017].** Na primeira versão, a conta vê e pode cancelar os agendamentos do cadastro com o seu número. É um risco aceito. A regra de exigir código válido (RD-004) volta em uma versão futura.
+5. **Falha fechada [Proposta].** Na dúvida (vínculo ambíguo ou fora do que a RD-017 permite), negar acesso.
 
 ## 6. Fluxos principais
 
@@ -99,27 +99,14 @@ Vêm das RD-004, RD-005 e RD-006 e das aulas de *Secure Systems Architecture*.
 3. Sem telefone, informa-se apenas o nome, e nenhum cadastro é criado.
 4. O Agendamento é criado com profissional e serviço vinculados entre si, em um horário livre do expediente, de hoje até 7 dias depois **[Decisão: RD-010, RD-014]**.
 
-### 6.2 Cliente cria conta e recupera histórico (RF-008, RF-009, RF-010)
+### 6.2 Cliente consulta e cancela (RD-017)
 
-```mermaid
-sequenceDiagram
-    participant C as Cliente
-    participant S as Shaverly backend
-    participant K as Canal SMS ou WhatsApp
+1. O cliente cria a conta informando um telefone que nenhuma outra conta usa.
+2. Depois do login, escolhe uma barbearia na lista, ou a favorita é selecionada automaticamente.
+3. Vê os próximos agendamentos e o histórico do cadastro com o seu telefone naquela barbearia, inclusive dependentes.
+4. Pode cancelar, antes do início, um agendamento desse cadastro. O backend confere a propriedade e o horário.
 
-    C->>S: cria conta informando telefone
-    S->>K: envia codigo de verificacao
-    K-->>C: codigo
-    C->>S: informa o codigo
-    alt codigo valido
-        S->>S: vincula conta aos cadastros correspondentes
-        S-->>C: historico autorizado
-    else codigo invalido ou ausente
-        S-->>C: acesso ao historico negado
-    end
-```
-
-> **[Em aberto]** Canal prioritário, provedor, expiração, limite de tentativas, reenvio, telefones duplicados, reciclados ou alterados, e como o histórico de várias barbearias é apresentado (Q-007).
+> **[Em aberto]** Para a verificação futura: canal, provedor, expiração, limite de tentativas, reenvio e telefones reciclados ou alterados.
 
 ### 6.3 Cliente se autoagenda (RF-002, RF-013, RF-014)
 
@@ -138,9 +125,8 @@ sequenceDiagram
 
 | Item | Impacto |
 |---|---|
-| **Q-007**: visão consolidada ou separada por barbearia no histórico do cliente | Telas e consultas do próprio cliente; não bloqueia o fluxo de agendamento |
 | Perfis internos autorizados a agendar | Modelo de permissões |
-| Quem pode editar ou cancelar agendamentos | Regras de agendamento e permissões |
+| Quem pode editar agendamentos e permissões de cada login da barbearia | Regras de agendamento e permissões |
 | Tela de expediente, bloqueios e feriados | Módulo de agendamento |
 | Telefone reciclado ou alterado | Vínculo entre conta e cadastros |
 | Fluxo de cadastro e login | Módulo de identidade |

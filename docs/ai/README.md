@@ -20,3 +20,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 28/11 | [Cancelamento, conclusão e histórico](2026-11-28-cancelamento-e-historico.md) | A equipe rejeitou duas recomendações sobre quando cancelar e concluir |
 | 29/11 | [Novo teste do Asaas](2026-11-29-teste-do-asaas.md) | Assinatura com split funcionou depois de resolver pendências da conta |
 | 30/11 | [Reservas simultâneas do cliente](2026-11-30-reservas-simultaneas.md) | A equipe revisou uma regra ao ler o resumo e mudou o desenho da tela |
+| 30/11 | [Área do cliente](2026-11-30-area-do-cliente.md) | A equipe aceitou um risco de privacidade contra a recomendação da IA, e ele ficou registrado |
