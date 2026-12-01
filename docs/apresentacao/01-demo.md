@@ -2,7 +2,7 @@
 
 ## Endereço publicado
 
-Ainda não há.
+<https://shaverly.vercel.app> ([issue #46](https://github.com/lucasokwok/shaverly/issues/46)). Contas fictícias do README. Exige internet.
 
 ## Roteiro (preencher quando cada fluxo funcionar)
 

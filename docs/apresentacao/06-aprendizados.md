@@ -7,5 +7,6 @@
 | 28/11 | O Asaas recusou subcontas para conta de pessoa física; na Stripe a comissão funcionou no teste ([resultados](../architecture/gateways-de-pagamento.md)) | Adiamos o Asaas até a aprovação da conta | Testar o fornecedor cedo deixa tempo para reagir |
 | 29/11 | No Asaas, a situação da conta dizia aprovada, mas os dados comerciais seguiam pendentes e a subconta era recusada | Aprovamos pelo endpoint do sandbox, habilitamos o split e pagamos a assinatura dividida ([resultados](../architecture/gateways-de-pagamento.md)) | Só o teste de ponta a ponta revela exigências da conta e diferenças em relação à documentação |
 | 28/11 | Um teste de concorrência passava e depois falhou por *deadlock* no banco | Reproduzimos com mais repetições e travamos a gravação por profissional ([ADR 0006](../adr/0006-conflito-garantido-no-banco.md)) | Teste de concorrência precisa de repetições suficientes; passar uma vez não basta |
+| 01/12 | A função da API passou na simulação local, mas as rotas com mais de um nível deram 404 na Vercel | Troquei o arquivo `api/[...rota].js` por `api/index.js` com uma reescrita ([ADR 0008](../adr/0008-publicacao-na-vercel.md)) | A simulação local não reproduz o roteamento da hospedagem; só o deploy real mostrou, e publicar cedo deixou tempo para corrigir |
 
 Mais exemplos no [registro de IA](../ai/README.md).

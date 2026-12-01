@@ -25,3 +25,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 30/11 | [Teste do Neon Auth](2026-11-30-teste-do-neon-auth.md) | O teste achou uma falha de sessão com cookies bloqueados antes do código |
 | 01/12 | [Backend do login](2026-12-01-login-backend.md) | Cada rota testada com cada perfil, com token conferido de verdade |
 | 01/12 | [Tela de login](2026-12-01-tela-de-login.md) | Login conferido no navegador, inclusive com cookies de terceiros bloqueados |
+| 01/12 | [Publicação na Vercel](2026-12-01-publicacao-na-vercel.md) | A IA conferiu a documentação antes de propor a arquitetura e separou o que foi simulado do que foi testado |

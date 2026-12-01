@@ -2,7 +2,7 @@
 
 Plataforma de gestão para barbearias, voltada ao gerenciamento de agendamentos, clientes e profissionais.
 
-Projeto acadêmico em fase inicial: a barbearia já cria agendamentos em horários livres no ambiente local. A equipe entra com e-mail e senha, com perfis de dono, subconta e barbeiro. Ainda não há publicação. Stack e arquitetura estão nos [ADRs](docs/adr/).
+Projeto acadêmico em fase inicial: a barbearia já cria agendamentos em horários livres no ambiente local. A equipe entra com e-mail e senha, com perfis de dono, subconta e barbeiro. O sistema está publicado em <https://shaverly.vercel.app>. Stack e arquitetura estão nos [ADRs](docs/adr/).
 
 ## Como executar
 
@@ -46,6 +46,15 @@ O comando cria ou reaproveita as contas fictícias e libera apenas aquelas em qu
 | `dono.segunda@shaverly.example` | Dono | Segunda Barbearia Exemplo |
 
 Para retirar o acesso de uma conta: `npm run contas:retirar -- balcao@shaverly.example`. Rodar `contas:criar` de novo o devolve.
+
+## Publicação
+
+O sistema roda na Vercel, com a tela e a API no mesmo endereço, e no Neon ([ADR 0008](docs/adr/0008-publicacao-na-vercel.md)). Quem publica faz uma vez:
+
+1. No projeto do Neon que já tem o Auth (o mesmo do [login local](#login-local)), cadastre o endereço publicado em **Auth → Configuration → Domains**, com `https://` e sem barra final.
+2. Na Vercel, crie **um único projeto**, importando o repositório com o diretório raiz e o *Framework Preset* "Other". O `vercel.json` separa a tela e a API, que precisam da mesma origem.
+3. Em *Environment Variables*, cadastre `NEON_AUTH_URL` (a mesma do `.env`) e `DATABASE_URL` (a conexão com *pool* do Postgres desse projeto, e não a do Docker). Não cadastre as `SENHA_*`.
+4. Do seu computador, com `DATABASE_URL` exportada no terminal com a conexão **direta** do Neon (ela vale mais que o `.env`), rode `npm run db:preparar` e `npm run contas:criar`. As contas do Auth já existem, e o comando só grava as liberações no banco da produção.
 
 ## Integrantes
 
