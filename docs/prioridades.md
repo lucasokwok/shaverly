@@ -29,7 +29,7 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 ## 3. Acesso e publicação — sistema no ar, com login
 
 - [x] Teste do serviço de login: Neon Auth com repasse ([issue #40](https://github.com/lucasokwok/shaverly/issues/40), [ADR 0007](adr/0007-neon-auth-com-repasse.md))
-- [ ] Login da equipe: dono, subconta e barbeiro ([issue #39](https://github.com/lucasokwok/shaverly/issues/39))
+- [x] Login da equipe: dono, subconta e barbeiro ([PR #44](https://github.com/lucasokwok/shaverly/pull/44) e a tela, [issue #39](https://github.com/lucasokwok/shaverly/issues/39))
 - [ ] Isolamento entre barbearias com usuários autenticados
 - [ ] Publicação na Vercel com Neon, logo após o login (RD-012)
 - [ ] Autoagendamento, com a conta de cliente

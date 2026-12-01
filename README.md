@@ -2,7 +2,7 @@
 
 Plataforma de gestão para barbearias, voltada ao gerenciamento de agendamentos, clientes e profissionais.
 
-Projeto acadêmico em fase inicial: a barbearia já cria agendamentos em horários livres no ambiente local. O backend exige o login da equipe, mas a tela de login ainda não existe ([issue #39](https://github.com/lucasokwok/shaverly/issues/39)), então a agenda não carrega no navegador. Não há publicação. Stack e arquitetura estão nos [ADRs](docs/adr/).
+Projeto acadêmico em fase inicial: a barbearia já cria agendamentos em horários livres no ambiente local. A equipe entra com e-mail e senha, com perfis de dono, subconta e barbeiro. Ainda não há publicação. Stack e arquitetura estão nos [ADRs](docs/adr/).
 
 ## Como executar
 
@@ -18,7 +18,7 @@ npm run dev
 
 Antes de `npm run dev`, configure o [login local](#login-local): sem `NEON_AUTH_URL`, a API não inicia.
 
-Abra <http://localhost:5173>. A tela deve mostrar "Sistema no ar.". A porta 5432 precisa estar livre para o banco. `db:preparar` aplica as migrações e grava os dados iniciais fictícios; pode ser repetido.
+Abra <http://localhost:5173>. A tela deve mostrar "Sistema no ar." e o formulário de login; use uma das contas do [login local](#login-local). A porta 5432 precisa estar livre para o banco. `db:preparar` aplica as migrações e grava os dados iniciais fictícios; pode ser repetido.
 
 Para rodar tipos, lint, testes e build, com o banco no ar:
 

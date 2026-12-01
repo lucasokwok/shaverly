@@ -10,4 +10,5 @@ Princípios e fontes no [guia das aulas](../guia-das-aulas.md). Aqui entram as e
 | Pull request e revisão | [PR #1](https://github.com/lucasokwok/shaverly/pull/1) |
 | TDD | [testes do agendamento](../../src/backend/testes/unidade/agendamento.test.ts), [issue #24](https://github.com/lucasokwok/shaverly/issues/24) |
 | Integração contínua | [workflow](../../.github/workflows/ci.yml), introduzido no [PR #23](https://github.com/lucasokwok/shaverly/pull/23) |
+| Fatias verticais e integração frequente | Login em dois PRs: [backend](https://github.com/lucasokwok/shaverly/pull/44) e tela ([issue #39](https://github.com/lucasokwok/shaverly/issues/39)) |
 | Publicação contínua | pendente |
