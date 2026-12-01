@@ -46,9 +46,22 @@ Com o código da [issue #43](https://github.com/lucasokwok/shaverly/issues/43), 
 
 **Instabilidade observada:** uma execução de `contas:criar` falhou com `ENOTFOUND`, outra deu `login-inacessivel` em três contas, e em 30 conexões seguidas 3 passaram de 10 segundos sem resposta. A causa não foi investigada.
 
+## Tela de login no navegador (01/12/2026)
+
+Aplicação completa em `localhost:5173` (`npm run dev`), por um script descartável com Playwright 1.65, sem interface, contra o Neon Auth de desenvolvimento ([issue #39](https://github.com/lucasokwok/shaverly/issues/39)):
+
+| Fluxo | Chromium | Firefox bloqueando cookies de terceiros |
+|---|---|---|
+| Senha errada mostra a mensagem genérica | Funcionou | Funcionou |
+| Entrar como dono e continuar conectado ao recarregar | Funcionou | Funcionou |
+| Sair, recarregar e voltar ao login | Funcionou | Funcionou |
+| Barbeiro vê só a agenda; subconta vê tudo | Funcionou | Funcionou |
+| Liberação retirada com a tela aberta: volta ao login | Funcionou | Funcionou |
+| Dono agenda para dois profissionais, barbeiro vê só o seu e cancela, subconta cancela o outro | Funcionou | Não repetido |
+
 ## Não testado
 
-Safari e iOS, o repasse no navegador com o Vite, o repasse na Vercel, recarga no navegador depois de 15 minutos, fim da sessão de 7 dias, limite de tentativas de login, regras de senha, credenciais e domínio de produção e limites do plano gratuito.
+Safari e iOS, o repasse na Vercel, o navegador depois de 15 minutos, fim da sessão de 7 dias, limite de tentativas de login, regras de senha, credenciais e domínio de produção e limites do plano gratuito.
 
 ## Recomendação
 

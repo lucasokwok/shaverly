@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Agenda } from "./Agenda.js";
+import { Equipe } from "./Equipe.js";
 import { consultarSituacao, type SituacaoDoSistema } from "./saude.js";
+import { criarSessao, type Sessao } from "./sessao.js";
 
 const mensagens: Record<SituacaoDoSistema, string> = {
   verificando: "Verificando o sistema…",
@@ -9,7 +10,9 @@ const mensagens: Record<SituacaoDoSistema, string> = {
   "sem-servidor": "Não foi possível falar com o servidor.",
 };
 
-export function App() {
+const sessaoDoSistema = criarSessao();
+
+export function App({ sessao = sessaoDoSistema }: { sessao?: Sessao }) {
   const [situacao, setSituacao] = useState<SituacaoDoSistema>("verificando");
 
   useEffect(() => {
@@ -20,7 +23,7 @@ export function App() {
     <main>
       <h1>Shaverly</h1>
       <p role="status">{mensagens[situacao]}</p>
-      <Agenda />
+      <Equipe sessao={sessao} />
     </main>
   );
 }

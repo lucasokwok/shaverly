@@ -16,6 +16,13 @@ Ainda não há.
 | Registrar falta, concluir e consultar o histórico | Ações conforme o momento; dependente no histórico do responsável (RD-015) | um agendamento já iniciado | #33 |
 | Marcar o titular duas vezes no mesmo horário e confirmar para um dependente | Uma reserva por vez para o titular e até 4 por cadastro (RD-016) | os mesmos | #36 |
 
+| Entrar com senha errada e depois como dono | Mensagem genérica, sem revelar contas (RD-018) | `npm run contas:criar` | #39 |
+| Entrar como barbeiro | Só a própria agenda, com telefone | as mesmas contas | #39 |
+| Retirar a liberação da subconta com a tela aberta | O pedido seguinte volta ao login (`npm run contas:retirar`) | as mesmas contas | #39 |
+| Entrar como dono da segunda barbearia | Nada da primeira aparece | as mesmas contas | #39 |
+
+O login exige internet.
+
 ## Plano B
 
 O que mostrar se a internet, a hospedagem ou um sandbox falhar.
