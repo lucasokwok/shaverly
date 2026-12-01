@@ -9,14 +9,13 @@ import {
   situacaoAtual,
 } from "../nucleo/situacao.js";
 import { instanteNoFuso } from "../nucleo/horario.js";
+import { profissionalDoRecorte } from "../nucleo/permissao.js";
 import { recusaDoCadastro, reservaDoTitular } from "../nucleo/reservas.js";
 import { lerTelefone } from "../nucleo/telefone.js";
 import type { Repositorio } from "./repositorio.js";
 
 export type DependenciasDeAgendamento = {
   repositorio: Repositorio;
-  // Ate existir login, a barbearia e fixada pelo servidor (RD-012).
-  barbeariaAtual: () => string;
   relogio: () => Date;
 };
 
@@ -51,10 +50,10 @@ const pedidoDeSituacao = z.object({ situacao: z.enum(SITUACOES) });
 
 export function registrarRotasDeAgendamento(
   app: FastifyInstance,
-  { repositorio, barbeariaAtual, relogio }: DependenciasDeAgendamento,
+  { repositorio, relogio }: DependenciasDeAgendamento,
 ) {
-  app.get("/api/catalogo", async () => {
-    const barbeariaId = barbeariaAtual();
+  app.get("/api/catalogo", { config: { acao: "agendar" } }, async (request) => {
+    const { barbeariaId } = request.acesso;
     const { fuso } = await repositorio.configuracao(barbeariaId);
     return {
       dias: diasAgendaveis(relogio(), fuso),
@@ -62,12 +61,12 @@ export function registrarRotasDeAgendamento(
     };
   });
 
-  app.get("/api/horarios", async (request, reply) => {
+  app.get("/api/horarios", { config: { acao: "agendar" } }, async (request, reply) => {
     const consulta = consultaDeHorarios.safeParse(request.query);
     if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
 
     const { servicoId, profissionalId, data } = consulta.data;
-    const barbeariaId = barbeariaAtual();
+    const { barbeariaId } = request.acesso;
     const agora = relogio();
     const { servico, profissionalRealizaServico } = await repositorio.servicoEVinculo(
       barbeariaId,
@@ -90,19 +89,20 @@ export function registrarRotasDeAgendamento(
     };
   });
 
-  app.get("/api/cadastro", async (request, reply) => {
+  app.get("/api/cadastro", { config: { acao: "agendar" } }, async (request, reply) => {
     const consulta = consultaDeCadastro.safeParse(request.query);
     if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
 
     const telefone = lerTelefone(consulta.data.telefone);
     if (telefone.tipo !== "valido") return reply.code(422).send({ erro: "telefone-invalido" });
 
-    const nome = await repositorio.nomeDoCadastro(barbeariaAtual(), telefone.telefone);
+    const { barbeariaId } = request.acesso;
+    const nome = await repositorio.nomeDoCadastro(barbeariaId, telefone.telefone);
     return { cadastro: nome === null ? null : { nome } };
   });
 
   // Avisa, antes de gravar, se o titular do telefone pode reservar o horario (RD-016).
-  app.get("/api/conflito", async (request, reply) => {
+  app.get("/api/conflito", { config: { acao: "agendar" } }, async (request, reply) => {
     const consulta = consultaDeConflito.safeParse(request.query);
     if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
 
@@ -110,7 +110,7 @@ export function registrarRotasDeAgendamento(
     const telefone = lerTelefone(consulta.data.telefone);
     if (telefone.tipo !== "valido") return reply.code(422).send({ erro: "telefone-invalido" });
 
-    const barbeariaId = barbeariaAtual();
+    const { barbeariaId } = request.acesso;
     const { fuso } = await repositorio.configuracao(barbeariaId);
     const inicio = instanteNoFuso(consulta.data.inicio, fuso);
     if (!inicio) return reply.code(422).send({ erro: "inicio-invalido" });
@@ -126,16 +126,17 @@ export function registrarRotasDeAgendamento(
     return { recusa, reserva: { ...doTitular, titular: undefined, fuso } };
   });
 
-  app.get("/api/agendamentos", async (request, reply) => {
+  app.get("/api/agendamentos", { config: { acao: "ver-agenda" } }, async (request, reply) => {
     const consulta = consultaDaAgenda.safeParse(request.query);
     if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
 
-    const barbeariaId = barbeariaAtual();
+    const { barbeariaId } = request.acesso;
     const agora = relogio();
     const { fuso } = await repositorio.configuracao(barbeariaId);
     // O primeiro dia agendavel e hoje, no fuso da barbearia.
     const data = consulta.data.data ?? diasAgendaveis(agora, fuso)[0]!;
-    const doDia = await repositorio.doDia(barbeariaId, data);
+    const recorte = profissionalDoRecorte(request.acesso);
+    const doDia = await repositorio.doDia(barbeariaId, data, recorte);
 
     return {
       data,
@@ -150,7 +151,8 @@ export function registrarRotasDeAgendamento(
     };
   });
 
-  app.post("/api/agendamentos/:id/situacao", async (request, reply) => {
+  const aoAlterar = { config: { acao: "alterar-situacao" as const } };
+  app.post("/api/agendamentos/:id/situacao", aoAlterar, async (request, reply) => {
     const alvo = agendamentoNaUrl.safeParse(request.params);
     const entrada = pedidoDeSituacao.safeParse(request.body);
     if (!alvo.success || !entrada.success) {
@@ -158,22 +160,25 @@ export function registrarRotasDeAgendamento(
     }
 
     const agora = relogio();
-    const resultado = await repositorio.alterarSituacao(barbeariaAtual(), alvo.data.id, (atual) =>
-      alterarSituacao(atual, entrada.data.situacao, agora),
+    const resultado = await repositorio.alterarSituacao(
+      request.acesso.barbeariaId,
+      alvo.data.id,
+      (atual) => alterarSituacao(atual, entrada.data.situacao, agora),
+      profissionalDoRecorte(request.acesso),
     );
     if (resultado === "alterado") return reply.code(204).send();
     const codigo = resultado === "agendamento-nao-encontrado" ? 404 : 422;
     return reply.code(codigo).send({ erro: resultado });
   });
 
-  app.get("/api/historico", async (request, reply) => {
+  app.get("/api/historico", { config: { acao: "consultar-historico" } }, async (request, reply) => {
     const consulta = consultaDeCadastro.safeParse(request.query);
     if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
 
     const telefone = lerTelefone(consulta.data.telefone);
     if (telefone.tipo !== "valido") return reply.code(422).send({ erro: "telefone-invalido" });
 
-    const barbeariaId = barbeariaAtual();
+    const { barbeariaId } = request.acesso;
     const agora = relogio();
     const nome = await repositorio.nomeDoCadastro(barbeariaId, telefone.telefone);
     const passados = await repositorio.historico(barbeariaId, telefone.telefone, agora);
@@ -193,12 +198,12 @@ export function registrarRotasDeAgendamento(
     };
   });
 
-  app.post("/api/agendamentos", async (request, reply) => {
+  app.post("/api/agendamentos", { config: { acao: "agendar" } }, async (request, reply) => {
     const entrada = pedidoDeAgendamento.safeParse(request.body);
     if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
 
     const { servicoId, profissionalId, ...pedido } = entrada.data;
-    const barbeariaId = barbeariaAtual();
+    const { barbeariaId } = request.acesso;
     const telefone = lerTelefone(pedido.telefone);
 
     const agora = relogio();

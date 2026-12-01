@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gt, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
+import type { Acesso } from "../nucleo/permissao.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
 import {
   intervaloOcupado,
@@ -12,6 +13,7 @@ import {
   barbearias,
   cadastrosDeClientes,
   expedientes,
+  liberacoesDeAcesso,
   profissionais,
   servicos,
   vinculos,
@@ -119,7 +121,10 @@ async function reservas(
   });
 }
 
-// Toda consulta recebe a barbearia e filtra por ela (RD-005).
+export type Liberacao = Acesso & { contaId: string; email: string };
+
+// Toda consulta recebe a barbearia e filtra por ela (RD-005). A excecao e a liberacao
+// de acesso, que e o que informa a barbearia de uma conta.
 export function criarRepositorio({ db }: Banco) {
   // Agendamentos da barbearia com os nomes usados na agenda e no historico.
   function consultarAgendamentos(condicao: SQL | undefined, ordem: SQL[]) {
@@ -155,6 +160,42 @@ export function criarRepositorio({ db }: Banco) {
 
   return {
     nomeDoCadastro,
+
+    async acessoDaConta(contaId: string) {
+      const [linha] = await db
+        .select({
+          barbeariaId: liberacoesDeAcesso.barbeariaId,
+          perfil: liberacoesDeAcesso.perfil,
+          profissionalId: liberacoesDeAcesso.profissionalId,
+        })
+        .from(liberacoesDeAcesso)
+        .where(eq(liberacoesDeAcesso.contaId, contaId));
+      // O banco garante o profissional do barbeiro.
+      return (linha as Acesso | undefined) ?? null;
+    },
+
+    // Substitui o que a conta ou o e-mail tinham antes.
+    async liberar(liberacao: Liberacao) {
+      await db.transaction(async (tx) => {
+        await tx
+          .delete(liberacoesDeAcesso)
+          .where(
+            or(
+              eq(liberacoesDeAcesso.contaId, liberacao.contaId),
+              eq(liberacoesDeAcesso.email, liberacao.email),
+            ),
+          );
+        await tx.insert(liberacoesDeAcesso).values(liberacao);
+      });
+    },
+
+    async retirarLiberacao(email: string) {
+      const retiradas = await db
+        .delete(liberacoesDeAcesso)
+        .where(eq(liberacoesDeAcesso.email, email))
+        .returning({ contaId: liberacoesDeAcesso.contaId });
+      return retiradas.length > 0;
+    },
 
     reservasDoTelefone(barbeariaId: string, telefone: string, desde: Date) {
       return reservas(db, barbeariaId, eq(cadastrosDeClientes.telefone, telefone), desde);
@@ -302,10 +343,13 @@ export function criarRepositorio({ db }: Banco) {
       barbeariaId: string,
       id: string,
       decidir: (atual: Registro) => DecisaoDeSituacao,
+      // Se informado, o agendamento de outro profissional nao e encontrado.
+      profissionalId?: string,
     ) {
       const doAgendamento = and(
         eq(agendamentos.barbeariaId, barbeariaId),
         eq(agendamentos.id, id),
+        profissionalId ? eq(agendamentos.profissionalId, profissionalId) : undefined,
       );
       const gravacao = db.transaction(async (tx) => {
         const [alvo] = await tx
@@ -347,11 +391,12 @@ export function criarRepositorio({ db }: Banco) {
     },
 
     // data e um dia ("AAAA-MM-DD") no fuso da barbearia.
-    async doDia(barbeariaId: string, data: string) {
+    async doDia(barbeariaId: string, data: string, profissionalId?: string) {
       const linhas = await consultarAgendamentos(
         and(
           eq(agendamentos.barbeariaId, barbeariaId),
           sql`(${agendamentos.inicio} at time zone ${barbearias.fuso})::date = ${data}::date`,
+          profissionalId ? eq(agendamentos.profissionalId, profissionalId) : undefined,
         ),
         [asc(agendamentos.inicio), asc(agendamentos.id)],
       );

@@ -23,3 +23,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 30/11 | [Área do cliente](2026-11-30-area-do-cliente.md) | A equipe aceitou um risco de privacidade contra a recomendação da IA, e ele ficou registrado |
 | 30/11 | [Login da equipe](2026-11-30-login-da-equipe.md) | Perguntas em rodadas viraram uma especificação com permissões por perfil |
 | 30/11 | [Teste do Neon Auth](2026-11-30-teste-do-neon-auth.md) | O teste achou uma falha de sessão com cookies bloqueados antes do código |
+| 01/12 | [Backend do login](2026-12-01-login-backend.md) | Cada rota testada com cada perfil, com token conferido de verdade |

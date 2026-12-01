@@ -7,6 +7,8 @@
     "start": "node dist/casca/server.js",
     "db:gerar": "drizzle-kit generate",
     "db:preparar": "tsx --env-file=../../.env casca/preparar.ts",
+    "contas:criar": "tsx --env-file=../../.env casca/criar-contas.ts",
+    "contas:retirar": "tsx --env-file=../../.env casca/retirar-acesso.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json"
@@ -14,6 +16,7 @@
   "dependencies": {
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
+    "jose": "^6.2.19",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   },

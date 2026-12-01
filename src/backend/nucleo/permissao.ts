@@ -1,0 +1,39 @@
+// O que cada perfil da equipe pode fazer (RD-018).
+export const PERFIS = ["dono", "subconta", "barbeiro"] as const;
+export type Perfil = (typeof PERFIS)[number];
+
+export type Acesso = { barbeariaId: string } & (
+  | { perfil: "barbeiro"; profissionalId: string }
+  // O dono pode ser tambem barbeiro, ligado a um profissional.
+  | { perfil: "dono" | "subconta"; profissionalId: string | null }
+);
+
+export type Acao =
+  | "consultar-sessao"
+  | "agendar"
+  | "ver-agenda"
+  | "alterar-situacao"
+  | "consultar-historico";
+
+const doBalcao: Acao[] = [
+  "consultar-sessao",
+  "agendar",
+  "ver-agenda",
+  "alterar-situacao",
+  "consultar-historico",
+];
+
+const permissoes: Record<Perfil, Acao[]> = {
+  dono: doBalcao,
+  subconta: doBalcao,
+  barbeiro: ["consultar-sessao", "ver-agenda", "alterar-situacao"],
+};
+
+export function permite(perfil: Perfil, acao: Acao) {
+  return permissoes[perfil].includes(acao);
+}
+
+// O profissional ao qual a agenda e as alteracoes ficam limitadas; sem valor, todos.
+export function profissionalDoRecorte(acesso: Acesso) {
+  return acesso.perfil === "barbeiro" ? acesso.profissionalId : undefined;
+}

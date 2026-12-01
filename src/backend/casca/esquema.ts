@@ -11,6 +11,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import { PERFIS } from "../nucleo/permissao.js";
 import { SITUACOES } from "../nucleo/situacao.js";
 
 // As chaves estrangeiras compostas com barbearia_id impedem, no proprio banco,
@@ -95,6 +96,31 @@ export const expedientes = pgTable(
     check(
       "expedientes_periodo_valido",
       sql`${t.inicioMinutos} >= 0 and ${t.inicioMinutos} < ${t.fimMinutos} and ${t.fimMinutos} <= 1440`,
+    ),
+  ],
+);
+
+// Quem pode usar cada barbearia. A conta e a senha ficam no servico de login (ADR 0007).
+export const liberacoesDeAcesso = pgTable(
+  "liberacoes_de_acesso",
+  {
+    // Identificador da conta no servico de login. Cada conta tem uma unica barbearia.
+    contaId: text("conta_id").primaryKey(),
+    email: text("email").notNull().unique("liberacoes_email_unico"),
+    barbeariaId: daBarbearia(),
+    perfil: text("perfil", { enum: PERFIS }).notNull(),
+    profissionalId: uuid("profissional_id"),
+  },
+  (t) => [
+    foreignKey({
+      name: "liberacoes_profissional",
+      columns: [t.barbeariaId, t.profissionalId],
+      foreignColumns: [profissionais.barbeariaId, profissionais.id],
+    }),
+    check("liberacoes_perfil_valido", sql`${t.perfil} in ('dono', 'subconta', 'barbeiro')`),
+    check(
+      "liberacoes_barbeiro_com_profissional",
+      sql`${t.perfil} <> 'barbeiro' or ${t.profissionalId} is not null`,
     ),
   ],
 );

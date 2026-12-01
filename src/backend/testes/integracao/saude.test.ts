@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { criarApp } from "../../casca/app.js";
 import { criarBanco, type Banco } from "../../casca/banco.js";
 import { criarRepositorio } from "../../casca/repositorio.js";
+import { SEM_LOGIN, verificarToken } from "./sessao.js";
 
 const urlDoBanco = process.env.DATABASE_URL;
 if (!urlDoBanco) throw new Error("Defina DATABASE_URL (veja .env.example)");
@@ -13,7 +14,8 @@ async function consultarSaude(url: string) {
   const app = criarApp({
     banco,
     repositorio: criarRepositorio(banco),
-    barbeariaAtual: () => "00000000-0000-4000-8000-000000000001",
+    verificarToken,
+    urlDoLogin: SEM_LOGIN,
     relogio: () => new Date(),
   });
   const resposta = await app.inject({ method: "GET", url: "/api/saude" });

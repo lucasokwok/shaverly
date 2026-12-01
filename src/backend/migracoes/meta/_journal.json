@@ -50,6 +50,13 @@
       "when": 1795905406647,
       "tag": "0006_sobreposicao_pelo_termino",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796149670370,
+      "tag": "0007_liberacoes",
+      "breakpoints": true
     }
   ]
 }

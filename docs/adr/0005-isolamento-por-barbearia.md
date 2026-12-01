@@ -23,3 +23,5 @@ Várias barbearias independentes usam a plataforma, e uma não pode acessar os d
 ## Consequências
 
 Um filtro esquecido em uma consulta nova expõe dados, por isso cada rota precisa de teste com duas barbearias.
+
+Desde a [issue #43](https://github.com/lucasokwok/shaverly/issues/43), a barbearia vem da liberação de acesso da conta autenticada ([ADR 0007](0007-neon-auth-com-repasse.md)). A consulta dessa liberação é a única que não recebe a barbearia.

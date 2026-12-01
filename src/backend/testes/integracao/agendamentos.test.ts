@@ -3,6 +3,7 @@ import { criarApp } from "../../casca/app.js";
 import { criarBanco } from "../../casca/banco.js";
 import { criarRepositorio } from "../../casca/repositorio.js";
 import { criarBarbeariaDeTeste } from "./apoio.js";
+import { comSessao, liberarConta, SEM_LOGIN, verificarToken } from "./sessao.js";
 
 const urlDoBanco = process.env.DATABASE_URL;
 if (!urlDoBanco) throw new Error("Defina DATABASE_URL (veja .env.example)");
@@ -16,12 +17,18 @@ afterAll(() => banco.encerrar());
 async function preparar() {
   const barbearia = await criarBarbeariaDeTeste(banco);
   let momento = agora;
-  const app = criarApp({
-    banco,
-    repositorio: criarRepositorio(banco),
-    barbeariaAtual: () => barbearia.id,
-    relogio: () => momento,
-  });
+  const repositorio = criarRepositorio(banco);
+  const { token } = await liberarConta(repositorio, barbearia.id);
+  const app = comSessao(
+    criarApp({
+      banco,
+      repositorio,
+      relogio: () => momento,
+      verificarToken,
+      urlDoLogin: SEM_LOGIN,
+    }),
+    token,
+  );
   const agenda = async (data?: string) =>
     (
       await app.inject({ method: "GET", url: "/api/agendamentos", query: data ? { data } : {} })
