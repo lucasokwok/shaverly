@@ -19,7 +19,7 @@ Siga o procedimento da skill [`shaverly-fluxo`](.agents/skills/shaverly-fluxo/SK
 5. Autorização é verificada no backend, e todo acesso a dados de gestão é limitado à barbearia do usuário.
 6. Segredos e chaves ficam em variáveis de ambiente. O repositório é público.
 7. Dados de cartão nunca passam pelo nosso sistema.
-8. Nunca commite `docs/aulas/` (material do professor). Adicione arquivos pelo nome; não use `git add -A` nem `git add .`.
+8. Adicione arquivos ao commit pelo nome; não use `git add -A`, `git add .` nem `git add <pasta>`, e confira o `git status` antes de commitar.
 9. Não altere datas ou autoria de commits, e não declare como testado o que não foi executado.
 10. Mudança relevante inclui o registro de uso de IA em [`docs/ai/`](docs/ai/README.md).
 
