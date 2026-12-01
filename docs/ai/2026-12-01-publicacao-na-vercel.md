@@ -33,6 +33,7 @@ Uma consulta à documentação da Vercel e do Neon, antes de desenhar a publica�
 - Pediu sem necessidade um projeto de produção separado e senhas diferentes das locais, em um trabalho com dados fictícios.
 - A configuração da Vercel começou como uma proposta baseada na documentação e em testes locais. A primeira versão falhou no deploy e precisou de uma correção.
 - Vários pontos não puderam ser confirmados na documentação, entre eles os limites do plano gratuito, a região `gru1` e o *pool* do Neon.
+- Ao registrar os resultados, a IA usou `git add docs` em vez de adicionar os arquivos pelo nome, e o commit levou `docs/aulas/` (material do professor) à branch pública, violando a regra 8. Lucas autorizou refazer o commit e substituir a branch com `--force-with-lease`; a branch foi corrigida minutos depois. O GitHub pode manter o commit antigo acessível pelo hash por algum tempo. A proteção contra repetição virou a [issue #47](https://github.com/lucasokwok/shaverly/issues/47) (`docs/aulas/` no `.gitignore`).
 - A primeira configuração (`api/[...rota].js`) falhou no primeiro deploy: rotas com mais de um nível, como `/api/auth/*`, davam 404 da Vercel, e a tela mostrava "Não foi possível conferir o seu acesso.". A simulação local não detectou, pois não reproduz o roteamento da Vercel.
 - Na simulação local da função, o primeiro teste deu *timeout* na conexão com o Neon, e as três repetições passaram.
 
