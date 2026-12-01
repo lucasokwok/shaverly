@@ -1,7 +1,7 @@
 # Shaverly — Descoberta de requisitos
 
 > Documento vivo. Decisões confirmadas são separadas de hipóteses e questões em aberto.
-> Atualizado em 30/11/2026. As RDs são lidas em sequência: RD-007 a RD-017, ao final, atualizam o escopo e o planejamento, a RD-009 e a RD-010 alteram a RD-003 e a RD-008, a RD-016 altera a RD-009 e a RD-014, e a RD-017 altera a RD-004, a RD-008 e a RD-015. Menções a sprints em registros anteriores se referem ao plano substituído pela RD-013.
+> Atualizado em 30/11/2026. As RDs são lidas em sequência: RD-007 a RD-018, ao final, atualizam o escopo e o planejamento, a RD-009 e a RD-010 alteram a RD-003 e a RD-008, a RD-016 altera a RD-009 e a RD-014, a RD-017 altera a RD-004, a RD-008 e a RD-015, e a RD-018 altera a RD-011 e a RD-015. Menções a sprints em registros anteriores se referem ao plano substituído pela RD-013.
 
 ## Visão do produto (fornecida pela equipe)
 
@@ -224,6 +224,27 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 3. **Dado** um telefone já usado por uma conta, **quando** alguém tentar criar outra com ele, **então** o cadastro será recusado.
 4. **Dado** um agendamento do cliente ou de um dependente que ainda não começou, **quando** o cliente confirmar o cancelamento, **então** o horário será liberado e a agenda mostrará que o cliente cancelou.
 5. **Dado** um agendamento que já começou ou pertence a outro cadastro, **quando** o cliente tentar cancelá-lo, **então** o backend recusará.
+
+## RD-018 — Login da equipe e perfis de acesso
+
+- **Status:** confirmado por Lucas em 30/11/2026. Especificação na [issue #39](https://github.com/lucasokwok/shaverly/issues/39).
+- **Altera a RD-015:** não se pergunta nem se registra qual pessoa fez cada ação. **Altera a RD-011:** comissão e dashboard de desempenho passam a ser entregas futuras.
+- **RF-061:** a primeira entrega de login atende a equipe da barbearia, com e-mail e senha. Ficam para depois Google, verificação de e-mail, tela de cadastro e recuperação de senha.
+- **RF-062:** há três perfis de equipe: dono, subconta (a tela que fica conectada na barbearia) e barbeiro. Cada conta pertence a uma única barbearia.
+- **RF-063:** o dono tem acesso a tudo da própria barbearia e pode ser também barbeiro, ligado a um profissional.
+- **RF-064:** a subconta agenda, altera situações, vê a agenda de todos e consulta o histórico por telefone. Não acessa configurações, faturamento nem comissões.
+- **RF-065:** o barbeiro, ligado a um profissional, vê somente a própria agenda, com o telefone do atendido, e altera a situação dos próprios atendimentos. Não agenda nem consulta o histórico.
+- **RF-066:** sem tela de convites, um comando cria as contas, com e-mails fictícios e senhas em variáveis de ambiente.
+- **RF-067:** conta não liberada não entra: permanece no login, com mensagem genérica, e a sessão é encerrada. Retirada a liberação, o pedido seguinte é recusado.
+- **RF-068:** a pessoa permanece conectada até sair ou a sessão expirar.
+- **RF-069:** permissões e isolamento são verificados no backend. Uma segunda barbearia fictícia demonstra o isolamento.
+- **Serviço de login:** Neon Auth, condicionado a um teste de até meio dia. Se falhar, a alternativa é o Better Auth no nosso backend, após consulta a Lucas.
+- **Local:** banco no Docker e login em um projeto de desenvolvimento no Neon. Não há atalho para entrar sem login.
+- **Conta de cliente (entrega futura):** o telefone é pedido logo após criar a conta e é obrigatório. Dono e barbeiro podem usar a mesma conta como cliente; a subconta nunca é cliente.
+- **Ordem das entregas:** login da equipe, isolamento e publicação, autoagendamento, área do cliente, assinaturas, dashboard e comissão, complementos. Define a posição que a RD-017 deixou em aberto.
+- **Ideia de baixa prioridade:** benefícios como quatro cortes grátis no mês, com regras e beneficiário a definir.
+- **Risco:** sem verificação de e-mail, o acesso depende de as contas serem criadas pelo comando antes da liberação e da publicação.
+- **Não definido:** regras de comissão, indicadores do dashboard, benefícios, tela de convites e recuperação de senha.
 
 ## Pergunta de descoberta — Q-007
 
