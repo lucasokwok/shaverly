@@ -23,7 +23,7 @@ Uma consulta à documentação da Vercel e do Neon, antes de desenhar a publica�
 
 ## Escolhas feitas pela IA, a confirmar antes do PR
 
-- A API como função `api/[...rota].js` que importa o `dist`, em vez do arquivo `src/server.*` detectado ou do Services (beta).
+- A API como função `api/index.js`, com reescrita de `/api/(.*)`, que importa o `dist`, em vez do arquivo `src/server.*` detectado ou do Services (beta).
 - Uma única região, `gru1`, e Node 24.x.
 - Migrações e contas rodadas do computador, não no deploy.
 - Sem biblioteca da Vercel para o *pool* do banco.
@@ -33,6 +33,7 @@ Uma consulta à documentação da Vercel e do Neon, antes de desenhar a publica�
 - Pediu sem necessidade um projeto de produção separado e senhas diferentes das locais, em um trabalho com dados fictícios.
 - A configuração da Vercel é uma proposta baseada na documentação e em testes locais. Ainda não foi publicada.
 - Vários pontos não puderam ser confirmados na documentação, entre eles os limites do plano gratuito, a região `gru1` e o *pool* do Neon.
+- A primeira configuração (`api/[...rota].js`) falhou no primeiro deploy: rotas com mais de um nível, como `/api/auth/*`, davam 404 da Vercel, e a tela mostrava "Não foi possível conferir o seu acesso.". A simulação local não detectou, pois não reproduz o roteamento da Vercel.
 - Na simulação local da função, o primeiro teste deu *timeout* na conexão com o Neon, e as três repetições passaram.
 
 ## Como foi verificado

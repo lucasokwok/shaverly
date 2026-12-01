@@ -10,7 +10,7 @@ O [ADR 0003](0003-postgresql-vercel-neon-docker.md) escolheu Vercel e Neon, e a 
 ## Decisão
 
 - **Um projeto na Vercel**, com a raiz do repositório como diretório. A tela (`src/frontend/dist`) é servida como arquivos estáticos, e as rotas que não começam com `/api/` caem em `index.html`.
-- **A API é uma função** em `api/[...rota].js`, que entrega os pedidos ao Fastify de `criarAppDoSistema`, o mesmo código do servidor local. A função importa o resultado de `npm run build`, pois a Vercel não compila o TypeScript do backend.
+- **A API é uma função** em `api/index.js`, alcançada por uma regra de reescrita de `/api/(.*)`, que entrega os pedidos ao Fastify de `criarAppDoSistema`, o mesmo código do servidor local. A função importa o resultado de `npm run build`, pois a Vercel não compila o TypeScript do backend.
 - **Node 24.x** pelo `engines` do `package.json` (o padrão da Vercel é o 26) e **uma única região, `gru1`**, perto do banco em São Paulo.
 - **Variáveis de ambiente** apenas `DATABASE_URL` e `NEON_AUTH_URL`. As senhas das contas fictícias e as chaves de pagamento não vão para a Vercel.
 - **O Neon é o mesmo projeto do desenvolvimento**, com o Auth já ativado e o endereço publicado cadastrado como domínio confiável. O banco da aplicação na Vercel é o Postgres desse projeto, e o Docker continua só no ambiente local.
@@ -19,6 +19,7 @@ O [ADR 0003](0003-postgresql-vercel-neon-docker.md) escolheu Vercel e Neon, e a 
 
 ## Alternativas
 
+- **Função `api/[...rota].js`, sem reescrita:** testada no primeiro deploy. Atendeu `/api/saude`, mas rotas com mais de um nível, como `/api/auth/*`, responderam 404 da Vercel.
 - **Detecção automática do Fastify:** exige a entrada em `src/server.*` ou `src/app.*`, e a nossa fica em `src/backend/casca/`.
 - **Vercel Services:** em beta, sem exemplo para Node e TypeScript.
 - **Render ou Cloud Run:** servidor contínuo, que exigiria um ADR novo e a tela servida pelo Fastify.
