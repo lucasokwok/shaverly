@@ -41,8 +41,7 @@ Usar o **Neon Auth com repasse pelo nosso endereço**, sem precisar do Better Au
 
 - O backend confere o token e consulta a liberação de acesso a cada pedido (RD-018), o que também cobre o token que sobrevive à saída.
 - O cadastro do serviço é aberto: o script criou a conta sem autorização. Sem liberação no nosso banco, uma conta não pode acessar nada.
-- A forma do repasse (regra da Vercel ou rota no Fastify) será definida no ADR.
 
 ## Decisão
 
-Pendente.
+Lucas aceitou em 30/11/2026: Neon Auth com repasse ([ADR 0007](../adr/0007-neon-auth-com-repasse.md)).

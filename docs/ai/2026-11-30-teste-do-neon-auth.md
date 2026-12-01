@@ -15,7 +15,7 @@ Scripts descartáveis para a API, o token em um Fastify e a sessão no navegador
 
 ## O que a equipe decidiu ou rejeitou
 
-Lucas criou o projeto no Neon. A decisão sobre a recomendação está pendente.
+Lucas criou o projeto no Neon e **aceitou** a recomendação ([ADR 0007](../adr/0007-neon-auth-com-repasse.md)). A escolha de fazer o repasse no Fastify foi proposta pela IA ao escrever o ADR.
 
 ## Erros ou limites da IA
 
