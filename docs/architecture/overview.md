@@ -125,11 +125,11 @@ Vêm das RD-004, RD-005 e RD-006 e das aulas de *Secure Systems Architecture*.
 
 | Item | Impacto |
 |---|---|
-| Perfis internos autorizados a agendar | Modelo de permissões |
-| Quem pode editar agendamentos e permissões de cada login da barbearia | Regras de agendamento e permissões |
+| Quem pode editar agendamentos | Regras de agendamento e permissões |
+| Regras de comissão e indicadores do dashboard | Módulo de desempenho |
 | Tela de expediente, bloqueios e feriados | Módulo de agendamento |
 | Telefone reciclado ou alterado | Vínculo entre conta e cadastros |
-| Fluxo de cadastro e login | Módulo de identidade |
+| Cadastro do cliente e serviço de login (RD-018, em teste) | Módulo de identidade |
 | Unidades e filiais de uma barbearia | Modelo da Barbearia |
 
 ## 9. Próximos passos sugeridos

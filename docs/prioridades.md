@@ -28,14 +28,15 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 
 ## 3. Acesso e publicação — sistema no ar, com login
 
-- [ ] Conta de acesso e login
+- [ ] Teste do serviço de login (RD-018)
+- [ ] Login da equipe: dono, subconta e barbeiro ([issue #39](https://github.com/lucasokwok/shaverly/issues/39))
 - [ ] Isolamento entre barbearias com usuários autenticados
 - [ ] Publicação na Vercel com Neon, logo após o login (RD-012)
-- [ ] Autoagendamento
+- [ ] Autoagendamento, com a conta de cliente
 - [ ] Área do cliente: lista de barbearias, consulta e cancelamento (RD-017)
 - [ ] Barbearia favorita (RD-017)
 
-Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento. A ordem destas duas em relação às demais entregas ainda não foi definida.
+Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento.
 
 ## 4. Assinaturas — o cliente assina um plano
 
@@ -43,17 +44,24 @@ Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento. A
 - [ ] Planos da barbearia, assinatura e regras de atraso, carência e bloqueio
 - [ ] Adapter falso e um adapter de gateway real, com *webhook*
 
-## 5. Complementos — o que couber, nesta ordem
+## 5. Desempenho — o barbeiro acompanha os resultados
+
+- [ ] Dashboard por barbeiro e comissão (regras a definir)
+
+## 6. Complementos — o que couber, nesta ordem
 
 - [ ] Tela de serviços e vínculo com profissionais
 - [ ] Segundo adapter de gateway real
 - [ ] Agendamento sem preferência de profissional e destaque
+- [ ] Benefícios, como cortes grátis no mês (a definir)
 
 ## Replanejamento
 
 **28/11/2026:** as três sprints de 3 dias foram substituídas por prioridades (RD-013). No primeiro dia, a maior parte da Sprint 1 já estava entregue, a Sprint 2 acumulava sete entregas e todo o pagamento ficava na última. O quadro de tarefas previsto no plano anterior foi descartado. O plano anterior está no [histórico do arquivo](https://github.com/lucasokwok/shaverly/commits/main/docs/sprints.md).
 
 **30/11/2026:** a área do cliente entrou na prioridade 3, e a verificação de telefone saiu dos complementos para uma versão futura (RD-017).
+
+**30/11/2026:** o login passou a começar pela equipe da barbearia, e o dashboard com comissão entrou depois das assinaturas (RD-018).
 
 ## Retrospectivas
 
