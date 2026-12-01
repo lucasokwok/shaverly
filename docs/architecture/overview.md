@@ -2,7 +2,7 @@
 
 > Documento vivo. Descreve o **domínio e as fronteiras** do sistema, não a tecnologia.
 > Stack, estilo arquitetural, hospedagem e pagamentos estão propostos nos [ADRs](../adr/).
-> Atualizado em 30/11/2026.
+> Atualizado em 01/12/2026.
 
 ## Como ler este documento
 
@@ -114,9 +114,14 @@ Vêm das RD-004, RD-005 e RD-006 e das aulas de *Secure Systems Architecture*.
 2. Escolhe barbearia, serviço, profissional e horário.
 3. O agendamento fica associado à barbearia escolhida, respeitando as regras daquele estabelecimento.
 
+### 6.4 Equipe da barbearia usa o sistema (RD-018)
+
+1. A pessoa entra com e-mail e senha no serviço de login, por um repasse no backend **[Decisão: [ADR 0007](../adr/0007-neon-auth-com-repasse.md)]**.
+2. A cada pedido, o backend confere o token e consulta a **Liberação de acesso**, que define a barbearia, o perfil e, para o barbeiro, o profissional.
+3. O núcleo decide se o perfil pode fazer a ação. O barbeiro vê e altera somente os próprios atendimentos.
+
 ## 7. O que este documento não decide
 
-- Provedor de autenticação.
 - Modelo físico de isolamento entre barbearias (banco único com escopo por barbearia, schemas, bancos separados).
 - Provedor de SMS ou WhatsApp.
 - Esquema físico de tabelas e APIs.
@@ -129,7 +134,7 @@ Vêm das RD-004, RD-005 e RD-006 e das aulas de *Secure Systems Architecture*.
 | Regras de comissão e indicadores do dashboard | Módulo de desempenho |
 | Tela de expediente, bloqueios e feriados | Módulo de agendamento |
 | Telefone reciclado ou alterado | Vínculo entre conta e cadastros |
-| Cadastro do cliente e serviço de login (RD-018, em teste) | Módulo de identidade |
+| Cadastro e login do cliente (entrega futura da RD-018) | Módulo de identidade |
 | Unidades e filiais de uma barbearia | Modelo da Barbearia |
 
 ## 9. Próximos passos sugeridos

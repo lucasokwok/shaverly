@@ -2,7 +2,7 @@
 
 Plataforma de gestão para barbearias, voltada ao gerenciamento de agendamentos, clientes e profissionais.
 
-Projeto acadêmico em fase inicial: a barbearia já cria agendamentos em horários livres no ambiente local, ainda sem login nem publicação. Stack e arquitetura estão nos [ADRs](docs/adr/).
+Projeto acadêmico em fase inicial: a barbearia já cria agendamentos em horários livres no ambiente local. O backend exige o login da equipe, mas a tela de login ainda não existe ([issue #39](https://github.com/lucasokwok/shaverly/issues/39)), então a agenda não carrega no navegador. Não há publicação. Stack e arquitetura estão nos [ADRs](docs/adr/).
 
 ## Como executar
 
@@ -16,6 +16,8 @@ npm run db:preparar
 npm run dev
 ```
 
+Antes de `npm run dev`, configure o [login local](#login-local): sem `NEON_AUTH_URL`, a API não inicia.
+
 Abra <http://localhost:5173>. A tela deve mostrar "Sistema no ar.". A porta 5432 precisa estar livre para o banco. `db:preparar` aplica as migrações e grava os dados iniciais fictícios; pode ser repetido.
 
 Para rodar tipos, lint, testes e build, com o banco no ar:
@@ -25,6 +27,25 @@ npm run check
 ```
 
 Para parar o banco: `npm run db:down`.
+
+## Login local
+
+O login usa o Neon Auth ([ADR 0007](docs/adr/0007-neon-auth-com-repasse.md)) e exige internet. O banco continua no Docker.
+
+1. Crie um projeto de desenvolvimento no [Neon](https://neon.com) e ative o Auth.
+2. No `.env`, preencha `NEON_AUTH_URL` com a URL do Auth e as quatro senhas `SENHA_*`, com 8 ou mais caracteres.
+3. Com o banco preparado, rode `npm run contas:criar`.
+
+O comando cria ou reaproveita as contas fictícias e libera apenas aquelas em que a senha do `.env` entra:
+
+| E-mail | Perfil | Barbearia |
+|---|---|---|
+| `dono@shaverly.example` | Dono, também barbeiro (Marcos) | Barbearia Exemplo |
+| `balcao@shaverly.example` | Subconta | Barbearia Exemplo |
+| `barbeiro@shaverly.example` | Barbeiro (Rafael) | Barbearia Exemplo |
+| `dono.segunda@shaverly.example` | Dono | Segunda Barbearia Exemplo |
+
+Para retirar o acesso de uma conta: `npm run contas:retirar -- balcao@shaverly.example`. Rodar `contas:criar` de novo o devolve.
 
 ## Integrantes
 

@@ -238,6 +238,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **RF-067:** conta não liberada não entra: permanece no login, com mensagem genérica, e a sessão é encerrada. Retirada a liberação, o pedido seguinte é recusado.
 - **RF-068:** a pessoa permanece conectada até sair ou a sessão expirar.
 - **RF-069:** permissões e isolamento são verificados no backend. Uma segunda barbearia fictícia demonstra o isolamento.
+- **RF-070:** um comando retira a liberação de uma conta pelo e-mail. Confirmado por Lucas em 01/12/2026 ([issue #43](https://github.com/lucasokwok/shaverly/issues/43)).
 - **Serviço de login:** Neon Auth, condicionado a um teste de até meio dia. Se falhar, a alternativa é o Better Auth no nosso backend, após consulta a Lucas.
 - **Local:** banco no Docker e login em um projeto de desenvolvimento no Neon. Não há atalho para entrar sem login.
 - **Conta de cliente (entrega futura):** o telefone é pedido logo após criar a conta e é obrigatório. Dono e barbeiro podem usar a mesma conta como cliente; a subconta nunca é cliente.
