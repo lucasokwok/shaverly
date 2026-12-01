@@ -47,6 +47,15 @@ O comando cria ou reaproveita as contas fictícias e libera apenas aquelas em qu
 
 Para retirar o acesso de uma conta: `npm run contas:retirar -- balcao@shaverly.example`. Rodar `contas:criar` de novo o devolve.
 
+## Publicação
+
+O sistema roda na Vercel, com a tela e a API no mesmo endereço, e no Neon ([ADR 0008](docs/adr/0008-publicacao-na-vercel.md)). Quem publica faz uma vez:
+
+1. No Neon, crie um projeto de **produção**, separado do de desenvolvimento, e ative o Auth. Cadastre o endereço publicado em **Auth → Configuration → Domains**, com `https://` e sem barra final.
+2. Na Vercel, importe o repositório com o diretório raiz e o *Framework Preset* "Other". O `vercel.json` define o build, a região e as rotas.
+3. Em *Environment Variables*, cadastre `DATABASE_URL` (conexão com *pool* do Neon) e `NEON_AUTH_URL`. Não cadastre as `SENHA_*`.
+4. Do seu computador, com as variáveis da produção exportadas no terminal (elas valem mais que o `.env`), rode `npm run db:preparar` e `npm run contas:criar`, com senhas diferentes das locais.
+
 ## Integrantes
 
 - Lucas de Oliveira Kwok — RA 163939

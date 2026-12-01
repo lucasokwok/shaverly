@@ -1,0 +1,31 @@
+# ADR 0008 — Publicação na Vercel em um projeto, com a API como função
+
+- **Data:** 01/12/2026
+- **Status:** proposto, aguardando confirmação de Lucas
+
+## Contexto
+
+O [ADR 0003](0003-postgresql-vercel-neon-docker.md) escolheu Vercel e Neon, e a [issue #46](https://github.com/lucasokwok/shaverly/issues/46) coloca o sistema no ar. A tela e a API precisam da mesma origem, porque o login depende de cookies e do repasse `/api/auth/*` ([ADR 0007](0007-neon-auth-com-repasse.md)).
+
+## Decisão
+
+- **Um projeto na Vercel**, com a raiz do repositório como diretório. A tela (`src/frontend/dist`) é servida como arquivos estáticos, e as rotas que não começam com `/api/` caem em `index.html`.
+- **A API é uma função** em `api/[...rota].js`, que entrega os pedidos ao Fastify de `criarAppDoSistema`, o mesmo código do servidor local. A função importa o resultado de `npm run build`, pois a Vercel não compila o TypeScript do backend.
+- **Node 24.x** pelo `engines` do `package.json` (o padrão da Vercel é o 26) e **uma única região, `gru1`**, perto do banco em São Paulo.
+- **Variáveis de ambiente** apenas `DATABASE_URL` e `NEON_AUTH_URL`. As senhas das contas fictícias e as chaves de pagamento não vão para a Vercel.
+- **O ambiente de produção do Neon é separado do de desenvolvimento**, com o Auth ativado e o endereço publicado cadastrado como domínio confiável.
+- **Migrações e contas** rodam do computador de quem publica, contra a produção (`npm run db:preparar` e `npm run contas:criar`), não no deploy.
+
+## Alternativas
+
+- **Detecção automática do Fastify:** exige a entrada em `src/server.*` ou `src/app.*`, e a nossa fica em `src/backend/casca/`.
+- **Vercel Services:** em beta, sem exemplo para Node e TypeScript.
+- **Render ou Cloud Run:** servidor contínuo, que exigiria um ADR novo e a tela servida pelo Fastify.
+
+## Consequências
+
+- Cada deploy guarda o pacote da função e a tela no armazenamento do plano. A estimativa é de algumas dezenas de MB por deploy, a conferir no primeiro.
+- O primeiro pedido depois de um período parado pode demorar.
+- O Neon Auth confere o domínio exato. Cada endereço novo precisa ser cadastrado, e o curinga `*.vercel.app` não deve ser usado.
+- A migração não é automática: um deploy com mudança de banco exige rodar `db:preparar` antes.
+- A forma de entregar os pedidos ao Fastify e as rotas `/api/*` pela função só foram simuladas localmente, e não testadas na Vercel.
