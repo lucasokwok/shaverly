@@ -3,12 +3,15 @@ import { barbearias, expedientes, profissionais, servicos, vinculos } from "./es
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
-// Barbearia unica ate existir login (RD-012). Todos os dados sao ficticios.
+// Todos os dados sao ficticios. A segunda barbearia demonstra o isolamento (RD-018).
 export const BARBEARIA_INICIAL = uuid(1);
+export const SEGUNDA_BARBEARIA = uuid(2);
+export const RAFAEL = uuid(11);
+export const MARCOS = uuid(12);
 
 export async function semear({ db }: Banco) {
   const barbeariaId = BARBEARIA_INICIAL;
-  const [rafael, marcos, joana] = [uuid(11), uuid(12), uuid(13)];
+  const [rafael, marcos, joana] = [RAFAEL, MARCOS, uuid(13)];
   const [corte, barba, combo] = [uuid(21), uuid(22), uuid(23)];
 
   await db
@@ -68,6 +71,42 @@ export async function semear({ db }: Banco) {
         diaDaSemana: dia,
         inicioMinutos: periodo[0]!,
         fimMinutos: periodo[1]!,
+      })),
+    )
+    .onConflictDoNothing();
+
+  await semearSegundaBarbearia(db);
+}
+
+async function semearSegundaBarbearia(db: Banco["db"]) {
+  const barbeariaId = SEGUNDA_BARBEARIA;
+  const [pedro, corte] = [uuid(31), uuid(41)];
+
+  await db
+    .insert(barbearias)
+    .values({ id: barbeariaId, nome: "Segunda Barbearia Exemplo" })
+    .onConflictDoNothing();
+  await db
+    .insert(profissionais)
+    .values({ id: pedro, barbeariaId, nome: "Pedro" })
+    .onConflictDoNothing();
+  await db
+    .insert(servicos)
+    .values({ id: corte, barbeariaId, nome: "Corte", duracaoMinutos: 30, precoCentavos: 4000 })
+    .onConflictDoNothing();
+  await db
+    .insert(vinculos)
+    .values({ barbeariaId, profissionalId: pedro, servicoId: corte })
+    .onConflictDoNothing();
+  await db
+    .insert(expedientes)
+    .values(
+      [1, 2, 3, 4, 5].map((diaDaSemana) => ({
+        barbeariaId,
+        profissionalId: pedro,
+        diaDaSemana,
+        inicioMinutos: 9 * 60,
+        fimMinutos: 18 * 60,
       })),
     )
     .onConflictDoNothing();
