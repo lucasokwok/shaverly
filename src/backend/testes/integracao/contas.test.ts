@@ -86,4 +86,18 @@ describe("comando de contas", () => {
     expect(await acesso()).toBeNull();
     await recusando.encerrar();
   });
+
+  it("informa quando o servico nao pode ser alcancado, sem liberar", async () => {
+    const { conta, acesso, login } = await preparar();
+    await login.encerrar();
+
+    const resultados = await criarContas({
+      urlDoLogin: "http://127.0.0.1:1/auth",
+      repositorio,
+      contas: [conta],
+    });
+
+    expect(resultados).toEqual([{ email: conta.email, resultado: "login-inacessivel" }]);
+    expect(await acesso()).toBeNull();
+  });
 });

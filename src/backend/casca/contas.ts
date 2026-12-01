@@ -20,20 +20,25 @@ export async function criarContas({
   repositorio: Repositorio;
   contas: ContaParaCriar[];
 }) {
+  // Sem resposta do servico (rede ou tempo esgotado), devolve null.
   const pedir = (caminho: string, dados: Record<string, string>) =>
     fetch(`${urlDoLogin}${caminho}`, {
       method: "POST",
       headers: { "content-type": "application/json", origin: ORIGEM },
       body: JSON.stringify(dados),
       signal: AbortSignal.timeout(10_000),
-    });
+    }).catch(() => null);
 
   const resultados: { email: string; resultado: string }[] = [];
   for (const { senha, nome, email, ...acesso } of contas) {
     let resposta = await pedir("/sign-in/email", { email, password: senha });
     // 401: a conta nao existe ou a senha e outra. So o cadastro distingue os dois.
-    if (resposta.status === 401) {
+    if (resposta?.status === 401) {
       resposta = await pedir("/sign-up/email", { email, password: senha, name: nome });
+    }
+    if (!resposta) {
+      resultados.push({ email, resultado: "login-inacessivel" });
+      continue;
     }
     if (!resposta.ok) {
       const resultado =
