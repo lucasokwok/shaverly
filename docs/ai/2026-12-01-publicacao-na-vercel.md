@@ -17,11 +17,12 @@ Uma consulta à documentação da Vercel e do Neon, antes de desenhar a publica�
 
 - **Decidiu** publicar agora, depois de a IA argumentar a ordem da RD-018. Lucas havia achado cedo, porque faltam funcionalidades.
 - **Questionou** se a tarefa precisava de issue e de limite de tempo. A IA manteve a issue, pela regra 1 do `AGENTS.md`, e trocou o limite por um ponto de decisão após duas tentativas de ajuste.
+- **Confirmou** as escolhas da IA (função `api/index.js` com reescrita, uma região, Node 24.x, migrações do computador e sem biblioteca da Vercel para o *pool*) e pediu o merge.
 - **Limpou** os projetos antigos da Vercel para liberar armazenamento.
 - **Rejeitou** o pedido de um projeto de produção separado no Neon, já que o teste com o Neon e as contas já existiam. A IA aceitou e reaproveitou o projeto.
 - **Perguntou** se seriam dois projetos na Vercel, um para a tela e outro para a API. A IA respondeu que seria um só, pela origem única.
 
-## Escolhas feitas pela IA, a confirmar antes do PR (a confirmar)
+## Escolhas feitas pela IA e confirmadas por Lucas antes do PR
 
 - A API como função `api/index.js`, com reescrita de `/api/(.*)`, que importa o `dist`, em vez do arquivo `src/server.*` detectado ou do Services (beta).
 - Uma única região, `gru1`, e Node 24.x.
