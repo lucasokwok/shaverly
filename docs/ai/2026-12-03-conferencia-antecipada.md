@@ -23,7 +23,7 @@ Uma rota aberta, `POST /api/clientes/conferencia`, com `{ email, telefone }` no 
 
 ## Erros ou limites da IA
 
-- A IA rodou `npx prettier` em uma pasta inteira, num projeto que não usa prettier, e reformatou arquivos que não tinha alterado. Percebeu no `git status` e refez os arquivos a partir do último commit, só com as mudanças da tarefa.
+- A IA rodou `npx prettier` em uma pasta inteira, num projeto que não usa prettier, e reformatou 15 arquivos que não tinha alterado. Percebeu no `git status` e refez os arquivos a partir do último commit, só com as mudanças da tarefa. A pedido do João, a regra 11 do `AGENTS.md` e um passo da skill passaram a impedir isso ([issue #64](https://github.com/lucasokwok/shaverly/issues/64)).
 - Na primeira rodada de `npm run check`, o teste "impede importar banco" estourou o tempo de 5 segundos por carga da máquina; com `--maxWorkers=2`, a suíte passou inteira.
 - Não testado com o Neon Auth real nem no endereço publicado.
 
