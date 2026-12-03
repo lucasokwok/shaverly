@@ -12,7 +12,7 @@ Siga o procedimento da skill [`shaverly-fluxo`](.agents/skills/shaverly-fluxo/SK
 
 ## Regras inegociáveis
 
-1. Toda mudança tem uma issue, uma branch curta e um pull request. Nunca commite na `main`. A issue é criada quando a mudança é planejada, para ser executada em seguida; não crie backlog antecipado.
+1. Toda mudança tem uma issue, uma branch curta e um pull request. Nunca commite na `main`. A issue é criada quando a mudança é planejada, para ser executada em seguida; não crie backlog antecipado. Tamanho do PR: até 300 linhas alteradas; de 301 a 500 é alerta amarelo (tente dividir ou justifique no PR); acima de 500 é alerta vermelho (não abra o PR: divida a issue). Detalhes na skill [`shaverly-fluxo`](.agents/skills/shaverly-fluxo/SKILL.md).
 2. Aprovação não é obrigatória; a revisão do outro integrante é bem-vinda. O merge é decisão de uma pessoa: o agente não aprova PRs e só faz merge quando uma pessoa pedir explicitamente, para aquele PR.
 3. Regra de negócio começa por um teste que falha (TDD).
 4. Não invente regra de negócio. Se algo não está definido, pergunte (use `/grill-me`) e registre a decisão.
