@@ -1,8 +1,9 @@
 import Fastify from "fastify";
 import { avaliarSaude } from "../nucleo/saude.js";
-import { exigirAcesso, type DependenciasDeAcesso } from "./acesso.js";
+import { exigirAcesso, exigirLogin, type DependenciasDeAcesso } from "./acesso.js";
 import type { Banco } from "./banco.js";
 import { registrarRepasseDoLogin } from "./repasse.js";
+import { registrarRotasDaConta } from "./rotas-da-conta.js";
 import {
   registrarRotasDeAgendamento,
   type DependenciasDeAgendamento,
@@ -27,15 +28,15 @@ export function criarApp({
 
   registrarRepasseDoLogin(app, urlDoLogin);
 
+  // Rotas de qualquer conta logada.
+  app.register(async (conta) => {
+    exigirLogin(conta, verificarToken);
+    registrarRotasDaConta(conta, { repositorio });
+  });
+
   // Rotas da equipe: exigem sessao valida e liberacao de acesso.
   app.register(async (equipe) => {
     exigirAcesso(equipe, { repositorio, verificarToken });
-
-    equipe.get("/api/sessao", { config: { acao: "consultar-sessao" } }, async ({ acesso }) => ({
-      perfil: acesso.perfil,
-      profissionalId: acesso.profissionalId,
-    }));
-
     registrarRotasDeAgendamento(equipe, { repositorio, relogio });
   });
 

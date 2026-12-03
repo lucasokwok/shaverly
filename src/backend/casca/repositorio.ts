@@ -12,6 +12,7 @@ import {
   agendamentos,
   barbearias,
   cadastrosDeClientes,
+  contasDeClientes,
   expedientes,
   liberacoesDeAcesso,
   profissionais,
@@ -26,6 +27,12 @@ type AgendamentoAceito = Extract<DecisaoDeAgendamento, { ok: true }>;
 function violouExclusao(erro: unknown) {
   const causa = erro instanceof Error ? erro.cause : undefined;
   return typeof causa === "object" && causa !== null && "code" in causa && causa.code === "23P01";
+}
+
+// Codigo do PostgreSQL para valor repetido em coluna unica.
+function violouUnicidade(erro: unknown) {
+  const causa = erro instanceof Error ? erro.cause : undefined;
+  return typeof causa === "object" && causa !== null && "code" in causa && causa.code === "23505";
 }
 
 // Uma gravacao por vez para cada profissional. Sem esta trava, a restricao de
@@ -172,6 +179,26 @@ export function criarRepositorio({ db }: Banco) {
         .where(eq(liberacoesDeAcesso.contaId, contaId));
       // O banco garante o profissional do barbeiro.
       return (linha as Acesso | undefined) ?? null;
+    },
+
+    async clienteDaConta(contaId: string) {
+      const [linha] = await db
+        .select({ nome: contasDeClientes.nome })
+        .from(contasDeClientes)
+        .where(eq(contasDeClientes.contaId, contaId));
+      return linha ?? null;
+    },
+
+    // false se a conta, o e-mail ou o telefone ja tiverem conta de cliente.
+    async criarCliente(cliente: { contaId: string; email: string; nome: string; telefone: string }) {
+      return db
+        .insert(contasDeClientes)
+        .values(cliente)
+        .then(() => true)
+        .catch((erro: unknown) => {
+          if (violouUnicidade(erro)) return false;
+          throw erro;
+        });
     },
 
     // Substitui o que a conta ou o e-mail tinham antes.

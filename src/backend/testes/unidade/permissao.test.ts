@@ -14,10 +14,6 @@ describe("permite", () => {
       "alterar-situacao",
     ]);
   });
-
-  it.each(["dono", "subconta", "barbeiro"] as const)("%s consulta a propria sessao", (perfil) => {
-    expect(permite(perfil, "consultar-sessao")).toBe(true);
-  });
 });
 
 describe("profissionalDoRecorte", () => {

@@ -9,14 +9,12 @@ export type Acesso = { barbeariaId: string } & (
 );
 
 export type Acao =
-  | "consultar-sessao"
   | "agendar"
   | "ver-agenda"
   | "alterar-situacao"
   | "consultar-historico";
 
 const doBalcao: Acao[] = [
-  "consultar-sessao",
   "agendar",
   "ver-agenda",
   "alterar-situacao",
@@ -26,7 +24,7 @@ const doBalcao: Acao[] = [
 const permissoes: Record<Perfil, Acao[]> = {
   dono: doBalcao,
   subconta: doBalcao,
-  barbeiro: ["consultar-sessao", "ver-agenda", "alterar-situacao"],
+  barbeiro: ["ver-agenda", "alterar-situacao"],
 };
 
 export function permite(perfil: Perfil, acao: Acao) {

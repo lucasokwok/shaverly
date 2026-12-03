@@ -1,11 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { permite, type Acao, type Acesso } from "../nucleo/permissao.js";
-import type { VerificadorDeToken } from "./autenticacao.js";
+import type { ContaDoToken, VerificadorDeToken } from "./autenticacao.js";
 import type { Repositorio } from "./repositorio.js";
 
 declare module "fastify" {
   interface FastifyRequest {
     acesso: Acesso;
+    conta: ContaDoToken;
   }
   interface FastifyContextConfig {
     acao?: Acao;
@@ -17,25 +18,33 @@ export type DependenciasDeAcesso = {
   verificarToken: VerificadorDeToken;
 };
 
-// Vale para as rotas registradas depois, no mesmo escopo. Rota sem acao declarada e recusada.
-export function exigirAcesso(
-  app: FastifyInstance,
-  { repositorio, verificarToken }: DependenciasDeAcesso,
-) {
-  app.decorateRequest("acesso");
+// Exige um token valido, de qualquer conta. Vale para as rotas registradas depois, no mesmo escopo.
+export function exigirLogin(app: FastifyInstance, verificarToken: VerificadorDeToken) {
+  app.decorateRequest("conta");
   app.addHook("onRequest", async (request, reply) => {
     const token = /^Bearer (\S+)$/.exec(request.headers.authorization ?? "")?.[1];
-    let contaId: string | null = null;
+    let conta: ContaDoToken | null = null;
     try {
-      if (token) contaId = await verificarToken(token);
+      if (token) conta = await verificarToken(token);
     } catch (erro) {
       console.error("Chaves do login indisponiveis:", (erro as Error).message);
       return reply.code(503).send({ erro: "login-indisponivel" });
     }
-    if (!contaId) return reply.code(401).send({ erro: "sessao-invalida" });
+    if (!conta) return reply.code(401).send({ erro: "sessao-invalida" });
+    request.conta = conta;
+  });
+}
 
+// Exige o login e a liberacao da equipe. Rota sem acao declarada e recusada.
+export function exigirAcesso(
+  app: FastifyInstance,
+  { repositorio, verificarToken }: DependenciasDeAcesso,
+) {
+  exigirLogin(app, verificarToken);
+  app.decorateRequest("acesso");
+  app.addHook("onRequest", async (request, reply) => {
     // A liberacao e consultada a cada pedido, pois o token sobrevive a ela (RD-018).
-    const acesso = await repositorio.acessoDaConta(contaId);
+    const acesso = await repositorio.acessoDaConta(request.conta.contaId);
     if (!acesso) return reply.code(403).send({ erro: "sem-acesso" });
 
     const { acao } = request.routeOptions.config;
