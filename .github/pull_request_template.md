@@ -4,7 +4,7 @@ Closes #
 
 ## Tamanho
 
-<!-- Linhas adicionadas + removidas, sem o package-lock.json. Até 300: verde; 301 a 500: amarelo, justifique; acima de 500: divida o PR. -->
+<!-- Linhas adicionadas + removidas, sem o package-lock.json e o snapshot de src/backend/migracoes/meta/. Até 300: verde; 301 a 500: amarelo, justifique; acima de 500: divida o PR. -->
 
 ## Como verificar
 
