@@ -3,9 +3,11 @@ import { useState, type FormEvent } from "react";
 export function Login({
   aviso,
   aoEntrar,
+  aoCriarConta,
 }: {
   aviso: string;
   aoEntrar: (email: string, senha: string) => Promise<void>;
+  aoCriarConta: () => void;
 }) {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -47,6 +49,9 @@ export function Login({
         <button disabled={ocupado}>Entrar</button>
       </form>
       <p role="alert">{aviso}</p>
+      <button type="button" onClick={aoCriarConta}>
+        Criar conta de cliente
+      </button>
     </section>
   );
 }
