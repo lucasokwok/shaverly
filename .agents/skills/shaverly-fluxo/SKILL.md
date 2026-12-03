@@ -32,6 +32,18 @@ As regras permanentes estão em `AGENTS.md`. Aqui está o passo a passo.
 - Atualize a `main` e crie uma branch curta: `<tipo>/<numero-da-issue>-<assunto>`.
 - Fatie na vertical: cada PR entrega um comportamento observável. Se ficar grande, divida a issue.
 
+### Tamanho do PR
+
+Conte as linhas adicionadas mais as removidas (`git diff --stat main...HEAD`), sem o `package-lock.json`.
+
+| Linhas | Alerta | O que fazer |
+|---|---|---|
+| Até 300 | Verde | Siga normalmente. |
+| 301 a 500 | Amarelo | Tente dividir. Se não der, explique no PR por que não dividiu. |
+| Acima de 500 | Vermelho | Não abra o PR. Divida a issue em fatias menores, cada uma com um comportamento observável. |
+
+Estime o tamanho ao planejar e confira de novo antes de abrir o PR.
+
 ## 3. Implementar com TDD
 
 1. Escreva um teste de comportamento e veja-o falhar.
@@ -59,7 +71,9 @@ Registre somente o que aconteceu. Se não souber o que a pessoa decidiu, pergunt
 
 ## 6. Entregar
 
-- Abra o PR com o modelo do repositório e `Closes #<n>`.
+- Confira se há PR do outro integrante esperando a revisão da pessoa: `gh pr list --search "review-requested:@me"`. Se houver, avise antes de abrir o novo PR (número, assunto, tamanho e desde quando espera) e pergunte se ela quer revisar primeiro. É um aviso, não um bloqueio: terminar antes de começar (aula 3).
+- Confira o tamanho do PR (passo 2) e informe-o no modelo.
+- Abra o PR com o modelo do repositório e `Closes #<n>`, pedindo a revisão do outro integrante: `gh pr create --reviewer <login>` (João: `jpcoutoandrade`; Lucas: `lucasokwok`).
 - Preencha o link do PR no registro de IA.
 - Avise que o PR está pronto. A revisão do outro integrante é opcional e não bloqueia o merge, que é decisão de uma pessoa, sem squash. Só execute o merge se ela pedir.
 - Se houver revisão, responda com novos commits, sem reescrever o histórico já publicado.
