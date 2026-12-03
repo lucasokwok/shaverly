@@ -49,6 +49,8 @@ function apiResponde({
   recusa = null as { status: number; erro: string } | null,
   // O nome gravado na conta de cliente, se houver.
   cliente = null as string | null,
+  // A resposta da conferencia antes de criar a conta, quando diferente da regra.
+  conferencia = null as (() => Response) | null,
 } = {}) {
   const servidor = {
     recusa,
@@ -60,6 +62,13 @@ function apiResponde({
     const autorizacao = new Headers(opcoes?.headers).get("authorization");
     const corpo = opcoes?.body ? (JSON.parse(String(opcoes.body)) as unknown) : undefined;
     servidor.pedidos.push({ url, autorizacao, corpo });
+    if (url === "/api/clientes/conferencia") {
+      if (conferencia) return conferencia();
+      const { email, telefone } = corpo as { email: string; telefone: string };
+      const usado = email.toLowerCase() === EMAIL_USADO || telefone === TELEFONE_USADO;
+      if (usado) return Response.json({ erro: "ja-cadastrado" }, { status: 409 });
+      return new Response(null, { status: 204 });
+    }
     if (servidor.recusa) {
       return Response.json({ erro: servidor.recusa.erro }, { status: servidor.recusa.status });
     }
@@ -327,6 +336,41 @@ describe("conta de cliente", () => {
     await criarConta({ Telefone: "9999-0000" });
 
     expect(await screen.findByText("Informe o telefone com DDD, com 10 ou 11 dígitos.")).toBeTruthy();
+    expect(sessao.cadastrar).not.toHaveBeenCalled();
+  });
+
+  it("confere e-mail e telefone, sem login, antes de criar a conta (RF-072)", async () => {
+    const { sessao } = sessaoFalsa();
+    const servidor = apiResponde({ perfil: "sem-dados" });
+    render(<App sessao={sessao} />);
+
+    await criarConta({ Telefone: TELEFONE_USADO });
+
+    expect(await screen.findByText("E-mail ou telefone já cadastrado.")).toBeTruthy();
+    expect(sessao.cadastrar).not.toHaveBeenCalled();
+    expect(servidor.pedidos).toContainEqual({
+      url: "/api/clientes/conferencia",
+      autorizacao: null,
+      corpo: { email: "ana@cliente.example", telefone: TELEFONE_USADO },
+    });
+  });
+
+  it.each([
+    ["o servidor falha", () => Response.json({}, { status: 500 })],
+    [
+      "a rede falha",
+      () => {
+        throw new TypeError("falha de rede");
+      },
+    ],
+  ])("nao cria a conta quando %s na conferencia", async (_caso, conferencia) => {
+    const { sessao } = sessaoFalsa();
+    apiResponde({ perfil: "sem-dados", conferencia });
+    render(<App sessao={sessao} />);
+
+    await criarConta();
+
+    expect(await screen.findByText("Não foi possível conferir os dados. Tente de novo.")).toBeTruthy();
     expect(sessao.cadastrar).not.toHaveBeenCalled();
   });
 

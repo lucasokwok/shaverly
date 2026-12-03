@@ -189,6 +189,19 @@ export function criarRepositorio({ db }: Banco) {
       return linha ?? null;
     },
 
+    // E-mail ja usado por cliente ou pela equipe, ou telefone ja usado por cliente (RF-072).
+    // O e-mail chega em minusculas e e comparado sem maiusculas.
+    async emailOuTelefoneEmUso({ email, telefone }: { email: string; telefone: string }) {
+      const resultado = await db.execute<{ em_uso: boolean }>(sql`
+        select exists (
+          select 1 from ${contasDeClientes}
+          where lower(${contasDeClientes.email}) = ${email} or ${contasDeClientes.telefone} = ${telefone}
+          union all
+          select 1 from ${liberacoesDeAcesso} where lower(${liberacoesDeAcesso.email}) = ${email}
+        ) as em_uso`);
+      return resultado.rows[0]?.em_uso === true;
+    },
+
     // false se a conta, o e-mail ou o telefone ja tiverem conta de cliente.
     async criarCliente(cliente: { contaId: string; email: string; nome: string; telefone: string }) {
       return db

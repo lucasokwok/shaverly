@@ -3,7 +3,7 @@ import { avaliarSaude } from "../nucleo/saude.js";
 import { exigirAcesso, exigirLogin, type DependenciasDeAcesso } from "./acesso.js";
 import type { Banco } from "./banco.js";
 import { registrarRepasseDoLogin } from "./repasse.js";
-import { registrarRotasDaConta } from "./rotas-da-conta.js";
+import { registrarConferenciaDeConta, registrarRotasDaConta } from "./rotas-da-conta.js";
 import {
   registrarRotasDeAgendamento,
   type DependenciasDeAgendamento,
@@ -27,6 +27,7 @@ export function criarApp({
   });
 
   registrarRepasseDoLogin(app, urlDoLogin);
+  registrarConferenciaDeConta(app, { repositorio });
 
   // Rotas de qualquer conta logada.
   app.register(async (conta) => {
