@@ -21,6 +21,11 @@ Dividir a parte que faltava em dois PRs, para ficar no verde: este, com a tela d
 - A tela tem o botão Sair e o texto "Para agendar, informe seu nome e telefone."
 - O teste que encerrava a sessão de uma conta sem liberação foi removido, porque a regra mudou; a saída com a liberação retirada durante o uso continua testada.
 
+## Decisões da pessoa
+
+- João aprovou as escolhas acima antes do PR.
+- João rejeitou a proposta da IA de fazer o autoagendamento antes da conferência de e-mail e telefone: não faz sentido o cliente descobrir só depois de criar a conta que o telefone já é de outra. A ordem da issue foi mantida.
+
 ## Erros ou limites da IA
 
 - Um teste novo usou primeiro um token sem e-mail e falhou por isso, não pela regra; foi corrigido antes da implementação.
