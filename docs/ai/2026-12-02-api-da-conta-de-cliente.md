@@ -19,7 +19,7 @@ Uma tabela própria para a conta de cliente, com chave própria e e-mail e telef
 - **Decidiu** tirar o *snapshot* das migrações da contagem de tamanho ([issue #58](https://github.com/lucasokwok/shaverly/issues/58)).
 - **Aceitou** a resposta genérica para e-mail ou telefone repetidos e a mudança na RF-067 (registradas na RD-019).
 
-## Escolhas feitas pela IA
+## Escolhas feitas pela IA e confirmadas por João antes do PR
 
 - O e-mail vem do token do serviço de login, não do formulário, para que ninguém se ligue ao cadastro de outra pessoa digitando o e-mail dela (RF-075). A documentação do Neon mostra o e-mail no token; isso não foi conferido no Neon de verdade.
 - Conta da equipe não cria conta de cliente (`conta-da-equipe`), conferido antes do e-mail.
