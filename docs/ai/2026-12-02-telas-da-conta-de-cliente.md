@@ -13,7 +13,7 @@ Seguir com o próximo item das prioridades sem esperar a revisão do PR da API (
 
 O botão "Criar conta de cliente" no login; uma tela com nome completo, e-mail, telefone e senha; e uma área do cliente provisória, que só cumprimenta pelo nome até a fatia do agendamento. A conta é criada no serviço de login, a tela entra e grava nome e telefone pela API.
 
-## Escolhas feitas pela IA
+## Escolhas feitas pela IA e confirmadas por João antes do PR
 
 - O telefone é conferido na tela antes de criar a conta no login, para não deixar uma conta sem dados quando o número é inválido.
 - Senha com pelo menos 8 caracteres, o padrão do Better Auth, base do Neon Auth (não conferido no Neon).
