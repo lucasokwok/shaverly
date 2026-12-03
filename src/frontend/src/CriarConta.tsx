@@ -4,7 +4,7 @@ import { mensagens } from "./api.js";
 export type DadosDaConta = { nome: string; email: string; telefone: string; senha: string };
 
 // Numero brasileiro com DDD, como no servidor (RF-019).
-const telefoneValido = (telefone: string) => /^\d{10,11}$/.test(telefone.replace(/[\s()-]/g, ""));
+export const telefoneValido = (telefone: string) => /^\d{10,11}$/.test(telefone.replace(/[\s()-]/g, ""));
 
 // Conta de cliente: nome, e-mail, telefone e senha, todos obrigatorios (RF-071).
 export function CriarConta({

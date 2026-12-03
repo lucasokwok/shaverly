@@ -10,12 +10,14 @@ export function registrarRotasDaConta(
   app: FastifyInstance,
   { repositorio }: { repositorio: Repositorio },
 ) {
-  app.get("/api/sessao", async ({ conta }, reply) => {
+  app.get("/api/sessao", async ({ conta }) => {
     const acesso = await repositorio.acessoDaConta(conta.contaId);
     if (acesso) return { perfil: acesso.perfil, profissionalId: acesso.profissionalId };
     const cliente = await repositorio.clienteDaConta(conta.contaId);
     if (cliente) return { perfil: "cliente", nome: cliente.nome };
-    return reply.code(403).send({ erro: "sem-acesso" });
+    // Conta do login sem nome e telefone: a tela pede os dados antes de tudo (RF-072).
+    // Inclui quem perdeu a liberacao da equipe, que pode virar cliente (RD-019).
+    return { perfil: "sem-dados" };
   });
 
   // Nome e telefone da conta recem-criada no servico de login (RF-071, RF-072).
