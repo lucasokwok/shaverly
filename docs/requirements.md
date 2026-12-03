@@ -247,6 +247,23 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Risco:** sem verificação de e-mail, o acesso depende de as contas serem criadas pelo comando antes da liberação e da publicação.
 - **Não definido:** regras de comissão, indicadores do dashboard, benefícios, tela de convites e recuperação de senha.
 
+## RD-019 — Conta de cliente, autoagendamento e busca no balcão
+
+- **Status:** decidido por João em 02/12/2026, por `/grill-me`. Especificação na [issue #56](https://github.com/lucasokwok/shaverly/issues/56). Lucas revisa no PR.
+- **Resolve a RD-017:** define o fluxo de cadastro e login do cliente. **Altera a RD-018:** nome e telefone são pedidos na própria criação da conta, não depois. **Altera a RD-009:** o cadastro feito no balcão exige nome e pelo menos um entre telefone e e-mail, e a busca de três campos substitui o começo pelo telefone (RF-020).
+- **RF-071:** a conta de cliente exige nome completo, e-mail (o login), telefone e senha. Sem nome e telefone, a pessoa agenda pelo balcão. E-mail e telefone são únicos entre as contas, mas nenhum dos dois é a chave do cliente: a chave é um identificador interno, e o telefone poderá ser trocado no futuro.
+- **RF-072:** antes de criar a conta, o sistema confere se o telefone é válido (RF-019) e se o e-mail e o telefone estão livres. Se a gravação de nome e telefone falhar depois de criada a conta no serviço de login, o próximo login pede esses dados antes de qualquer outra tela.
+- **RF-073:** a mesma tela de login atende cliente e equipe. O cliente vai à lista de barbearias; dono, subconta e barbeiro, às telas da equipe.
+- **RF-074:** o cliente lista as barbearias e, na escolhida, vê serviços, profissionais e horários livres e agenda para si, com as regras da RD-014 e da RD-016. Não vê agenda, histórico nem dados de outros clientes, e não altera situações. O backend verifica.
+- **RF-075:** no primeiro agendamento da conta em uma barbearia, procura-se ali o cadastro com o mesmo telefone e, não havendo, com o mesmo e-mail. Achando, a conta se liga a ele pela chave, sem trocar o nome. Não achando, cria-se um cadastro ligado à conta, sem histórico. Depois, o cliente é encontrado pela ligação. Se telefone e e-mail apontarem para cadastros diferentes, vale o do telefone, e o outro fica sem ligação. A ligação direta só acontece com o login do próprio cliente.
+- **RF-076 (busca no balcão):** a tela de agendamento da barbearia tem três campos de busca: nome completo, telefone e login (e-mail). A partir de 3 caracteres, a lista é filtrada enquanto se digita, por trecho, combinando com E os campos preenchidos e ignorando maiúsculas, acentos e caracteres especiais. Cada resultado mostra os três dados (login vazio para quem não tem conta). A escolha é o clique de quem atende. A busca procura só nos clientes daquela barbearia.
+- **RF-077:** sem resultado, um botão oferece cadastrar um novo cliente, com nome e e-mail e/ou telefone. A caixa "É para um dependente" e o agendamento só com o nome (RF-022) continuam.
+- **Ordem:** primeiro a conta e o autoagendamento para si; depois a busca no balcão, que é a primeira a ser cortada se faltar tempo.
+- **Futuro próximo:** equipe (dono e barbeiro) usando a mesma conta como cliente.
+- **Versão futura:** busca na base completa quando a da barbearia não achar ninguém, só com telefone ou e-mail completo, mostrando o nome mascarado; a ligação e os demais dados dependem da aprovação na conta do cliente, para que uma barbearia não obtenha dados de clientes de outra. Depende da área do cliente.
+- **Fora:** dependente pelo cliente (RF-060), área do cliente e "sem preferência", que são outros itens das prioridades; verificação de e-mail ou telefone.
+- **Não definido:** regras da troca de telefone (atualizar os cadastros nas barbearias? e se o novo número já tiver cadastro?) e como juntar dois cadastros de uma mesma pessoa.
+
 ## Pergunta de descoberta — Q-007
 
 **Na conta única do cliente, seus próprios agendamentos e históricos de atendimentos de diferentes barbearias deverão aparecer em uma visão consolidada ou separados por barbearia?**
