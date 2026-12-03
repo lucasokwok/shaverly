@@ -24,9 +24,11 @@ export async function assinar(
     emissor = EMISSOR,
     publico = EMISSOR,
     validade = 900 as number | null,
+    // O Neon Auth inclui o e-mail da conta no token.
+    email = undefined as string | undefined,
   } = {},
 ) {
-  const token = new SignJWT()
+  const token = new SignJWT(email ? { email } : {})
     .setProtectedHeader({ alg: "EdDSA" })
     .setSubject(contaId)
     .setIssuer(emissor)

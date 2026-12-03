@@ -57,6 +57,13 @@
       "when": 1796149670370,
       "tag": "0007_liberacoes",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796265309506,
+      "tag": "0008_contas_de_clientes",
+      "breakpoints": true
     }
   ]
 }

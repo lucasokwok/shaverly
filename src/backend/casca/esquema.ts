@@ -125,6 +125,16 @@ export const liberacoesDeAcesso = pgTable(
   ],
 );
 
+// Conta de cliente: e-mail e senha ficam no servico de login; nome e telefone, aqui.
+// A chave e propria: e-mail e telefone sao unicos, mas o telefone podera mudar (RD-019).
+export const contasDeClientes = pgTable("contas_de_clientes", {
+  id: id(),
+  contaId: text("conta_id").notNull().unique("contas_de_clientes_conta_unica"),
+  nome: text("nome").notNull(),
+  email: text("email").notNull().unique("contas_de_clientes_email_unico"),
+  telefone: text("telefone").notNull().unique("contas_de_clientes_telefone_unico"),
+});
+
 export const cadastrosDeClientes = pgTable(
   "cadastros_de_clientes",
   {

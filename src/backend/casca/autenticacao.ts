@@ -1,7 +1,9 @@
 import { createRemoteJWKSet, errors, jwtVerify, type JWTVerifyGetKey } from "jose";
 
+// A conta do token e o e-mail que o servico de login informa nele.
+export type ContaDoToken = { contaId: string; email: string | null };
 // Devolve a conta do token, ou null se o token nao for aceito.
-export type VerificadorDeToken = (token: string) => Promise<string | null>;
+export type VerificadorDeToken = (token: string) => Promise<ContaDoToken | null>;
 
 export function criarVerificador({
   chaves,
@@ -20,7 +22,8 @@ export function criarVerificador({
         algorithms: ["EdDSA"],
         requiredClaims: ["sub", "exp"],
       });
-      return payload.sub!;
+      const email = typeof payload.email === "string" ? payload.email.toLowerCase() : null;
+      return { contaId: payload.sub!, email };
     } catch (erro) {
       // Falha ao ler as chaves publicas nao e um token recusado.
       const doToken =
