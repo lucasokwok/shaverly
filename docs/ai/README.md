@@ -30,3 +30,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 02/12 | [Tamanho dos PRs](2026-12-02-tamanho-dos-prs.md) | PRs de milhares de linhas viraram regra de 300 (alerta) e 500 linhas (máximo) para os agentes dos dois integrantes |
 | 02/12 | [Planejamento do autoagendamento](2026-12-02-autoagendamento.md) | João reformulou a busca de clientes para proteger dados entre barbearias |
 | 02/12 | [API da conta de cliente](2026-12-02-api-da-conta-de-cliente.md) | O e-mail da ligação vem do token, não do formulário |
+| 02/12 | [Telas da conta de cliente](2026-12-02-telas-da-conta-de-cliente.md) | O telefone é conferido antes de criar a conta no login |

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Agenda } from "./Agenda.js";
-import { buscarPerfil, type Perfil } from "./api.js";
+import { buscarPerfil, criarCliente, explicar, mensagens, type Perfil } from "./api.js";
+import { CriarConta, type DadosDaConta } from "./CriarConta.js";
 import { Login } from "./Login.js";
 import { conectar, type PerdaDeAcesso } from "./pedido.js";
 import type { Sessao } from "./sessao.js";
@@ -11,10 +12,12 @@ const SEM_ACESSO = "E-mail ou senha inválidos, ou conta sem acesso.";
 type Estado =
   | { tela: "conferindo" }
   | { tela: "login"; aviso: string }
+  | { tela: "criar-conta"; aviso: string }
+  | { tela: "cliente"; nome: string }
   | { tela: "indisponivel" }
   | { tela: "dentro"; perfil: Perfil };
 
-// Decide entre o login e o sistema, conforme a sessao e a liberacao de acesso.
+// Decide entre o login e o sistema, conforme a sessao, a liberacao ou a conta de cliente.
 export function Equipe({ sessao }: { sessao: Sessao }) {
   const [estado, setEstado] = useState<Estado>({ tela: "conferindo" });
   const [aviso, setAviso] = useState("");
@@ -46,6 +49,7 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
       if (resposta === "sem-acesso") return perder(resposta);
       // Antes de montar as telas, que ja fazem pedidos.
       conectar({ sessao, aoPerder: perder });
+      if (resposta.perfil === "cliente") return setEstado({ tela: "cliente", nome: resposta.nome });
       setEstado({ tela: "dentro", perfil: resposta.perfil });
     } catch {
       setEstado({ tela: "indisponivel" });
@@ -67,6 +71,22 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
     }
   }
 
+  // Cria a conta no login, entra e grava nome e telefone (RF-071).
+  async function criarConta({ nome, email, telefone, senha }: DadosDaConta) {
+    setEstado({ tela: "criar-conta", aviso: "" });
+    try {
+      if (!(await sessao.cadastrar(nome, email, senha))) {
+        return setEstado({ tela: "criar-conta", aviso: mensagens["ja-cadastrado"]! });
+      }
+      const token = (await sessao.entrar(email, senha)) ? await sessao.token() : null;
+      if (!token) throw new Error("Conta criada, mas sem sessao");
+      await criarCliente(token, { nome, telefone });
+      await conferir();
+    } catch (erro) {
+      setEstado({ tela: "criar-conta", aviso: explicar(erro) });
+    }
+  }
+
   async function sair() {
     setAviso("");
     setSaindo(true);
@@ -85,7 +105,21 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
     case "conferindo":
       return <p>Conferindo o acesso…</p>;
     case "login":
-      return <Login aviso={estado.aviso} aoEntrar={entrar} />;
+      return (
+        <Login
+          aviso={estado.aviso}
+          aoEntrar={entrar}
+          aoCriarConta={() => setEstado({ tela: "criar-conta", aviso: "" })}
+        />
+      );
+    case "criar-conta":
+      return (
+        <CriarConta
+          aviso={estado.aviso}
+          aoCriar={criarConta}
+          aoVoltar={() => setEstado({ tela: "login", aviso: "" })}
+        />
+      );
     case "indisponivel":
       return (
         <>
@@ -95,6 +129,7 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
           </button>
         </>
       );
+    case "cliente":
     case "dentro":
       return (
         <>
@@ -104,7 +139,15 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
             </button>
           </p>
           <p role="alert">{aviso}</p>
-          <Agenda perfil={estado.perfil} />
+          {estado.tela === "cliente" ? (
+            <section>
+              <h2>Área do cliente</h2>
+              <p>Olá, {estado.nome}.</p>
+              <p>A escolha da barbearia para agendar chega na próxima entrega.</p>
+            </section>
+          ) : (
+            <Agenda perfil={estado.perfil} />
+          )}
         </>
       );
   }

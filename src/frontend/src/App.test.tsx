@@ -4,13 +4,16 @@ import { App } from "./App.js";
 import type { Sessao } from "./sessao.js";
 
 const SEM_ACESSO = "E-mail ou senha inválidos, ou conta sem acesso.";
+const EMAIL_USADO = "usado@cliente.example";
+const TELEFONE_USADO = "11900000000";
 
 // A camada de sessao e substituida: guarda apenas se ha alguem conectado.
 function sessaoFalsa({ conectado = false, senhaCerta = "segredo" } = {}) {
+  const senhas = new Set([senhaCerta, "segredo123"]);
   const estado = { conectado, saidas: 0 };
   const sessao = {
     entrar: vi.fn(async (_email: string, senha: string) => {
-      estado.conectado = senha === senhaCerta;
+      estado.conectado = senhas.has(senha);
       return estado.conectado;
     }),
     sair: vi.fn(async () => {
@@ -18,6 +21,8 @@ function sessaoFalsa({ conectado = false, senhaCerta = "segredo" } = {}) {
       estado.saidas++;
     }),
     token: vi.fn(async () => (estado.conectado ? "um-token" : null)),
+    // false quando o e-mail ja tem conta no servico de login.
+    cadastrar: vi.fn(async (_nome: string, email: string) => email !== EMAIL_USADO),
   } satisfies Sessao;
   return { sessao, estado };
 }
@@ -42,14 +47,35 @@ function apiResponde({
   saude = () => Response.json({ status: "ok", banco: "conectado" }),
   // A resposta das rotas protegidas, quando diferente do sucesso.
   recusa = null as { status: number; erro: string } | null,
+  // O nome gravado na conta de cliente, se houver.
+  cliente = null as string | null,
 } = {}) {
-  const servidor = { recusa, pedidos: [] as { url: string; autorizacao: string | null }[] };
+  const servidor = {
+    recusa,
+    cliente,
+    pedidos: [] as { url: string; autorizacao: string | null; corpo?: unknown }[],
+  };
   vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
     if (url === "/api/saude") return saude();
     const autorizacao = new Headers(opcoes?.headers).get("authorization");
-    servidor.pedidos.push({ url, autorizacao });
+    const corpo = opcoes?.body ? (JSON.parse(String(opcoes.body)) as unknown) : undefined;
+    servidor.pedidos.push({ url, autorizacao, corpo });
     if (servidor.recusa) {
       return Response.json({ erro: servidor.recusa.erro }, { status: servidor.recusa.status });
+    }
+    if (url === "/api/clientes") {
+      const { nome, telefone } = corpo as { nome: string; telefone: string };
+      if (telefone === TELEFONE_USADO) {
+        return Response.json({ erro: "ja-cadastrado" }, { status: 409 });
+      }
+      servidor.cliente = nome;
+      return Response.json({ perfil: "cliente", nome }, { status: 201 });
+    }
+    if (url === "/api/sessao" && servidor.cliente) {
+      return Response.json({ perfil: "cliente", nome: servidor.cliente });
+    }
+    if (url === "/api/sessao" && perfil === "nenhum") {
+      return Response.json({ erro: "sem-acesso" }, { status: 403 });
     }
     if (url === "/api/sessao") return Response.json({ perfil, profissionalId: null });
     if (url === "/api/catalogo") return Response.json({ dias: [], servicos: [] });
@@ -258,5 +284,74 @@ describe("perfis", () => {
     expect(titulo("Novo agendamento")).toBeNull();
     expect(titulo("Histórico do cliente")).toBeNull();
     expect(servidor.pedidos.map((p) => p.url)).not.toContain("/api/catalogo");
+  });
+});
+
+describe("conta de cliente", () => {
+  async function criarConta(dados: Partial<Record<string, string>> = {}) {
+    await screen.findByRole("button", { name: "Criar conta de cliente" });
+    clicar("Criar conta de cliente");
+    const campos = {
+      "Nome completo": "Ana Souza",
+      "E-mail": "ana@cliente.example",
+      Telefone: "(11) 97777-0000",
+      Senha: "segredo123",
+      ...dados,
+    };
+    for (const [rotulo, valor] of Object.entries(campos)) preencher(rotulo, valor ?? "");
+    clicar("Criar conta");
+  }
+
+  it("cria a conta e abre a tela do cliente, sem a agenda da equipe", async () => {
+    const { sessao } = sessaoFalsa();
+    const servidor = apiResponde({ perfil: "nenhum" });
+    render(<App sessao={sessao} />);
+
+    await criarConta();
+
+    expect(await screen.findByText("Olá, Ana Souza.")).toBeTruthy();
+    expect(sessao.cadastrar).toHaveBeenCalledWith("Ana Souza", "ana@cliente.example", "segredo123");
+    expect(servidor.pedidos).toContainEqual({
+      url: "/api/clientes",
+      autorizacao: "Bearer um-token",
+      corpo: { nome: "Ana Souza", telefone: "(11) 97777-0000" },
+    });
+    expect(titulo("Agenda")).toBeNull();
+  });
+
+  it.each([
+    ["o e-mail", { "E-mail": EMAIL_USADO }],
+    ["o telefone", { Telefone: TELEFONE_USADO }],
+  ])("avisa sem dizer qual quando %s ja tem conta", async (_caso, dados) => {
+    const { sessao } = sessaoFalsa();
+    apiResponde({ perfil: "nenhum" });
+    render(<App sessao={sessao} />);
+
+    await criarConta(dados);
+
+    expect(await screen.findByText("E-mail ou telefone já cadastrado.")).toBeTruthy();
+  });
+
+  it("confere o telefone antes de criar a conta no login", async () => {
+    const { sessao } = sessaoFalsa();
+    apiResponde({ perfil: "nenhum" });
+    render(<App sessao={sessao} />);
+
+    await criarConta({ Telefone: "9999-0000" });
+
+    expect(await screen.findByText("Informe o telefone com DDD, com 10 ou 11 dígitos.")).toBeTruthy();
+    expect(sessao.cadastrar).not.toHaveBeenCalled();
+  });
+
+  it("volta ao login sem criar a conta", async () => {
+    const { sessao } = sessaoFalsa();
+    apiResponde();
+    render(<App sessao={sessao} />);
+
+    await screen.findByRole("button", { name: "Criar conta de cliente" });
+    clicar("Criar conta de cliente");
+    clicar("Voltar ao login");
+
+    expect(await screen.findByRole("button", { name: "Entrar" })).toBeTruthy();
   });
 });

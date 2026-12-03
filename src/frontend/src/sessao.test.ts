@@ -42,6 +42,33 @@ describe("entrar", () => {
   });
 });
 
+describe("cadastrar", () => {
+  it("cria a conta pelo repasse, com o nome", async () => {
+    const pedidos = servico(() => Response.json({}));
+
+    expect(await criarSessao().cadastrar("Ana", "ana@cliente.example", "segredo123")).toBe(true);
+
+    expect(pedidos[0]!.url).toBe("/api/auth/sign-up/email");
+    expect(JSON.parse(String(pedidos[0]!.opcoes!.body))).toEqual({
+      name: "Ana",
+      email: "ana@cliente.example",
+      password: "segredo123",
+    });
+  });
+
+  it("devolve false para o e-mail que ja tem conta (422)", async () => {
+    servico(() => Response.json({}, { status: 422 }));
+
+    expect(await criarSessao().cadastrar("Ana", "ana@cliente.example", "segredo123")).toBe(false);
+  });
+
+  it("falha nas demais recusas, como a senha curta", async () => {
+    servico(() => Response.json({}, { status: 400 }));
+
+    await expect(criarSessao().cadastrar("Ana", "a@cliente.example", "curta")).rejects.toThrow();
+  });
+});
+
 describe("token", () => {
   it("reaproveita o token enquanto vale, inclusive em pedidos simultaneos", async () => {
     const emitido = token(900);

@@ -5,6 +5,8 @@ export type Sessao = {
   // false quando o e-mail ou a senha sao recusados.
   entrar(email: string, senha: string): Promise<boolean>;
   sair(): Promise<void>;
+  // Cria a conta no servico de login e entra; false quando o e-mail ja tem conta.
+  cadastrar(nome: string, email: string, senha: string): Promise<boolean>;
   // O token para a API, ou null quando nao ha sessao.
   token(): Promise<string | null>;
 };
@@ -54,6 +56,15 @@ export function criarSessao(): Sessao {
       esquecer();
       const retorno = await enviar("sign-in/email", { email, password: senha });
       if (retorno.status === 400 || retorno.status === 401) return false;
+      if (!retorno.ok) throw new Error(`Login respondeu ${retorno.status}`);
+      return true;
+    },
+
+    async cadastrar(nome, email, senha) {
+      esquecer();
+      const retorno = await enviar("sign-up/email", { name: nome, email, password: senha });
+      // O servico de login responde 422 ao e-mail repetido (docs/architecture/login.md).
+      if (retorno.status === 422) return false;
       if (!retorno.ok) throw new Error(`Login respondeu ${retorno.status}`);
       return true;
     },
