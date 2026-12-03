@@ -71,6 +71,7 @@ Registre somente o que aconteceu. Se não souber o que a pessoa decidiu, pergunt
 
 ## 6. Entregar
 
+- Confira se há PR do outro integrante esperando a revisão da pessoa: `gh pr list --search "review-requested:@me"`. Se houver, avise antes de abrir o novo PR (número, assunto, tamanho e desde quando espera) e pergunte se ela quer revisar primeiro. É um aviso, não um bloqueio: terminar antes de começar (aula 3).
 - Confira o tamanho do PR (passo 2) e informe-o no modelo.
 - Abra o PR com o modelo do repositório e `Closes #<n>`, pedindo a revisão do outro integrante: `gh pr create --reviewer <login>` (João: `jpcoutoandrade`; Lucas: `lucasokwok`).
 - Preencha o link do PR no registro de IA.
