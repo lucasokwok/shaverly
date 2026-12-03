@@ -32,11 +32,12 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 - [x] Login da equipe: dono, subconta e barbeiro ([PR #44](https://github.com/lucasokwok/shaverly/pull/44) e a tela, [issue #39](https://github.com/lucasokwok/shaverly/issues/39))
 - [x] Isolamento entre barbearias com usuários autenticados ([PR #44](https://github.com/lucasokwok/shaverly/pull/44))
 - [x] Publicação na Vercel com Neon, logo após o login (RD-012, [issue #46](https://github.com/lucasokwok/shaverly/issues/46))
-- [ ] Autoagendamento, com a conta de cliente
+- [ ] Autoagendamento, com a conta de cliente (RD-019, [issue #56](https://github.com/lucasokwok/shaverly/issues/56))
+- [ ] Busca de cliente no balcão por nome, telefone ou login (RD-019)
 - [ ] Área do cliente: lista de barbearias, consulta e cancelamento (RD-017)
 - [ ] Barbearia favorita (RD-017)
 
-Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento.
+Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e a busca no balcão antes das duas.
 
 ## 4. Assinaturas — o cliente assina um plano
 
