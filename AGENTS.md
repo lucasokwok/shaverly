@@ -22,6 +22,7 @@ Siga o procedimento da skill [`shaverly-fluxo`](.agents/skills/shaverly-fluxo/SK
 8. Adicione arquivos ao commit pelo nome; não use `git add -A`, `git add .` nem `git add <pasta>`, e confira o `git status` antes de commitar.
 9. Não altere datas ou autoria de commits, e não declare como testado o que não foi executado.
 10. Mudança relevante inclui o registro de uso de IA em [`docs/ai/`](docs/ai/README.md).
+11. Altere só as linhas da tarefa. Não rode formatadores nem ferramentas que reescrevem arquivos em massa (`prettier`, `eslint --fix`, `npx` de ferramenta que o projeto não declara): o projeto não tem formatador, e o estilo de cada arquivo é seguido à mão. Se `git status` mostrar um arquivo que a tarefa não tocou, pare e avise a pessoa antes de desfazer qualquer coisa.
 
 ## Arquitetura
 
