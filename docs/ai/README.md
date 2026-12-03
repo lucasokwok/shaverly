@@ -28,4 +28,5 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 01/12 | [Publicação na Vercel](2026-12-01-publicacao-na-vercel.md) | A IA conferiu a documentação antes de propor a arquitetura e separou o que foi simulado do que foi testado |
 | 02/12 | [Auditoria de dependências](2026-12-02-auditoria-de-dependencias.md) | Lacuna apontada pela comparação com as aulas virou verificação automática no CI |
 | 02/12 | [Tamanho dos PRs](2026-12-02-tamanho-dos-prs.md) | PRs de milhares de linhas viraram regra de 300 (alerta) e 500 linhas (máximo) para os agentes dos dois integrantes |
+| 02/12 | [Planejamento do autoagendamento](2026-12-02-autoagendamento.md) | João reformulou a busca de clientes para proteger dados entre barbearias |
 | 02/12 | [API da conta de cliente](2026-12-02-api-da-conta-de-cliente.md) | O e-mail da ligação vem do token, não do formulário |
