@@ -15,6 +15,7 @@ const catalogo = z.object({
 });
 
 const acesso = z.object({ perfil: z.enum(["dono", "subconta", "barbeiro"]) });
+const doCliente = z.object({ perfil: z.literal("cliente"), nome: z.string() });
 
 const situacao = z.enum(["agendado", "concluido", "falta", "cancelado"]);
 
@@ -82,6 +83,8 @@ export type PedidoDeAgendamento = {
 export const mensagens: Record<string, string> = {
   "titular-ocupado": "O titular já tem uma reserva neste horário.",
   "limite-de-reservas": "Limite de 4 reservas simultâneas atingido para este cliente.",
+  "ja-cadastrado": "E-mail ou telefone já cadastrado.",
+  "nome-vazio": "Informe o nome completo.",
   "telefone-invalido":
     "Informe o telefone com DDD, com 10 ou 11 dígitos.",
   "nome-obrigatorio": "Informe o nome.",
@@ -117,7 +120,17 @@ export async function buscarPerfil(token: string) {
   });
   if (resposta.status === 401) return "expirada" as const;
   if (resposta.status === 403) return "sem-acesso" as const;
-  return acesso.parse(await corpo(resposta));
+  return z.union([doCliente, acesso]).parse(await corpo(resposta));
+}
+
+// Nome e telefone da conta recem-criada no login; o e-mail o servidor tira do token (RF-071).
+export async function criarCliente(token: string, dados: { nome: string; telefone: string }) {
+  const resposta = await fetch("/api/clientes", {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify(dados),
+  });
+  await corpo(resposta);
 }
 
 export const buscarCatalogo = async () =>
