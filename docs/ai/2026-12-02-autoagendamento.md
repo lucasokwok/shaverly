@@ -23,6 +23,8 @@ Sete rodadas de perguntas, cada uma com uma recomendação, e uma primeira fatia
 - **Acrescentou** a busca na base completa quando a da barbearia não acha ninguém, com dados revelados só após aprovação do cliente, para impedir que uma barbearia obtenha dados de clientes de outra. A IA propôs exigir telefone ou e-mail completo e mascarar o nome; João aceitou deixá-la para depois da área do cliente.
 - **Definiu** que a busca ignora maiúsculas, acentos e caracteres especiais. A IA havia proposto manter os acentos.
 - **Considerou** permitir conta só com nome e telefone e voltou atrás ao saber que o login por telefone exige envio de código: o e-mail é obrigatório.
+- **Aceitou**, já ao começar o código, o risco de a conferência antecipada revelar se um e-mail ou telefone tem conta, com resposta genérica, depois de a IA apontar a enumeração (aula 12).
+- **Aceitou** que conta sem liberação e sem dados de cliente vá à tela de completar os dados, mudando a RF-067.
 - **Deixou** para um futuro próximo a equipe usando a mesma conta como cliente.
 - **Aceitou** as demais recomendações: escopo da fatia, lista de barbearias, regras de horário e reserva, telefone de uma só conta, prioridade do telefone sobre o e-mail na ligação, busca restrita à barbearia, uma tela de login para todos os perfis e recuperação do cadastro que falha no meio.
 
