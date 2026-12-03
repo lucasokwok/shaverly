@@ -20,6 +20,8 @@ Uma meta de cerca de 300 linhas por PR, escrita na skill `shaverly-fluxo`, que o
 - **Pediu** que, antes de abrir um PR, o agente confira se há PR do outro integrante esperando a revisão da pessoa. Entre duas leituras apresentadas pela IA com exemplos (PRs do outro à espera da sua revisão, ou os seus PRs ainda sem revisão), escolheu a primeira.
 - As regras mudam o processo da dupla e vão como proposta: Lucas as avalia na revisão deste PR.
 
+- **Excluiu** da contagem, ainda em 02/12, o *snapshot* gerado das migrações (cerca de 780 linhas por migração), depois de a IA notar que a primeira tabela da conta de cliente deixaria o PR no vermelho; pediu que o PR registre quando só fica abaixo do limite por essa exclusão ([issue #58](https://github.com/lucasokwok/shaverly/issues/58)).
+
 ## Escolhas feitas pela IA e confirmadas por João antes do PR
 
 - A contagem soma linhas adicionadas e removidas, sem o `package-lock.json`.

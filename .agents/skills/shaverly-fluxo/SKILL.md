@@ -34,7 +34,7 @@ As regras permanentes estão em `AGENTS.md`. Aqui está o passo a passo.
 
 ### Tamanho do PR
 
-Conte as linhas adicionadas mais as removidas (`git diff --stat main...HEAD`), sem o `package-lock.json`.
+Conte as linhas adicionadas mais as removidas (`git diff --stat main...HEAD`), sem os arquivos gerados: o `package-lock.json` e o *snapshot* das migrações (`src/backend/migracoes/meta/`). O SQL da migração conta. Se o PR só fica abaixo do limite por essa exclusão, diga no campo "Tamanho" que, contando o snapshot, estaria no vermelho, e que ele é gerado pelo `drizzle-kit`, não código escrito.
 
 | Linhas | Alerta | O que fazer |
 |---|---|---|
