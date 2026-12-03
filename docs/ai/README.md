@@ -26,4 +26,5 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 01/12 | [Backend do login](2026-12-01-login-backend.md) | Cada rota testada com cada perfil, com token conferido de verdade |
 | 01/12 | [Tela de login](2026-12-01-tela-de-login.md) | Login conferido no navegador, inclusive com cookies de terceiros bloqueados |
 | 01/12 | [Publicação na Vercel](2026-12-01-publicacao-na-vercel.md) | A IA conferiu a documentação antes de propor a arquitetura e separou o que foi simulado do que foi testado |
+| 02/12 | [Auditoria de dependências](2026-12-02-auditoria-de-dependencias.md) | Lacuna apontada pela comparação com as aulas virou verificação automática no CI |
 | 02/12 | [Tamanho dos PRs](2026-12-02-tamanho-dos-prs.md) | PRs de milhares de linhas viraram regra de 300 (alerta) e 500 linhas (máximo) para os agentes dos dois integrantes |

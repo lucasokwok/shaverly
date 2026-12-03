@@ -12,3 +12,4 @@ Princípios e fontes no [guia das aulas](../guia-das-aulas.md). Aqui entram as e
 | Integração contínua | [workflow](../../.github/workflows/ci.yml), introduzido no [PR #23](https://github.com/lucasokwok/shaverly/pull/23) |
 | Fatias verticais e integração frequente | Login em dois PRs: [backend](https://github.com/lucasokwok/shaverly/pull/44) e tela ([issue #39](https://github.com/lucasokwok/shaverly/issues/39)) |
 | Publicação contínua | [issue #46](https://github.com/lucasokwok/shaverly/issues/46), [ADR 0008](../adr/0008-publicacao-na-vercel.md) e [resultados](../architecture/login.md). A cada merge na `main`, a Vercel publica. |
+| Segurança da cadeia de dependências | O CI recusa dependência de produção com vulnerabilidade alta ou crítica (`npm audit`) ([issue #52](https://github.com/lucasokwok/shaverly/issues/52)) |
