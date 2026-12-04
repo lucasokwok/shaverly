@@ -79,7 +79,7 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
   async function criarConta({ nome, email, telefone, senha }: DadosDaConta) {
     setEstado({ tela: "criar-conta", aviso: "" });
     try {
-      await conferirConta({ email, telefone });
+      await conferirConta({ telefone });
       if (!(await sessao.cadastrar(nome, email, senha))) {
         return setEstado({ tela: "criar-conta", aviso: mensagens["ja-cadastrado"]! });
       }

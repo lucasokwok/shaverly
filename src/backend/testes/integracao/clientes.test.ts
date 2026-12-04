@@ -137,48 +137,43 @@ describe("conta de cliente", () => {
   });
 });
 
-// Rota aberta, chamada antes de criar a conta no login (RF-072).
+// Rota aberta, chamada antes de criar a conta no login (RF-072). O e-mail repetido
+// e recusado pelo proprio servico de login (RD-020).
 describe("conferencia antes de criar a conta", () => {
   const conferir = (payload: object) =>
     app.inject({ method: "POST", url: "/api/clientes/conferencia", payload });
-  const novoEmail = () => `${randomUUID()}@cliente.example`;
 
-  it("responde que estao livres, sem pedir login", async () => {
-    const resposta = await conferir({ email: novoEmail(), telefone: novoTelefone() });
+  it("responde que o telefone esta livre, sem pedir login nem e-mail", async () => {
+    const resposta = await conferir({ telefone: novoTelefone() });
 
     expect(resposta.statusCode).toBe(204);
   });
 
-  it("recusa, sem dizer qual, o telefone ou o e-mail de outra conta", async () => {
+  it("recusa o telefone de outra conta, sem dizer o motivo exato", async () => {
     const telefone = novoTelefone();
-    const { email, token } = await novaConta();
-    await criarCliente(token, { nome: "Ana", telefone });
+    await criarCliente((await novaConta()).token, { nome: "Ana", telefone });
     const formatado = `(${telefone.slice(0, 2)}) ${telefone.slice(2, 7)}-${telefone.slice(7)}`;
 
-    const mesmoTelefone = await conferir({ email: novoEmail(), telefone: formatado });
-    const mesmoEmail = await conferir({ email: ` ${email.toUpperCase()} `, telefone: novoTelefone() });
-
-    for (const resposta of [mesmoTelefone, mesmoEmail]) {
-      expect(resposta.statusCode).toBe(409);
-      expect(resposta.json()).toEqual({ erro: "ja-cadastrado" });
-    }
-  });
-
-  it("recusa o e-mail de uma conta da equipe", async () => {
-    const barbearia = await criarBarbeariaDeTeste(banco);
-    const { email } = await liberarConta(repositorio, barbearia.id, "barbeiro", barbearia.rafael);
-
-    const resposta = await conferir({ email, telefone: novoTelefone() });
+    const resposta = await conferir({ telefone: formatado });
 
     expect(resposta.statusCode).toBe(409);
     expect(resposta.json()).toEqual({ erro: "ja-cadastrado" });
   });
 
-  it("recusa o telefone invalido e a entrada malformada", async () => {
-    const semTelefone = await conferir({ email: novoEmail(), telefone: "9999-0000" });
-    const semEmail = await conferir({ email: "nao-e-email", telefone: novoTelefone() });
+  it("nao consulta o e-mail, mesmo que enviado", async () => {
+    const { email, token } = await novaConta();
+    await criarCliente(token, { nome: "Ana", telefone: novoTelefone() });
 
-    expect(semTelefone.json()).toEqual({ erro: "telefone-invalido" });
-    expect(semEmail.statusCode).toBe(400);
+    const resposta = await conferir({ email, telefone: novoTelefone() });
+
+    expect(resposta.statusCode).toBe(204);
+  });
+
+  it("recusa o telefone invalido e a entrada malformada", async () => {
+    const invalido = await conferir({ telefone: "9999-0000" });
+    const semTelefone = await conferir({});
+
+    expect(invalido.json()).toEqual({ erro: "telefone-invalido" });
+    expect(semTelefone.statusCode).toBe(400);
   });
 });
