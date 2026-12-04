@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Agenda } from "./Agenda.js";
-import { buscarPerfil, criarCliente, explicar, mensagens, type Perfil } from "./api.js";
+import { buscarPerfil, conferirConta, criarCliente, explicar, mensagens, type Perfil } from "./api.js";
 import { CompletarDados } from "./CompletarDados.js";
 import { CriarConta, type DadosDaConta } from "./CriarConta.js";
 import { Login } from "./Login.js";
@@ -78,6 +78,7 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
   async function criarConta({ nome, email, telefone, senha }: DadosDaConta) {
     setEstado({ tela: "criar-conta", aviso: "" });
     try {
+      await conferirConta({ email, telefone });
       if (!(await sessao.cadastrar(nome, email, senha))) {
         return setEstado({ tela: "criar-conta", aviso: mensagens["ja-cadastrado"]! });
       }
