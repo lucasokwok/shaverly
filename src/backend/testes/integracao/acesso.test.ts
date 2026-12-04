@@ -92,6 +92,7 @@ function rotas({ barbearia, pedido, doRafael }: Cenario) {
       query: { servicoId, profissionalId, data: "2026-12-02" },
     },
     { method: "GET", url: "/api/cadastro", query: { telefone } },
+    { method: "GET", url: "/api/fichas", query: { telefone } },
     { method: "GET", url: "/api/conflito", query: { telefone, servicoId, profissionalId, inicio } },
     { method: "GET", url: "/api/historico", query: { telefone } },
     {

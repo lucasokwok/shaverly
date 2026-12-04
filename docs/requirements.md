@@ -274,6 +274,13 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Por quê:** separar as responsabilidades, sem repetir no sistema o que o serviço de login já faz. No Neon Auth, o mesmo e-mail com outra combinação de maiúsculas também foi recusado (422), em 04/12/2026.
 - **Continua:** o e-mail guardado na conta de cliente permanece único no banco, para identificar cada pessoa em uma eventual troca do serviço de login. Um serviço novo precisa recusar e-mail repetido.
 
+## RD-021 — Ligação pelo e-mail e ficha criada no balcão
+
+- **Status:** decidido por Lucas em 04/12/2026 ([issue #83](https://github.com/lucasokwok/shaverly/issues/83)).
+- **Confirma a RF-075:** não havendo ficha com o telefone da conta, ela se liga à ficha com o mesmo e-mail.
+- **Risco aceito:** o serviço de login não confirma o e-mail. Quem criar uma conta com o e-mail de outra pessoa, ainda sem conta, verá o histórico da ficha com esse e-mail na barbearia e poderá cancelar os agendamentos. A IA recomendou ligar somente pelo telefone.
+- **Altera a RF-077:** o cliente cadastrado no balcão exige nome e telefone; o e-mail é opcional. Ficha só com e-mail fica fora.
+
 ## Pergunta de descoberta — Q-007
 
 **Na conta única do cliente, seus próprios agendamentos e históricos de atendimentos de diferentes barbearias deverão aparecer em uma visão consolidada ou separados por barbearia?**
