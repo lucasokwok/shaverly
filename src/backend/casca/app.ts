@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import type { GatewayDePagamento } from "../nucleo/gateway-de-pagamento.js";
 import { avaliarSaude } from "../nucleo/saude.js";
 import { exigirAcesso, exigirCliente, exigirLogin, type DependenciasDeAcesso } from "./acesso.js";
 import type { Banco } from "./banco.js";
@@ -11,7 +12,9 @@ import {
   type DependenciasDeAgendamento,
 } from "./rotas-de-agendamento.js";
 
-type Dependencias = { banco: Banco; urlDoLogin: string } & DependenciasDeAcesso &
+// Sem gateway, nao se assina.
+type Dependencias = { banco: Banco; urlDoLogin: string; gateway?: GatewayDePagamento | null } &
+  DependenciasDeAcesso &
   DependenciasDeAgendamento;
 
 export function criarApp({
@@ -20,6 +23,7 @@ export function criarApp({
   repositorio,
   verificarToken,
   relogio,
+  gateway = null,
 }: Dependencias) {
   const app = Fastify();
 
@@ -40,7 +44,7 @@ export function criarApp({
   // Rotas do cliente: exigem a conta de cliente, sem liberacao da equipe.
   app.register(async (cliente) => {
     exigirCliente(cliente, { repositorio, verificarToken });
-    registrarRotasDoCliente(cliente, { repositorio, relogio });
+    registrarRotasDoCliente(cliente, { repositorio, relogio, gateway });
   });
 
   // Rotas da equipe: exigem sessao valida e liberacao de acesso.

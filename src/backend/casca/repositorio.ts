@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gt, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
+import type { decidirAssinatura } from "../nucleo/assinatura.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
@@ -11,6 +12,7 @@ import {
 import type { Banco } from "./banco.js";
 import {
   agendamentos,
+  assinaturas,
   barbearias,
   fichasDeClientes,
   contasDeClientes,
@@ -406,6 +408,90 @@ export function criarRepositorio({ db }: Banco) {
             cotaDependentes,
           })),
       }));
+    },
+
+    // Cria a pendente, ligando a conta a ficha do telefone como no autoagendamento (RF-080).
+    async criarAssinatura(
+      barbeariaId: string,
+      planoId: string,
+      cliente: { id: string; nome: string; telefone: string },
+      decidir: typeof decidirAssinatura<{ nome: string; precoCentavos: number }>,
+    ) {
+      return db.transaction(async (tx) => {
+        const [plano] = await tx
+          .select({ nome: planos.nome, precoCentavos: planos.precoCentavos })
+          .from(planos)
+          .where(and(eq(planos.barbeariaId, barbeariaId), eq(planos.id, planoId)));
+        if (!plano) return { ok: false as const, erro: "plano-nao-encontrado" as const };
+
+        // A atualizacao trava a ficha, e os pedidos simultaneos do cliente entram em fila.
+        const { id: contaDeClienteId, nome, telefone } = cliente;
+        const [ficha] = await tx
+          .insert(fichasDeClientes)
+          .values({ barbeariaId, nome, telefone, contaDeClienteId })
+          .onConflictDoUpdate({
+            target: [fichasDeClientes.barbeariaId, fichasDeClientes.telefone],
+            set: {
+              contaDeClienteId: sql`coalesce(${fichasDeClientes.contaDeClienteId}, excluded.conta_de_cliente_id)`,
+            },
+          })
+          .returning({ id: fichasDeClientes.id });
+        const fichaId = ficha!.id;
+
+        const anteriores = await tx
+          .select({ situacao: assinaturas.situacao })
+          .from(assinaturas)
+          .where(and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.fichaId, fichaId)));
+        const decisao = decidir(plano, anteriores.map((a) => a.situacao));
+        if (!decisao.ok) return decisao;
+
+        const { precoCentavos } = decisao.plano;
+        const [criada] = await tx
+          .insert(assinaturas)
+          .values({ barbeariaId, fichaId, planoId, precoCentavos })
+          .returning({ id: assinaturas.id });
+        return { ok: true as const, id: criada!.id, ...decisao.plano };
+      });
+    },
+
+    async guardarCobranca(
+      barbeariaId: string,
+      id: string,
+      { referencia, urlDePagamento }: { referencia: string; urlDePagamento: string },
+    ) {
+      await db
+        .update(assinaturas)
+        .set({ referenciaNoGateway: referencia, urlDePagamento })
+        .where(and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.id, id)));
+    },
+
+    async descartarAssinatura(barbeariaId: string, id: string) {
+      await db
+        .delete(assinaturas)
+        .where(and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.id, id)));
+    },
+
+    async assinaturaEmAndamento(barbeariaId: string, telefone: string) {
+      const [linha] = await db
+        .select({
+          id: assinaturas.id,
+          planoId: assinaturas.planoId,
+          plano: planos.nome,
+          precoCentavos: assinaturas.precoCentavos,
+          situacao: assinaturas.situacao,
+          urlDePagamento: assinaturas.urlDePagamento,
+        })
+        .from(assinaturas)
+        .innerJoin(fichasDeClientes, eq(fichasDeClientes.id, assinaturas.fichaId))
+        .innerJoin(planos, eq(planos.id, assinaturas.planoId))
+        .where(
+          and(
+            eq(assinaturas.barbeariaId, barbeariaId),
+            eq(fichasDeClientes.telefone, telefone),
+            ne(assinaturas.situacao, "cancelada"),
+          ),
+        );
+      return linha ?? null;
     },
 
     async servicoEVinculo(barbeariaId: string, servicoId: string, profissionalId: string) {

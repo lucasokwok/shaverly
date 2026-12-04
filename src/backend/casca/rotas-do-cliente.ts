@@ -2,6 +2,8 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { cancelarPeloCliente, separarAgendamentos } from "../nucleo/area-do-cliente.js";
 import { diasAgendaveis } from "../nucleo/disponibilidade.js";
+import type { GatewayDePagamento } from "../nucleo/gateway-de-pagamento.js";
+import { registrarRotasDeAssinatura } from "./rotas-de-assinatura.js";
 import {
   agendar,
   consultarHorarios,
@@ -24,7 +26,7 @@ const pedidoDoCliente = z.object({
 // A barbearia vem da URL, nao de uma liberacao; o cliente so ve o catalogo e os horarios livres.
 export function registrarRotasDoCliente(
   app: FastifyInstance,
-  { repositorio, relogio }: DependenciasDeAgendamento,
+  { repositorio, relogio, gateway }: DependenciasDeAgendamento & { gateway: GatewayDePagamento | null },
 ) {
   app.get("/api/barbearias", async (request) => ({
     barbearias: await repositorio.listarBarbearias(),
@@ -51,6 +53,8 @@ export function registrarRotasDoCliente(
         return reply.code(404).send({ erro: "barbearia-nao-encontrada" });
       }
     });
+
+    registrarRotasDeAssinatura(daBarbearia, { repositorio, gateway });
 
     daBarbearia.get("/api/barbearias/:barbeariaId/catalogo", async (request) => {
       const { barbeariaId } = barbeariaNaUrl.parse(request.params);
