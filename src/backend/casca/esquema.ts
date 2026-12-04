@@ -9,8 +9,10 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { SITUACOES_DA_ASSINATURA } from "../nucleo/assinatura.js";
 import { PERFIS } from "../nucleo/permissao.js";
 import { SITUACOES } from "../nucleo/situacao.js";
 
@@ -269,6 +271,42 @@ export const servicosDosPlanos = pgTable(
     check(
       "planos_servicos_cotas_validas",
       sql`${t.cotaTitular} >= 0 and ${t.cotaDependentes} >= 0 and ${t.cotaTitular} + ${t.cotaDependentes} > 0`,
+    ),
+  ],
+);
+
+// Vinculo da ficha com um plano, cobrado pelo gateway (RF-080, RF-082).
+export const assinaturas = pgTable(
+  "assinaturas",
+  {
+    id: id(),
+    barbeariaId: daBarbearia(),
+    fichaId: uuid("ficha_id").notNull(),
+    planoId: uuid("plano_id").notNull(),
+    // O preco do momento da contratacao.
+    precoCentavos: integer("preco_centavos").notNull(),
+    situacao: text("situacao", { enum: SITUACOES_DA_ASSINATURA }).notNull().default("pendente"),
+    // Vazios somente enquanto o gateway nao responde.
+    referenciaNoGateway: text("referencia_no_gateway").unique("assinaturas_referencia_unica"),
+    urlDePagamento: text("url_de_pagamento"),
+  },
+  (t) => [
+    foreignKey({
+      name: "assinaturas_ficha",
+      columns: [t.barbeariaId, t.fichaId],
+      foreignColumns: [fichasDeClientes.barbeariaId, fichasDeClientes.id],
+    }),
+    foreignKey({
+      name: "assinaturas_plano",
+      columns: [t.barbeariaId, t.planoId],
+      foreignColumns: [planos.barbeariaId, planos.id],
+    }),
+    uniqueIndex("assinaturas_uma_em_andamento")
+      .on(t.barbeariaId, t.fichaId)
+      .where(sql`${t.situacao} <> 'cancelada'`),
+    check(
+      "assinaturas_situacao_valida",
+      sql`${t.situacao} in ('pendente', 'ativa', 'em-atraso', 'cancelada')`,
     ),
   ],
 );
