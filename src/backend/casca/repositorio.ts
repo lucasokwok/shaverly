@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
 import type { Acesso } from "../nucleo/permissao.js";
+import type { PedidoDePlano } from "../nucleo/plano.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
 import {
   intervaloOcupado,
@@ -15,8 +16,10 @@ import {
   contasDeClientes,
   expedientes,
   acessosDaEquipe,
+  planos,
   profissionais,
   servicos,
+  servicosDosPlanos,
   vinculos,
 } from "./esquema.js";
 
@@ -354,6 +357,55 @@ export function criarRepositorio({ db }: Banco) {
         porId.set(id, item);
       }
       return [...porId.values()];
+    },
+
+    async criarPlano(barbeariaId: string, { servicos: inclusos, ...plano }: PedidoDePlano) {
+      return db.transaction(async (tx) => {
+        const [criado] = await tx
+          .insert(planos)
+          .values({ barbeariaId, ...plano })
+          .returning({ id: planos.id });
+        const planoId = criado!.id;
+        await tx
+          .insert(servicosDosPlanos)
+          .values(inclusos.map((s) => ({ barbeariaId, planoId, ...s })));
+        return planoId;
+      });
+    },
+
+    // Os planos da barbearia por nome, com os servicos tambem por nome.
+    async planos(barbeariaId: string) {
+      const doPlano = await db
+        .select()
+        .from(planos)
+        .where(eq(planos.barbeariaId, barbeariaId))
+        .orderBy(asc(planos.nome), asc(planos.id));
+      const inclusos = await db
+        .select({
+          planoId: servicosDosPlanos.planoId,
+          servicoId: servicosDosPlanos.servicoId,
+          nome: servicos.nome,
+          cotaTitular: servicosDosPlanos.cotaTitular,
+          cotaDependentes: servicosDosPlanos.cotaDependentes,
+        })
+        .from(servicosDosPlanos)
+        .innerJoin(servicos, eq(servicos.id, servicosDosPlanos.servicoId))
+        .where(eq(servicosDosPlanos.barbeariaId, barbeariaId))
+        .orderBy(asc(servicos.nome), asc(servicos.id));
+      return doPlano.map(({ id, nome, descricao, precoCentavos }) => ({
+        id,
+        nome,
+        descricao,
+        precoCentavos,
+        servicos: inclusos
+          .filter((s) => s.planoId === id)
+          .map(({ servicoId, nome, cotaTitular, cotaDependentes }) => ({
+            servicoId,
+            nome,
+            cotaTitular,
+            cotaDependentes,
+          })),
+      }));
     },
 
     async servicoEVinculo(barbeariaId: string, servicoId: string, profissionalId: string) {

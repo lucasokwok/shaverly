@@ -5,6 +5,7 @@ import type { Banco } from "./banco.js";
 import { registrarRepasseDoLogin } from "./repasse.js";
 import { registrarConferenciaDeConta, registrarRotasDaConta } from "./rotas-da-conta.js";
 import { registrarRotasDoCliente } from "./rotas-do-cliente.js";
+import { registrarRotasDePlanos } from "./rotas-de-planos.js";
 import {
   registrarRotasDeAgendamento,
   type DependenciasDeAgendamento,
@@ -46,6 +47,7 @@ export function criarApp({
   app.register(async (equipe) => {
     exigirAcesso(equipe, { repositorio, verificarToken });
     registrarRotasDeAgendamento(equipe, { repositorio, relogio });
+    registrarRotasDePlanos(equipe, { repositorio });
   });
 
   return app;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { permite, profissionalDoRecorte, type Acao } from "../../nucleo/permissao.js";
+import { PERFIS, permite, profissionalDoRecorte, type Acao } from "../../nucleo/permissao.js";
 
 const daBarbearia: Acao[] = ["agendar", "ver-agenda", "alterar-situacao", "consultar-historico"];
 
@@ -13,6 +13,12 @@ describe("permite", () => {
       "ver-agenda",
       "alterar-situacao",
     ]);
+  });
+});
+
+describe("planos (RF-078)", () => {
+  it("somente o dono gere os planos", () => {
+    expect(PERFIS.filter((perfil) => permite(perfil, "gerir-planos"))).toEqual(["dono"]);
   });
 });
 
