@@ -61,6 +61,11 @@ export function registrarRotasDoCliente(
       };
     });
 
+    daBarbearia.get("/api/barbearias/:barbeariaId/planos", async (request) => {
+      const { barbeariaId } = barbeariaNaUrl.parse(request.params);
+      return { planos: await repositorio.planos(barbeariaId) };
+    });
+
     daBarbearia.get("/api/barbearias/:barbeariaId/horarios", async (request, reply) => {
       const consulta = consultaDeHorarios.safeParse(request.query);
       if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });

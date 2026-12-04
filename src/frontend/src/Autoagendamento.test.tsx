@@ -32,6 +32,7 @@ function apiResponde({
   meus = { proximos: [] as object[], historico: [] as object[] },
   cancelar = () => new Response(null, { status: 204 }),
   favoritaId = null as string | null,
+  planos = [] as object[],
 } = {}) {
   const pedidos: string[] = [];
   const enviados: unknown[] = [];
@@ -60,6 +61,7 @@ function apiResponde({
       });
     }
     if (url === `/api/barbearias/${ALFA}/meus-agendamentos`) return Response.json(meus);
+    if (url === `/api/barbearias/${ALFA}/planos`) return Response.json({ planos });
     if (url === `/api/barbearias/${ALFA}/catalogo`) {
       return Response.json({ dias: ["2026-12-01", "2026-12-02"], servicos: catalogo });
     }
@@ -396,5 +398,39 @@ describe("listas depois de agendar", () => {
     await waitFor(() =>
       expect(screen.getAllByRole("heading", { name: "Próximos agendamentos" })).toHaveLength(1),
     );
+  });
+});
+
+describe("planos da barbearia para o cliente (RD-023)", () => {
+  const familia = {
+    id: "p1",
+    nome: "Família",
+    descricao: "Para a casa toda",
+    precoCentavos: 15000,
+    servicos: [{ servicoId: "corte", nome: "Corte", cotaTitular: 3, cotaDependentes: 2 }],
+  };
+
+  it("mostra os planos da barbearia escolhida, com preco e cotas", async () => {
+    apiResponde({ planos: [familia] });
+    render(<Autoagendamento />);
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+
+    expect(await screen.findByRole("heading", { name: "Planos" })).toBeTruthy();
+    const texto = document.body.textContent!.replace(/\s+/g, " ");
+    expect(texto).toContain("Família · R$ 150,00 por mês");
+    expect(texto).toContain("Para a casa toda");
+    expect(texto).toContain("Corte: 3 do titular, 2 dos dependentes");
+  });
+
+  it("nao mostra a secao quando a barbearia nao tem planos", async () => {
+    const pedidos = apiResponde();
+    render(<Autoagendamento />);
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+    await screen.findByLabelText("Serviço");
+
+    expect(pedidos).toContain(`/api/barbearias/${ALFA}/planos`);
+    expect(screen.queryByRole("heading", { name: "Planos" })).toBeNull();
   });
 });

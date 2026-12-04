@@ -363,3 +363,7 @@ export async function criarPlano(pedido: PedidoDePlano) {
     }),
   );
 }
+
+// Os planos da barbearia escolhida pelo cliente (RD-023).
+export const buscarPlanosDaBarbearia = async (barbeariaId: string) =>
+  planos.parse(await corpo(await pedir(`/api/barbearias/${barbeariaId}/planos`))).planos;
