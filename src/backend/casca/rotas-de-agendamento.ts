@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { criarAgendamento } from "../nucleo/agendamento.js";
+import { filtrarFichas } from "../nucleo/busca.js";
 import { diasAgendaveis, horariosLivres } from "../nucleo/disponibilidade.js";
 import {
   alterarSituacao,
@@ -31,6 +32,8 @@ const pedidoDeAgendamento = z.object({
 });
 
 const consultaDeCadastro = z.object({ telefone: z.string().max(30) });
+const campoDaBusca = z.string().max(120).default("");
+const buscaDeFichas = z.object({ nome: campoDaBusca, telefone: campoDaBusca, login: campoDaBusca });
 export const consultaDeHorarios = z.object({
   servicoId: z.uuid(),
   profissionalId: z.uuid(),
@@ -111,6 +114,15 @@ export function registrarRotasDeAgendamento(
     const { barbeariaId } = request.acesso;
     const nome = await repositorio.nomeDoCadastro(barbeariaId, telefone.telefone);
     return { cadastro: nome === null ? null : { nome } };
+  });
+
+  // Busca no balcao, somente nas fichas da barbearia (RF-076).
+  app.get("/api/fichas", { config: { acao: "agendar" } }, async (request, reply) => {
+    const consulta = buscaDeFichas.safeParse(request.query);
+    if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
+
+    const fichas = await repositorio.fichas(request.acesso.barbeariaId);
+    return { fichas: filtrarFichas(fichas, consulta.data) };
   });
 
   // Avisa, antes de gravar, se o titular do telefone pode reservar o horario (RD-016).

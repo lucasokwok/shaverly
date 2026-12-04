@@ -169,6 +169,20 @@ export function criarRepositorio({ db }: Banco) {
   return {
     nomeDoCadastro,
 
+    // As fichas da barbearia, com o login de quem tem conta (RF-076).
+    fichas(barbeariaId: string) {
+      return db
+        .select({
+          nome: fichasDeClientes.nome,
+          telefone: fichasDeClientes.telefone,
+          login: contasDeClientes.email,
+        })
+        .from(fichasDeClientes)
+        .leftJoin(contasDeClientes, eq(contasDeClientes.id, fichasDeClientes.contaDeClienteId))
+        .where(eq(fichasDeClientes.barbeariaId, barbeariaId))
+        .orderBy(asc(fichasDeClientes.id));
+    },
+
     async acessoDaConta(contaId: string) {
       const [linha] = await db
         .select({
