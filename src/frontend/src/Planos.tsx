@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { buscarPlanos, criarPlano, explicar, type Plano, type Servico } from "./api.js";
-import { moeda } from "./textos.js";
+import { ListaDePlanos } from "./ListaDePlanos.js";
 
 // O dono cria os planos da barbearia e os ve, do menor para o maior preco (RF-078, RF-079).
 export function Planos({ servicos }: { servicos: Servico[] }) {
@@ -18,21 +18,7 @@ export function Planos({ servicos }: { servicos: Servico[] }) {
       <h2>Planos</h2>
       {falha && <p role="alert">{falha}</p>}
       {planos?.length === 0 && <p>Nenhum plano criado.</p>}
-      <ul>
-        {planos?.map((p) => (
-          <li key={p.id}>
-            <strong>{p.nome}</strong> · {moeda.format(p.precoCentavos / 100)} por mês
-            {p.descricao && <p>{p.descricao}</p>}
-            <ul>
-              {p.servicos.map((s) => (
-                <li key={s.servicoId}>
-                  {s.nome}: {s.cotaTitular} do titular, {s.cotaDependentes} dos dependentes
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+      {planos && <ListaDePlanos planos={planos} />}
       <NovoPlano servicos={servicos} aoCriar={() => setVersao((v) => v + 1)} />
     </section>
   );

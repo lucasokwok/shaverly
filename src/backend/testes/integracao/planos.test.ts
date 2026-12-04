@@ -1,3 +1,4 @@
+import { randomInt, randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { criarApp } from "../../casca/app.js";
 import { criarBanco } from "../../casca/banco.js";
@@ -103,5 +104,36 @@ describe("planos da barbearia (RF-078, RF-079)", () => {
 
     expect((await conta.inject(criar(familia(barbearia.corte)))).statusCode).toBe(403);
     expect((await conta.inject(listar)).statusCode).toBe(403);
+  });
+});
+
+describe("planos vistos pelo cliente (RD-023)", () => {
+  async function cliente() {
+    const token = await assinar(randomUUID(), { email: `${randomUUID()}@cliente.example` });
+    const conta = comSessao(app, token);
+    const telefone = `119${String(randomInt(1e8)).padStart(8, "0")}`;
+    await conta.inject({ method: "POST", url: "/api/clientes", payload: { nome: "Ana", telefone } });
+    return conta;
+  }
+  const daBarbearia = (id: string) => ({ method: "GET" as const, url: `/api/barbearias/${id}/planos` });
+
+  it("mostra so os planos da barbearia escolhida", async () => {
+    const { barbearia, dono } = await barbeariaComDono();
+    const outra = await barbeariaComDono();
+    await dono.inject(criar(familia(barbearia.corte)));
+    await outra.dono.inject(criar({ ...familia(outra.barbearia.corte), nome: "De outra" }));
+
+    const resposta = await (await cliente()).inject(daBarbearia(barbearia.id));
+
+    expect(resposta.statusCode).toBe(200);
+    expect(resposta.json().planos).toEqual((await dono.inject(listar)).json().planos);
+  });
+
+  it("recusa a equipe, quem nao tem login e a barbearia que nao existe", async () => {
+    const { barbearia, dono } = await barbeariaComDono();
+
+    expect((await dono.inject(daBarbearia(barbearia.id))).statusCode).toBe(403);
+    expect((await app.inject(daBarbearia(barbearia.id))).statusCode).toBe(401);
+    expect((await (await cliente()).inject(daBarbearia(randomUUID()))).statusCode).toBe(404);
   });
 });

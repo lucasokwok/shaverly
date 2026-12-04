@@ -11,6 +11,7 @@ import {
 } from "./api.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 import { MeusAgendamentos } from "./MeusAgendamentos.js";
+import { PlanosDaBarbearia } from "./PlanosDaBarbearia.js";
 import { diaPorExtenso, moeda } from "./textos.js";
 
 // O cliente escolhe a barbearia e, nela, o servico, o profissional, o dia e o horario (RF-074).
@@ -66,6 +67,7 @@ export function Autoagendamento() {
           aoAgendar={() => setAgendados((n) => n + 1)}
           aoRecomecar={() => setRodada((r) => r + 1)}
         />
+        <PlanosDaBarbearia key={escolhida.id} barbeariaId={escolhida.id} />
         <button type="button" onClick={() => setEscolhida(null)}>
           Voltar às barbearias
         </button>
