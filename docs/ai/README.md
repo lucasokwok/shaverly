@@ -34,6 +34,7 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 03/12 | [Completar o cadastro de cliente](2026-12-03-completar-cadastro.md) | A fatia foi dividida em dois PRs para ficar abaixo de 300 linhas |
 | 03/12 | [Conferência antes de criar a conta](2026-12-03-conferencia-antecipada.md) | João manteve a conferência antes do autoagendamento |
 | 03/12 | [Rotas do autoagendamento](2026-12-03-rotas-do-autoagendamento.md) | João dividiu o PR ao passar de 300 linhas |
+| 04/12 | [Lista duplicada](2026-12-04-lista-duplicada.md) | O teste no navegador achou um defeito que os testes não pegavam |
 | 04/12 | [Barbearia favorita](2026-12-04-barbearia-favorita.md) | Última entrega da prioridade 3 |
 | 04/12 | [Cliente novo no balcão](2026-12-04-cliente-novo-no-balcao.md) | Lucas abandonou a ligação por e-mail pela complexidade |
 | 04/12 | [Busca no balcão: tela](2026-12-04-busca-no-balcao-tela.md) | A tela reaproveita o campo de telefone que já existia |
