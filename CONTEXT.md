@@ -32,7 +32,7 @@ O Shaverly é uma plataforma de gestão de agendamentos, clientes e profissionai
 - **Dono:** conta com acesso a tudo da própria barbearia. Pode ser também barbeiro.
 - **Subconta:** conta que fica conectada na barbearia para agendar, alterar situações e consultar agenda e histórico, sem configurações.
 - **Barbeiro:** conta ligada a um profissional, que vê e atualiza os próprios atendimentos.
-- **Liberação de acesso:** registro que permite a uma conta usar uma barbearia com um perfil.
+- **Acesso da equipe:** registro que permite a uma conta da equipe usar uma barbearia com um perfil. Liberar é criar esse registro, e retirar a liberação é apagá-lo.
 - **Barbearia favorita:** a única barbearia que a conta escolhe para abrir automaticamente no login (RD-017).
 - **Agendamento:** marcação de um serviço com um profissional, criada pelo próprio cliente ou por um usuário autorizado da barbearia. A barbearia pode informar o telefone, mantendo um cadastro reutilizável sem exigir conta de acesso, ou apenas o nome (RD-009).
 

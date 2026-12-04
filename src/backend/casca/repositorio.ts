@@ -14,7 +14,7 @@ import {
   cadastrosDeClientes,
   contasDeClientes,
   expedientes,
-  liberacoesDeAcesso,
+  acessosDaEquipe,
   profissionais,
   servicos,
   vinculos,
@@ -172,12 +172,12 @@ export function criarRepositorio({ db }: Banco) {
     async acessoDaConta(contaId: string) {
       const [linha] = await db
         .select({
-          barbeariaId: liberacoesDeAcesso.barbeariaId,
-          perfil: liberacoesDeAcesso.perfil,
-          profissionalId: liberacoesDeAcesso.profissionalId,
+          barbeariaId: acessosDaEquipe.barbeariaId,
+          perfil: acessosDaEquipe.perfil,
+          profissionalId: acessosDaEquipe.profissionalId,
         })
-        .from(liberacoesDeAcesso)
-        .where(eq(liberacoesDeAcesso.contaId, contaId));
+        .from(acessosDaEquipe)
+        .where(eq(acessosDaEquipe.contaId, contaId));
       // O banco garante o profissional do barbeiro.
       return (linha as Acesso | undefined) ?? null;
     },
@@ -215,22 +215,22 @@ export function criarRepositorio({ db }: Banco) {
     async liberar(liberacao: Liberacao) {
       await db.transaction(async (tx) => {
         await tx
-          .delete(liberacoesDeAcesso)
+          .delete(acessosDaEquipe)
           .where(
             or(
-              eq(liberacoesDeAcesso.contaId, liberacao.contaId),
-              eq(liberacoesDeAcesso.email, liberacao.email),
+              eq(acessosDaEquipe.contaId, liberacao.contaId),
+              eq(acessosDaEquipe.email, liberacao.email),
             ),
           );
-        await tx.insert(liberacoesDeAcesso).values(liberacao);
+        await tx.insert(acessosDaEquipe).values(liberacao);
       });
     },
 
     async retirarLiberacao(email: string) {
       const retiradas = await db
-        .delete(liberacoesDeAcesso)
-        .where(eq(liberacoesDeAcesso.email, email))
-        .returning({ contaId: liberacoesDeAcesso.contaId });
+        .delete(acessosDaEquipe)
+        .where(eq(acessosDaEquipe.email, email))
+        .returning({ contaId: acessosDaEquipe.contaId });
       return retiradas.length > 0;
     },
 

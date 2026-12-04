@@ -85,6 +85,13 @@
       "when": 1796414589831,
       "tag": "0011_restricao_e_indice",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796416257907,
+      "tag": "0012_acessos_da_equipe",
+      "breakpoints": true
     }
   ]
 }
