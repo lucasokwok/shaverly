@@ -171,6 +171,31 @@ describe("autoagendamento", () => {
     expect(screen.getByRole("button", { name: "Voltar às barbearias" })).toBeTruthy();
   });
 
+  it("agenda para um dependente, com o nome dele (RF-060)", async () => {
+    const pedidos = apiResponde();
+    render(<Autoagendamento />);
+
+    await escolherHorario();
+    fireEvent.click(screen.getByLabelText("É para um dependente"));
+    escolher("Nome do dependente", "Pedro");
+    clicar("Agendar");
+
+    expect(await screen.findByText("Agendamento confirmado.")).toBeTruthy();
+    expect(screen.getByText("Para o dependente Pedro.")).toBeTruthy();
+    expect(pedidos.enviados).toEqual([
+      {
+        url: `/api/barbearias/${ALFA}/agendamentos`,
+        corpo: {
+          servicoId: "barba",
+          profissionalId: "marcos",
+          inicio: "2026-12-01T09:15",
+          paraDependente: true,
+          nomeDoDependente: "Pedro",
+        },
+      },
+    ]);
+  });
+
   it("avisa quando o cliente ja tem agendamento no horario e continua na escolha", async () => {
     apiResponde({
       agendar: () => Response.json({ erro: "cliente-ocupado" }, { status: 422 }),

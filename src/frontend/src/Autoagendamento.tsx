@@ -105,6 +105,8 @@ function EscolhaNaBarbearia({
   const [profissionalId, setProfissionalId] = useState("");
   const [data, setData] = useState("");
   const [horario, setHorario] = useState("");
+  const [paraDependente, setParaDependente] = useState(false);
+  const [nomeDoDependente, setNomeDoDependente] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [recusa, setRecusa] = useState("");
   const [confirmado, setConfirmado] = useState(false);
@@ -132,7 +134,8 @@ function EscolhaNaBarbearia({
     setEnviando(true);
     try {
       const inicio = `${data}T${horario}`;
-      await agendarComoCliente(barbeariaId, { servicoId, profissionalId, inicio });
+      const dependente = paraDependente ? { paraDependente, nomeDoDependente } : {};
+      await agendarComoCliente(barbeariaId, { servicoId, profissionalId, inicio, ...dependente });
       setConfirmado(true);
       aoAgendar();
     } catch (erro) {
@@ -146,6 +149,7 @@ function EscolhaNaBarbearia({
     return (
       <>
         <p>Agendamento confirmado.</p>
+        {paraDependente && <p>Para o dependente {nomeDoDependente.trim()}.</p>}
         <p>
           {barbearia.nome}: {servico.nome} com {profissional}, {diaPorExtenso(data)}, às {horario}.{" "}
           {moeda.format(servico.precoCentavos / 100)}
@@ -159,6 +163,28 @@ function EscolhaNaBarbearia({
 
   return (
     <form onSubmit={(e) => void enviar(e)}>
+      <p>
+        <label>
+          <input
+            type="checkbox"
+            checked={paraDependente}
+            onChange={(e) => setParaDependente(e.target.checked)}
+          />{" "}
+          É para um dependente
+        </label>
+      </p>
+      {paraDependente && (
+        <p>
+          <label htmlFor="dependente">Nome do dependente</label>{" "}
+          <input
+            id="dependente"
+            required
+            maxLength={120}
+            value={nomeDoDependente}
+            onChange={(e) => setNomeDoDependente(e.target.value)}
+          />
+        </p>
+      )}
       <p>
         <label htmlFor="servico">Serviço</label>{" "}
         <select

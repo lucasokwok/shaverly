@@ -293,7 +293,13 @@ export async function cancelarComoCliente(barbeariaId: string, id: string) {
 // O cliente agenda para si; o nome e o telefone vem da conta (RF-074).
 export async function agendarComoCliente(
   barbeariaId: string,
-  pedido: { servicoId: string; profissionalId: string; inicio: string },
+  pedido: {
+    servicoId: string;
+    profissionalId: string;
+    inicio: string;
+    paraDependente?: boolean;
+    nomeDoDependente?: string;
+  },
 ) {
   await corpo(
     await pedir(`/api/barbearias/${barbeariaId}/agendamentos`, {
