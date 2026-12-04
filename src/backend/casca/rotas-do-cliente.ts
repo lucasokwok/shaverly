@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { separarAgendamentos } from "../nucleo/area-do-cliente.js";
+import { cancelarPeloCliente, separarAgendamentos } from "../nucleo/area-do-cliente.js";
 import { diasAgendaveis } from "../nucleo/disponibilidade.js";
 import {
   agendar,
@@ -10,6 +10,7 @@ import {
 } from "./rotas-de-agendamento.js";
 
 const barbeariaNaUrl = z.object({ barbeariaId: z.uuid() });
+const agendamentoNaUrl = barbeariaNaUrl.extend({ id: z.uuid() });
 const pedidoDoCliente = z.object({
   servicoId: z.uuid(),
   profissionalId: z.uuid(),
@@ -76,6 +77,35 @@ export function registrarRotasDoCliente(
         historico: historico.map(item),
       };
     });
+
+    // O cliente cancela os proprios agendamentos e os dos dependentes antes do inicio
+    // (RF-058). O de outro cadastro nao e encontrado.
+    daBarbearia.post(
+      "/api/barbearias/:barbeariaId/agendamentos/:id/cancelamento",
+      async (request, reply) => {
+        const alvo = agendamentoNaUrl.safeParse(request.params);
+        if (!alvo.success) return reply.code(400).send({ erro: "entrada-invalida" });
+
+        const { barbeariaId, id } = alvo.data;
+        const doCliente = await repositorio.agendamentosDoTelefone(
+          barbeariaId,
+          request.cliente.telefone,
+        );
+        if (!doCliente.some((a) => a.id === id)) {
+          return reply.code(404).send({ erro: "agendamento-nao-encontrado" });
+        }
+        const agora = relogio();
+        const resultado = await repositorio.alterarSituacao(
+          barbeariaId,
+          id,
+          (atual) => cancelarPeloCliente(atual, agora),
+          undefined,
+          "cliente",
+        );
+        if (resultado === "alterado") return reply.code(204).send();
+        return reply.code(422).send({ erro: resultado });
+      },
+    );
 
     // O cliente agenda so para si, com o nome e o telefone da conta (RF-074).
     daBarbearia.post("/api/barbearias/:barbeariaId/agendamentos", async (request, reply) => {

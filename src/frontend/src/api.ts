@@ -38,6 +38,8 @@ const agenda = z.object({
       atendido: z.string(),
       responsavel: z.string().nullable(),
       telefone: z.string().nullable(),
+      // Quem cancelou, quando cancelado (RF-059).
+      canceladoPor: z.enum(["barbearia", "cliente"]).nullable().default(null),
       // As situacoes para as quais o servidor aceita mudar agora.
       mudancas: z.array(situacao),
     }),
@@ -242,6 +244,14 @@ export const buscarMeusAgendamentos = async (barbeariaId: string) =>
   meusAgendamentos.parse(
     await corpo(await pedir(`/api/barbearias/${barbeariaId}/meus-agendamentos`)),
   );
+
+// O cliente cancela antes do inicio e nao desfaz (RF-058).
+export async function cancelarComoCliente(barbeariaId: string, id: string) {
+  const url = `/api/barbearias/${barbeariaId}/agendamentos/${id}/cancelamento`;
+  const resposta = await pedir(url, { method: "POST" });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
 
 // O cliente agenda para si; o nome e o telefone vem da conta (RF-074).
 export async function agendarComoCliente(

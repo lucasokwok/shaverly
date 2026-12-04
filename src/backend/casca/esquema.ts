@@ -169,6 +169,8 @@ export const agendamentos = pgTable(
     situacao: text("situacao", { enum: SITUACOES }).notNull().default("agendado"),
     // Momento da ultima alteracao feita pela barbearia.
     situacaoAlteradaEm: timestamp("situacao_alterada_em", { withTimezone: true }),
+    // Quem cancelou, quando cancelado (RF-059). Uma tabela de situacoes fica para depois (#72).
+    canceladoPor: text("cancelado_por", { enum: ["barbearia", "cliente"] }),
     // Quando o atendimento terminou, se concluido antes do fim.
     terminadoEm: timestamp("terminado_em", { withTimezone: true }),
   },
@@ -194,6 +196,10 @@ export const agendamentos = pgTable(
       sql`${t.cadastroId} is not null or ${t.nomeDoAtendido} is not null`,
     ),
     check("agendamentos_fim_depois_do_inicio", sql`${t.fim} > ${t.inicio}`),
+    check(
+      "agendamentos_cancelado_por_valido",
+      sql`${t.canceladoPor} in ('barbearia', 'cliente')`,
+    ),
     check(
       "agendamentos_situacao_valida",
       sql`${t.situacao} in ('agendado', 'concluido', 'falta', 'cancelado')`,

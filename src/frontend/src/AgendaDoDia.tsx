@@ -64,7 +64,8 @@ export function AgendaDoDia({ versao, aoAlterar }: { versao: number; aoAlterar: 
           <li key={a.id}>
             {quando(a)} · {a.atendido}
             {a.responsavel && ` (dependente de ${a.responsavel})`} · {a.servico} ·{" "}
-            {a.profissional} · {situacoes[a.situacao]} ·{" "}
+            {a.profissional} ·{" "}
+            {a.canceladoPor === "cliente" ? "Cancelado pelo cliente" : situacoes[a.situacao]} ·{" "}
             {a.telefone ?? "sem telefone"}{" "}
             {aCancelar === a.id ? (
               <>

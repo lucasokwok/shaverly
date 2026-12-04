@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Autoagendamento } from "./Autoagendamento.js";
 
@@ -30,12 +30,18 @@ function apiResponde({
   // A resposta ao agendar, quando diferente do sucesso.
   agendar = () => Response.json({ id: "novo" }, { status: 201 }),
   meus = { proximos: [] as object[], historico: [] as object[] },
+  cancelar = () => new Response(null, { status: 204 }),
 } = {}) {
   const pedidos: string[] = [];
   const enviados: unknown[] = [];
   vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
     pedidos.push(url);
     if (opcoes?.method === "POST") {
+      // O cancelamento nao tem corpo.
+      if (url.endsWith("/cancelamento")) {
+        enviados.push({ url });
+        return cancelar();
+      }
       enviados.push({ url, corpo: JSON.parse(String(opcoes.body)) as unknown });
       return agendar();
     }
@@ -230,5 +236,81 @@ describe("area do cliente", () => {
 
     const consultas = pedidos.filter((url) => url.endsWith("/meus-agendamentos"));
     expect(consultas).toHaveLength(2);
+  });
+});
+
+// Cancelamento pelo cliente, com confirmacao (RF-058; issue #72).
+describe("cancelamento pelo cliente", () => {
+  const proximo = {
+    id: "a1",
+    inicio: "2026-12-01T13:00:00.000Z",
+    fuso: "America/Sao_Paulo",
+    situacao: "agendado",
+    servico: "Corte",
+    profissional: "Rafael",
+    precoCentavos: 5000,
+    dependente: null,
+    podeCancelar: true,
+  };
+  const pergunta =
+    "Cancelar Corte com Rafael, terça-feira, 01/12, às 10:00? " +
+    "Depois de cancelado, só a barbearia pode desfazer.";
+  async function abrirAlfa() {
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+    await screen.findByRole("heading", { name: "Próximos agendamentos" });
+  }
+
+  it("so cancela depois da confirmacao e atualiza a lista", async () => {
+    const pedidos = apiResponde({ meus: { proximos: [proximo], historico: [] } });
+    render(<Autoagendamento />);
+    await abrirAlfa();
+
+    clicar("Cancelar");
+    expect(await screen.findByText(pergunta)).toBeTruthy();
+    expect(pedidos.enviados).toEqual([]);
+    clicar("Sim, cancelar");
+
+    await waitFor(() =>
+      expect(pedidos.filter((url) => url.endsWith("/meus-agendamentos"))).toHaveLength(2),
+    );
+    expect(pedidos.enviados).toEqual([
+      { url: `/api/barbearias/${ALFA}/agendamentos/a1/cancelamento` },
+    ]);
+  });
+
+  it("com nao, fecha a pergunta sem cancelar", async () => {
+    const pedidos = apiResponde({ meus: { proximos: [proximo], historico: [] } });
+    render(<Autoagendamento />);
+    await abrirAlfa();
+
+    clicar("Cancelar");
+    clicar("Não");
+
+    expect(screen.queryByText(pergunta)).toBeNull();
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
+    expect(pedidos.enviados).toEqual([]);
+  });
+
+  it("nao oferece cancelar o que ja comecou", async () => {
+    apiResponde({ meus: { proximos: [{ ...proximo, podeCancelar: false }], historico: [] } });
+    render(<Autoagendamento />);
+    await abrirAlfa();
+
+    expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
+  });
+
+  it("explica a recusa do servidor", async () => {
+    apiResponde({
+      meus: { proximos: [proximo], historico: [] },
+      cancelar: () => Response.json({ erro: "mudanca-nao-permitida" }, { status: 422 }),
+    });
+    render(<Autoagendamento />);
+    await abrirAlfa();
+
+    clicar("Cancelar");
+    clicar("Sim, cancelar");
+
+    expect(await screen.findByText("Esta mudança não é mais permitida.")).toBeTruthy();
   });
 });

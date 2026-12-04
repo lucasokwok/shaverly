@@ -1,0 +1,2 @@
+ALTER TABLE "agendamentos" ADD COLUMN "cancelado_por" text;--> statement-breakpoint
+ALTER TABLE "agendamentos" ADD CONSTRAINT "agendamentos_cancelado_por_valido" CHECK ("agendamentos"."cancelado_por" in ('barbearia', 'cliente'));

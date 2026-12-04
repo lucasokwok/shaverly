@@ -281,3 +281,90 @@ describe("area do cliente: consulta", () => {
     expect(resposta.json()).toEqual({ proximos: [], historico: [] });
   });
 });
+
+// Area do cliente: o cliente cancela antes do inicio e a agenda mostra quem cancelou
+// (RF-058, RF-059; issue #72).
+describe("area do cliente: cancelamento", () => {
+  type Barbearia = Awaited<ReturnType<typeof criarBarbeariaDeTeste>>;
+  const reservar = async (token: string, barbearia: Barbearia, inicio = "2026-12-01T09:00") => {
+    const resposta = await comSessao(app, token).inject({
+      method: "POST",
+      url: `/api/barbearias/${barbearia.id}/agendamentos`,
+      payload: { servicoId: barbearia.corte, profissionalId: barbearia.rafael, inicio },
+    });
+    return resposta.json().id as string;
+  };
+  const cancelar = (token: string, barbeariaId: string, id: string) =>
+    comSessao(app, token).inject({
+      method: "POST",
+      url: `/api/barbearias/${barbeariaId}/agendamentos/${id}/cancelamento`,
+    });
+  const naAgenda = async (token: string, id: string) =>
+    (
+      (await pedir(token, "/api/agendamentos", { data: "2026-12-01" })).json().agendamentos as {
+        id: string;
+      }[]
+    ).find((a) => a.id === id);
+
+  it("cancela antes do inicio, libera o horario e a agenda mostra quem cancelou", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+    const dono = await liberarConta(repositorio, barbearia.id);
+    const token = await novoCliente();
+    const id = await reservar(token, barbearia);
+
+    const resposta = await cancelar(token, barbearia.id, id);
+
+    expect(resposta.statusCode).toBe(204);
+    expect(await naAgenda(dono.token, id)).toMatchObject({
+      situacao: "cancelado",
+      canceladoPor: "cliente",
+    });
+    const livres = await pedir(token, `/api/barbearias/${barbearia.id}/horarios`, {
+      servicoId: barbearia.corte,
+      profissionalId: barbearia.rafael,
+      data: "2026-12-01",
+    });
+    expect(livres.json().horarios).toContain("09:00");
+
+    // Se a barbearia desfizer e cancelar de novo, o cancelamento passa a ser dela.
+    for (const situacao of ["agendado", "cancelado"]) {
+      await comSessao(app, dono.token).inject({
+        method: "POST",
+        url: `/api/agendamentos/${id}/situacao`,
+        payload: { situacao },
+      });
+    }
+    expect(await naAgenda(dono.token, id)).toMatchObject({ canceladoPor: "barbearia" });
+  });
+
+  it("recusa o agendamento de outro cadastro e o que ja comecou", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+    const telefone = novoTelefone();
+    const token = await novoCliente(telefone);
+    const deOutro = await reservar(await novoCliente(), barbearia);
+    await reservar(token, barbearia, "2026-12-01T10:00");
+    const [cadastro] = await banco.db
+      .select()
+      .from(cadastrosDeClientes)
+      .where(eq(cadastrosDeClientes.telefone, telefone));
+    const [comecou] = await banco.db
+      .insert(agendamentos)
+      .values({
+        barbeariaId: barbearia.id,
+        cadastroId: cadastro!.id,
+        servicoId: barbearia.barba,
+        profissionalId: barbearia.marcos,
+        inicio: new Date("2026-11-28T11:30:00Z"),
+        fim: new Date("2026-11-28T12:00:01Z"),
+        precoCentavos: 3500,
+      })
+      .returning();
+
+    const outro = await cancelar(token, barbearia.id, deOutro);
+    const iniciado = await cancelar(token, barbearia.id, comecou!.id);
+
+    expect(outro.statusCode).toBe(404);
+    expect(iniciado.statusCode).toBe(422);
+    expect(iniciado.json()).toEqual({ erro: "mudanca-nao-permitida" });
+  });
+});
