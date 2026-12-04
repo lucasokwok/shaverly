@@ -24,10 +24,20 @@ const servicos = [
 ];
 
 // A rede e a fronteira do frontend, por isso apenas o fetch e substituido.
-function apiResponde({ catalogo = servicos, horarios = ["09:00", "09:15"] } = {}) {
+function apiResponde({
+  catalogo = servicos,
+  horarios = ["09:00", "09:15"],
+  // A resposta ao agendar, quando diferente do sucesso.
+  agendar = () => Response.json({ id: "novo" }, { status: 201 }),
+} = {}) {
   const pedidos: string[] = [];
-  vi.stubGlobal("fetch", async (url: string) => {
+  const enviados: unknown[] = [];
+  vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
     pedidos.push(url);
+    if (opcoes?.method === "POST") {
+      enviados.push({ url, corpo: JSON.parse(String(opcoes.body)) as unknown });
+      return agendar();
+    }
     if (url === "/api/barbearias") {
       return Response.json({
         barbearias: [
@@ -41,7 +51,19 @@ function apiResponde({ catalogo = servicos, horarios = ["09:00", "09:15"] } = {}
     }
     return Response.json({ horarios });
   });
-  return pedidos;
+  return Object.assign(pedidos, { enviados });
+}
+
+// Escolhe Barba com Marcos, terca-feira as 09:15, na barbearia Alfa.
+async function escolherHorario() {
+  await screen.findByRole("button", { name: "Alfa" });
+  clicar("Alfa");
+  await screen.findByLabelText("Serviço");
+  escolher("Serviço", "barba");
+  escolher("Profissional", "marcos");
+  escolher("Dia", "2026-12-01");
+  await screen.findByRole("option", { name: "09:15" });
+  escolher("Horário", "09:15");
 }
 
 const escolher = (rotulo: string, valor: string) =>
@@ -80,7 +102,6 @@ describe("autoagendamento", () => {
     await screen.findByRole("option", { name: "09:15" });
     escolher("Horário", "09:15");
 
-    expect(screen.getByText("A confirmação do agendamento chega na próxima entrega.")).toBeTruthy();
     expect(pedidos).toContain(
       `/api/barbearias/${ALFA}/horarios?servicoId=barba&profissionalId=marcos&data=2026-12-01`,
     );
@@ -112,5 +133,40 @@ describe("autoagendamento", () => {
     ).toBeTruthy();
     clicar("Voltar às barbearias");
     expect(await screen.findByRole("button", { name: "Beta" })).toBeTruthy();
+  });
+
+  it("agenda o horario escolhido e mostra a confirmacao", async () => {
+    const pedidos = apiResponde();
+    render(<Autoagendamento />);
+
+    await escolherHorario();
+    clicar("Agendar");
+
+    expect(await screen.findByText("Agendamento confirmado.")).toBeTruthy();
+    const confirmacao = document.body.textContent!.replace(/\s+/g, " ");
+    expect(confirmacao).toContain("Alfa: Barba com Marcos, terça-feira, 01/12, às 09:15. R$ 35,00");
+    expect(pedidos.enviados).toEqual([
+      {
+        url: `/api/barbearias/${ALFA}/agendamentos`,
+        corpo: { servicoId: "barba", profissionalId: "marcos", inicio: "2026-12-01T09:15" },
+      },
+    ]);
+
+    clicar("Fazer outro agendamento nesta barbearia");
+    expect((await screen.findByLabelText<HTMLSelectElement>("Serviço")).value).toBe("");
+    expect(screen.getByRole("button", { name: "Voltar às barbearias" })).toBeTruthy();
+  });
+
+  it("avisa quando o cliente ja tem agendamento no horario e continua na escolha", async () => {
+    apiResponde({
+      agendar: () => Response.json({ erro: "cliente-ocupado" }, { status: 422 }),
+    });
+    render(<Autoagendamento />);
+
+    await escolherHorario();
+    clicar("Agendar");
+
+    expect(await screen.findByText("Você já tem um agendamento neste horário.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Agendar" })).toBeTruthy();
   });
 });

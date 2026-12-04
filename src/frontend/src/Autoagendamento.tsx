@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
+  agendarComoCliente,
   buscarBarbearias,
   buscarCatalogoDaBarbearia,
   buscarHorariosDaBarbearia,
@@ -14,6 +15,8 @@ import { diaPorExtenso, moeda } from "./textos.js";
 export function Autoagendamento() {
   const [barbearias, setBarbearias] = useState<Barbearia[] | null>(null);
   const [escolhida, setEscolhida] = useState<Barbearia | null>(null);
+  // Cada novo agendamento na mesma barbearia recomeca a escolha do zero.
+  const [rodada, setRodada] = useState(0);
   const [falha, setFalha] = useState("");
 
   useEffect(() => {
@@ -24,7 +27,11 @@ export function Autoagendamento() {
     return (
       <section>
         <h3>{escolhida.nome}</h3>
-        <EscolhaNaBarbearia key={escolhida.id} barbeariaId={escolhida.id} />
+        <EscolhaNaBarbearia
+          key={`${escolhida.id} ${rodada}`}
+          barbearia={escolhida}
+          aoRecomecar={() => setRodada((r) => r + 1)}
+        />
         <button type="button" onClick={() => setEscolhida(null)}>
           Voltar às barbearias
         </button>
@@ -48,13 +55,23 @@ export function Autoagendamento() {
   );
 }
 
-function EscolhaNaBarbearia({ barbeariaId }: { barbeariaId: string }) {
+function EscolhaNaBarbearia({
+  barbearia,
+  aoRecomecar,
+}: {
+  barbearia: Barbearia;
+  aoRecomecar: () => void;
+}) {
+  const barbeariaId = barbearia.id;
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
   const [falha, setFalha] = useState("");
   const [servicoId, setServicoId] = useState("");
   const [profissionalId, setProfissionalId] = useState("");
   const [data, setData] = useState("");
   const [horario, setHorario] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [recusa, setRecusa] = useState("");
+  const [confirmado, setConfirmado] = useState(false);
   const buscar = useCallback(
     (consulta: { servicoId: string; profissionalId: string; data: string }) =>
       buscarHorariosDaBarbearia(barbeariaId, consulta),
@@ -70,14 +87,46 @@ function EscolhaNaBarbearia({ barbeariaId }: { barbeariaId: string }) {
   if (catalogo.servicos.length === 0) {
     return <p>Esta barbearia ainda não tem serviços para agendar.</p>;
   }
-  const profissionais = catalogo.servicos.find((s) => s.id === servicoId)?.profissionais ?? [];
+  const servico = catalogo.servicos.find((s) => s.id === servicoId);
+  const profissionais = servico?.profissionais ?? [];
+
+  async function enviar(evento: FormEvent) {
+    evento.preventDefault();
+    setRecusa("");
+    setEnviando(true);
+    try {
+      const inicio = `${data}T${horario}`;
+      await agendarComoCliente(barbeariaId, { servicoId, profissionalId, inicio });
+      setConfirmado(true);
+    } catch (erro) {
+      setRecusa(explicar(erro));
+    }
+    setEnviando(false);
+  }
+
+  if (confirmado && servico) {
+    const profissional = profissionais.find((p) => p.id === profissionalId)?.nome;
+    return (
+      <>
+        <p>Agendamento confirmado.</p>
+        <p>
+          {barbearia.nome}: {servico.nome} com {profissional}, {diaPorExtenso(data)}, às {horario}.{" "}
+          {moeda.format(servico.precoCentavos / 100)}
+        </p>
+        <button type="button" onClick={aoRecomecar}>
+          Fazer outro agendamento nesta barbearia
+        </button>
+      </>
+    );
+  }
 
   return (
-    <>
+    <form onSubmit={(e) => void enviar(e)}>
       <p>
         <label htmlFor="servico">Serviço</label>{" "}
         <select
           id="servico"
+          required
           value={servicoId}
           onChange={(e) => {
             setServicoId(e.target.value);
@@ -96,6 +145,7 @@ function EscolhaNaBarbearia({ barbeariaId }: { barbeariaId: string }) {
         <label htmlFor="profissional">Profissional</label>{" "}
         <select
           id="profissional"
+          required
           value={profissionalId}
           onChange={(e) => setProfissionalId(e.target.value)}
         >
@@ -109,7 +159,7 @@ function EscolhaNaBarbearia({ barbeariaId }: { barbeariaId: string }) {
       </p>
       <p>
         <label htmlFor="dia">Dia</label>{" "}
-        <select id="dia" value={data} onChange={(e) => setData(e.target.value)}>
+        <select id="dia" required value={data} onChange={(e) => setData(e.target.value)}>
           <option value="">Escolha</option>
           {catalogo.dias.map((dia) => (
             <option key={dia} value={dia}>
@@ -125,8 +175,8 @@ function EscolhaNaBarbearia({ barbeariaId }: { barbeariaId: string }) {
         aoEscolher={setHorario}
         buscar={buscar}
       />
-      {/* O botao de agendar e a ligacao ao cadastro vem no proximo PR da #56. */}
-      {horario && <p>A confirmação do agendamento chega na próxima entrega.</p>}
-    </>
+      <button disabled={enviando}>Agendar</button>
+      {recusa && <p role="alert">{recusa}</p>}
+    </form>
   );
 }
