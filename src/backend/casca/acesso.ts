@@ -7,11 +7,14 @@ declare module "fastify" {
   interface FastifyRequest {
     acesso: Acesso;
     conta: ContaDoToken;
+    cliente: ClienteDaConta;
   }
   interface FastifyContextConfig {
     acao?: Acao;
   }
 }
+
+type ClienteDaConta = { id: string; nome: string; telefone: string };
 
 export type DependenciasDeAcesso = {
   repositorio: Repositorio;
@@ -62,13 +65,14 @@ export function exigirCliente(
   { repositorio, verificarToken }: DependenciasDeAcesso,
 ) {
   exigirLogin(app, verificarToken);
+  app.decorateRequest("cliente");
   app.addHook("onRequest", async (request, reply) => {
     const { contaId } = request.conta;
     if (await repositorio.acessoDaConta(contaId)) {
       return reply.code(403).send({ erro: "conta-da-equipe" });
     }
-    if (!(await repositorio.clienteDaConta(contaId))) {
-      return reply.code(403).send({ erro: "sem-dados" });
-    }
+    const cliente = await repositorio.clienteDaConta(contaId);
+    if (!cliente) return reply.code(403).send({ erro: "sem-dados" });
+    request.cliente = cliente;
   });
 }

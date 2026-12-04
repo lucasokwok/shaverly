@@ -183,7 +183,11 @@ export function criarRepositorio({ db }: Banco) {
 
     async clienteDaConta(contaId: string) {
       const [linha] = await db
-        .select({ nome: contasDeClientes.nome })
+        .select({
+          id: contasDeClientes.id,
+          nome: contasDeClientes.nome,
+          telefone: contasDeClientes.telefone,
+        })
         .from(contasDeClientes)
         .where(eq(contasDeClientes.contaId, contaId));
       return linha ?? null;
@@ -353,6 +357,8 @@ export function criarRepositorio({ db }: Banco) {
       barbeariaId: string,
       ids: { servicoId: string; profissionalId: string },
       { agendamento, cliente }: AgendamentoAceito,
+      // No autoagendamento, a conta se liga ao cadastro do telefone, se ainda nao ligado (RF-075).
+      contaDeClienteId: string | null = null,
     ) {
       const gravacao = db.transaction(async (tx) => {
         await travarProfissional(tx, barbeariaId, ids.profissionalId);
@@ -362,10 +368,13 @@ export function criarRepositorio({ db }: Banco) {
           // Se o telefone ja existir, inclusive por um pedido simultaneo, o nome e mantido.
           const [cadastro] = await tx
             .insert(cadastrosDeClientes)
-            .values({ barbeariaId, ...cliente })
+            .values({ barbeariaId, ...cliente, contaDeClienteId })
             .onConflictDoUpdate({
               target: [cadastrosDeClientes.barbeariaId, cadastrosDeClientes.telefone],
-              set: { telefone: cliente.telefone },
+              set: {
+                telefone: cliente.telefone,
+                contaDeClienteId: sql`coalesce(${cadastrosDeClientes.contaDeClienteId}, excluded.conta_de_cliente_id)`,
+              },
             })
             .returning({ id: cadastrosDeClientes.id });
           cadastroId = cadastro!.id;

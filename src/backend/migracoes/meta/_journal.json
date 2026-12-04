@@ -64,6 +64,13 @@
       "when": 1796265309506,
       "tag": "0008_contas_de_clientes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796348726799,
+      "tag": "0009_cadastro_ligado_a_conta",
+      "breakpoints": true
     }
   ]
 }

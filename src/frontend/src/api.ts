@@ -84,6 +84,7 @@ export type PedidoDeAgendamento = {
 
 export const mensagens: Record<string, string> = {
   "titular-ocupado": "O titular já tem uma reserva neste horário.",
+  "cliente-ocupado": "Você já tem um agendamento neste horário.",
   "limite-de-reservas": "Limite de 4 reservas simultâneas atingido para este cliente.",
   "ja-cadastrado": "E-mail ou telefone já cadastrado.",
   "nome-vazio": "Informe o nome completo.",
@@ -218,6 +219,20 @@ export async function buscarConflito(consulta: {
 }) {
   const query = new URLSearchParams(consulta);
   return conflito.parse(await corpo(await pedir(`/api/conflito?${query}`)));
+}
+
+// O cliente agenda para si; o nome e o telefone vem da conta (RF-074).
+export async function agendarComoCliente(
+  barbeariaId: string,
+  pedido: { servicoId: string; profissionalId: string; inicio: string },
+) {
+  await corpo(
+    await pedir(`/api/barbearias/${barbeariaId}/agendamentos`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(pedido),
+    }),
+  );
 }
 
 export async function enviarAgendamento(pedido: PedidoDeAgendamento) {
