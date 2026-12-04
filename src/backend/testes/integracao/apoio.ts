@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Banco } from "../../casca/banco.js";
 import {
   barbearias,
-  cadastrosDeClientes,
+  fichasDeClientes,
   expedientes,
   profissionais,
   servicos,
@@ -68,6 +68,6 @@ export async function criarBarbeariaDeTeste({ db }: Banco) {
       return profissionalId;
     },
     contarCadastros: () =>
-      db.$count(cadastrosDeClientes, eq(cadastrosDeClientes.barbeariaId, id)),
+      db.$count(fichasDeClientes, eq(fichasDeClientes.barbeariaId, id)),
   };
 }

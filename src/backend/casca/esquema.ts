@@ -138,9 +138,9 @@ export const contasDeClientes = pgTable("contas_de_clientes", {
   telefone: text("telefone").notNull().unique("contas_de_clientes_telefone_unico"),
 });
 
-// A pessoa atendida em uma barbearia, com ou sem login. Um por barbearia (RD-006).
-export const cadastrosDeClientes = pgTable(
-  "cadastros_de_clientes",
+// A pessoa atendida em uma barbearia, com ou sem login. Uma ficha por barbearia (RD-006).
+export const fichasDeClientes = pgTable(
+  "fichas_de_clientes",
   {
     id: id(),
     barbeariaId: daBarbearia(),
@@ -150,9 +150,9 @@ export const cadastrosDeClientes = pgTable(
     contaDeClienteId: uuid("conta_de_cliente_id").references(() => contasDeClientes.id),
   },
   (t) => [
-    unique("cadastros_telefone_unico").on(t.barbeariaId, t.telefone),
-    unique("cadastros_conta_unica").on(t.barbeariaId, t.contaDeClienteId),
-    unique("cadastros_da_barbearia").on(t.barbeariaId, t.id),
+    unique("fichas_telefone_unico").on(t.barbeariaId, t.telefone),
+    unique("fichas_conta_unica").on(t.barbeariaId, t.contaDeClienteId),
+    unique("fichas_da_barbearia").on(t.barbeariaId, t.id),
   ],
 );
 
@@ -161,7 +161,7 @@ export const agendamentos = pgTable(
   {
     id: id(),
     barbeariaId: daBarbearia(),
-    cadastroId: uuid("cadastro_id"),
+    fichaId: uuid("ficha_id"),
     // Preenchido para dependente ou agendamento sem telefone.
     nomeDoAtendido: text("nome_do_atendido"),
     profissionalId: uuid("profissional_id").notNull(),
@@ -180,9 +180,9 @@ export const agendamentos = pgTable(
   },
   (t) => [
     foreignKey({
-      name: "agendamentos_cadastro",
-      columns: [t.barbeariaId, t.cadastroId],
-      foreignColumns: [cadastrosDeClientes.barbeariaId, cadastrosDeClientes.id],
+      name: "agendamentos_ficha",
+      columns: [t.barbeariaId, t.fichaId],
+      foreignColumns: [fichasDeClientes.barbeariaId, fichasDeClientes.id],
     }),
     // Nao referencia o vinculo: desfazer um vinculo no futuro nao pode apagar o historico.
     foreignKey({
@@ -197,7 +197,7 @@ export const agendamentos = pgTable(
     }),
     check(
       "agendamentos_atendido_identificado",
-      sql`${t.cadastroId} is not null or ${t.nomeDoAtendido} is not null`,
+      sql`${t.fichaId} is not null or ${t.nomeDoAtendido} is not null`,
     ),
     check("agendamentos_fim_depois_do_inicio", sql`${t.fim} > ${t.inicio}`),
     check(
@@ -222,6 +222,6 @@ export const agendamentos = pgTable(
     ),
     index("agendamentos_agenda").on(t.barbeariaId, t.inicio),
     // Reservas e historico de um cadastro.
-    index("agendamentos_do_cadastro").on(t.barbeariaId, t.cadastroId),
+    index("agendamentos_da_ficha").on(t.barbeariaId, t.fichaId),
   ],
 );

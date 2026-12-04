@@ -6,7 +6,7 @@ import { criarBanco } from "../../casca/banco.js";
 import {
   agendamentos,
   barbearias,
-  cadastrosDeClientes,
+  fichasDeClientes,
   contasDeClientes,
 } from "../../casca/esquema.js";
 import { criarRepositorio } from "../../casca/repositorio.js";
@@ -140,8 +140,8 @@ describe("autoagendamento: agendar", () => {
   const cadastroDoTelefone = async (barbeariaId: string, telefone: string) => {
     const [cadastro] = await banco.db
       .select()
-      .from(cadastrosDeClientes)
-      .where(eq(cadastrosDeClientes.telefone, telefone));
+      .from(fichasDeClientes)
+      .where(eq(fichasDeClientes.telefone, telefone));
     expect(cadastro?.barbeariaId).toBe(barbeariaId);
     return cadastro!;
   };
@@ -152,7 +152,7 @@ describe("autoagendamento: agendar", () => {
     const barbearia = await criarBarbeariaDeTeste(banco);
     const telefone = novoTelefone();
     await banco.db
-      .insert(cadastrosDeClientes)
+      .insert(fichasDeClientes)
       .values({ barbeariaId: barbearia.id, nome: "Ana do balcao", telefone });
     const token = await novoCliente(telefone);
 
@@ -170,7 +170,7 @@ describe("autoagendamento: agendar", () => {
       .select()
       .from(agendamentos)
       .where(eq(agendamentos.id, resposta.json().id));
-    expect(agendamento).toMatchObject({ cadastroId: cadastro.id, nomeDoAtendido: null });
+    expect(agendamento).toMatchObject({ fichaId: cadastro.id, nomeDoAtendido: null });
     expect(await barbearia.contarCadastros()).toBe(1);
   });
 
@@ -242,11 +242,11 @@ describe("area do cliente: consulta", () => {
     await peloBalcao(outra.id, { telefone, ...servico(outra), inicio: "2026-12-01T10:00" });
     const [cadastro] = await banco.db
       .select()
-      .from(cadastrosDeClientes)
-      .where(eq(cadastrosDeClientes.barbeariaId, barbearia.id));
+      .from(fichasDeClientes)
+      .where(eq(fichasDeClientes.barbeariaId, barbearia.id));
     await banco.db.insert(agendamentos).values({
       barbeariaId: barbearia.id,
-      cadastroId: cadastro!.id,
+      fichaId: cadastro!.id,
       ...servico(barbearia),
       inicio: new Date("2026-11-20T13:00:00Z"),
       fim: new Date("2026-11-20T13:45:00Z"),
@@ -345,13 +345,13 @@ describe("area do cliente: cancelamento", () => {
     await reservar(token, barbearia, "2026-12-01T10:00");
     const [cadastro] = await banco.db
       .select()
-      .from(cadastrosDeClientes)
-      .where(eq(cadastrosDeClientes.telefone, telefone));
+      .from(fichasDeClientes)
+      .where(eq(fichasDeClientes.telefone, telefone));
     const [comecou] = await banco.db
       .insert(agendamentos)
       .values({
         barbeariaId: barbearia.id,
-        cadastroId: cadastro!.id,
+        fichaId: cadastro!.id,
         servicoId: barbearia.barba,
         profissionalId: barbearia.marcos,
         inicio: new Date("2026-11-28T11:30:00Z"),
