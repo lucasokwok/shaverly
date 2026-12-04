@@ -221,6 +221,28 @@ export async function buscarConflito(consulta: {
   return conflito.parse(await corpo(await pedir(`/api/conflito?${query}`)));
 }
 
+const itemDoCliente = z.object({
+  id: z.string(),
+  inicio: z.string(),
+  fuso: z.string(),
+  situacao,
+  servico: z.string(),
+  profissional: z.string(),
+  precoCentavos: z.number(),
+  dependente: z.string().nullable(),
+});
+const meusAgendamentos = z.object({
+  proximos: z.array(itemDoCliente.extend({ podeCancelar: z.boolean() })),
+  historico: z.array(itemDoCliente),
+});
+export type AgendamentoDoCliente = z.infer<typeof itemDoCliente>;
+
+// Proximos e historico do cliente na barbearia (RF-053; issue #72).
+export const buscarMeusAgendamentos = async (barbeariaId: string) =>
+  meusAgendamentos.parse(
+    await corpo(await pedir(`/api/barbearias/${barbeariaId}/meus-agendamentos`)),
+  );
+
 // O cliente agenda para si; o nome e o telefone vem da conta (RF-074).
 export async function agendarComoCliente(
   barbeariaId: string,

@@ -9,6 +9,7 @@ import {
   type Catalogo,
 } from "./api.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
+import { MeusAgendamentos } from "./MeusAgendamentos.js";
 import { diaPorExtenso, moeda } from "./textos.js";
 
 // O cliente escolhe a barbearia e, nela, o servico, o profissional, o dia e o horario (RF-074).
@@ -17,6 +18,8 @@ export function Autoagendamento() {
   const [escolhida, setEscolhida] = useState<Barbearia | null>(null);
   // Cada novo agendamento na mesma barbearia recomeca a escolha do zero.
   const [rodada, setRodada] = useState(0);
+  // Cada agendamento feito recarrega as listas do cliente.
+  const [agendados, setAgendados] = useState(0);
   const [falha, setFalha] = useState("");
 
   useEffect(() => {
@@ -27,9 +30,12 @@ export function Autoagendamento() {
     return (
       <section>
         <h3>{escolhida.nome}</h3>
+        <MeusAgendamentos key={`${escolhida.id} ${agendados}`} barbeariaId={escolhida.id} />
+        <h4>Novo agendamento</h4>
         <EscolhaNaBarbearia
           key={`${escolhida.id} ${rodada}`}
           barbearia={escolhida}
+          aoAgendar={() => setAgendados((n) => n + 1)}
           aoRecomecar={() => setRodada((r) => r + 1)}
         />
         <button type="button" onClick={() => setEscolhida(null)}>
@@ -57,9 +63,11 @@ export function Autoagendamento() {
 
 function EscolhaNaBarbearia({
   barbearia,
+  aoAgendar,
   aoRecomecar,
 }: {
   barbearia: Barbearia;
+  aoAgendar: () => void;
   aoRecomecar: () => void;
 }) {
   const barbeariaId = barbearia.id;
@@ -98,6 +106,7 @@ function EscolhaNaBarbearia({
       const inicio = `${data}T${horario}`;
       await agendarComoCliente(barbeariaId, { servicoId, profissionalId, inicio });
       setConfirmado(true);
+      aoAgendar();
     } catch (erro) {
       setRecusa(explicar(erro));
     }
