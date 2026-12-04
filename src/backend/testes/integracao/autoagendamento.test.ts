@@ -1,0 +1,123 @@
+import { randomInt, randomUUID } from "node:crypto";
+import { afterAll, describe, expect, it } from "vitest";
+import { criarApp } from "../../casca/app.js";
+import { criarBanco } from "../../casca/banco.js";
+import { barbearias } from "../../casca/esquema.js";
+import { criarRepositorio } from "../../casca/repositorio.js";
+import { criarBarbeariaDeTeste } from "./apoio.js";
+import { assinar, comSessao, liberarConta, SEM_LOGIN, verificarToken } from "./sessao.js";
+
+const urlDoBanco = process.env.DATABASE_URL;
+if (!urlDoBanco) throw new Error("Defina DATABASE_URL (veja .env.example)");
+
+const banco = criarBanco(urlDoBanco);
+const repositorio = criarRepositorio(banco);
+// Sabado; o proximo dia util e 2026-12-01 (terca-feira), dentro dos 7 dias (RF-035).
+const app = criarApp({
+  banco,
+  repositorio,
+  verificarToken,
+  urlDoLogin: SEM_LOGIN,
+  relogio: () => new Date("2026-11-28T12:00:00Z"),
+});
+
+afterAll(() => banco.encerrar());
+
+// Uma conta com nome e telefone gravados, isto e, com perfil cliente (RF-071).
+async function novoCliente() {
+  const email = `${randomUUID()}@cliente.example`;
+  const token = await assinar(randomUUID(), { email });
+  const telefone = `119${String(randomInt(1e8)).padStart(8, "0")}`;
+  await comSessao(app, token).inject({
+    method: "POST",
+    url: "/api/clientes",
+    payload: { nome: "Ana", telefone },
+  });
+  return token;
+}
+
+const pedir = (token: string, url: string, query?: Record<string, string>) =>
+  comSessao(app, token).inject({ method: "GET", url, query });
+
+// O cliente escolhe a barbearia e ve o que agendar nela (RF-074).
+describe("autoagendamento: escolha do horario", () => {
+  it("lista as barbearias pelo nome, em ordem alfabetica", async () => {
+    const [alfa, zeta] = [randomUUID(), randomUUID()];
+    await banco.db.insert(barbearias).values([
+      { id: zeta, nome: `Zeta ${zeta}` },
+      { id: alfa, nome: `Alfa ${alfa}` },
+    ]);
+
+    const resposta = await pedir(await novoCliente(), "/api/barbearias");
+
+    expect(resposta.statusCode).toBe(200);
+    const ids = (resposta.json().barbearias as { id: string; nome: string }[]).map((b) => b.id);
+    expect(ids.indexOf(alfa)).toBeGreaterThanOrEqual(0);
+    expect(ids.indexOf(alfa)).toBeLessThan(ids.indexOf(zeta));
+  });
+
+  it("mostra os servicos, os profissionais e os dias da barbearia escolhida", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+
+    const resposta = await pedir(await novoCliente(), `/api/barbearias/${barbearia.id}/catalogo`);
+
+    expect(resposta.statusCode).toBe(200);
+    const { dias, servicos } = resposta.json();
+    expect(dias).toContain("2026-12-01");
+    expect(servicos).toContainEqual({
+      id: barbearia.barba,
+      nome: "Barba",
+      duracaoMinutos: 30,
+      precoCentavos: 3500,
+      profissionais: [{ id: barbearia.marcos, nome: "Marcos" }],
+    });
+  });
+
+  it("mostra os horarios livres do profissional no dia", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+
+    const resposta = await pedir(await novoCliente(), `/api/barbearias/${barbearia.id}/horarios`, {
+      servicoId: barbearia.corte,
+      profissionalId: barbearia.rafael,
+      data: "2026-12-01",
+    });
+
+    expect(resposta.statusCode).toBe(200);
+    expect(resposta.json().horarios).toContain("09:00");
+  });
+
+  it("recusa o profissional que nao faz o servico", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+
+    const resposta = await pedir(await novoCliente(), `/api/barbearias/${barbearia.id}/horarios`, {
+      servicoId: barbearia.barba,
+      profissionalId: barbearia.rafael,
+      data: "2026-12-01",
+    });
+
+    expect(resposta.statusCode).toBe(422);
+    expect(resposta.json()).toEqual({ erro: "profissional-nao-realiza-servico" });
+  });
+
+  it("responde 404 para barbearia que nao existe", async () => {
+    const resposta = await pedir(await novoCliente(), `/api/barbearias/${randomUUID()}/catalogo`);
+
+    expect(resposta.statusCode).toBe(404);
+    expect(resposta.json()).toEqual({ erro: "barbearia-nao-encontrada" });
+  });
+
+  // So o perfil cliente usa estas rotas (decisao de 03/12/2026 na issue #56).
+  it("recusa a equipe e a conta sem nome e telefone", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+    const equipe = await liberarConta(repositorio, barbearia.id);
+    const semDados = await assinar(randomUUID(), { email: `${randomUUID()}@cliente.example` });
+
+    const daEquipe = await pedir(equipe.token, "/api/barbearias");
+    const deSemDados = await pedir(semDados, "/api/barbearias");
+    const semLogin = await app.inject({ method: "GET", url: "/api/barbearias" });
+
+    expect(daEquipe.statusCode).toBe(403);
+    expect(deSemDados.statusCode).toBe(403);
+    expect(semLogin.statusCode).toBe(401);
+  });
+});

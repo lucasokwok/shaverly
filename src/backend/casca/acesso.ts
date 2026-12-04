@@ -54,3 +54,21 @@ export function exigirAcesso(
     request.acesso = acesso;
   });
 }
+
+// Exige o login de uma conta de cliente com nome e telefone (RF-074).
+// A equipe usando a mesma conta como cliente fica para depois (RD-019).
+export function exigirCliente(
+  app: FastifyInstance,
+  { repositorio, verificarToken }: DependenciasDeAcesso,
+) {
+  exigirLogin(app, verificarToken);
+  app.addHook("onRequest", async (request, reply) => {
+    const { contaId } = request.conta;
+    if (await repositorio.acessoDaConta(contaId)) {
+      return reply.code(403).send({ erro: "conta-da-equipe" });
+    }
+    if (!(await repositorio.clienteDaConta(contaId))) {
+      return reply.code(403).send({ erro: "sem-dados" });
+    }
+  });
+}

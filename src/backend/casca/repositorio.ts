@@ -241,6 +241,18 @@ export function criarRepositorio({ db }: Banco) {
       return reservas(db, barbeariaId, eq(cadastrosDeClientes.telefone, telefone), desde);
     },
 
+    // Todas as barbearias, pelo nome, para o cliente escolher (RF-053).
+    listarBarbearias() {
+      return db
+        .select({ id: barbearias.id, nome: barbearias.nome })
+        .from(barbearias)
+        .orderBy(asc(barbearias.nome), asc(barbearias.id));
+    },
+
+    async barbeariaExiste(barbeariaId: string) {
+      return (await db.$count(barbearias, eq(barbearias.id, barbeariaId))) > 0;
+    },
+
     async configuracao(barbeariaId: string) {
       const [barbearia] = await db
         .select({ fuso: barbearias.fuso, intervaloMinutos: barbearias.intervaloMinutos })
