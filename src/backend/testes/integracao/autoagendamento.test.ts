@@ -368,3 +368,40 @@ describe("area do cliente: cancelamento", () => {
     expect(iniciado.json()).toEqual({ erro: "mudanca-nao-permitida" });
   });
 });
+
+describe("barbearia favorita (RF-054)", () => {
+  const favoritar = (token: string, barbeariaId: string | null) =>
+    comSessao(app, token).inject({ method: "PUT", url: "/api/favorita", payload: { barbeariaId } });
+  const favoritaDe = async (token: string) => (await pedir(token, "/api/barbearias")).json().favoritaId;
+
+  it("guarda uma unica favorita, que pode ser trocada e removida", async () => {
+    const [primeira, segunda] = [await criarBarbeariaDeTeste(banco), await criarBarbeariaDeTeste(banco)];
+    const token = await novoCliente();
+    expect(await favoritaDe(token)).toBeNull();
+
+    expect((await favoritar(token, primeira.id)).statusCode).toBe(204);
+    // Abrir outra barbearia nao muda a favorita.
+    await pedir(token, `/api/barbearias/${segunda.id}/catalogo`);
+    expect(await favoritaDe(token)).toBe(primeira.id);
+
+    await favoritar(token, segunda.id);
+    expect(await favoritaDe(token)).toBe(segunda.id);
+    await favoritar(token, null);
+    expect(await favoritaDe(token)).toBeNull();
+  });
+
+  it("recusa a barbearia que nao existe e a entrada malformada", async () => {
+    const token = await novoCliente();
+
+    expect((await favoritar(token, randomUUID())).statusCode).toBe(404);
+    expect((await favoritar(token, "alfa")).statusCode).toBe(400);
+    expect(await favoritaDe(token)).toBeNull();
+  });
+
+  it("recusa a equipe", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+    const equipe = await liberarConta(repositorio, barbearia.id);
+
+    expect((await favoritar(equipe.token, barbearia.id)).statusCode).toBe(403);
+  });
+});

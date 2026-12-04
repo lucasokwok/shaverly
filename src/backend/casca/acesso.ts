@@ -14,7 +14,12 @@ declare module "fastify" {
   }
 }
 
-type ClienteDaConta = { id: string; nome: string; telefone: string };
+type ClienteDaConta = {
+  id: string;
+  nome: string;
+  telefone: string;
+  barbeariaFavoritaId: string | null;
+};
 
 export type DependenciasDeAcesso = {
   repositorio: Repositorio;

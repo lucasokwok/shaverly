@@ -169,12 +169,24 @@ export async function buscarHorarios(consulta: {
 
 const listaDeBarbearias = z.object({
   barbearias: z.array(z.object({ id: z.string(), nome: z.string() })),
+  favoritaId: z.string().nullable().default(null),
 });
 export type Barbearia = z.infer<typeof listaDeBarbearias>["barbearias"][number];
 
 // Autoagendamento: a barbearia escolhida pelo cliente vai no endereco (RF-074).
 export const buscarBarbearias = async () =>
-  listaDeBarbearias.parse(await corpo(await pedir("/api/barbearias"))).barbearias;
+  listaDeBarbearias.parse(await corpo(await pedir("/api/barbearias")));
+
+// null remove a favorita (RF-054).
+export async function definirFavorita(barbeariaId: string | null) {
+  const resposta = await pedir("/api/favorita", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ barbeariaId }),
+  });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
 
 export const buscarCatalogoDaBarbearia = async (barbeariaId: string) =>
   catalogo.parse(await corpo(await pedir(`/api/barbearias/${barbeariaId}/catalogo`)));

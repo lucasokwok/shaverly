@@ -33,9 +33,9 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 - [x] Isolamento entre barbearias com usuários autenticados ([PR #44](https://github.com/lucasokwok/shaverly/pull/44))
 - [x] Publicação na Vercel com Neon, logo após o login (RD-012, [issue #46](https://github.com/lucasokwok/shaverly/issues/46))
 - [x] Autoagendamento, com a conta de cliente (RD-019, [issue #56](https://github.com/lucasokwok/shaverly/issues/56): PRs [#60](https://github.com/lucasokwok/shaverly/pull/60), [#62](https://github.com/lucasokwok/shaverly/pull/62), [#63](https://github.com/lucasokwok/shaverly/pull/63), [#66](https://github.com/lucasokwok/shaverly/pull/66), [#69](https://github.com/lucasokwok/shaverly/pull/69), [#70](https://github.com/lucasokwok/shaverly/pull/70) e [#71](https://github.com/lucasokwok/shaverly/pull/71))
-- [ ] Busca de cliente no balcão por nome, telefone ou login (RD-019)
+- [x] Busca de cliente no balcão por nome, telefone ou login, e cliente novo (RD-019, RD-022: PRs [#84](https://github.com/lucasokwok/shaverly/pull/84), [#86](https://github.com/lucasokwok/shaverly/pull/86) e [#88](https://github.com/lucasokwok/shaverly/pull/88))
 - [x] Área do cliente: lista de barbearias, consulta e cancelamento (RD-017, [issue #72](https://github.com/lucasokwok/shaverly/issues/72): PRs [#73](https://github.com/lucasokwok/shaverly/pull/73) e [#74](https://github.com/lucasokwok/shaverly/pull/74))
-- [ ] Barbearia favorita (RD-017)
+- [x] Barbearia favorita (RD-017, [issue #89](https://github.com/lucasokwok/shaverly/issues/89))
 
 Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e a busca no balcão antes das duas.
 
@@ -67,6 +67,13 @@ Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e
 ## Retrospectivas
 
 Uma curta ao concluir cada prioridade: o que funcionou, o que atrapalhou e o que muda.
+
+### Prioridade 3 — Acesso e publicação (registrada em 04/12/2026)
+
+- **Cortado:** a ligação da conta à ficha pelo e-mail e o e-mail na ficha do balcão, pela complexidade (RD-022).
+- **Funcionou:** PRs pequenos, um comportamento por vez; detalhar os casos da ligação por e-mail antes do código evitou construí-la.
+- **Atrapalhou:** o `.env` apontava para a produção, e testes gravaram lá; nomes de tabelas confusos exigiram renomear perto do fim.
+- **Muda:** conferir o banco de destino antes de rodar testes ou migrações.
 
 ### Prioridade 2 — Agenda confiável (registrada em 28/11/2026)
 

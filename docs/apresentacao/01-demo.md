@@ -20,6 +20,7 @@
 | Entrar como barbeiro | Só a própria agenda, com telefone | as mesmas contas | #39 |
 | Retirar a liberação da subconta com a tela aberta | O pedido seguinte volta ao login (`npm run contas:retirar`) | as mesmas contas | #39 |
 | Entrar como dono da segunda barbearia | Nada da primeira aparece | as mesmas contas | #39 |
+| Buscar um cliente por trecho do nome e cadastrar quem não é encontrado | Busca só na barbearia; telefone identifica a ficha (RD-019, RD-022) | os mesmos | #84, #86, #88 |
 
 O login exige internet.
 
