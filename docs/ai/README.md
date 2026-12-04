@@ -36,3 +36,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 03/12 | [Rotas do autoagendamento](2026-12-03-rotas-do-autoagendamento.md) | João dividiu o PR ao passar de 300 linhas |
 | 04/12 | [Tela de escolha do autoagendamento](2026-12-04-tela-de-escolha.md) | João trocou o aviso provisório para não parecer adiamento |
 | 04/12 | [Cliente agenda para si](2026-12-04-agendar-pelo-cliente.md) | A ligação ao cadastro foi feita no mesmo passo da gravação |
+| 04/12 | [Consulta do cliente](2026-12-04-consulta-do-cliente.md) | João aceitou adiar a tabela de situações com IDs |
