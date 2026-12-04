@@ -212,6 +212,7 @@ export function criarRepositorio({ db }: Banco) {
           id: contasDeClientes.id,
           nome: contasDeClientes.nome,
           telefone: contasDeClientes.telefone,
+          barbeariaFavoritaId: contasDeClientes.barbeariaFavoritaId,
         })
         .from(contasDeClientes)
         .where(eq(contasDeClientes.contaId, contaId));
@@ -260,6 +261,14 @@ export function criarRepositorio({ db }: Banco) {
 
     reservasDoTelefone(barbeariaId: string, telefone: string, desde: Date) {
       return reservas(db, barbeariaId, eq(fichasDeClientes.telefone, telefone), desde);
+    },
+
+    // null remove a favorita (RF-054).
+    async definirFavorita(clienteId: string, barbeariaId: string | null) {
+      await db
+        .update(contasDeClientes)
+        .set({ barbeariaFavoritaId: barbeariaId })
+        .where(eq(contasDeClientes.id, clienteId));
     },
 
     // Todas as barbearias, pelo nome, para o cliente escolher (RF-053).

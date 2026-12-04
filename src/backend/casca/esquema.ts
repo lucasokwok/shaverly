@@ -136,6 +136,8 @@ export const contasDeClientes = pgTable("contas_de_clientes", {
   nome: text("nome").notNull(),
   email: text("email").notNull().unique("contas_de_clientes_email_unico"),
   telefone: text("telefone").notNull().unique("contas_de_clientes_telefone_unico"),
+  // No maximo uma, aberta automaticamente no login (RF-054).
+  barbeariaFavoritaId: uuid("barbearia_favorita_id").references(() => barbearias.id),
 });
 
 // A pessoa atendida em uma barbearia, com ou sem login. Uma ficha por barbearia (RD-006).

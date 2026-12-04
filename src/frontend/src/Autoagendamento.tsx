@@ -4,6 +4,7 @@ import {
   buscarBarbearias,
   buscarCatalogoDaBarbearia,
   buscarHorariosDaBarbearia,
+  definirFavorita,
   explicar,
   type Barbearia,
   type Catalogo,
@@ -22,14 +23,41 @@ export function Autoagendamento() {
   const [agendados, setAgendados] = useState(0);
   const [falha, setFalha] = useState("");
 
+  const [favoritaId, setFavoritaId] = useState<string | null>(null);
+
+  // A favorita e aberta uma vez, ao entrar (RF-054).
   useEffect(() => {
-    buscarBarbearias().then(setBarbearias, (erro) => setFalha(explicar(erro)));
+    buscarBarbearias().then(
+      (lista) => {
+        setBarbearias(lista.barbearias);
+        setFavoritaId(lista.favoritaId);
+        setEscolhida(lista.barbearias.find((b) => b.id === lista.favoritaId) ?? null);
+      },
+      (erro) => setFalha(explicar(erro)),
+    );
   }, []);
+
+  async function favoritar(barbeariaId: string | null) {
+    setFalha("");
+    try {
+      await definirFavorita(barbeariaId);
+      setFavoritaId(barbeariaId);
+    } catch (erro) {
+      setFalha(explicar(erro));
+    }
+  }
 
   if (escolhida) {
     return (
       <section>
         <h3>{escolhida.nome}</h3>
+        <button
+          type="button"
+          onClick={() => void favoritar(favoritaId === escolhida.id ? null : escolhida.id)}
+        >
+          {favoritaId === escolhida.id ? "Remover favorita" : "Marcar como favorita"}
+        </button>
+        {falha && <p role="alert">{falha}</p>}
         <MeusAgendamentos key={`${escolhida.id} ${agendados}`} barbeariaId={escolhida.id} />
         <h4>Novo agendamento</h4>
         <EscolhaNaBarbearia

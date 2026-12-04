@@ -31,11 +31,16 @@ function apiResponde({
   agendar = () => Response.json({ id: "novo" }, { status: 201 }),
   meus = { proximos: [] as object[], historico: [] as object[] },
   cancelar = () => new Response(null, { status: 204 }),
+  favoritaId = null as string | null,
 } = {}) {
   const pedidos: string[] = [];
   const enviados: unknown[] = [];
   vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
     pedidos.push(url);
+    if (opcoes?.method === "PUT") {
+      enviados.push({ url, corpo: JSON.parse(String(opcoes.body)) as unknown });
+      return new Response(null, { status: 204 });
+    }
     if (opcoes?.method === "POST") {
       // O cancelamento nao tem corpo.
       if (url.endsWith("/cancelamento")) {
@@ -47,6 +52,7 @@ function apiResponde({
     }
     if (url === "/api/barbearias") {
       return Response.json({
+        favoritaId,
         barbearias: [
           { id: ALFA, nome: "Alfa" },
           { id: "beta", nome: "Beta" },
@@ -312,5 +318,33 @@ describe("cancelamento pelo cliente", () => {
     clicar("Sim, cancelar");
 
     expect(await screen.findByText("Esta mudança não é mais permitida.")).toBeTruthy();
+  });
+});
+
+describe("barbearia favorita (RF-054)", () => {
+  it("abre a favorita automaticamente e permite remove-la", async () => {
+    const pedidos = apiResponde({ favoritaId: ALFA });
+    render(<Autoagendamento />);
+
+    expect(await screen.findByRole("heading", { name: "Alfa" })).toBeTruthy();
+    clicar("Remover favorita");
+
+    expect(await screen.findByRole("button", { name: "Marcar como favorita" })).toBeTruthy();
+    expect(pedidos.enviados).toEqual([{ url: "/api/favorita", corpo: { barbeariaId: null } }]);
+  });
+
+  it("sem favorita, abre na lista, e a escolhida pode ser marcada", async () => {
+    const pedidos = apiResponde();
+    render(<Autoagendamento />);
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+
+    clicar("Marcar como favorita");
+
+    expect(await screen.findByRole("button", { name: "Remover favorita" })).toBeTruthy();
+    expect(pedidos.enviados).toEqual([{ url: "/api/favorita", corpo: { barbeariaId: ALFA } }]);
+    // Voltar a lista nao reabre a favorita.
+    clicar("Voltar às barbearias");
+    expect(screen.getByRole("heading", { name: "Escolha a barbearia" })).toBeTruthy();
   });
 });

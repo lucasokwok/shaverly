@@ -10,6 +10,7 @@ import {
 } from "./rotas-de-agendamento.js";
 
 const barbeariaNaUrl = z.object({ barbeariaId: z.uuid() });
+const favorita = z.object({ barbeariaId: z.uuid().nullable() });
 const agendamentoNaUrl = barbeariaNaUrl.extend({ id: z.uuid() });
 const pedidoDoCliente = z.object({
   servicoId: z.uuid(),
@@ -23,7 +24,22 @@ export function registrarRotasDoCliente(
   app: FastifyInstance,
   { repositorio, relogio }: DependenciasDeAgendamento,
 ) {
-  app.get("/api/barbearias", async () => ({ barbearias: await repositorio.listarBarbearias() }));
+  app.get("/api/barbearias", async (request) => ({
+    barbearias: await repositorio.listarBarbearias(),
+    favoritaId: request.cliente.barbeariaFavoritaId,
+  }));
+
+  // A favorita e da propria conta; null a remove (RF-054).
+  app.put("/api/favorita", async (request, reply) => {
+    const entrada = favorita.safeParse(request.body);
+    if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
+    const { barbeariaId } = entrada.data;
+    if (barbeariaId && !(await repositorio.barbeariaExiste(barbeariaId))) {
+      return reply.code(404).send({ erro: "barbearia-nao-encontrada" });
+    }
+    await repositorio.definirFavorita(request.cliente.id, barbeariaId);
+    return reply.code(204).send();
+  });
 
   // Confere a barbearia da URL antes das rotas abaixo.
   app.register(async (daBarbearia) => {
