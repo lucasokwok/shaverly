@@ -38,3 +38,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 04/12 | [Cliente agenda para si](2026-12-04-agendar-pelo-cliente.md) | A ligação ao cadastro foi feita no mesmo passo da gravação |
 | 04/12 | [Consulta do cliente](2026-12-04-consulta-do-cliente.md) | João aceitou adiar a tabela de situações com IDs |
 | 04/12 | [Cancelamento pelo cliente](2026-12-04-cancelamento-pelo-cliente.md) | Coluna "cancelado por" agora; tabela de situações depois |
+| 03/12 | [Pausa do deploy](2026-12-03-pausa-do-deploy.md) | O deploy automático da `main` foi desligado até a versão final |
