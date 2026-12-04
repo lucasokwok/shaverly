@@ -44,7 +44,7 @@ erDiagram
     BARBEARIA ||--o{ SERVICO : oferece
     BARBEARIA ||--o{ CADASTRO_CLIENTE : mantem
     BARBEARIA ||--o{ AGENDAMENTO : recebe
-    CONTA_ACESSO |o--o{ CADASTRO_CLIENTE : "vinculada apos verificacao"
+    CONTA_ACESSO |o--o{ CADASTRO_CLIENTE : "ligada no primeiro autoagendamento"
     CADASTRO_CLIENTE |o--o{ AGENDAMENTO : possui
     PROFISSIONAL ||--o{ AGENDAMENTO : atende
     SERVICO ||--o{ AGENDAMENTO : "e do tipo"
@@ -69,6 +69,19 @@ Leitura das relações:
 - Um Cadastro de Cliente **pode existir sem Conta de Acesso** **[Decisão: RD-003]**.
 
 ## 4. Fronteiras e responsabilidades
+
+### Login e tabelas de pessoas
+
+O login de qualquer pessoa, da equipe ou cliente, fica no serviço de login (Neon Auth, [ADR 0007](../adr/0007-neon-auth-com-repasse.md)). O banco do Shaverly não guarda senhas: guarda o que cada pessoa é no sistema.
+
+| Onde | Responde | Guarda |
+|---|---|---|
+| Neon Auth | O e-mail e a senha conferem? | E-mail, senha e sessão; recusa e-mail repetido |
+| `liberacoes_de_acesso` | Que login trabalha em qual barbearia? | Barbearia, perfil (dono, subconta ou barbeiro), profissional e cópia do e-mail. Uma barbearia por login |
+| `contas_de_clientes` | Quais são os dados de cliente deste login? | Nome, telefone único e cópia do e-mail. Um por login, no sistema todo |
+| `cadastros_de_clientes` | Quem esta barbearia atende? | Nome e telefone, com ou sem login. Um por pessoa em cada barbearia |
+
+`conta_id` é o identificador do login no Neon Auth, sem chave estrangeira. Em `contas_de_clientes`, o `id` próprio é o que os cadastros referenciam: se o serviço de login mudar, o `conta_id` é atualizado e as ligações permanecem.
 
 > **[Proposta]** Divisão lógica em módulos. É uma separação de responsabilidades, **não** uma decisão sobre implantação. Pode ser implementada dentro de um único sistema.
 

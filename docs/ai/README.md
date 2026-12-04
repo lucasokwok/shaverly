@@ -34,6 +34,7 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 03/12 | [Completar o cadastro de cliente](2026-12-03-completar-cadastro.md) | A fatia foi dividida em dois PRs para ficar abaixo de 300 linhas |
 | 03/12 | [Conferência antes de criar a conta](2026-12-03-conferencia-antecipada.md) | João manteve a conferência antes do autoagendamento |
 | 03/12 | [Rotas do autoagendamento](2026-12-03-rotas-do-autoagendamento.md) | João dividiu o PR ao passar de 300 linhas |
+| 04/12 | [Banco e responsabilidades](2026-12-04-banco-e-responsabilidades.md) | A IA gravou testes na produção; os dados foram apagados e o `.env` corrigido |
 | 04/12 | [Tela de escolha do autoagendamento](2026-12-04-tela-de-escolha.md) | João trocou o aviso provisório para não parecer adiamento |
 | 04/12 | [Cliente agenda para si](2026-12-04-agendar-pelo-cliente.md) | A ligação ao cadastro foi feita no mesmo passo da gravação |
 | 04/12 | [Consulta do cliente](2026-12-04-consulta-do-cliente.md) | João aceitou adiar a tabela de situações com IDs |
