@@ -40,6 +40,7 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 04/12 | [Busca no balcão: tela](2026-12-04-busca-no-balcao-tela.md) | A tela reaproveita o campo de telefone que já existia |
 | 04/12 | [Busca no balcão: API](2026-12-04-busca-no-balcao-api.md) | Lucas aceitou o risco de ligar a conta pelo e-mail |
 | 04/12 | [Renomeia para fichas de clientes](2026-12-04-renomeia-fichas-de-clientes.md) | A renomeação das funções ficou de fora, para não crescer o PR |
+| 04/12 | [Tela de planos do dono](2026-12-04-tela-de-planos.md) | Lucas aceitou antecipar a assinatura ao consumo das cotas |
 | 04/12 | [Planos do dono na API](2026-12-04-planos-do-dono.md) | A fatia foi dividida para caber no tamanho do PR |
 | 04/12 | [Dependente no autoagendamento](2026-12-04-dependente-no-autoagendamento.md) | Lucas pediu cotas por serviço e controle de uso nos planos |
 | 04/12 | [Renomeia o acesso da equipe](2026-12-04-renomeia-acessos-da-equipe.md) | Lucas recusou nomes que confundiam login e cliente |
