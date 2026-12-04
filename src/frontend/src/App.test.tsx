@@ -86,6 +86,9 @@ function apiResponde({
     if (url === "/api/sessao" && perfil === "sem-dados") return Response.json({ perfil });
     if (url === "/api/sessao") return Response.json({ perfil, profissionalId: null });
     if (url === "/api/catalogo") return Response.json({ dias: [], servicos: [] });
+    if (url === "/api/barbearias") {
+      return Response.json({ barbearias: [{ id: "alfa", nome: "Barbearia Alfa" }] });
+    }
     return Response.json({ data: "2026-12-01", agendamentos: [atendimento] });
   });
   return servidor;
@@ -313,6 +316,9 @@ describe("conta de cliente", () => {
       corpo: { nome: "Ana Souza", telefone: "(11) 97777-0000" },
     });
     expect(titulo("Agenda")).toBeNull();
+    // O cliente escolhe onde agendar (RF-073, RF-074).
+    expect(await screen.findByRole("button", { name: "Barbearia Alfa" })).toBeTruthy();
+    expect(servidor.pedidos.map((p) => p.url)).toContain("/api/barbearias");
   });
 
   it.each([

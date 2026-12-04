@@ -8,10 +8,13 @@ export function EscolhaDeHorario({
   consulta,
   escolhido,
   aoEscolher,
+  buscar = buscarHorarios,
 }: {
   consulta: Consulta;
   escolhido: string;
   aoEscolher: (horario: string) => void;
+  // O balcao consulta a propria barbearia; o cliente, a que escolheu. Deve ser estavel.
+  buscar?: (consulta: Consulta) => Promise<string[]>;
 }) {
   const [horarios, setHorarios] = useState<string[] | null>(null);
   const [falha, setFalha] = useState("");
@@ -21,7 +24,7 @@ export function EscolhaDeHorario({
     let atual = true;
     aoEscolher("");
     if (servicoId && profissionalId && data) {
-      buscarHorarios({ servicoId, profissionalId, data }).then(
+      buscar({ servicoId, profissionalId, data }).then(
         (livres) => atual && setHorarios(livres),
         (erro) => atual && setFalha(explicar(erro)),
       );
@@ -29,7 +32,7 @@ export function EscolhaDeHorario({
     return () => {
       atual = false;
     };
-  }, [servicoId, profissionalId, data, aoEscolher]);
+  }, [servicoId, profissionalId, data, aoEscolher, buscar]);
 
   return (
     <>

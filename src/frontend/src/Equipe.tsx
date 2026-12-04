@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Agenda } from "./Agenda.js";
 import { buscarPerfil, conferirConta, criarCliente, explicar, mensagens, type Perfil } from "./api.js";
+import { Autoagendamento } from "./Autoagendamento.js";
 import { CompletarDados } from "./CompletarDados.js";
 import { CriarConta, type DadosDaConta } from "./CriarConta.js";
 import { Login } from "./Login.js";
@@ -163,7 +164,7 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
             <section>
               <h2>Área do cliente</h2>
               <p>Olá, {estado.nome}.</p>
-              <p>A escolha da barbearia para agendar chega na próxima entrega.</p>
+              <Autoagendamento />
             </section>
           ) : (
             <Agenda perfil={estado.perfil} />

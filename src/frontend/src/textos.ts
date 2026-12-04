@@ -27,6 +27,15 @@ export const rotuloDaMudanca = (atual: Situacao, nova: Situacao) =>
 
 export const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
+// Um dia agendavel, como "terça-feira, 01/12".
+export const diaPorExtenso = (dia: string) =>
+  new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+  }).format(new Date(`${dia}T00:00:00Z`));
+
 export function quando({ inicio, fuso }: { inicio: string; fuso: string }) {
   return new Intl.DateTimeFormat("pt-BR", {
     timeZone: fuso,

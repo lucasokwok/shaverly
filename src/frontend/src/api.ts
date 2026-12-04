@@ -163,6 +163,27 @@ export async function buscarHorarios(consulta: {
   return livres.parse(await corpo(await pedir(`/api/horarios?${query}`))).horarios;
 }
 
+const listaDeBarbearias = z.object({
+  barbearias: z.array(z.object({ id: z.string(), nome: z.string() })),
+});
+export type Barbearia = z.infer<typeof listaDeBarbearias>["barbearias"][number];
+
+// Autoagendamento: a barbearia escolhida pelo cliente vai no endereco (RF-074).
+export const buscarBarbearias = async () =>
+  listaDeBarbearias.parse(await corpo(await pedir("/api/barbearias"))).barbearias;
+
+export const buscarCatalogoDaBarbearia = async (barbeariaId: string) =>
+  catalogo.parse(await corpo(await pedir(`/api/barbearias/${barbeariaId}/catalogo`)));
+
+export async function buscarHorariosDaBarbearia(
+  barbeariaId: string,
+  consulta: { servicoId: string; profissionalId: string; data: string },
+) {
+  const query = new URLSearchParams(consulta);
+  const url = `/api/barbearias/${barbeariaId}/horarios?${query}`;
+  return livres.parse(await corpo(await pedir(url))).horarios;
+}
+
 // Sem data, o servidor devolve o dia de hoje.
 export async function buscarAgenda(data: string) {
   const query = data ? `?${new URLSearchParams({ data })}` : "";
