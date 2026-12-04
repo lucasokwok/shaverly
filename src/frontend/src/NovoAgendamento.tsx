@@ -7,17 +7,10 @@ import {
   type Catalogo,
 } from "./api.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
-import { hora, moeda } from "./textos.js";
+import { diaPorExtenso, hora, moeda } from "./textos.js";
 import { useConflito } from "./useConflito.js";
 
 type Cliente = { telefone: string; nomeDoCadastro: string | null };
-
-const diaPorExtenso = new Intl.DateTimeFormat("pt-BR", {
-  timeZone: "UTC",
-  weekday: "long",
-  day: "2-digit",
-  month: "2-digit",
-});
 
 export function NovoAgendamento({
   catalogo,
@@ -246,7 +239,7 @@ function Detalhes({
           <option value="">Escolha</option>
           {dias.map((dia) => (
             <option key={dia} value={dia}>
-              {diaPorExtenso.format(new Date(`${dia}T00:00:00Z`))}
+              {diaPorExtenso(dia)}
             </option>
           ))}
         </select>

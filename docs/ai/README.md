@@ -34,4 +34,5 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 03/12 | [Completar o cadastro de cliente](2026-12-03-completar-cadastro.md) | A fatia foi dividida em dois PRs para ficar abaixo de 300 linhas |
 | 03/12 | [Conferência antes de criar a conta](2026-12-03-conferencia-antecipada.md) | João manteve a conferência antes do autoagendamento |
 | 03/12 | [Rotas do autoagendamento](2026-12-03-rotas-do-autoagendamento.md) | João dividiu o PR ao passar de 300 linhas |
+| 04/12 | [Tela de escolha do autoagendamento](2026-12-04-tela-de-escolha.md) | João trocou o aviso provisório para não parecer adiamento |
 | 03/12 | [Pausa do deploy](2026-12-03-pausa-do-deploy.md) | O deploy automático da `main` foi desligado até a versão final |
