@@ -48,6 +48,9 @@ function simularApi({
   recusa = null as string | null,
   // A resposta do servidor sobre as reservas do telefone no horario escolhido.
   conflito = { recusa: null } as object,
+  // O que a busca no balcao encontra, e os enderecos consultados.
+  fichas = [] as object[],
+  buscas = [] as string[],
 } = {}) {
   const enviados: unknown[] = [];
   let consultas = 0;
@@ -59,6 +62,10 @@ function simularApi({
       return Response.json({ horarios: consultas++ ? ["15:15"] : ["14:30", "15:15"] });
     }
     if (url.startsWith("/api/conflito")) return Response.json(conflito);
+    if (url.startsWith("/api/fichas")) {
+      buscas.push(url);
+      return Response.json({ fichas });
+    }
     if (url.startsWith("/api/cadastro")) {
       return url.includes("123")
         ? Response.json({ erro: "telefone-invalido" }, { status: 422 })
@@ -217,6 +224,63 @@ describe("agendamento pela barbearia", () => {
 
     expect(await screen.findByText("O horário precisa estar no futuro.")).toBeTruthy();
     expect((campo("Nome de quem será atendido") as HTMLInputElement).value).toBe("Ana");
+  });
+});
+
+describe("busca de cliente no balcao", () => {
+  const jose = { nome: "José", telefone: "11999990000", login: "jose@cliente.example" };
+
+  async function abrir() {
+    render(<Agenda />);
+    await screen.findByText("Nenhum agendamento neste dia.");
+  }
+
+  it("lista enquanto se digita e segue com o cliente clicado", async () => {
+    const enviados = simularApi({ fichas: [jose] });
+    await abrir();
+
+    preencher("Nome completo", "jos");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "José · 11999990000 · jose@cliente.example" }),
+    );
+
+    expect(screen.getByText("Cadastro encontrado: José")).toBeTruthy();
+    await preencherHorario();
+    await agendarQuandoLiberado();
+    await screen.findByText("Agendamento salvo.");
+    expect(enviados).toMatchObject([{ telefone: "11999990000", nome: "" }]);
+  });
+
+  it("envia juntos os campos preenchidos", async () => {
+    const buscas: string[] = [];
+    simularApi({ fichas: [{ ...jose, login: null }], buscas });
+    await abrir();
+
+    preencher("Nome completo", "jo");
+    preencher("Telefone (opcional)", "9999");
+    preencher("Login (e-mail)", "cli");
+
+    expect(await screen.findByRole("button", { name: "José · 11999990000" })).toBeTruthy();
+    expect(buscas.at(-1)).toBe("/api/fichas?nome=jo&telefone=9999&login=cli");
+  });
+
+  it("nao consulta com menos de 3 caracteres", async () => {
+    const buscas: string[] = [];
+    simularApi({ buscas });
+    await abrir();
+
+    preencher("Nome completo", " jo ");
+
+    expect(buscas).toEqual([]);
+  });
+
+  it("avisa quando ninguem e encontrado", async () => {
+    simularApi();
+    await abrir();
+
+    preencher("Login (e-mail)", "ninguem");
+
+    expect(await screen.findByText("Nenhum cliente encontrado.")).toBeTruthy();
   });
 });
 

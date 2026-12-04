@@ -6,6 +6,7 @@ import {
   mensagens,
   type Catalogo,
 } from "./api.js";
+import { ResultadosDaBusca } from "./BuscaDeCliente.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 import { diaPorExtenso, hora, moeda } from "./textos.js";
 import { useConflito } from "./useConflito.js";
@@ -24,6 +25,9 @@ export function NovoAgendamento({
   // null enquanto o telefone nao foi confirmado: ele vem antes de tudo (RD-009).
   const [cliente, setCliente] = useState<Cliente | null>(null);
   const [telefone, setTelefone] = useState("");
+  // Os outros dois campos da busca (RF-076).
+  const [nomeBuscado, setNomeBuscado] = useState("");
+  const [loginBuscado, setLoginBuscado] = useState("");
   const [aviso, setAviso] = useState("");
   const [ocupado, setOcupado] = useState(false);
   // Cada recusa faz os horarios serem consultados de novo.
@@ -57,6 +61,15 @@ export function NovoAgendamento({
       {cliente === null ? (
         <form onSubmit={continuar}>
           <p>
+            <label htmlFor="busca-nome">Nome completo</label>{" "}
+            <input
+              id="busca-nome"
+              maxLength={120}
+              value={nomeBuscado}
+              onChange={(e) => setNomeBuscado(e.target.value)}
+            />
+          </p>
+          <p>
             <label htmlFor="telefone">Telefone (opcional)</label>{" "}
             <input
               id="telefone"
@@ -66,6 +79,23 @@ export function NovoAgendamento({
               onChange={(e) => setTelefone(e.target.value)}
             />
           </p>
+          <p>
+            <label htmlFor="busca-login">Login (e-mail)</label>{" "}
+            <input
+              id="busca-login"
+              maxLength={120}
+              value={loginBuscado}
+              onChange={(e) => setLoginBuscado(e.target.value)}
+            />
+          </p>
+          <ResultadosDaBusca
+            busca={{ nome: nomeBuscado, telefone, login: loginBuscado }}
+            aoEscolher={(ficha) => {
+              setAviso("");
+              setTelefone(ficha.telefone);
+              setCliente({ telefone: ficha.telefone, nomeDoCadastro: ficha.nome });
+            }}
+          />
           <button disabled={ocupado}>Continuar</button>
         </form>
       ) : (
@@ -83,6 +113,8 @@ export function NovoAgendamento({
               await enviarAgendamento(pedido);
               setCliente(null);
               setTelefone("");
+              setNomeBuscado("");
+              setLoginBuscado("");
               setAviso("Agendamento salvo.");
               aoSalvar();
             })
