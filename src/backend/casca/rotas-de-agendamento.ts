@@ -214,28 +214,34 @@ export function registrarRotasDeAgendamento(
     const entrada = pedidoDeAgendamento.safeParse(request.body);
     if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
 
-    const { servicoId, profissionalId, ...pedido } = entrada.data;
-    const { barbeariaId } = request.acesso;
-    const telefone = lerTelefone(pedido.telefone);
-
-    const agora = relogio();
-    const doTelefone = telefone.tipo === "valido" ? telefone.telefone : null;
-    const decisao = criarAgendamento(pedido, {
-      agora,
-      ...(await repositorio.configuracao(barbeariaId)),
-      ...(await repositorio.agendaDoProfissional(barbeariaId, profissionalId, agora)),
-      nomeDoCadastro: doTelefone
-        ? await repositorio.nomeDoCadastro(barbeariaId, doTelefone)
-        : null,
-      reservasDoCadastro: doTelefone
-        ? await repositorio.reservasDoTelefone(barbeariaId, doTelefone, agora)
-        : [],
-      ...(await repositorio.servicoEVinculo(barbeariaId, servicoId, profissionalId)),
-    });
-    if (!decisao.ok) return reply.code(422).send({ erro: decisao.erro });
-
-    const gravado = await repositorio.salvar(barbeariaId, { servicoId, profissionalId }, decisao);
+    const gravado = await agendar(repositorio, request.acesso.barbeariaId, entrada.data, relogio());
     if (!gravado.ok) return reply.code(422).send({ erro: gravado.erro });
     return reply.code(201).send({ id: gravado.id });
   });
+}
+
+// Decide pelo nucleo e grava, para o balcao e para o cliente. No autoagendamento,
+// a conta do cliente se liga ao cadastro do telefone (RF-075).
+export async function agendar(
+  repositorio: Repositorio,
+  barbeariaId: string,
+  { servicoId, profissionalId, ...pedido }: z.infer<typeof pedidoDeAgendamento>,
+  agora: Date,
+  contaDeClienteId: string | null = null,
+) {
+  const telefone = lerTelefone(pedido.telefone);
+  const doTelefone = telefone.tipo === "valido" ? telefone.telefone : null;
+  const decisao = criarAgendamento(pedido, {
+    agora,
+    ...(await repositorio.configuracao(barbeariaId)),
+    ...(await repositorio.agendaDoProfissional(barbeariaId, profissionalId, agora)),
+    nomeDoCadastro: doTelefone ? await repositorio.nomeDoCadastro(barbeariaId, doTelefone) : null,
+    reservasDoCadastro: doTelefone
+      ? await repositorio.reservasDoTelefone(barbeariaId, doTelefone, agora)
+      : [],
+    ...(await repositorio.servicoEVinculo(barbeariaId, servicoId, profissionalId)),
+  });
+  if (!decisao.ok) return decisao;
+  const ids = { servicoId, profissionalId };
+  return repositorio.salvar(barbeariaId, ids, decisao, contaDeClienteId);
 }

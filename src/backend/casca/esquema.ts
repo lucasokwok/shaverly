@@ -142,9 +142,12 @@ export const cadastrosDeClientes = pgTable(
     barbeariaId: daBarbearia(),
     nome: text("nome").notNull(),
     telefone: text("telefone").notNull(),
+    // A conta de cliente ligada a este cadastro no primeiro autoagendamento (RF-075).
+    contaDeClienteId: uuid("conta_de_cliente_id").references(() => contasDeClientes.id),
   },
   (t) => [
     unique("cadastros_telefone_unico").on(t.barbeariaId, t.telefone),
+    unique("cadastros_conta_unica").on(t.barbeariaId, t.contaDeClienteId),
     unique("cadastros_da_barbearia").on(t.barbeariaId, t.id),
   ],
 );

@@ -1,0 +1,3 @@
+ALTER TABLE "cadastros_de_clientes" ADD COLUMN "conta_de_cliente_id" uuid;--> statement-breakpoint
+ALTER TABLE "cadastros_de_clientes" ADD CONSTRAINT "cadastros_de_clientes_conta_de_cliente_id_contas_de_clientes_id_fk" FOREIGN KEY ("conta_de_cliente_id") REFERENCES "public"."contas_de_clientes"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "cadastros_de_clientes" ADD CONSTRAINT "cadastros_conta_unica" UNIQUE("barbearia_id","conta_de_cliente_id");

@@ -1,8 +1,14 @@
 import { randomInt, randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { criarApp } from "../../casca/app.js";
 import { criarBanco } from "../../casca/banco.js";
-import { barbearias } from "../../casca/esquema.js";
+import {
+  agendamentos,
+  barbearias,
+  cadastrosDeClientes,
+  contasDeClientes,
+} from "../../casca/esquema.js";
 import { criarRepositorio } from "../../casca/repositorio.js";
 import { criarBarbeariaDeTeste } from "./apoio.js";
 import { assinar, comSessao, liberarConta, SEM_LOGIN, verificarToken } from "./sessao.js";
@@ -23,11 +29,12 @@ const app = criarApp({
 
 afterAll(() => banco.encerrar());
 
+const novoTelefone = () => `119${String(randomInt(1e8)).padStart(8, "0")}`;
+
 // Uma conta com nome e telefone gravados, isto e, com perfil cliente (RF-071).
-async function novoCliente() {
+async function novoCliente(telefone = novoTelefone()) {
   const email = `${randomUUID()}@cliente.example`;
   const token = await assinar(randomUUID(), { email });
-  const telefone = `119${String(randomInt(1e8)).padStart(8, "0")}`;
   await comSessao(app, token).inject({
     method: "POST",
     url: "/api/clientes",
@@ -119,5 +126,86 @@ describe("autoagendamento: escolha do horario", () => {
     expect(daEquipe.statusCode).toBe(403);
     expect(deSemDados.statusCode).toBe(403);
     expect(semLogin.statusCode).toBe(401);
+  });
+});
+
+// O cliente agenda para si e a conta se liga ao cadastro da barbearia (RF-074, RF-075).
+describe("autoagendamento: agendar", () => {
+  const agendar = (token: string, barbeariaId: string, payload: object) =>
+    comSessao(app, token).inject({
+      method: "POST",
+      url: `/api/barbearias/${barbeariaId}/agendamentos`,
+      payload,
+    });
+  const cadastroDoTelefone = async (barbeariaId: string, telefone: string) => {
+    const [cadastro] = await banco.db
+      .select()
+      .from(cadastrosDeClientes)
+      .where(eq(cadastrosDeClientes.telefone, telefone));
+    expect(cadastro?.barbeariaId).toBe(barbeariaId);
+    return cadastro!;
+  };
+  const contaDoTelefone = async (telefone: string) =>
+    (await banco.db.select().from(contasDeClientes).where(eq(contasDeClientes.telefone, telefone)))[0]!;
+
+  it("usa o cadastro do balcao com o mesmo telefone, sem trocar o nome, e liga a conta", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+    const telefone = novoTelefone();
+    await banco.db
+      .insert(cadastrosDeClientes)
+      .values({ barbeariaId: barbearia.id, nome: "Ana do balcao", telefone });
+    const token = await novoCliente(telefone);
+
+    const resposta = await agendar(token, barbearia.id, {
+      servicoId: barbearia.corte,
+      profissionalId: barbearia.rafael,
+      inicio: "2026-12-01T09:00",
+    });
+
+    expect(resposta.statusCode).toBe(201);
+    const cadastro = await cadastroDoTelefone(barbearia.id, telefone);
+    expect(cadastro.nome).toBe("Ana do balcao");
+    expect(cadastro.contaDeClienteId).toBe((await contaDoTelefone(telefone)).id);
+    const [agendamento] = await banco.db
+      .select()
+      .from(agendamentos)
+      .where(eq(agendamentos.id, resposta.json().id));
+    expect(agendamento).toMatchObject({ cadastroId: cadastro.id, nomeDoAtendido: null });
+    expect(await barbearia.contarCadastros()).toBe(1);
+  });
+
+  it("cria um cadastro ligado a conta quando a barbearia nao a conhece", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+    const telefone = novoTelefone();
+
+    const resposta = await agendar(await novoCliente(telefone), barbearia.id, {
+      servicoId: barbearia.corte,
+      profissionalId: barbearia.rafael,
+      inicio: "2026-12-01T09:00",
+    });
+
+    expect(resposta.statusCode).toBe(201);
+    const cadastro = await cadastroDoTelefone(barbearia.id, telefone);
+    expect(cadastro.nome).toBe("Ana");
+    expect(cadastro.contaDeClienteId).toBe((await contaDoTelefone(telefone)).id);
+  });
+
+  it("recusa o horario que se sobrepoe a outro agendamento do cliente (RF-047)", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+    const token = await novoCliente();
+    await agendar(token, barbearia.id, {
+      servicoId: barbearia.corte,
+      profissionalId: barbearia.rafael,
+      inicio: "2026-12-01T09:00",
+    });
+
+    const resposta = await agendar(token, barbearia.id, {
+      servicoId: barbearia.barba,
+      profissionalId: barbearia.marcos,
+      inicio: "2026-12-01T09:15",
+    });
+
+    expect(resposta.statusCode).toBe(422);
+    expect(resposta.json()).toEqual({ erro: "cliente-ocupado" });
   });
 });
