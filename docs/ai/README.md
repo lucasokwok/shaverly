@@ -33,3 +33,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 02/12 | [Telas da conta de cliente](2026-12-02-telas-da-conta-de-cliente.md) | O telefone é conferido antes de criar a conta no login |
 | 03/12 | [Completar o cadastro de cliente](2026-12-03-completar-cadastro.md) | A fatia foi dividida em dois PRs para ficar abaixo de 300 linhas |
 | 03/12 | [Conferência antes de criar a conta](2026-12-03-conferencia-antecipada.md) | João manteve a conferência antes do autoagendamento |
+| 03/12 | [Rotas do autoagendamento](2026-12-03-rotas-do-autoagendamento.md) | João dividiu o PR ao passar de 300 linhas |
