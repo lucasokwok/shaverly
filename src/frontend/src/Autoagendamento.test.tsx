@@ -29,6 +29,7 @@ function apiResponde({
   horarios = ["09:00", "09:15"],
   // A resposta ao agendar, quando diferente do sucesso.
   agendar = () => Response.json({ id: "novo" }, { status: 201 }),
+  meus = { proximos: [] as object[], historico: [] as object[] },
 } = {}) {
   const pedidos: string[] = [];
   const enviados: unknown[] = [];
@@ -46,6 +47,7 @@ function apiResponde({
         ],
       });
     }
+    if (url === `/api/barbearias/${ALFA}/meus-agendamentos`) return Response.json(meus);
     if (url === `/api/barbearias/${ALFA}/catalogo`) {
       return Response.json({ dias: ["2026-12-01", "2026-12-02"], servicos: catalogo });
     }
@@ -168,5 +170,65 @@ describe("autoagendamento", () => {
 
     expect(await screen.findByText("Você já tem um agendamento neste horário.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Agendar" })).toBeTruthy();
+  });
+});
+
+// Area do cliente: proximos e historico na barbearia escolhida (RF-053, RF-057; issue #72).
+describe("area do cliente", () => {
+  const item = {
+    id: "a1",
+    inicio: "2026-12-01T13:00:00.000Z",
+    fuso: "America/Sao_Paulo",
+    situacao: "agendado",
+    servico: "Corte",
+    profissional: "Rafael",
+    precoCentavos: 5000,
+    dependente: null,
+    podeCancelar: true,
+  };
+  const texto = () => document.body.textContent!.replace(/\s+/g, " ");
+
+  it("mostra os proximos agendamentos e o historico da barbearia", async () => {
+    apiResponde({
+      meus: {
+        proximos: [item],
+        historico: [
+          { ...item, id: "a0", servico: "Barba", situacao: "falta", dependente: "Pedro" },
+        ],
+      },
+    });
+    render(<Autoagendamento />);
+
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+
+    expect(await screen.findByRole("heading", { name: "Próximos agendamentos" })).toBeTruthy();
+    expect(texto()).toContain("01/12/2026, 10:00 · Corte com Rafael · R$ 50,00 · Agendado");
+    expect(screen.getByRole("heading", { name: "Histórico" })).toBeTruthy();
+    expect(texto()).toContain("Barba com Rafael · R$ 50,00 · Falta · Para Pedro");
+  });
+
+  it("avisa quando o cliente ainda nao tem agendamentos na barbearia", async () => {
+    apiResponde();
+    render(<Autoagendamento />);
+
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+
+    expect(
+      await screen.findByText("Você ainda não tem agendamentos nesta barbearia."),
+    ).toBeTruthy();
+  });
+
+  it("atualiza a lista depois de agendar", async () => {
+    const pedidos = apiResponde();
+    render(<Autoagendamento />);
+
+    await escolherHorario();
+    clicar("Agendar");
+    await screen.findByText("Agendamento confirmado.");
+
+    const consultas = pedidos.filter((url) => url.endsWith("/meus-agendamentos"));
+    expect(consultas).toHaveLength(2);
   });
 });
