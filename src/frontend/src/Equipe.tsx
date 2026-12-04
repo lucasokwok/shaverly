@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Agenda } from "./Agenda.js";
-import { buscarPerfil, criarCliente, explicar, mensagens, type Perfil } from "./api.js";
+import { buscarPerfil, conferirConta, criarCliente, explicar, mensagens, type Perfil } from "./api.js";
+import { CompletarDados } from "./CompletarDados.js";
 import { CriarConta, type DadosDaConta } from "./CriarConta.js";
 import { Login } from "./Login.js";
 import { conectar, type PerdaDeAcesso } from "./pedido.js";
@@ -14,6 +15,7 @@ type Estado =
   | { tela: "login"; aviso: string }
   | { tela: "criar-conta"; aviso: string }
   | { tela: "cliente"; nome: string }
+  | { tela: "completar"; aviso: string }
   | { tela: "indisponivel" }
   | { tela: "dentro"; perfil: Perfil };
 
@@ -50,6 +52,7 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
       // Antes de montar as telas, que ja fazem pedidos.
       conectar({ sessao, aoPerder: perder });
       if (resposta.perfil === "cliente") return setEstado({ tela: "cliente", nome: resposta.nome });
+      if (resposta.perfil === "sem-dados") return setEstado({ tela: "completar", aviso: "" });
       setEstado({ tela: "dentro", perfil: resposta.perfil });
     } catch {
       setEstado({ tela: "indisponivel" });
@@ -75,6 +78,7 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
   async function criarConta({ nome, email, telefone, senha }: DadosDaConta) {
     setEstado({ tela: "criar-conta", aviso: "" });
     try {
+      await conferirConta({ email, telefone });
       if (!(await sessao.cadastrar(nome, email, senha))) {
         return setEstado({ tela: "criar-conta", aviso: mensagens["ja-cadastrado"]! });
       }
@@ -84,6 +88,19 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
       await conferir();
     } catch (erro) {
       setEstado({ tela: "criar-conta", aviso: explicar(erro) });
+    }
+  }
+
+  // Grava nome e telefone da conta que ficou sem eles (RF-072).
+  async function completar(dados: { nome: string; telefone: string }) {
+    setEstado({ tela: "completar", aviso: "" });
+    try {
+      const token = await sessao.token();
+      if (!token) return setEstado({ tela: "login", aviso: "" });
+      await criarCliente(token, dados);
+      await conferir();
+    } catch (erro) {
+      setEstado({ tela: "completar", aviso: explicar(erro) });
     }
   }
 
@@ -130,6 +147,7 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
         </>
       );
     case "cliente":
+    case "completar":
     case "dentro":
       return (
         <>
@@ -139,7 +157,9 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
             </button>
           </p>
           <p role="alert">{aviso}</p>
-          {estado.tela === "cliente" ? (
+          {estado.tela === "completar" ? (
+            <CompletarDados aviso={estado.aviso} aoSalvar={completar} />
+          ) : estado.tela === "cliente" ? (
             <section>
               <h2>Área do cliente</h2>
               <p>Olá, {estado.nome}.</p>

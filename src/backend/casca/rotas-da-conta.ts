@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { lerDadosDoCliente } from "../nucleo/cliente.js";
+import { lerConferencia, lerDadosDoCliente } from "../nucleo/cliente.js";
 import type { Repositorio } from "./repositorio.js";
 
 const dadosDoCliente = z.object({ nome: z.string().max(120), telefone: z.string().max(30) });
@@ -10,12 +10,14 @@ export function registrarRotasDaConta(
   app: FastifyInstance,
   { repositorio }: { repositorio: Repositorio },
 ) {
-  app.get("/api/sessao", async ({ conta }, reply) => {
+  app.get("/api/sessao", async ({ conta }) => {
     const acesso = await repositorio.acessoDaConta(conta.contaId);
     if (acesso) return { perfil: acesso.perfil, profissionalId: acesso.profissionalId };
     const cliente = await repositorio.clienteDaConta(conta.contaId);
     if (cliente) return { perfil: "cliente", nome: cliente.nome };
-    return reply.code(403).send({ erro: "sem-acesso" });
+    // Conta do login sem nome e telefone: a tela pede os dados antes de tudo (RF-072).
+    // Inclui quem perdeu a liberacao da equipe, que pode virar cliente (RD-019).
+    return { perfil: "sem-dados" };
   });
 
   // Nome e telefone da conta recem-criada no servico de login (RF-071, RF-072).
@@ -36,5 +38,29 @@ export function registrarRotasDaConta(
     // Resposta generica, para nao revelar se o e-mail ou o telefone tem conta (RD-019).
     if (!criada) return reply.code(409).send({ erro: "ja-cadastrado" });
     return reply.code(201).send({ perfil: "cliente", nome });
+  });
+}
+
+const conferencia = z.object({
+  email: z.string().trim().max(254).pipe(z.email()),
+  telefone: z.string().max(30),
+});
+
+// Rota aberta: confere e-mail e telefone antes de criar a conta no login (RF-072).
+// A resposta e generica, sem dizer qual dos dois ja tem conta (risco aceito na RD-019).
+export function registrarConferenciaDeConta(
+  app: FastifyInstance,
+  { repositorio }: { repositorio: Repositorio },
+) {
+  app.post("/api/clientes/conferencia", async ({ body }, reply) => {
+    const entrada = conferencia.safeParse(body);
+    if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
+    const dados = lerConferencia(entrada.data);
+    if (!dados.ok) return reply.code(400).send({ erro: dados.erro });
+
+    if (await repositorio.emailOuTelefoneEmUso(dados)) {
+      return reply.code(409).send({ erro: "ja-cadastrado" });
+    }
+    return reply.code(204).send();
   });
 }

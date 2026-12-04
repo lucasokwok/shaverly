@@ -58,6 +58,7 @@ Estime o tamanho ao planejar e confira de novo antes de abrir o PR.
 ## 4. Verificar
 
 - Rode as verificações listadas em `AGENTS.md` e mostre a saída.
+- Antes de cada commit, confira em `git status` e `git diff --stat` que só aparecem os arquivos da tarefa e que as linhas alteradas são as que você escreveu. Arquivo a mais ou formatação em massa: pare e avise a pessoa (regra 11 do `AGENTS.md`).
 - Confira autorização por barbearia, validação de entrada e ausência de segredos.
 - Informe claramente o que não foi testado.
 

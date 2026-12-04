@@ -171,11 +171,12 @@ describe("sem sessao valida", () => {
 });
 
 describe("liberacao de acesso", () => {
-  it("recusa em todas as rotas uma conta sem liberacao", async () => {
+  // A sessao fica de fora: sem liberacao, a conta pode completar o cadastro de cliente (RD-019).
+  it("recusa nas rotas da equipe uma conta sem liberacao", async () => {
     const cenario = await preparar();
     const estranha = comSessao(app, await assinar(randomUUID()));
 
-    for (const rota of rotas(cenario).todas) {
+    for (const rota of rotas(cenario).todas.filter((r) => r.url !== "/api/sessao")) {
       const resposta = await estranha.inject(rota);
 
       expect(resposta.statusCode, `${rota.method} ${String(rota.url)}`).toBe(403);
