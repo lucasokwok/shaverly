@@ -31,3 +31,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 02/12 | [Planejamento do autoagendamento](2026-12-02-autoagendamento.md) | João reformulou a busca de clientes para proteger dados entre barbearias |
 | 02/12 | [API da conta de cliente](2026-12-02-api-da-conta-de-cliente.md) | O e-mail da ligação vem do token, não do formulário |
 | 02/12 | [Telas da conta de cliente](2026-12-02-telas-da-conta-de-cliente.md) | O telefone é conferido antes de criar a conta no login |
+| 03/12 | [Pausa do deploy](2026-12-03-pausa-do-deploy.md) | O deploy automático da `main` foi desligado até a versão final |
