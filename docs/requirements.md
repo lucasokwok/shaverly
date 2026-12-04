@@ -306,8 +306,8 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **RF-087:** o cliente cancela quando quiser, com confirmação. As cobranças param, a situação vira cancelada na hora, e o saldo vale até o fim do ciclo já pago. Não há reembolso pelo sistema.
 - **RF-088:** o dono vê os assinantes, com nome, plano e situação. Subconta e barbeiro não veem.
 - **RF-060 (dependente no autoagendamento, [issue #93](https://github.com/lucasokwok/shaverly/issues/93)):** o cliente marca "É para um dependente" e informa o nome, com as regras da RD-016. Não há lista salva de dependentes.
-- **Ordem:** dependente no autoagendamento, plano, assinatura com adapter falso, adapter Asaas com *webhook* e consumo dos benefícios.
-- **Corte, na falta de tempo:** primeiro a lista de assinantes (RF-088), depois a cota de dependentes (RF-079).
+- **Ordem (revista por Lucas em 04/12/2026, [issue #97](https://github.com/lucasokwok/shaverly/issues/97)):** dependente no autoagendamento, plano na tela do dono, plano visto pelo cliente, assinatura com adapter falso, adapter Asaas com *webhook*, consumo das cotas e, por último, desativar e reativar planos e a lista de assinantes.
+- **Corte, na falta de tempo:** de trás para a frente nessa ordem.
 - **Risco:** o controle de benefícios aumenta o escopo a um dia do fim das funcionalidades; o adapter real e o *webhook* podem ficar de fora.
 - **Não definido:** reajuste de preço, troca de plano e de onde vem a carteira de cada barbearia no gateway.
 

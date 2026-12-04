@@ -65,6 +65,33 @@ const conflito = z.object({
 
 const livres = z.object({ horarios: z.array(z.string()) });
 
+const planos = z.object({
+  planos: z.array(
+    z.object({
+      id: z.string(),
+      nome: z.string(),
+      descricao: z.string(),
+      precoCentavos: z.number(),
+      servicos: z.array(
+        z.object({
+          servicoId: z.string(),
+          nome: z.string(),
+          cotaTitular: z.number(),
+          cotaDependentes: z.number(),
+        }),
+      ),
+    }),
+  ),
+});
+
+export type Plano = z.infer<typeof planos>["planos"][number];
+export type PedidoDePlano = {
+  nome: string;
+  descricao: string;
+  precoCentavos: number;
+  servicos: { servicoId: string; cotaTitular: number; cotaDependentes: number }[];
+};
+
 export type Perfil = z.infer<typeof acesso>["perfil"];
 export type Catalogo = z.infer<typeof catalogo>;
 export type Servico = Catalogo["servicos"][number];
@@ -104,6 +131,9 @@ export const mensagens: Record<string, string> = {
   "horario-ocupado": "Este horário já está ocupado.",
   "mudanca-nao-permitida": "Esta mudança não é mais permitida.",
   "agendamento-nao-encontrado": "Agendamento não encontrado.",
+  "preco-invalido": "Informe um preço maior que zero.",
+  "plano-sem-servicos": "Inclua ao menos um serviço no plano.",
+  "servico-repetido": "Um serviço aparece mais de uma vez no plano.",
 };
 
 async function corpo(resposta: Response): Promise<unknown> {
@@ -313,6 +343,20 @@ export async function agendarComoCliente(
 export async function enviarAgendamento(pedido: PedidoDeAgendamento) {
   await corpo(
     await pedir("/api/agendamentos", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(pedido),
+    }),
+  );
+}
+
+// Planos da barbearia do dono, do menor para o maior preco (RF-078).
+export const buscarPlanos = async () =>
+  planos.parse(await corpo(await pedir("/api/planos"))).planos;
+
+export async function criarPlano(pedido: PedidoDePlano) {
+  await corpo(
+    await pedir("/api/planos", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(pedido),
