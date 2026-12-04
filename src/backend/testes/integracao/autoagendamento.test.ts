@@ -208,6 +208,48 @@ describe("autoagendamento: agendar", () => {
     expect(resposta.statusCode).toBe(422);
     expect(resposta.json()).toEqual({ erro: "cliente-ocupado" });
   });
+
+  const corte = (barbearia: { corte: string; rafael: string }) => ({
+    servicoId: barbearia.corte,
+    profissionalId: barbearia.rafael,
+    inicio: "2026-12-01T09:00",
+  });
+  const paraPedro = { paraDependente: true, nomeDoDependente: "Pedro" };
+
+  it("agenda um dependente no mesmo horario do titular, na ficha dele (RF-048, RF-060)", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+    const telefone = novoTelefone();
+    const token = await novoCliente(telefone);
+    await agendar(token, barbearia.id, corte(barbearia));
+
+    const resposta = await agendar(token, barbearia.id, {
+      servicoId: barbearia.barba,
+      profissionalId: barbearia.marcos,
+      inicio: "2026-12-01T09:00",
+      ...paraPedro,
+    });
+
+    expect(resposta.statusCode).toBe(201);
+    const cadastro = await cadastroDoTelefone(barbearia.id, telefone);
+    const [agendamento] = await banco.db
+      .select()
+      .from(agendamentos)
+      .where(eq(agendamentos.id, resposta.json().id));
+    expect(agendamento).toMatchObject({ fichaId: cadastro.id, nomeDoAtendido: "Pedro" });
+  });
+
+  it("recusa o dependente sem nome", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+
+    const resposta = await agendar(await novoCliente(), barbearia.id, {
+      ...corte(barbearia),
+      paraDependente: true,
+      nomeDoDependente: "  ",
+    });
+
+    expect(resposta.statusCode).toBe(422);
+    expect(resposta.json()).toEqual({ erro: "nome-do-dependente-obrigatorio" });
+  });
 });
 
 // Area do cliente: proximos e historico numa barbearia (RF-053, RF-056, RF-057; issue #72).

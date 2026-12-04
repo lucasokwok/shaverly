@@ -16,6 +16,8 @@ const pedidoDoCliente = z.object({
   servicoId: z.uuid(),
   profissionalId: z.uuid(),
   inicio: z.string().max(30),
+  paraDependente: z.boolean().default(false),
+  nomeDoDependente: z.string().max(120).default(""),
 });
 
 // Autoagendamento: o cliente escolhe a barbearia e ve o que agendar nela (RF-074).
@@ -123,14 +125,15 @@ export function registrarRotasDoCliente(
       },
     );
 
-    // O cliente agenda so para si, com o nome e o telefone da conta (RF-074).
+    // O cliente agenda para si ou para um dependente, na ficha do telefone da conta
+    // (RF-060, RF-074).
     daBarbearia.post("/api/barbearias/:barbeariaId/agendamentos", async (request, reply) => {
       const entrada = pedidoDoCliente.safeParse(request.body);
       if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
 
       const { barbeariaId } = barbeariaNaUrl.parse(request.params);
       const { id, nome, telefone } = request.cliente;
-      const pedido = { ...entrada.data, nome, telefone, paraDependente: false, nomeDoDependente: "" };
+      const pedido = { ...entrada.data, nome, telefone };
       const gravado = await agendar(repositorio, barbeariaId, pedido, relogio(), id);
       // Para o cliente, a reserva do titular e a dele mesmo.
       if (!gravado.ok && gravado.erro === "titular-ocupado") {
