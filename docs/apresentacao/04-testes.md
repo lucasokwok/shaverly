@@ -16,6 +16,7 @@ Há testes da estrutura e do agendamento pela barbearia. O protótipo da landing
 | Acesso | Token recusado, conta sem liberação e cada perfil em cada rota | `npm run db:up && npm test` | `testes/integracao/acesso.test.ts` |
 | Login na tela | Entrar, sair, sessão expirada, liberação retirada e telas por perfil | `npm test` | `src/frontend/src/App.test.tsx` |
 | Conta de cliente | Nome e telefone obrigatórios, e-mail e telefone únicos com resposta genérica, equipe fora e cliente sem acesso às rotas da equipe | `npm run db:up && npm test` | `testes/integracao/clientes.test.ts` |
+| Autoagendamento | Só o cliente usa; barbearias, catálogo e horários; agendar para si, ligação ao cadastro do balcão sem trocar o nome, sobreposição recusada | `npm run db:up && npm test` | `testes/integracao/autoagendamento.test.ts`, `src/frontend/src/Autoagendamento.test.tsx` |
 | Contrato dos gateways | | | |
 | Ponta a ponta | | | |
 
