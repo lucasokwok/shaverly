@@ -34,7 +34,7 @@ Testes passando, CI verde, merge na `main` por PR e documentação atualizada.
 - [x] Publicação na Vercel com Neon, logo após o login (RD-012, [issue #46](https://github.com/lucasokwok/shaverly/issues/46))
 - [x] Autoagendamento, com a conta de cliente (RD-019, [issue #56](https://github.com/lucasokwok/shaverly/issues/56): PRs [#60](https://github.com/lucasokwok/shaverly/pull/60), [#62](https://github.com/lucasokwok/shaverly/pull/62), [#63](https://github.com/lucasokwok/shaverly/pull/63), [#66](https://github.com/lucasokwok/shaverly/pull/66), [#69](https://github.com/lucasokwok/shaverly/pull/69), [#70](https://github.com/lucasokwok/shaverly/pull/70) e [#71](https://github.com/lucasokwok/shaverly/pull/71))
 - [ ] Busca de cliente no balcão por nome, telefone ou login (RD-019)
-- [ ] Área do cliente: lista de barbearias, consulta e cancelamento (RD-017)
+- [x] Área do cliente: lista de barbearias, consulta e cancelamento (RD-017, [issue #72](https://github.com/lucasokwok/shaverly/issues/72): PR [#73](https://github.com/lucasokwok/shaverly/pull/73))
 - [ ] Barbearia favorita (RD-017)
 
 Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e a busca no balcão antes das duas.
