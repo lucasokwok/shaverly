@@ -405,6 +405,25 @@ describe("agenda do dia e historico", () => {
     expect(await screen.findByRole("button", { name: botao })).toBeTruthy();
   });
 
+  // RF-059: a agenda diz quando foi o cliente que cancelou (issue #72).
+  it.each([
+    ["cliente", "Rafael · Cancelado pelo cliente ·"],
+    ["barbearia", "Rafael · Cancelado ·"],
+  ])("mostra quem cancelou: %s", async (canceladoPor, texto) => {
+    vi.stubGlobal("fetch", async (url: string) =>
+      url === "/api/catalogo"
+        ? Response.json(catalogo)
+        : Response.json({
+            data: "2026-12-01",
+            agendamentos: [{ ...salvo, situacao: "cancelado", canceladoPor, mudancas: ["agendado"] }],
+          }),
+    );
+    render(<Agenda />);
+
+    await screen.findByRole("button", { name: "Desfazer cancelamento" });
+    expect(document.body.textContent).toContain(texto);
+  });
+
   it("explica por que a mudanca foi recusada", async () => {
     simularDia({ recusa: "horario-ocupado" });
     render(<Agenda />);
