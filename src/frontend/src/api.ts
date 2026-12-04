@@ -90,6 +90,7 @@ export const mensagens: Record<string, string> = {
   "limite-de-reservas": "Limite de 4 reservas simultâneas atingido para este cliente.",
   "ja-cadastrado": "E-mail ou telefone já cadastrado.",
   "nome-vazio": "Informe o nome completo.",
+  "telefone-ja-cadastrado": "Já existe um cliente com este telefone.",
   "telefone-invalido":
     "Informe o telefone com DDD, com 10 ou 11 dígitos.",
   "nome-obrigatorio": "Informe o nome.",
@@ -223,6 +224,18 @@ export type BuscaDeFichas = { nome: string; telefone: string; login: string };
 export async function buscarFichas(busca: BuscaDeFichas) {
   const query = new URLSearchParams(busca);
   return listaDeFichas.parse(await corpo(await pedir(`/api/fichas?${query}`))).fichas;
+}
+
+const fichaCriada = z.object({ ficha: z.object({ nome: z.string(), telefone: z.string() }) });
+
+// Cliente novo no balcao (RF-077).
+export async function criarFicha(ficha: { nome: string; telefone: string }) {
+  const resposta = await pedir("/api/fichas", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(ficha),
+  });
+  return fichaCriada.parse(await corpo(resposta)).ficha;
 }
 
 export async function buscarConflito(consulta: {

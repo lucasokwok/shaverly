@@ -62,6 +62,13 @@ function simularApi({
       return Response.json({ horarios: consultas++ ? ["15:15"] : ["14:30", "15:15"] });
     }
     if (url.startsWith("/api/conflito")) return Response.json(conflito);
+    if (url === "/api/fichas" && opcoes?.method === "POST") {
+      const pedido = JSON.parse(String(opcoes.body)) as { nome: string; telefone: string };
+      if (pedido.telefone === "11900000000") {
+        return Response.json({ erro: "telefone-ja-cadastrado" }, { status: 409 });
+      }
+      return Response.json({ ficha: pedido }, { status: 201 });
+    }
     if (url.startsWith("/api/fichas")) {
       buscas.push(url);
       return Response.json({ fichas });
@@ -281,6 +288,47 @@ describe("busca de cliente no balcao", () => {
     preencher("Login (e-mail)", "ninguem");
 
     expect(await screen.findByText("Nenhum cliente encontrado.")).toBeTruthy();
+  });
+});
+
+describe("cliente novo no balcao", () => {
+  async function abrirCadastro() {
+    render(<Agenda />);
+    await screen.findByText("Nenhum agendamento neste dia.");
+    preencher("Nome completo", "Paulo");
+    fireEvent.click(await screen.findByRole("button", { name: "Cadastrar novo cliente" }));
+  }
+
+  it("cadastra com o nome buscado e segue o agendamento", async () => {
+    simularApi();
+    await abrirCadastro();
+
+    expect((campo("Nome do cliente") as HTMLInputElement).value).toBe("Paulo");
+    preencher("Telefone do cliente", "11977776666");
+    clicar("Salvar cliente");
+
+    expect(await screen.findByText("Cadastro encontrado: Paulo")).toBeTruthy();
+    expect(screen.getByText("Telefone: 11977776666")).toBeTruthy();
+  });
+
+  it("avisa quando o telefone ja tem ficha e continua no cadastro", async () => {
+    simularApi();
+    await abrirCadastro();
+
+    preencher("Telefone do cliente", "11900000000");
+    clicar("Salvar cliente");
+
+    expect(await screen.findByText("Já existe um cliente com este telefone.")).toBeTruthy();
+    expect(campo("Telefone do cliente")).toBeTruthy();
+  });
+
+  it("volta a busca sem cadastrar", async () => {
+    simularApi();
+    await abrirCadastro();
+
+    clicar("Voltar à busca");
+
+    expect(campo("Nome completo")).toBeTruthy();
   });
 });
 

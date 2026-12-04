@@ -169,6 +169,16 @@ export function criarRepositorio({ db }: Banco) {
   return {
     nomeDoCadastro,
 
+    // false se o telefone ja tiver ficha na barbearia, que fica como esta (RF-077).
+    async criarFicha(barbeariaId: string, ficha: { nome: string; telefone: string }) {
+      const criadas = await db
+        .insert(fichasDeClientes)
+        .values({ barbeariaId, ...ficha })
+        .onConflictDoNothing()
+        .returning({ id: fichasDeClientes.id });
+      return criadas.length > 0;
+    },
+
     // As fichas da barbearia, com o login de quem tem conta (RF-076).
     fichas(barbeariaId: string) {
       return db

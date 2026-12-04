@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { criarAgendamento } from "../nucleo/agendamento.js";
 import { filtrarFichas } from "../nucleo/busca.js";
+import { lerDadosDoCliente } from "../nucleo/cliente.js";
 import { diasAgendaveis, horariosLivres } from "../nucleo/disponibilidade.js";
 import {
   alterarSituacao,
@@ -32,6 +33,7 @@ const pedidoDeAgendamento = z.object({
 });
 
 const consultaDeCadastro = z.object({ telefone: z.string().max(30) });
+const novaFicha = z.object({ nome: z.string().max(120), telefone: z.string().max(30) });
 const campoDaBusca = z.string().max(120).default("");
 const buscaDeFichas = z.object({ nome: campoDaBusca, telefone: campoDaBusca, login: campoDaBusca });
 export const consultaDeHorarios = z.object({
@@ -123,6 +125,19 @@ export function registrarRotasDeAgendamento(
 
     const fichas = await repositorio.fichas(request.acesso.barbeariaId);
     return { fichas: filtrarFichas(fichas, consulta.data) };
+  });
+
+  // Cliente novo no balcao: nome e telefone obrigatorios (RF-077, RD-022).
+  app.post("/api/fichas", { config: { acao: "agendar" } }, async (request, reply) => {
+    const entrada = novaFicha.safeParse(request.body);
+    if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
+    const dados = lerDadosDoCliente(entrada.data);
+    if (!dados.ok) return reply.code(422).send({ erro: dados.erro });
+
+    const ficha = { nome: dados.nome, telefone: dados.telefone };
+    const criada = await repositorio.criarFicha(request.acesso.barbeariaId, ficha);
+    if (!criada) return reply.code(409).send({ erro: "telefone-ja-cadastrado" });
+    return reply.code(201).send({ ficha });
   });
 
   // Avisa, antes de gravar, se o titular do telefone pode reservar o horario (RD-016).
