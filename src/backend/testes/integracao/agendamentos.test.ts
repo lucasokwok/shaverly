@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { criarApp } from "../../casca/app.js";
 import { criarBanco } from "../../casca/banco.js";
+import { agendamentos } from "../../casca/esquema.js";
 import { criarRepositorio } from "../../casca/repositorio.js";
 import { criarBarbeariaDeTeste } from "./apoio.js";
 import { comSessao, liberarConta, SEM_LOGIN, verificarToken } from "./sessao.js";
@@ -731,5 +732,26 @@ describe("GET /api/cadastro", () => {
 
     expect(resposta.statusCode).toBe(422);
     expect(resposta.json()).toEqual({ erro: "telefone-invalido" });
+  });
+});
+
+describe("restricoes dos agendamentos no banco", () => {
+  it("recusa quem cancelou em um agendamento nao cancelado", async () => {
+    const { barbearia } = await preparar();
+
+    const gravacao = banco.db.insert(agendamentos).values({
+      barbeariaId: barbearia.id,
+      nomeDoAtendido: "Carlos",
+      servicoId: barbearia.corte,
+      profissionalId: barbearia.rafael,
+      inicio: new Date("2026-12-01T17:30:00Z"),
+      fim: new Date("2026-12-01T18:15:00Z"),
+      precoCentavos: 5000,
+      canceladoPor: "cliente",
+    });
+
+    await expect(gravacao).rejects.toMatchObject({
+      cause: { constraint: "agendamentos_cancelado_por_so_no_cancelado" },
+    });
   });
 });

@@ -1,0 +1,2 @@
+CREATE INDEX "agendamentos_do_cadastro" ON "agendamentos" USING btree ("barbearia_id","cadastro_id");--> statement-breakpoint
+ALTER TABLE "agendamentos" ADD CONSTRAINT "agendamentos_cancelado_por_so_no_cancelado" CHECK ("agendamentos"."cancelado_por" is null or "agendamentos"."situacao" = 'cancelado');

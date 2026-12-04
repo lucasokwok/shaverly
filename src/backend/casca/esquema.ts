@@ -100,7 +100,8 @@ export const expedientes = pgTable(
   ],
 );
 
-// Quem pode usar cada barbearia. A conta e a senha ficam no servico de login (ADR 0007).
+// Acesso da equipe: qual login trabalha em qual barbearia, e com que perfil.
+// A conta e a senha ficam no servico de login (ADR 0007).
 export const liberacoesDeAcesso = pgTable(
   "liberacoes_de_acesso",
   {
@@ -125,8 +126,10 @@ export const liberacoesDeAcesso = pgTable(
   ],
 );
 
-// Conta de cliente: e-mail e senha ficam no servico de login; nome e telefone, aqui.
-// A chave e propria: e-mail e telefone sao unicos, mas o telefone podera mudar (RD-019).
+// Dados de cliente de um login, um por pessoa no sistema todo. E-mail e senha ficam no
+// servico de login; nome e telefone, aqui. O email e copia do que veio no token.
+// A chave propria (id) liga estes dados aos cadastros nas barbearias. O conta_id aponta
+// para o servico de login e pode mudar sem desfazer essas ligacoes (RF-071).
 export const contasDeClientes = pgTable("contas_de_clientes", {
   id: id(),
   contaId: text("conta_id").notNull().unique("contas_de_clientes_conta_unica"),
@@ -135,6 +138,7 @@ export const contasDeClientes = pgTable("contas_de_clientes", {
   telefone: text("telefone").notNull().unique("contas_de_clientes_telefone_unico"),
 });
 
+// A pessoa atendida em uma barbearia, com ou sem login. Um por barbearia (RD-006).
 export const cadastrosDeClientes = pgTable(
   "cadastros_de_clientes",
   {
@@ -201,6 +205,10 @@ export const agendamentos = pgTable(
       sql`${t.canceladoPor} in ('barbearia', 'cliente')`,
     ),
     check(
+      "agendamentos_cancelado_por_so_no_cancelado",
+      sql`${t.canceladoPor} is null or ${t.situacao} = 'cancelado'`,
+    ),
+    check(
       "agendamentos_situacao_valida",
       sql`${t.situacao} in ('agendado', 'concluido', 'falta', 'cancelado')`,
     ),
@@ -213,5 +221,7 @@ export const agendamentos = pgTable(
       sql`${t.terminadoEm} is null or (${t.terminadoEm} >= ${t.inicio} and ${t.terminadoEm} < ${t.fim})`,
     ),
     index("agendamentos_agenda").on(t.barbeariaId, t.inicio),
+    // Reservas e historico de um cadastro.
+    index("agendamentos_do_cadastro").on(t.barbeariaId, t.cadastroId),
   ],
 );
