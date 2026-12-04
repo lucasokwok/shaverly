@@ -227,3 +227,48 @@ export const agendamentos = pgTable(
     index("agendamentos_da_ficha").on(t.barbeariaId, t.fichaId),
   ],
 );
+
+// Oferta mensal criada pela barbearia (RF-078).
+export const planos = pgTable(
+  "planos",
+  {
+    id: id(),
+    barbeariaId: daBarbearia(),
+    nome: text("nome").notNull(),
+    descricao: text("descricao").notNull(),
+    precoCentavos: integer("preco_centavos").notNull(),
+  },
+  (t) => [
+    unique("planos_da_barbearia").on(t.barbeariaId, t.id),
+    check("planos_preco_positivo", sql`${t.precoCentavos} > 0`),
+  ],
+);
+
+// Servicos inclusos no plano, com as cotas por ciclo (RF-079).
+export const servicosDosPlanos = pgTable(
+  "planos_servicos",
+  {
+    barbeariaId: daBarbearia(),
+    planoId: uuid("plano_id").notNull(),
+    servicoId: uuid("servico_id").notNull(),
+    cotaTitular: integer("cota_titular").notNull(),
+    cotaDependentes: integer("cota_dependentes").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.planoId, t.servicoId] }),
+    foreignKey({
+      name: "planos_servicos_plano",
+      columns: [t.barbeariaId, t.planoId],
+      foreignColumns: [planos.barbeariaId, planos.id],
+    }),
+    foreignKey({
+      name: "planos_servicos_servico",
+      columns: [t.barbeariaId, t.servicoId],
+      foreignColumns: [servicos.barbeariaId, servicos.id],
+    }),
+    check(
+      "planos_servicos_cotas_validas",
+      sql`${t.cotaTitular} >= 0 and ${t.cotaDependentes} >= 0 and ${t.cotaTitular} + ${t.cotaDependentes} > 0`,
+    ),
+  ],
+);
