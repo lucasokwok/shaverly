@@ -213,6 +213,18 @@ export async function buscarCadastro(telefone: string) {
   return consulta.parse(await corpo(await pedir(`/api/cadastro?${query}`))).cadastro;
 }
 
+const listaDeFichas = z.object({
+  fichas: z.array(z.object({ nome: z.string(), telefone: z.string(), login: z.string().nullable() })),
+});
+export type Ficha = z.infer<typeof listaDeFichas>["fichas"][number];
+export type BuscaDeFichas = { nome: string; telefone: string; login: string };
+
+// Busca no balcao (RF-076).
+export async function buscarFichas(busca: BuscaDeFichas) {
+  const query = new URLSearchParams(busca);
+  return listaDeFichas.parse(await corpo(await pedir(`/api/fichas?${query}`))).fichas;
+}
+
 export async function buscarConflito(consulta: {
   telefone: string;
   servicoId: string;
