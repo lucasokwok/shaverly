@@ -4,9 +4,11 @@ O Shaverly é uma plataforma de gestão de agendamentos, clientes e profissionai
 
 ## Termos confirmados
 
-- **Plano:** oferta mensal criada por uma barbearia, com preço próprio, que o cliente pode assinar.
+- **Plano:** oferta mensal criada por uma barbearia, com preço próprio e serviços inclusos, que o cliente pode assinar.
 - **Assinatura:** vínculo do cliente com um plano, cobrado automaticamente todo mês no cartão de crédito.
 - **Gateway de pagamento:** provedor externo que guarda o cartão, cobra e divide o valor.
+- **Ciclo:** período de uma assinatura entre um pagamento confirmado e a próxima cobrança (RD-023).
+- **Cota:** quantas vezes por ciclo um serviço do plano pode ser usado, pelo titular ou pelos dependentes.
 - **Split:** divisão de cada cobrança entre a barbearia e o Shaverly.
 
 - **Cliente:** pessoa para quem são registrados agendamentos e atendimentos. No autoagendamento, o telefone é obrigatório; no agendamento pela barbearia é opcional, e o nome basta não estar vazio (RD-009).

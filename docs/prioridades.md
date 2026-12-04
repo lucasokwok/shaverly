@@ -42,7 +42,8 @@ Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e
 ## 4. Assinaturas — o cliente assina um plano
 
 - [x] Teste de assinatura com split ([issue #26](https://github.com/lucasokwok/shaverly/issues/26)): primeira cobrança aprovada no Asaas e na Stripe ([resultados](architecture/gateways-de-pagamento.md))
-- [ ] Planos da barbearia, assinatura e regras de atraso, carência e bloqueio
+- [x] Dependente no autoagendamento (RF-060, [issue #93](https://github.com/lucasokwok/shaverly/issues/93))
+- [ ] Planos com serviços inclusos, assinatura, atraso e consumo dos benefícios (RD-023)
 - [ ] Adapter falso e um adapter de gateway real, com *webhook*
 
 ## 5. Desempenho — o barbeiro acompanha os resultados

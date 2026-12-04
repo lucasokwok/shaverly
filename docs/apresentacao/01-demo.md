@@ -21,6 +21,7 @@
 | Retirar a liberação da subconta com a tela aberta | O pedido seguinte volta ao login (`npm run contas:retirar`) | as mesmas contas | #39 |
 | Entrar como dono da segunda barbearia | Nada da primeira aparece | as mesmas contas | #39 |
 | Buscar um cliente por trecho do nome e cadastrar quem não é encontrado | Busca só na barbearia; telefone identifica a ficha (RD-019, RD-022) | os mesmos | #84, #86, #88 |
+| Como cliente, agendar para si e para um dependente no mesmo horário | O dependente fica na ficha do titular (RF-048, RF-060) | uma conta de cliente | #93 |
 
 O login exige internet.
 

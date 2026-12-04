@@ -289,6 +289,27 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Altera a RF-077 e a RD-021:** o cliente cadastrado no balcão tem somente nome e telefone, ambos obrigatórios. A ficha não guarda e-mail. Telefone que já tem ficha na barbearia é recusado, sem alterá-la.
 - **Continua:** o campo de login da busca (RF-076) encontra quem tem conta.
 
+## RD-023 — Planos com serviços inclusos, assinatura e dependente no autoagendamento
+
+- **Status:** decidido por Lucas em 04/12/2026, por `/grill-me`. Planos e assinaturas ainda não foram construídos.
+- **Resolve a RD-007:** define benefícios, taxa, atraso, cancelamento e reembolso.
+- **RF-078:** só o dono cria planos, em tela: nome, preço mensal, descrição e os serviços cadastrados inclusos. O plano não é editado, apenas desativado: não aceita novas assinaturas, e as existentes continuam com o mesmo preço.
+- **RF-079:** cada serviço do plano tem uma quantidade por ciclo para o titular e outra para dependentes (zero não inclui). A cota dos dependentes é uma só, dividida entre todos, sem limite de pessoas, e não passa do titular para eles nem o contrário.
+- **RF-080:** só o cliente logado assina, com no máximo uma assinatura em andamento por barbearia. Sem ficha na barbearia, a ligação segue a do autoagendamento, pelo telefone.
+- **RF-081:** a taxa do Shaverly é de 10%, igual para todas as barbearias, configurada no servidor. No Asaas, incide sobre o valor líquido.
+- **RF-082:** a assinatura é **pendente**, **ativa**, **em atraso** ou **cancelada**. Só o evento do gateway a ativa; voltar da página de pagamento não ativa. Uma pendente pode ser abandonada, e o cliente tenta de novo.
+- **RF-083:** o ciclo vai do pagamento confirmado até a próxima cobrança informada pelo gateway (28 a 31 dias). Substitui os 30 dias fixos, considerados antes na mesma conversa. O saldo não acumula, e vale o ciclo da data do atendimento.
+- **RF-084:** o uso é descontado ao agendar, no balcão ou pelo cliente. Cancelar devolve, falta consome, e desfazer um cancelamento ou uma falta recalcula. Agendamentos anteriores à assinatura não entram.
+- **RF-085:** o benefício é aplicado automaticamente, e o agendamento aparece como "pelo plano". Sem saldo, ou com serviço fora do plano, agenda-se como avulso, com aviso antes de confirmar.
+- **RF-086:** sem carência: em atraso não gera novos benefícios até o pagamento ser confirmado. Os agendamentos já marcados pelo plano continuam.
+- **RF-087:** o cliente cancela quando quiser, com confirmação. As cobranças param, a situação vira cancelada na hora, e o saldo vale até o fim do ciclo já pago. Não há reembolso pelo sistema.
+- **RF-088:** o dono vê os assinantes, com nome, plano e situação. Subconta e barbeiro não veem.
+- **RF-060 (dependente no autoagendamento, [issue #93](https://github.com/lucasokwok/shaverly/issues/93)):** o cliente marca "É para um dependente" e informa o nome, com as regras da RD-016. Não há lista salva de dependentes.
+- **Ordem:** dependente no autoagendamento, plano, assinatura com adapter falso, adapter Asaas com *webhook* e consumo dos benefícios.
+- **Corte, na falta de tempo:** primeiro a lista de assinantes (RF-088), depois a cota de dependentes (RF-079).
+- **Risco:** o controle de benefícios aumenta o escopo a um dia do fim das funcionalidades; o adapter real e o *webhook* podem ficar de fora.
+- **Não definido:** reajuste de preço, troca de plano e de onde vem a carteira de cada barbearia no gateway.
+
 ## Pergunta de descoberta — Q-007
 
 **Na conta única do cliente, seus próprios agendamentos e históricos de atendimentos de diferentes barbearias deverão aparecer em uma visão consolidada ou separados por barbearia?**
