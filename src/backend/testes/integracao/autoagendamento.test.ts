@@ -209,3 +209,75 @@ describe("autoagendamento: agendar", () => {
     expect(resposta.json()).toEqual({ erro: "cliente-ocupado" });
   });
 });
+
+// Area do cliente: proximos e historico numa barbearia (RF-053, RF-056, RF-057; issue #72).
+describe("area do cliente: consulta", () => {
+  const meus = (token: string, barbeariaId: string) =>
+    pedir(token, `/api/barbearias/${barbeariaId}/meus-agendamentos`);
+  // O balcao agenda para o telefone, como titular ou para um dependente.
+  const peloBalcao = async (barbeariaId: string, payload: object) => {
+    const dono = await liberarConta(repositorio, barbeariaId);
+    const pedido = { nome: "Ana do balcao", paraDependente: false, nomeDoDependente: "", ...payload };
+    const resposta = await comSessao(app, dono.token).inject({
+      method: "POST",
+      url: "/api/agendamentos",
+      payload: pedido,
+    });
+    expect(resposta.statusCode).toBe(201);
+  };
+
+  it("mostra os agendamentos do telefone da conta, do balcao e de dependentes, so da barbearia", async () => {
+    const [barbearia, outra] = [await criarBarbeariaDeTeste(banco), await criarBarbeariaDeTeste(banco)];
+    const telefone = novoTelefone();
+    const servico = (b: typeof barbearia) => ({ servicoId: b.corte, profissionalId: b.rafael });
+    await peloBalcao(barbearia.id, { telefone, ...servico(barbearia), inicio: "2026-12-01T10:00" });
+    await peloBalcao(barbearia.id, {
+      telefone,
+      servicoId: barbearia.barba,
+      profissionalId: barbearia.marcos,
+      inicio: "2026-12-01T09:00",
+      paraDependente: true,
+      nomeDoDependente: "Pedro",
+    });
+    await peloBalcao(outra.id, { telefone, ...servico(outra), inicio: "2026-12-01T10:00" });
+    const [cadastro] = await banco.db
+      .select()
+      .from(cadastrosDeClientes)
+      .where(eq(cadastrosDeClientes.barbeariaId, barbearia.id));
+    await banco.db.insert(agendamentos).values({
+      barbeariaId: barbearia.id,
+      cadastroId: cadastro!.id,
+      ...servico(barbearia),
+      inicio: new Date("2026-11-20T13:00:00Z"),
+      fim: new Date("2026-11-20T13:45:00Z"),
+      precoCentavos: 5000,
+      situacao: "falta",
+    });
+
+    const resposta = await meus(await novoCliente(telefone), barbearia.id);
+
+    expect(resposta.statusCode).toBe(200);
+    const { proximos, historico } = resposta.json();
+    expect(proximos).toMatchObject([
+      { servico: "Barba", profissional: "Marcos", dependente: "Pedro", podeCancelar: true },
+      {
+        servico: "Corte",
+        profissional: "Rafael",
+        precoCentavos: 5000,
+        situacao: "agendado",
+        dependente: null,
+        fuso: "America/Sao_Paulo",
+        podeCancelar: true,
+      },
+    ]);
+    expect(historico).toMatchObject([{ servico: "Corte", situacao: "falta" }]);
+  });
+
+  it("responde as listas vazias para quem ainda nao tem agendamentos ali", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+
+    const resposta = await meus(await novoCliente(), barbearia.id);
+
+    expect(resposta.json()).toEqual({ proximos: [], historico: [] });
+  });
+});

@@ -15,7 +15,10 @@ export type DecisaoDeSituacao =
   | { ok: false; erro: "mudanca-nao-permitida" };
 
 // Sem intervencao da barbearia, o atendimento que passou do fim e presumido concluido (RD-015).
-export function situacaoAtual({ situacao, fim }: Registro, agora: Date): Situacao {
+export function situacaoAtual(
+  { situacao, fim }: Pick<Registro, "situacao" | "fim">,
+  agora: Date,
+): Situacao {
   return situacao === "agendado" && agora >= fim ? "concluido" : situacao;
 }
 

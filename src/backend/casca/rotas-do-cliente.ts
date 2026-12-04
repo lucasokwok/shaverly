@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { separarAgendamentos } from "../nucleo/area-do-cliente.js";
 import { diasAgendaveis } from "../nucleo/disponibilidade.js";
 import {
   agendar,
@@ -49,6 +50,31 @@ export function registrarRotasDoCliente(
       const resultado = await consultarHorarios(repositorio, barbeariaId, consulta.data, relogio());
       if ("erro" in resultado) return reply.code(422).send(resultado);
       return resultado;
+    });
+
+    // Proximos e historico do cliente nesta barbearia, pelo telefone da conta (RF-053; #72).
+    daBarbearia.get("/api/barbearias/:barbeariaId/meus-agendamentos", async (request) => {
+      const { barbeariaId } = barbeariaNaUrl.parse(request.params);
+      const doTelefone = await repositorio.agendamentosDoTelefone(
+        barbeariaId,
+        request.cliente.telefone,
+      );
+      const { proximos, historico } = separarAgendamentos(doTelefone, relogio());
+      // Cada item mostra o que a RF-057 pede, e nada do cadastro alem do dependente.
+      const item = (a: (typeof historico)[number]) => ({
+        id: a.id,
+        inicio: a.inicio,
+        fuso: a.fuso,
+        situacao: a.situacao,
+        servico: a.servico,
+        profissional: a.profissional,
+        precoCentavos: a.precoCentavos,
+        dependente: a.responsavel === null ? null : a.atendido,
+      });
+      return {
+        proximos: proximos.map((a) => ({ ...item(a), podeCancelar: a.podeCancelar })),
+        historico: historico.map(item),
+      };
     });
 
     // O cliente agenda so para si, com o nome e o telefone da conta (RF-074).

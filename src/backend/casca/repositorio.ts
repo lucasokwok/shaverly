@@ -465,6 +465,15 @@ export function criarRepositorio({ db }: Banco) {
     },
 
     // O que ja tem resultado: alterado pela barbearia ou terminado (RD-015).
+    // Todos os agendamentos do cadastro com o telefone, inclusive de dependentes (RF-056).
+    async agendamentosDoTelefone(barbeariaId: string, telefone: string) {
+      const linhas = await consultarAgendamentos(
+        and(eq(agendamentos.barbeariaId, barbeariaId), eq(cadastrosDeClientes.telefone, telefone)),
+        [asc(agendamentos.inicio), asc(agendamentos.id)],
+      );
+      return linhas.map(paraLeitura);
+    },
+
     async historico(barbeariaId: string, telefone: string, agora: Date) {
       const linhas = await consultarAgendamentos(
         and(
