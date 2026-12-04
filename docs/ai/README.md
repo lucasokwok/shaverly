@@ -34,6 +34,7 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 03/12 | [Completar o cadastro de cliente](2026-12-03-completar-cadastro.md) | A fatia foi dividida em dois PRs para ficar abaixo de 300 linhas |
 | 03/12 | [Conferência antes de criar a conta](2026-12-03-conferencia-antecipada.md) | João manteve a conferência antes do autoagendamento |
 | 03/12 | [Rotas do autoagendamento](2026-12-03-rotas-do-autoagendamento.md) | João dividiu o PR ao passar de 300 linhas |
+| 04/12 | [Busca no balcão: API](2026-12-04-busca-no-balcao-api.md) | Lucas aceitou o risco de ligar a conta pelo e-mail |
 | 04/12 | [Renomeia para fichas de clientes](2026-12-04-renomeia-fichas-de-clientes.md) | A renomeação das funções ficou de fora, para não crescer o PR |
 | 04/12 | [Renomeia o acesso da equipe](2026-12-04-renomeia-acessos-da-equipe.md) | Lucas recusou nomes que confundiam login e cliente |
 | 04/12 | [Conferência só do telefone](2026-12-04-conferencia-so-do-telefone.md) | O e-mail repetido ficou só com o serviço de login |
