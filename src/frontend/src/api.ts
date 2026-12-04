@@ -16,6 +16,8 @@ const catalogo = z.object({
 
 const acesso = z.object({ perfil: z.enum(["dono", "subconta", "barbeiro"]) });
 const doCliente = z.object({ perfil: z.literal("cliente"), nome: z.string() });
+// Conta do login ainda sem nome e telefone (RF-072).
+const semDados = z.object({ perfil: z.literal("sem-dados") });
 
 const situacao = z.enum(["agendado", "concluido", "falta", "cancelado"]);
 
@@ -120,7 +122,7 @@ export async function buscarPerfil(token: string) {
   });
   if (resposta.status === 401) return "expirada" as const;
   if (resposta.status === 403) return "sem-acesso" as const;
-  return z.union([doCliente, acesso]).parse(await corpo(resposta));
+  return z.union([doCliente, semDados, acesso]).parse(await corpo(resposta));
 }
 
 // Nome e telefone da conta recem-criada no login; o e-mail o servidor tira do token (RF-071).

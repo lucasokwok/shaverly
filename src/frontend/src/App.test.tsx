@@ -74,9 +74,7 @@ function apiResponde({
     if (url === "/api/sessao" && servidor.cliente) {
       return Response.json({ perfil: "cliente", nome: servidor.cliente });
     }
-    if (url === "/api/sessao" && perfil === "nenhum") {
-      return Response.json({ erro: "sem-acesso" }, { status: 403 });
-    }
+    if (url === "/api/sessao" && perfil === "sem-dados") return Response.json({ perfil });
     if (url === "/api/sessao") return Response.json({ perfil, profissionalId: null });
     if (url === "/api/catalogo") return Response.json({ dias: [], servicos: [] });
     return Response.json({ data: "2026-12-01", agendamentos: [atendimento] });
@@ -164,17 +162,6 @@ describe("entrar e sair", () => {
     expect(titulo("Agenda")).toBeNull();
   });
 
-  it("encerra a sessao de uma conta sem liberacao, com a mesma mensagem", async () => {
-    apiResponde({ recusa: { status: 403, erro: "sem-acesso" } });
-    const { sessao, estado } = sessaoFalsa();
-    render(<App sessao={sessao} />);
-
-    await entrarCom("segredo");
-
-    expect(await screen.findByText(SEM_ACESSO)).toBeTruthy();
-    expect(estado).toEqual({ conectado: false, saidas: 1 });
-    expect(titulo("Agenda")).toBeNull();
-  });
 
   it("sai e volta ao login", async () => {
     apiResponde();
@@ -304,7 +291,7 @@ describe("conta de cliente", () => {
 
   it("cria a conta e abre a tela do cliente, sem a agenda da equipe", async () => {
     const { sessao } = sessaoFalsa();
-    const servidor = apiResponde({ perfil: "nenhum" });
+    const servidor = apiResponde({ perfil: "sem-dados" });
     render(<App sessao={sessao} />);
 
     await criarConta();
@@ -324,7 +311,7 @@ describe("conta de cliente", () => {
     ["o telefone", { Telefone: TELEFONE_USADO }],
   ])("avisa sem dizer qual quando %s ja tem conta", async (_caso, dados) => {
     const { sessao } = sessaoFalsa();
-    apiResponde({ perfil: "nenhum" });
+    apiResponde({ perfil: "sem-dados" });
     render(<App sessao={sessao} />);
 
     await criarConta(dados);
@@ -334,7 +321,7 @@ describe("conta de cliente", () => {
 
   it("confere o telefone antes de criar a conta no login", async () => {
     const { sessao } = sessaoFalsa();
-    apiResponde({ perfil: "nenhum" });
+    apiResponde({ perfil: "sem-dados" });
     render(<App sessao={sessao} />);
 
     await criarConta({ Telefone: "9999-0000" });
@@ -353,5 +340,52 @@ describe("conta de cliente", () => {
     clicar("Voltar ao login");
 
     expect(await screen.findByRole("button", { name: "Entrar" })).toBeTruthy();
+  });
+});
+
+// Conta do login sem nome e telefone gravados (RF-072, altera a RF-067).
+describe("completar o cadastro", () => {
+  async function completar(telefone: string) {
+    await screen.findByRole("heading", { name: "Complete seu cadastro" });
+    preencher("Nome completo", "Ana Souza");
+    preencher("Telefone", telefone);
+    clicar("Salvar");
+  }
+
+  it("pede nome e telefone antes de tudo e abre a área do cliente", async () => {
+    const servidor = apiResponde({ perfil: "sem-dados" });
+    render(<App sessao={sessaoFalsa({ conectado: true }).sessao} />);
+
+    await completar("(11) 97777-0000");
+
+    expect(await screen.findByText("Olá, Ana Souza.")).toBeTruthy();
+    expect(servidor.pedidos).toContainEqual({
+      url: "/api/clientes",
+      autorizacao: "Bearer um-token",
+      corpo: { nome: "Ana Souza", telefone: "(11) 97777-0000" },
+    });
+    expect(titulo("Agenda")).toBeNull();
+  });
+
+  it("avisa quando o telefone já tem conta e continua na tela", async () => {
+    apiResponde({ perfil: "sem-dados" });
+    render(<App sessao={sessaoFalsa({ conectado: true }).sessao} />);
+
+    await completar(TELEFONE_USADO);
+
+    expect(await screen.findByText("E-mail ou telefone já cadastrado.")).toBeTruthy();
+    expect(titulo("Complete seu cadastro")).toBeTruthy();
+  });
+
+  it("permite sair sem completar", async () => {
+    apiResponde({ perfil: "sem-dados" });
+    const { sessao, estado } = sessaoFalsa({ conectado: true });
+    render(<App sessao={sessao} />);
+    await screen.findByRole("heading", { name: "Complete seu cadastro" });
+
+    clicar("Sair");
+
+    expect(await screen.findByRole("button", { name: "Entrar" })).toBeTruthy();
+    expect(estado.saidas).toBe(1);
   });
 });

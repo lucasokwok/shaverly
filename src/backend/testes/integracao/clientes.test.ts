@@ -66,7 +66,7 @@ describe("conta de cliente", () => {
 
     expect(semNome.json()).toEqual({ erro: "nome-vazio" });
     expect(semTelefone.json()).toEqual({ erro: "telefone-invalido" });
-    expect((await sessao(token)).statusCode).toBe(403);
+    expect((await sessao(token)).json()).toEqual({ perfil: "sem-dados" });
   });
 
   it("usa o e-mail do token, e recusa o token sem e-mail", async () => {
@@ -93,6 +93,30 @@ describe("conta de cliente", () => {
 
     expect(resposta.statusCode).toBe(403);
     expect(resposta.json()).toEqual({ erro: "conta-da-equipe" });
+  });
+
+  // A conta criada no login cuja gravacao de nome e telefone falhou (RF-072, altera a RF-067).
+  it("informa a conta sem liberacao e sem dados, para completar o cadastro", async () => {
+    const { token } = await novaConta();
+
+    const resposta = await sessao(token);
+
+    expect(resposta.statusCode).toBe(200);
+    expect(resposta.json()).toEqual({ perfil: "sem-dados" });
+  });
+
+  it("deixa virar cliente quem teve a liberacao da equipe retirada (RD-019)", async () => {
+    const barbearia = await criarBarbeariaDeTeste(banco);
+    const { contaId, email } = await liberarConta(repositorio, barbearia.id);
+    await repositorio.retirarLiberacao(email);
+    const ex = { token: await assinar(contaId, { email }) };
+
+    expect((await sessao(ex.token)).json()).toEqual({ perfil: "sem-dados" });
+    const criada = await criarCliente(ex.token, { nome: "Ex-barbeiro", telefone: novoTelefone() });
+
+    expect(criada.statusCode).toBe(201);
+    const agenda = await comSessao(app, ex.token).inject({ method: "GET", url: "/api/agendamentos" });
+    expect(agenda.statusCode).toBe(403);
   });
 
   it("cliente nao usa as rotas da equipe", async () => {
