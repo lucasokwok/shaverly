@@ -289,6 +289,9 @@ export const assinaturas = pgTable(
     // Vazios somente enquanto o gateway nao responde.
     referenciaNoGateway: text("referencia_no_gateway").unique("assinaturas_referencia_unica"),
     urlDePagamento: text("url_de_pagamento"),
+    // Do ultimo pagamento confirmado ate a proxima cobranca (RF-083).
+    cicloInicio: timestamp("ciclo_inicio", { withTimezone: true }),
+    cicloFim: timestamp("ciclo_fim", { withTimezone: true }),
   },
   (t) => [
     foreignKey({

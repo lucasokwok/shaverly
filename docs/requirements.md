@@ -298,6 +298,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **RF-079:** cada serviço do plano tem uma quantidade por ciclo para o titular e outra para dependentes (zero não inclui). A cota dos dependentes é uma só, dividida entre todos, sem limite de pessoas, e não passa do titular para eles nem o contrário.
 - **Pagamento simulado (Lucas, 04/12/2026, [issue #99](https://github.com/lucasokwok/shaverly/issues/99)):** com o adapter falso, uma tela do próprio sistema tem os botões **Aprovar** e **Recusar**, sem campos de cartão, ativada somente por variável de ambiente. O cliente vê os planos na barbearia escolhida; sem planos, a seção não aparece.
 - **Complemento à RF-082 (Lucas, 04/12/2026, [issue #101](https://github.com/lucasokwok/shaverly/issues/101)):** o primeiro pagamento recusado mantém a assinatura pendente, e o cliente pode tentar de novo; "em atraso" vale só para quem já foi ativo. A assinatura guarda o preço do plano no momento da contratação.
+- **Carteira no gateway (Lucas, 04/12/2026, [issue #103](https://github.com/lucasokwok/shaverly/issues/103)):** para o split, a carteira da barbearia será um campo dela, preenchido pelos dados iniciais a partir de uma variável de ambiente, sem tela. Será construído com o adapter Asaas.
 - **RF-080:** só o cliente logado assina, com no máximo uma assinatura em andamento por barbearia. Sem ficha na barbearia, a ligação segue a do autoagendamento, pelo telefone.
 - **RF-081:** a taxa do Shaverly é de 10%, igual para todas as barbearias, configurada no servidor. No Asaas, incide sobre o valor líquido.
 - **RF-082:** a assinatura é **pendente**, **ativa**, **em atraso** ou **cancelada**. Só o evento do gateway a ativa; voltar da página de pagamento não ativa. Uma pendente pode ser abandonada, e o cliente tenta de novo.
@@ -311,7 +312,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Ordem (revista por Lucas em 04/12/2026, [issue #97](https://github.com/lucasokwok/shaverly/issues/97)):** dependente no autoagendamento, plano na tela do dono, plano visto pelo cliente, assinatura com adapter falso, adapter Asaas com *webhook*, consumo das cotas e, por último, desativar e reativar planos e a lista de assinantes.
 - **Corte, na falta de tempo:** de trás para a frente nessa ordem.
 - **Risco:** o controle de benefícios aumenta o escopo a um dia do fim das funcionalidades; o adapter real e o *webhook* podem ficar de fora.
-- **Não definido:** reajuste de preço, troca de plano e de onde vem a carteira de cada barbearia no gateway.
+- **Não definido:** reajuste de preço e troca de plano.
 
 ## Pergunta de descoberta — Q-007
 

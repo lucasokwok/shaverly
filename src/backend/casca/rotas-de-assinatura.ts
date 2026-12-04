@@ -1,19 +1,65 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { decidirAssinatura } from "../nucleo/assinatura.js";
+import { aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
 import type { GatewayDePagamento } from "../nucleo/gateway-de-pagamento.js";
 import type { Repositorio } from "./repositorio.js";
 
 const barbeariaNaUrl = z.object({ barbeariaId: z.uuid() });
 const pedido = z.object({ planoId: z.uuid() });
+const assinaturaNaUrl = barbeariaNaUrl.extend({ id: z.uuid() });
+const simulacao = z.object({ resultado: z.enum(["confirmado", "recusado"]) });
 
-type Dependencias = { repositorio: Repositorio; gateway: GatewayDePagamento | null };
+type Dependencias = {
+  repositorio: Repositorio;
+  gateway: GatewayDePagamento | null;
+  relogio: () => Date;
+};
 
 // A assinatura do proprio cliente na barbearia (RF-080). Registrar no escopo que confere a barbearia.
 export function registrarRotasDeAssinatura(
   app: FastifyInstance,
-  { repositorio, gateway }: Dependencias,
+  { repositorio, gateway, relogio }: Dependencias,
 ) {
+  // A assinatura da URL, somente se for do proprio cliente naquela barbearia.
+  async function doCliente(request: FastifyRequest) {
+    const alvo = assinaturaNaUrl.safeParse(request.params);
+    if (!alvo.success) return null;
+    const { barbeariaId, id } = alvo.data;
+    const { telefone } = request.cliente;
+    return (await repositorio.assinaturaDoCliente(barbeariaId, telefone, id)) ? alvo.data : null;
+  }
+  const naoEncontrada = { erro: "assinatura-nao-encontrada" };
+
+  // Faz o papel do evento do gateway falso (RD-023). Com um gateway real, a rota nao existe.
+  app.post("/api/barbearias/:barbeariaId/assinaturas/:id/simulacao", async (request, reply) => {
+    const simular = gateway?.simularPagamento;
+    const alvo = simular && (await doCliente(request));
+    if (!alvo) return reply.code(404).send(naoEncontrada);
+    const entrada = simulacao.safeParse(request.body);
+    if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
+
+    const evento = simular(entrada.data.resultado, relogio());
+    await repositorio.registrarPagamento(alvo.barbeariaId, alvo.id, (atual) =>
+      aplicarPagamento(atual, evento),
+    );
+    return reply.code(204).send();
+  });
+
+  // O cliente desiste da pendente para tentar de novo (RF-082).
+  app.post("/api/barbearias/:barbeariaId/assinaturas/:id/abandono", async (request, reply) => {
+    const alvo = await doCliente(request);
+    if (!alvo) return reply.code(404).send(naoEncontrada);
+    if (!gateway) return reply.code(503).send({ erro: "pagamento-indisponivel" });
+
+    const abandonada = await repositorio.abandonarAssinatura(
+      alvo.barbeariaId,
+      alvo.id,
+      (referencia) => gateway.cancelarAssinatura(referencia),
+    );
+    if (!abandonada) return reply.code(422).send({ erro: "assinatura-nao-pendente" });
+    return reply.code(204).send();
+  });
+
   app.get("/api/barbearias/:barbeariaId/assinatura", async (request) => {
     const { barbeariaId } = barbeariaNaUrl.parse(request.params);
     const { telefone } = request.cliente;

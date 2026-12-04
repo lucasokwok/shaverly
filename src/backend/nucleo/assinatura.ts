@@ -11,3 +11,30 @@ export function decidirAssinatura<Plano>(plano: Plano | null, doCliente: Situaca
   if (doCliente.some((s) => s !== "cancelada")) return recusar("assinatura-em-andamento");
   return { ok: true as const, plano };
 }
+
+// O que o gateway informa sobre uma cobranca (RF-018).
+export type EventoDePagamento = {
+  resultado: "confirmado" | "recusado";
+  em: Date;
+  proximaCobranca: Date;
+};
+
+type CicloAtual = {
+  situacao: SituacaoDaAssinatura;
+  cicloInicio?: Date | null;
+  cicloFim: Date | null;
+};
+
+// Devolve o que muda, ou null quando o evento nao muda nada: repetido, antigo, recusa de
+// quem ainda nao foi ativo ou assinatura cancelada (RF-082, RF-083).
+export function aplicarPagamento(atual: CicloAtual, evento: EventoDePagamento) {
+  if (atual.situacao === "cancelada") return null;
+  if (evento.resultado === "recusado") {
+    const antiga = atual.cicloInicio && evento.em < atual.cicloInicio;
+    if (atual.situacao !== "ativa" || antiga) return null;
+    return { situacao: "em-atraso" as const };
+  }
+  if (atual.cicloFim && evento.proximaCobranca <= atual.cicloFim) return null;
+  const { em: cicloInicio, proximaCobranca: cicloFim } = evento;
+  return { situacao: "ativa" as const, cicloInicio, cicloFim };
+}
