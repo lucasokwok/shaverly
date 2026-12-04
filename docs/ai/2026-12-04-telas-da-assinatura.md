@@ -15,7 +15,7 @@ Mostrar o pagamento simulado dentro da área da barbearia, sem página própria 
 
 ## O que a equipe decidiu ou rejeitou
 
-Lucas aceitou a proposta.
+Lucas aceitou a proposta e voltou a pedir a revisão do outro integrante nos PRs.
 
 ## Erros ou limites da IA
 
