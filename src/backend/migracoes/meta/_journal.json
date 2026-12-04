@@ -78,6 +78,13 @@
       "when": 1796353221988,
       "tag": "0010_cancelado_por",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796414589831,
+      "tag": "0011_restricao_e_indice",
+      "breakpoints": true
     }
   ]
 }
