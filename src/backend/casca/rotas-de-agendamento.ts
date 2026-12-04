@@ -31,7 +31,7 @@ const pedidoDeAgendamento = z.object({
 });
 
 const consultaDeCadastro = z.object({ telefone: z.string().max(30) });
-const consultaDeHorarios = z.object({
+export const consultaDeHorarios = z.object({
   servicoId: z.uuid(),
   profissionalId: z.uuid(),
   data: z.iso.date(),
@@ -47,6 +47,32 @@ const consultaDeConflito = z.object({
 const consultaDaAgenda = z.object({ data: z.iso.date().optional() });
 const agendamentoNaUrl = z.object({ id: z.uuid() });
 const pedidoDeSituacao = z.object({ situacao: z.enum(SITUACOES) });
+
+// Horarios livres de um profissional num dia, para a equipe e para o cliente (RD-014).
+export async function consultarHorarios(
+  repositorio: Repositorio,
+  barbeariaId: string,
+  { servicoId, profissionalId, data }: z.infer<typeof consultaDeHorarios>,
+  agora: Date,
+) {
+  const { servico, profissionalRealizaServico } = await repositorio.servicoEVinculo(
+    barbeariaId,
+    servicoId,
+    profissionalId,
+  );
+  if (!servico) return { erro: "servico-nao-encontrado" as const };
+  if (!profissionalRealizaServico) return { erro: "profissional-nao-realiza-servico" as const };
+
+  return {
+    horarios: horariosLivres({
+      data,
+      agora,
+      duracaoMinutos: servico.duracaoMinutos,
+      ...(await repositorio.configuracao(barbeariaId)),
+      ...(await repositorio.agendaDoProfissional(barbeariaId, profissionalId, agora)),
+    }),
+  };
+}
 
 export function registrarRotasDeAgendamento(
   app: FastifyInstance,
@@ -65,28 +91,14 @@ export function registrarRotasDeAgendamento(
     const consulta = consultaDeHorarios.safeParse(request.query);
     if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
 
-    const { servicoId, profissionalId, data } = consulta.data;
-    const { barbeariaId } = request.acesso;
-    const agora = relogio();
-    const { servico, profissionalRealizaServico } = await repositorio.servicoEVinculo(
-      barbeariaId,
-      servicoId,
-      profissionalId,
+    const resultado = await consultarHorarios(
+      repositorio,
+      request.acesso.barbeariaId,
+      consulta.data,
+      relogio(),
     );
-    if (!servico) return reply.code(422).send({ erro: "servico-nao-encontrado" });
-    if (!profissionalRealizaServico) {
-      return reply.code(422).send({ erro: "profissional-nao-realiza-servico" });
-    }
-
-    return {
-      horarios: horariosLivres({
-        data,
-        agora,
-        duracaoMinutos: servico.duracaoMinutos,
-        ...(await repositorio.configuracao(barbeariaId)),
-        ...(await repositorio.agendaDoProfissional(barbeariaId, profissionalId, agora)),
-      }),
-    };
+    if ("erro" in resultado) return reply.code(422).send(resultado);
+    return resultado;
   });
 
   app.get("/api/cadastro", { config: { acao: "agendar" } }, async (request, reply) => {
