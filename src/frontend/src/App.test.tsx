@@ -64,8 +64,7 @@ function apiResponde({
     servidor.pedidos.push({ url, autorizacao, corpo });
     if (url === "/api/clientes/conferencia") {
       if (conferencia) return conferencia();
-      const { email, telefone } = corpo as { email: string; telefone: string };
-      const usado = email.toLowerCase() === EMAIL_USADO || telefone === TELEFONE_USADO;
+      const usado = (corpo as { telefone: string }).telefone === TELEFONE_USADO;
       if (usado) return Response.json({ erro: "ja-cadastrado" }, { status: 409 });
       return new Response(null, { status: 204 });
     }
@@ -345,7 +344,7 @@ describe("conta de cliente", () => {
     expect(sessao.cadastrar).not.toHaveBeenCalled();
   });
 
-  it("confere e-mail e telefone, sem login, antes de criar a conta (RF-072)", async () => {
+  it("confere so o telefone, sem login, antes de criar a conta (RD-020)", async () => {
     const { sessao } = sessaoFalsa();
     const servidor = apiResponde({ perfil: "sem-dados" });
     render(<App sessao={sessao} />);
@@ -357,7 +356,7 @@ describe("conta de cliente", () => {
     expect(servidor.pedidos).toContainEqual({
       url: "/api/clientes/conferencia",
       autorizacao: null,
-      corpo: { email: "ana@cliente.example", telefone: TELEFONE_USADO },
+      corpo: { telefone: TELEFONE_USADO },
     });
   });
 

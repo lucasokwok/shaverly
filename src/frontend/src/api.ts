@@ -128,9 +128,9 @@ export async function buscarPerfil(token: string) {
   return z.union([doCliente, semDados, acesso]).parse(await corpo(resposta));
 }
 
-// Antes de criar a conta no login, confere se e-mail e telefone estao livres (RF-072).
+// Antes de criar a conta no login, confere se o telefone esta livre (RF-072, RD-020).
 // Sem a conferencia, a conta nao e criada: ela poderia ficar sem nome e telefone.
-export async function conferirConta(dados: { email: string; telefone: string }) {
+export async function conferirConta(dados: { telefone: string }) {
   const falhou = new Recusa("Não foi possível conferir os dados. Tente de novo.");
   const resposta = await fetch("/api/clientes/conferencia", {
     method: "POST",

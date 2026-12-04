@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { lerConferencia, lerDadosDoCliente } from "../nucleo/cliente.js";
+import { lerDadosDoCliente } from "../nucleo/cliente.js";
+import { lerTelefone } from "../nucleo/telefone.js";
 import type { Repositorio } from "./repositorio.js";
 
 const dadosDoCliente = z.object({ nome: z.string().max(120), telefone: z.string().max(30) });
@@ -41,13 +42,11 @@ export function registrarRotasDaConta(
   });
 }
 
-const conferencia = z.object({
-  email: z.string().trim().max(254).pipe(z.email()),
-  telefone: z.string().max(30),
-});
+const conferencia = z.object({ telefone: z.string().max(30) });
 
-// Rota aberta: confere e-mail e telefone antes de criar a conta no login (RF-072).
-// A resposta e generica, sem dizer qual dos dois ja tem conta (risco aceito na RD-019).
+// Rota aberta: confere o telefone antes de criar a conta no login (RF-072). O e-mail
+// repetido e recusado pelo proprio servico de login (RD-020).
+// A resposta e generica, como a do cadastro (risco aceito na RD-019).
 export function registrarConferenciaDeConta(
   app: FastifyInstance,
   { repositorio }: { repositorio: Repositorio },
@@ -55,10 +54,10 @@ export function registrarConferenciaDeConta(
   app.post("/api/clientes/conferencia", async ({ body }, reply) => {
     const entrada = conferencia.safeParse(body);
     if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
-    const dados = lerConferencia(entrada.data);
-    if (!dados.ok) return reply.code(400).send({ erro: dados.erro });
+    const telefone = lerTelefone(entrada.data.telefone);
+    if (telefone.tipo !== "valido") return reply.code(400).send({ erro: "telefone-invalido" });
 
-    if (await repositorio.emailOuTelefoneEmUso(dados)) {
+    if (await repositorio.telefoneEmUso(telefone.telefone)) {
       return reply.code(409).send({ erro: "ja-cadastrado" });
     }
     return reply.code(204).send();

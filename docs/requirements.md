@@ -267,6 +267,13 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Fora:** dependente pelo cliente (RF-060), área do cliente e "sem preferência", que são outros itens das prioridades; verificação de e-mail ou telefone.
 - **Não definido:** regras da troca de telefone (atualizar os cadastros nas barbearias? e se o novo número já tiver cadastro?) e como juntar dois cadastros de uma mesma pessoa.
 
+## RD-020 — Conferência antes do cadastro só pelo telefone
+
+- **Status:** decidido por Lucas em 04/12/2026 ([issue #77](https://github.com/lucasokwok/shaverly/issues/77)).
+- **Altera a RF-072:** antes de criar a conta, o sistema confere se o telefone é válido e está livre. O e-mail repetido é recusado pelo próprio serviço de login, e a tela mostra a mesma mensagem genérica. A rota aberta deixa de revelar se um e-mail tem conta.
+- **Por quê:** separar as responsabilidades, sem repetir no sistema o que o serviço de login já faz. No Neon Auth, o mesmo e-mail com outra combinação de maiúsculas também foi recusado (422), em 04/12/2026.
+- **Continua:** o e-mail guardado na conta de cliente permanece único no banco, para identificar cada pessoa em uma eventual troca do serviço de login. Um serviço novo precisa recusar e-mail repetido.
+
 ## Pergunta de descoberta — Q-007
 
 **Na conta única do cliente, seus próprios agendamentos e históricos de atendimentos de diferentes barbearias deverão aparecer em uma visão consolidada ou separados por barbearia?**

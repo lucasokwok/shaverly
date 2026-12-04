@@ -13,6 +13,7 @@ O Neon Auth atende ao login da equipe (RD-018) com frontend e backend separados 
 | Criar conta por script, pela rota pública de cadastro, e entrar sem verificar e-mail (domínio `.example`) | Funcionou |
 | Senha errada | Recusada (401) |
 | Cadastrar o mesmo e-mail de novo | Recusado (422) |
+| Cadastrar o mesmo e-mail com outras maiúsculas (04/12/2026, [issue #77](https://github.com/lucasokwok/shaverly/issues/77)) | Recusado (422) |
 | Pedido sem origem ou de origem não confiável | Recusado (403) |
 | Fastify conferir assinatura (EdDSA), emissor, público e validade | Token válido aceito; alterado e ausente recusados |
 | Validade do token | 15 minutos; após 16, o antigo foi recusado (`ERR_JWT_EXPIRED`) |
