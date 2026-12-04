@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
-import type { decidirAssinatura } from "../nucleo/assinatura.js";
+import type { aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
@@ -471,6 +471,51 @@ export function criarRepositorio({ db }: Banco) {
         .where(and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.id, id)));
     },
 
+    async assinaturaDoCliente(barbeariaId: string, telefone: string, id: string) {
+      const [linha] = await db
+        .select({ id: assinaturas.id })
+        .from(assinaturas)
+        .innerJoin(fichasDeClientes, eq(fichasDeClientes.id, assinaturas.fichaId))
+        .where(
+          and(
+            eq(assinaturas.barbeariaId, barbeariaId),
+            eq(assinaturas.id, id),
+            eq(fichasDeClientes.telefone, telefone),
+          ),
+        );
+      return Boolean(linha);
+    },
+
+    // A decisao e tomada com a assinatura relida sob a trava.
+    async registrarPagamento(
+      barbeariaId: string,
+      id: string,
+      decidir: (atual: Parameters<typeof aplicarPagamento>[0]) => ReturnType<typeof aplicarPagamento>,
+    ) {
+      const esta = and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.id, id));
+      await db.transaction(async (tx) => {
+        const [atual] = await tx.select().from(assinaturas).where(esta).for("update");
+        const mudanca = atual && decidir(atual);
+        if (mudanca) await tx.update(assinaturas).set(mudanca).where(esta);
+      });
+    },
+
+    // false se nao estiver pendente. A trava impede que um pagamento chegue no meio.
+    async abandonarAssinatura(
+      barbeariaId: string,
+      id: string,
+      cancelarNoGateway: (referencia: string) => Promise<void>,
+    ) {
+      const esta = and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.id, id));
+      return db.transaction(async (tx) => {
+        const [atual] = await tx.select().from(assinaturas).where(esta).for("update");
+        if (atual?.situacao !== "pendente") return false;
+        if (atual.referenciaNoGateway) await cancelarNoGateway(atual.referenciaNoGateway);
+        await tx.update(assinaturas).set({ situacao: "cancelada" }).where(esta);
+        return true;
+      });
+    },
+
     async assinaturaEmAndamento(barbeariaId: string, telefone: string) {
       const [linha] = await db
         .select({
@@ -480,6 +525,7 @@ export function criarRepositorio({ db }: Banco) {
           precoCentavos: assinaturas.precoCentavos,
           situacao: assinaturas.situacao,
           urlDePagamento: assinaturas.urlDePagamento,
+          cicloFim: assinaturas.cicloFim,
         })
         .from(assinaturas)
         .innerJoin(fichasDeClientes, eq(fichasDeClientes.id, assinaturas.fichaId))

@@ -120,6 +120,13 @@
       "when": 1796422611233,
       "tag": "0016_assinaturas",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796422925654,
+      "tag": "0017_ciclo_da_assinatura",
+      "breakpoints": true
     }
   ]
 }

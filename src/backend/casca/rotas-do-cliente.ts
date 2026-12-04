@@ -54,7 +54,7 @@ export function registrarRotasDoCliente(
       }
     });
 
-    registrarRotasDeAssinatura(daBarbearia, { repositorio, gateway });
+    registrarRotasDeAssinatura(daBarbearia, { repositorio, gateway, relogio });
 
     daBarbearia.get("/api/barbearias/:barbeariaId/catalogo", async (request) => {
       const { barbeariaId } = barbeariaNaUrl.parse(request.params);

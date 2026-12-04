@@ -48,6 +48,10 @@ async function cenario(deApp = app) {
     assinar: (id = planoId) =>
       conta.inject({ method: "POST", url: `${base}/assinaturas`, payload: { planoId: id } }),
     consultar: () => conta.inject({ method: "GET", url: `${base}/assinatura` }),
+    simular: (id: string, resultado: string) =>
+      conta.inject({ method: "POST", url: `${base}/assinaturas/${id}/simulacao`, payload: { resultado } }),
+    abandonar: (id: string) =>
+      conta.inject({ method: "POST", url: `${base}/assinaturas/${id}/abandono` }),
     gravadas: () => banco.db.$count(assinaturas, eq(assinaturas.barbeariaId, barbearia.id)),
   };
 }
@@ -99,7 +103,7 @@ describe("assinatura de um plano (RF-080, RF-082)", () => {
     ["sem gateway", null, 503],
     [
       "com o gateway falhando",
-      { iniciarAssinatura: () => Promise.reject(new Error("fora do ar")) },
+      { ...criarGatewayFalso(), iniciarAssinatura: () => Promise.reject(new Error("fora do ar")) },
       502,
     ],
   ])("nao grava nada %s", async (_caso, gateway, status) => {
@@ -110,5 +114,52 @@ describe("assinatura de um plano (RF-080, RF-082)", () => {
     expect(resposta.statusCode).toBe(status);
     expect(resposta.json()).toEqual({ erro: "pagamento-indisponivel" });
     expect(await gravadas()).toBe(0);
+  });
+});
+
+describe("resultado do pagamento e abandono (RF-082, RF-083)", () => {
+  const situacao = async (consultar: Awaited<ReturnType<typeof cenario>>["consultar"]) =>
+    (await consultar()).json().assinatura;
+
+  it("a recusa mantem pendente, a confirmacao ativa com o ciclo e a nova recusa atrasa", async () => {
+    const { assinar, consultar, simular } = await cenario();
+    const { id } = (await assinar()).json();
+
+    await simular(id, "recusado");
+    expect(await situacao(consultar)).toMatchObject({ situacao: "pendente", cicloFim: null });
+
+    expect((await simular(id, "confirmado")).statusCode).toBe(204);
+    expect(await situacao(consultar)).toMatchObject({ situacao: "ativa", cicloFim: "2026-12-28T12:00:00.000Z" });
+
+    await simular(id, "recusado");
+    expect(await situacao(consultar)).toMatchObject({ situacao: "em-atraso" });
+  });
+
+  it("abandona a pendente e permite assinar de novo, mas nao abandona a ativa", async () => {
+    const { assinar, abandonar, simular } = await cenario();
+    const primeira = (await assinar()).json().id;
+
+    expect((await abandonar(primeira)).statusCode).toBe(204);
+    const segunda = (await assinar()).json().id;
+    await simular(segunda, "confirmado");
+
+    expect((await abandonar(segunda)).json()).toEqual({ erro: "assinatura-nao-pendente" });
+  });
+
+  it("nao encontra a assinatura de outro cliente", async () => {
+    const dono = await cenario();
+    const outro = await cenario();
+    const { id } = (await dono.assinar()).json();
+
+    expect((await outro.simular(id, "confirmado")).statusCode).toBe(404);
+    expect((await outro.abandonar(id)).statusCode).toBe(404);
+  });
+
+  it("nao simula quando o gateway nao e simulado", async () => {
+    const real = { ...criarGatewayFalso(), simularPagamento: undefined };
+    const { assinar, simular } = await cenario(montar(real));
+    const { id } = (await assinar()).json();
+
+    expect((await simular(id, "confirmado")).statusCode).toBe(404);
   });
 });
