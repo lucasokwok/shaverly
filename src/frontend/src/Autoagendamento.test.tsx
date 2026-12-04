@@ -62,6 +62,7 @@ function apiResponde({
     }
     if (url === `/api/barbearias/${ALFA}/meus-agendamentos`) return Response.json(meus);
     if (url === `/api/barbearias/${ALFA}/planos`) return Response.json({ planos });
+    if (url === `/api/barbearias/${ALFA}/assinatura`) return Response.json({ assinatura: null });
     if (url === `/api/barbearias/${ALFA}/catalogo`) {
       return Response.json({ dias: ["2026-12-01", "2026-12-02"], servicos: catalogo });
     }

@@ -92,6 +92,16 @@ export type PedidoDePlano = {
   servicos: { servicoId: string; cotaTitular: number; cotaDependentes: number }[];
 };
 
+const minhaAssinatura = z.object({
+  id: z.string(),
+  plano: z.string(),
+  precoCentavos: z.number(),
+  situacao: z.enum(["pendente", "ativa", "em-atraso", "cancelada"]),
+  urlDePagamento: z.string().nullable(),
+  cicloFim: z.string().nullable(),
+});
+export type MinhaAssinatura = z.infer<typeof minhaAssinatura>;
+
 export type Perfil = z.infer<typeof acesso>["perfil"];
 export type Catalogo = z.infer<typeof catalogo>;
 export type Servico = Catalogo["servicos"][number];
@@ -131,6 +141,11 @@ export const mensagens: Record<string, string> = {
   "horario-ocupado": "Este horário já está ocupado.",
   "mudanca-nao-permitida": "Esta mudança não é mais permitida.",
   "agendamento-nao-encontrado": "Agendamento não encontrado.",
+  "plano-nao-encontrado": "Plano não encontrado.",
+  "assinatura-em-andamento": "Você já tem uma assinatura nesta barbearia.",
+  "assinatura-nao-encontrada": "Assinatura não encontrada.",
+  "assinatura-nao-pendente": "Esta assinatura não está mais pendente.",
+  "pagamento-indisponivel": "Pagamento indisponível no momento.",
   "preco-invalido": "Informe um preço maior que zero.",
   "plano-sem-servicos": "Inclua ao menos um serviço no plano.",
   "servico-repetido": "Um serviço aparece mais de uma vez no plano.",
@@ -367,3 +382,30 @@ export async function criarPlano(pedido: PedidoDePlano) {
 // Os planos da barbearia escolhida pelo cliente (RD-023).
 export const buscarPlanosDaBarbearia = async (barbeariaId: string) =>
   planos.parse(await corpo(await pedir(`/api/barbearias/${barbeariaId}/planos`))).planos;
+
+// A assinatura do cliente na barbearia e as acoes sobre ela (RF-080, RF-082).
+export const buscarMinhaAssinatura = async (barbeariaId: string) =>
+  z
+    .object({ assinatura: minhaAssinatura.nullable() })
+    .parse(await corpo(await pedir(`/api/barbearias/${barbeariaId}/assinatura`))).assinatura;
+
+async function enviarNaBarbearia(barbeariaId: string, caminho: string, dados?: object) {
+  const resposta = await pedir(`/api/barbearias/${barbeariaId}/${caminho}`, {
+    method: "POST",
+    ...(dados && { headers: { "content-type": "application/json" }, body: JSON.stringify(dados) }),
+  });
+  // Algumas respostas de sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
+
+export const assinarPlano = (barbeariaId: string, planoId: string) =>
+  enviarNaBarbearia(barbeariaId, "assinaturas", { planoId });
+
+export const simularPagamento = (
+  barbeariaId: string,
+  id: string,
+  resultado: "confirmado" | "recusado",
+) => enviarNaBarbearia(barbeariaId, `assinaturas/${id}/simulacao`, { resultado });
+
+export const abandonarAssinatura = (barbeariaId: string, id: string) =>
+  enviarNaBarbearia(barbeariaId, `assinaturas/${id}/abandono`);
