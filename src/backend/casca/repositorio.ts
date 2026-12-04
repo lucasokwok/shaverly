@@ -373,13 +373,13 @@ export function criarRepositorio({ db }: Banco) {
       });
     },
 
-    // Os planos da barbearia por nome, com os servicos tambem por nome.
+    // Os planos da barbearia do menor para o maior preco, com os servicos por nome.
     async planos(barbeariaId: string) {
       const doPlano = await db
         .select()
         .from(planos)
         .where(eq(planos.barbeariaId, barbeariaId))
-        .orderBy(asc(planos.nome), asc(planos.id));
+        .orderBy(asc(planos.precoCentavos), asc(planos.nome), asc(planos.id));
       const inclusos = await db
         .select({
           planoId: servicosDosPlanos.planoId,

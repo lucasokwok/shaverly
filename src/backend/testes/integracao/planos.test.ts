@@ -59,6 +59,17 @@ describe("planos da barbearia (RF-078, RF-079)", () => {
     expect((await outra.dono.inject(listar)).json()).toEqual({ planos: [] });
   });
 
+  it("lista os planos do menor para o maior preco", async () => {
+    const { barbearia, dono } = await barbeariaComDono();
+    for (const [nome, precoCentavos] of [["Basico", 9000], ["Avulso", 20000], ["Mini", 5000]]) {
+      await dono.inject(criar({ ...familia(barbearia.corte), nome, precoCentavos }));
+    }
+
+    const { planos } = (await dono.inject(listar)).json() as { planos: { nome: string }[] };
+
+    expect(planos.map((p) => p.nome)).toEqual(["Mini", "Basico", "Avulso"]);
+  });
+
   it("recusa o servico de outra barbearia", async () => {
     const { dono } = await barbeariaComDono();
     const outra = await criarBarbeariaDeTeste(banco);

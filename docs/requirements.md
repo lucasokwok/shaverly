@@ -294,7 +294,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Status:** decidido por Lucas em 04/12/2026, por `/grill-me`. A construção começa pelos planos; a assinatura ainda não foi construída.
 - **Resolve a RD-007:** define benefícios, taxa, atraso, cancelamento e reembolso.
 - **RF-078:** só o dono cria planos, em tela: nome, preço mensal, descrição e os serviços cadastrados inclusos. O plano não é editado, apenas desativado: não aceita novas assinaturas, e as existentes continuam com o mesmo preço.
-- **Complemento à RF-078 (Lucas, 04/12/2026, [issue #95](https://github.com/lucasokwok/shaverly/issues/95)):** o plano exige nome, preço maior que zero e ao menos um serviço com quantidade maior que zero; a descrição é opcional. Um plano desativado pode ser reativado.
+- **Complemento à RF-078 (Lucas, 04/12/2026, [issue #95](https://github.com/lucasokwok/shaverly/issues/95)):** o plano exige nome, preço maior que zero e ao menos um serviço com quantidade maior que zero; a descrição é opcional. Um plano desativado pode ser reativado. Os planos são listados do menor para o maior preço.
 - **RF-079:** cada serviço do plano tem uma quantidade por ciclo para o titular e outra para dependentes (zero não inclui). A cota dos dependentes é uma só, dividida entre todos, sem limite de pessoas, e não passa do titular para eles nem o contrário.
 - **RF-080:** só o cliente logado assina, com no máximo uma assinatura em andamento por barbearia. Sem ficha na barbearia, a ligação segue a do autoagendamento, pelo telefone.
 - **RF-081:** a taxa do Shaverly é de 10%, igual para todas as barbearias, configurada no servidor. No Asaas, incide sobre o valor líquido.

@@ -15,7 +15,7 @@ Exigir nome, preço e ao menos um serviço, com descrição opcional; permitir r
 
 ## O que a equipe decidiu ou rejeitou
 
-Lucas aceitou o mínimo para criar e a reativação.
+Lucas aceitou o mínimo para criar e a reativação. Trocou a lista em ordem alfabética, escolhida pela IA, pela ordem de preço, do menor para o maior.
 
 ## Erros ou limites da IA
 
@@ -23,7 +23,7 @@ A primeira versão da listagem tinha uma variável sem uso, recusada pelo lint.
 
 ## Como foi verificado
 
-Testes de unidade e de integração falharam antes do código. A migração foi aplicada só no banco local. `npm run check` passou: 295 testes no backend e 92 no frontend. Não há tela nesta entrega.
+Testes de unidade e de integração falharam antes do código. A migração foi aplicada só no banco local. `npm run check` passou: 296 testes no backend e 92 no frontend. Não há tela nesta entrega.
 
 ## Aula relacionada
 
