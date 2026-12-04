@@ -11,7 +11,7 @@ import type { Banco } from "./banco.js";
 import {
   agendamentos,
   barbearias,
-  cadastrosDeClientes,
+  fichasDeClientes,
   contasDeClientes,
   expedientes,
   acessosDaEquipe,
@@ -47,12 +47,12 @@ function travarProfissional(tx: Transacao, barbeariaId: string, profissionalId: 
 
 // Uma gravacao por vez para cada cadastro, pois as regras de reservas simultaneas
 // nao tem restricao no banco (ADR 0006). Sempre depois da trava do profissional.
-function travarCadastro(tx: Transacao, barbeariaId: string, cadastroId: string) {
+function travarCadastro(tx: Transacao, barbeariaId: string, fichaId: string) {
   return tx
-    .select({ id: cadastrosDeClientes.id })
-    .from(cadastrosDeClientes)
+    .select({ id: fichasDeClientes.id })
+    .from(fichasDeClientes)
     .where(
-      and(eq(cadastrosDeClientes.barbeariaId, barbeariaId), eq(cadastrosDeClientes.id, cadastroId)),
+      and(eq(fichasDeClientes.barbeariaId, barbeariaId), eq(fichasDeClientes.id, fichaId)),
     )
     .for("no key update");
 }
@@ -67,7 +67,7 @@ const registro = {
 
 type Linha = {
   agendamento: typeof agendamentos.$inferSelect;
-  cadastro: typeof cadastrosDeClientes.$inferSelect | null;
+  cadastro: typeof fichasDeClientes.$inferSelect | null;
   servico: string;
   profissional: string;
   fuso: string;
@@ -108,7 +108,7 @@ async function reservas(
       profissional: profissionais.nome,
     })
     .from(agendamentos)
-    .innerJoin(cadastrosDeClientes, eq(cadastrosDeClientes.id, agendamentos.cadastroId))
+    .innerJoin(fichasDeClientes, eq(fichasDeClientes.id, agendamentos.fichaId))
     .innerJoin(servicos, eq(servicos.id, agendamentos.servicoId))
     .innerJoin(profissionais, eq(profissionais.id, agendamentos.profissionalId))
     .where(
@@ -139,7 +139,7 @@ export function criarRepositorio({ db }: Banco) {
     return db
       .select({
         agendamento: agendamentos,
-        cadastro: cadastrosDeClientes,
+        cadastro: fichasDeClientes,
         servico: servicos.nome,
         profissional: profissionais.nome,
         fuso: barbearias.fuso,
@@ -148,19 +148,19 @@ export function criarRepositorio({ db }: Banco) {
       .innerJoin(barbearias, eq(barbearias.id, agendamentos.barbeariaId))
       .innerJoin(servicos, eq(servicos.id, agendamentos.servicoId))
       .innerJoin(profissionais, eq(profissionais.id, agendamentos.profissionalId))
-      .leftJoin(cadastrosDeClientes, eq(cadastrosDeClientes.id, agendamentos.cadastroId))
+      .leftJoin(fichasDeClientes, eq(fichasDeClientes.id, agendamentos.fichaId))
       .where(condicao)
       .orderBy(...ordem);
   }
 
   async function nomeDoCadastro(barbeariaId: string, telefone: string) {
     const [cadastro] = await db
-      .select({ nome: cadastrosDeClientes.nome })
-      .from(cadastrosDeClientes)
+      .select({ nome: fichasDeClientes.nome })
+      .from(fichasDeClientes)
       .where(
         and(
-          eq(cadastrosDeClientes.barbeariaId, barbeariaId),
-          eq(cadastrosDeClientes.telefone, telefone),
+          eq(fichasDeClientes.barbeariaId, barbeariaId),
+          eq(fichasDeClientes.telefone, telefone),
         ),
       );
     return cadastro?.nome ?? null;
@@ -235,7 +235,7 @@ export function criarRepositorio({ db }: Banco) {
     },
 
     reservasDoTelefone(barbeariaId: string, telefone: string, desde: Date) {
-      return reservas(db, barbeariaId, eq(cadastrosDeClientes.telefone, telefone), desde);
+      return reservas(db, barbeariaId, eq(fichasDeClientes.telefone, telefone), desde);
     },
 
     // Todas as barbearias, pelo nome, para o cliente escolher (RF-053).
@@ -356,32 +356,32 @@ export function criarRepositorio({ db }: Banco) {
       const gravacao = db.transaction(async (tx) => {
         await travarProfissional(tx, barbeariaId, ids.profissionalId);
 
-        let cadastroId: string | null = null;
+        let fichaId: string | null = null;
         if (cliente) {
           // Se o telefone ja existir, inclusive por um pedido simultaneo, o nome e mantido.
           const [cadastro] = await tx
-            .insert(cadastrosDeClientes)
+            .insert(fichasDeClientes)
             .values({ barbeariaId, ...cliente, contaDeClienteId })
             .onConflictDoUpdate({
-              target: [cadastrosDeClientes.barbeariaId, cadastrosDeClientes.telefone],
+              target: [fichasDeClientes.barbeariaId, fichasDeClientes.telefone],
               set: {
                 telefone: cliente.telefone,
-                contaDeClienteId: sql`coalesce(${cadastrosDeClientes.contaDeClienteId}, excluded.conta_de_cliente_id)`,
+                contaDeClienteId: sql`coalesce(${fichasDeClientes.contaDeClienteId}, excluded.conta_de_cliente_id)`,
               },
             })
-            .returning({ id: cadastrosDeClientes.id });
-          cadastroId = cadastro!.id;
+            .returning({ id: fichasDeClientes.id });
+          fichaId = cadastro!.id;
 
-          await travarCadastro(tx, barbeariaId, cadastroId);
+          await travarCadastro(tx, barbeariaId, fichaId);
           const nova = { ...agendamento, titular: agendamento.nomeDoAtendido === null };
-          const doCadastro = eq(agendamentos.cadastroId, cadastroId);
+          const doCadastro = eq(agendamentos.fichaId, fichaId);
           const outras = await reservas(tx, barbeariaId, doCadastro, nova.inicio);
           const recusa = recusaDoCadastro(nova, outras);
           if (recusa) return { ok: false as const, erro: recusa };
         }
         const [salvo] = await tx
           .insert(agendamentos)
-          .values({ barbeariaId, cadastroId, ...ids, ...agendamento })
+          .values({ barbeariaId, fichaId, ...ids, ...agendamento })
           .returning({ id: agendamentos.id });
         return { ok: true as const, id: salvo!.id };
       });
@@ -411,7 +411,7 @@ export function criarRepositorio({ db }: Banco) {
         const [alvo] = await tx
           .select({
             profissionalId: agendamentos.profissionalId,
-            cadastroId: agendamentos.cadastroId,
+            fichaId: agendamentos.fichaId,
             nomeDoAtendido: agendamentos.nomeDoAtendido,
           })
           .from(agendamentos)
@@ -419,14 +419,14 @@ export function criarRepositorio({ db }: Banco) {
         if (!alvo) return "agendamento-nao-encontrado" as const;
 
         await travarProfissional(tx, barbeariaId, alvo.profissionalId);
-        if (alvo.cadastroId) await travarCadastro(tx, barbeariaId, alvo.cadastroId);
+        if (alvo.fichaId) await travarCadastro(tx, barbeariaId, alvo.fichaId);
         const [atual] = await tx.select(registro).from(agendamentos).where(doAgendamento);
         const decisao = decidir(atual!);
         if (!decisao.ok) return decisao.erro;
 
         const { situacao, situacaoAlteradaEm, terminadoEm } = decisao;
-        if (alvo.cadastroId) {
-          const doCadastro = eq(agendamentos.cadastroId, alvo.cadastroId);
+        if (alvo.fichaId) {
+          const doCadastro = eq(agendamentos.fichaId, alvo.fichaId);
           const outras = await reservas(tx, barbeariaId, doCadastro, atual!.inicio, id);
           const depois = { ...atual!, situacao, situacaoAlteradaEm, terminadoEm };
           const titular = alvo.nomeDoAtendido === null;
@@ -468,7 +468,7 @@ export function criarRepositorio({ db }: Banco) {
     // Todos os agendamentos do cadastro com o telefone, inclusive de dependentes (RF-056).
     async agendamentosDoTelefone(barbeariaId: string, telefone: string) {
       const linhas = await consultarAgendamentos(
-        and(eq(agendamentos.barbeariaId, barbeariaId), eq(cadastrosDeClientes.telefone, telefone)),
+        and(eq(agendamentos.barbeariaId, barbeariaId), eq(fichasDeClientes.telefone, telefone)),
         [asc(agendamentos.inicio), asc(agendamentos.id)],
       );
       return linhas.map(paraLeitura);
@@ -478,7 +478,7 @@ export function criarRepositorio({ db }: Banco) {
       const linhas = await consultarAgendamentos(
         and(
           eq(agendamentos.barbeariaId, barbeariaId),
-          eq(cadastrosDeClientes.telefone, telefone),
+          eq(fichasDeClientes.telefone, telefone),
           or(ne(agendamentos.situacao, "agendado"), lte(agendamentos.fim, agora)),
         ),
         [desc(agendamentos.inicio), desc(agendamentos.id)],

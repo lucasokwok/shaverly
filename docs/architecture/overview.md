@@ -26,8 +26,8 @@ A linguagem segue o `CONTEXT.md`. Conceitos distintos não devem ser confundidos
 | Conceito | Significado | Origem |
 |---|---|---|
 | **Barbearia** | Estabelecimento independente, dono dos seus dados de gestão | RD-005 |
-| **Conta de Acesso** | Identidade global e autenticável do cliente | RD-006 |
-| **Cadastro de Cliente** | Registro operacional **local a uma barbearia**; pode existir sem conta | RD-003 |
+| **Conta de Cliente** | Identidade global e autenticável do cliente | RD-006 |
+| **Ficha de Cliente** | Registro operacional **local a uma barbearia**; pode existir sem conta | RD-003 |
 | **Agendamento** | Marcação criada pelo cliente (com conta) ou por usuário autorizado da barbearia | RD-001, RD-002 |
 | **Atendimento realizado** | Serviço efetivamente prestado; compõe o histórico | RD-003 (RF-007) |
 | **Verificação de telefone** | Comprovação de posse do número por código (SMS ou WhatsApp); versão futura | RD-004, RD-017 |
@@ -42,19 +42,19 @@ Diagrama **conceitual**, não um esquema de banco. Os campos são os mínimos co
 erDiagram
     BARBEARIA ||--o{ PROFISSIONAL : possui
     BARBEARIA ||--o{ SERVICO : oferece
-    BARBEARIA ||--o{ CADASTRO_CLIENTE : mantem
+    BARBEARIA ||--o{ FICHA_CLIENTE : mantem
     BARBEARIA ||--o{ AGENDAMENTO : recebe
-    CONTA_ACESSO |o--o{ CADASTRO_CLIENTE : "ligada no primeiro autoagendamento"
-    CADASTRO_CLIENTE |o--o{ AGENDAMENTO : possui
+    CONTA_CLIENTE |o--o{ FICHA_CLIENTE : "ligada no primeiro autoagendamento"
+    FICHA_CLIENTE |o--o{ AGENDAMENTO : possui
     PROFISSIONAL ||--o{ AGENDAMENTO : atende
     SERVICO ||--o{ AGENDAMENTO : "e do tipo"
     AGENDAMENTO |o--o| ATENDIMENTO_REALIZADO : "resulta em"
 
-    CADASTRO_CLIENTE {
+    FICHA_CLIENTE {
         string nome "obrigatorio"
         string telefone "identifica o cadastro"
     }
-    CONTA_ACESSO {
+    CONTA_CLIENTE {
         string telefone
     }
     AGENDAMENTO {
@@ -64,9 +64,9 @@ erDiagram
 
 Leitura das relações:
 
-- Profissionais, serviços, cadastros de cliente e agendamentos pertencem **a uma única barbearia** **[Decisão: RD-005, RF-012]**.
-- Uma **Conta de Acesso** pode ser vinculada a vários Cadastros de Cliente, no máximo um por barbearia **[Derivado: RD-006]**. Na primeira versão, o vínculo é pelo telefone, sem verificação, e cada telefone pertence a uma única conta **[Decisão: RD-017]**.
-- Um Cadastro de Cliente **pode existir sem Conta de Acesso** **[Decisão: RD-003]**.
+- Profissionais, serviços, fichas de cliente e agendamentos pertencem **a uma única barbearia** **[Decisão: RD-005, RF-012]**.
+- Uma **Conta de Cliente** pode ser vinculada a várias Fichas de Cliente, no máximo uma por barbearia **[Derivado: RD-006]**. Na primeira versão, o vínculo é pelo telefone, sem verificação, e cada telefone pertence a uma única conta **[Decisão: RD-017]**.
+- Uma Ficha de Cliente **pode existir sem Conta de Cliente** **[Decisão: RD-003]**.
 
 ## 4. Fronteiras e responsabilidades
 
@@ -79,17 +79,17 @@ O login de qualquer pessoa, da equipe ou cliente, fica no serviço de login (Neo
 | Neon Auth | O e-mail e a senha conferem? | E-mail, senha e sessão; recusa e-mail repetido |
 | `acessos_da_equipe` | Que login trabalha em qual barbearia? | Barbearia, perfil (dono, subconta ou barbeiro), profissional e cópia do e-mail. Uma barbearia por login |
 | `contas_de_clientes` | Quais são os dados de cliente deste login? | Nome, telefone único e cópia do e-mail. Um por login, no sistema todo |
-| `cadastros_de_clientes` | Quem esta barbearia atende? | Nome e telefone, com ou sem login. Um por pessoa em cada barbearia |
+| `fichas_de_clientes` | Quem esta barbearia atende? | Nome e telefone, com ou sem login. Uma por pessoa em cada barbearia |
 
-`conta_id` é o identificador do login no Neon Auth, sem chave estrangeira. Em `contas_de_clientes`, o `id` próprio é o que os cadastros referenciam: se o serviço de login mudar, o `conta_id` é atualizado e as ligações permanecem.
+`conta_id` é o identificador do login no Neon Auth, sem chave estrangeira. Em `contas_de_clientes`, o `id` próprio é o que as fichas referenciam: se o serviço de login mudar, o `conta_id` é atualizado e as ligações permanecem.
 
 > **[Proposta]** Divisão lógica em módulos. É uma separação de responsabilidades, **não** uma decisão sobre implantação. Pode ser implementada dentro de um único sistema.
 
 | Módulo | Responsabilidade |
 |---|---|
-| **Identidade e acesso** | Contas de Acesso, autenticação, verificação de telefone |
+| **Identidade e acesso** | Contas de Cliente, autenticação, verificação de telefone |
 | **Gestão da barbearia** | Barbearias, profissionais, serviços, usuários internos e seus perfis |
-| **Clientes** | Cadastros de Cliente locais e vínculo com Conta de Acesso |
+| **Clientes** | Fichas de Cliente locais e vínculo com Conta de Cliente |
 | **Agendamento** | Criação, disponibilidade e regras de agendamentos |
 | **Histórico** | Atendimentos realizados e sua consulta autorizada |
 
@@ -108,7 +108,7 @@ Vêm das RD-004, RD-005 e RD-006 e das aulas de *Secure Systems Architecture*.
 ### 6.1 Barbearia cria agendamento para cliente sem conta (RF-004, RF-005, RF-006)
 
 1. Usuário autorizado informa o **telefone**, opcional **[Decisão: RD-009]**.
-2. Com telefone, o sistema reutiliza o Cadastro de Cliente **daquela barbearia** ou cria um com o nome do responsável. O agendamento pode ser para o responsável ou para um dependente.
+2. Com telefone, o sistema reutiliza a Ficha de Cliente **daquela barbearia** ou cria uma com o nome do responsável. O agendamento pode ser para o responsável ou para um dependente.
 3. Sem telefone, informa-se apenas o nome, e nenhum cadastro é criado.
 4. O Agendamento é criado com profissional e serviço vinculados entre si, em um horário livre do expediente, de hoje até 7 dias depois **[Decisão: RD-010, RD-014]**.
 
@@ -123,7 +123,7 @@ Vêm das RD-004, RD-005 e RD-006 e das aulas de *Secure Systems Architecture*.
 
 ### 6.3 Cliente se autoagenda (RF-002, RF-013, RF-014)
 
-1. O cliente se autentica com sua Conta de Acesso (necessária para agendar por conta própria).
+1. O cliente se autentica com sua Conta de Cliente (necessária para agendar por conta própria).
 2. Escolhe barbearia, serviço, profissional e horário.
 3. O agendamento fica associado à barbearia escolhida, respeitando as regras daquele estabelecimento.
 
