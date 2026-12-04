@@ -81,6 +81,7 @@ function paraLeitura({ agendamento: a, cadastro, servico, profissional, fuso }: 
     situacao: a.situacao,
     situacaoAlteradaEm: a.situacaoAlteradaEm,
     terminadoEm: a.terminadoEm,
+    canceladoPor: a.canceladoPor,
     fuso,
     precoCentavos: a.precoCentavos,
     servico,
@@ -406,6 +407,8 @@ export function criarRepositorio({ db }: Banco) {
       decidir: (atual: Registro) => DecisaoDeSituacao,
       // Se informado, o agendamento de outro profissional nao e encontrado.
       profissionalId?: string,
+      // Quem altera; vale para o cancelamento (RF-059).
+      origem: "barbearia" | "cliente" = "barbearia",
     ) {
       const doAgendamento = and(
         eq(agendamentos.barbeariaId, barbeariaId),
@@ -440,7 +443,12 @@ export function criarRepositorio({ db }: Banco) {
         }
         await tx
           .update(agendamentos)
-          .set({ situacao, situacaoAlteradaEm, terminadoEm })
+          .set({
+            situacao,
+            situacaoAlteradaEm,
+            terminadoEm,
+            canceladoPor: situacao === "cancelado" ? origem : null,
+          })
           .where(doAgendamento);
         return "alterado" as const;
       });

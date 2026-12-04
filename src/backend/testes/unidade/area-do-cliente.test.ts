@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { separarAgendamentos } from "../../nucleo/area-do-cliente.js";
+import { cancelarPeloCliente, separarAgendamentos } from "../../nucleo/area-do-cliente.js";
 import type { Situacao } from "../../nucleo/situacao.js";
 
 const agora = new Date("2026-12-01T12:00:00Z");
@@ -56,5 +56,28 @@ describe("separarAgendamentos", () => {
       { id: "passou", situacao: "concluido" },
       { id: "antigo", situacao: "falta" },
     ]);
+  });
+});
+
+// O cliente cancela so antes do inicio e nao desfaz (RF-058).
+describe("cancelarPeloCliente", () => {
+  const registro = (situacao: Situacao, inicio = "2026-12-01T13:00:00Z") => ({
+    ...agendamento("a", inicio, "2026-12-01T13:45:00Z", situacao),
+    situacaoAlteradaEm: null,
+    terminadoEm: null,
+  });
+
+  it("cancela o agendado que ainda nao comecou", () => {
+    expect(cancelarPeloCliente(registro("agendado"), agora)).toMatchObject({
+      ok: true,
+      situacao: "cancelado",
+    });
+  });
+
+  it.each([
+    ["ja comecou", registro("agendado", "2026-12-01T11:30:00Z")],
+    ["ja foi cancelado", registro("cancelado")],
+  ])("recusa o agendamento que %s", (_caso, alvo) => {
+    expect(cancelarPeloCliente(alvo, agora)).toEqual({ ok: false, erro: "mudanca-nao-permitida" });
   });
 });

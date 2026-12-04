@@ -1,4 +1,10 @@
-import { situacaoAtual, type Situacao } from "./situacao.js";
+import {
+  alterarSituacao,
+  situacaoAtual,
+  type DecisaoDeSituacao,
+  type Registro,
+  type Situacao,
+} from "./situacao.js";
 
 type DoCliente = { inicio: Date; fim: Date; situacao: Situacao };
 
@@ -16,4 +22,12 @@ export function separarAgendamentos<T extends DoCliente>(agendamentos: T[], agor
     .map((a) => ({ ...a, podeCancelar: agora < a.inicio }));
   const historico = lidos.filter((a) => a.situacao !== "agendado").sort((a, b) => porInicio(b, a));
   return { proximos, historico };
+}
+
+// O cliente cancela o agendado so antes do inicio e nao desfaz (RF-058).
+export function cancelarPeloCliente(registro: Registro, agora: Date): DecisaoDeSituacao {
+  if (situacaoAtual(registro, agora) !== "agendado" || agora >= registro.inicio) {
+    return { ok: false, erro: "mudanca-nao-permitida" };
+  }
+  return alterarSituacao(registro, "cancelado", agora);
 }
