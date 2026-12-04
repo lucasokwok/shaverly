@@ -102,25 +102,25 @@ export const expedientes = pgTable(
 
 // Acesso da equipe: qual login trabalha em qual barbearia, e com que perfil.
 // A conta e a senha ficam no servico de login (ADR 0007).
-export const liberacoesDeAcesso = pgTable(
-  "liberacoes_de_acesso",
+export const acessosDaEquipe = pgTable(
+  "acessos_da_equipe",
   {
     // Identificador da conta no servico de login. Cada conta tem uma unica barbearia.
     contaId: text("conta_id").primaryKey(),
-    email: text("email").notNull().unique("liberacoes_email_unico"),
+    email: text("email").notNull().unique("acessos_equipe_email_unico"),
     barbeariaId: daBarbearia(),
     perfil: text("perfil", { enum: PERFIS }).notNull(),
     profissionalId: uuid("profissional_id"),
   },
   (t) => [
     foreignKey({
-      name: "liberacoes_profissional",
+      name: "acessos_equipe_profissional",
       columns: [t.barbeariaId, t.profissionalId],
       foreignColumns: [profissionais.barbeariaId, profissionais.id],
     }),
-    check("liberacoes_perfil_valido", sql`${t.perfil} in ('dono', 'subconta', 'barbeiro')`),
+    check("acessos_equipe_perfil_valido", sql`${t.perfil} in ('dono', 'subconta', 'barbeiro')`),
     check(
-      "liberacoes_barbeiro_com_profissional",
+      "acessos_equipe_barbeiro_com_profissional",
       sql`${t.perfil} <> 'barbeiro' or ${t.profissionalId} is not null`,
     ),
   ],
