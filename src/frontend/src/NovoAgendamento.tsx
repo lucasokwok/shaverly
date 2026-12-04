@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   buscarCadastro,
+  criarFicha,
   enviarAgendamento,
   explicar,
   mensagens,
   type Catalogo,
 } from "./api.js";
-import { ResultadosDaBusca } from "./BuscaDeCliente.js";
+import { NovoCliente, ResultadosDaBusca } from "./BuscaDeCliente.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 import { diaPorExtenso, hora, moeda } from "./textos.js";
 import { useConflito } from "./useConflito.js";
@@ -28,6 +29,7 @@ export function NovoAgendamento({
   // Os outros dois campos da busca (RF-076).
   const [nomeBuscado, setNomeBuscado] = useState("");
   const [loginBuscado, setLoginBuscado] = useState("");
+  const [cadastrando, setCadastrando] = useState(false);
   const [aviso, setAviso] = useState("");
   const [ocupado, setOcupado] = useState(false);
   // Cada recusa faz os horarios serem consultados de novo.
@@ -58,7 +60,24 @@ export function NovoAgendamento({
   return (
     <section>
       <h2>Novo agendamento</h2>
-      {cliente === null ? (
+      {cadastrando ? (
+        <NovoCliente
+          inicial={{ nome: nomeBuscado, telefone }}
+          ocupado={ocupado}
+          aoVoltar={() => {
+            setAviso("");
+            setCadastrando(false);
+          }}
+          aoSalvar={(nova) =>
+            void executar(async () => {
+              const ficha = await criarFicha(nova);
+              setTelefone(ficha.telefone);
+              setCliente({ telefone: ficha.telefone, nomeDoCadastro: ficha.nome });
+              setCadastrando(false);
+            })
+          }
+        />
+      ) : cliente === null ? (
         <form onSubmit={continuar}>
           <p>
             <label htmlFor="busca-nome">Nome completo</label>{" "}
@@ -89,6 +108,10 @@ export function NovoAgendamento({
             />
           </p>
           <ResultadosDaBusca
+            aoCadastrar={() => {
+              setAviso("");
+              setCadastrando(true);
+            }}
             busca={{ nome: nomeBuscado, telefone, login: loginBuscado }}
             aoEscolher={(ficha) => {
               setAviso("");

@@ -41,7 +41,9 @@ async function preparar() {
   const { token } = await liberarConta(repositorio, barbearia.id);
   const buscar = (query: Record<string, string>) =>
     comSessao(app, token).inject({ method: "GET", url: "/api/fichas", query });
-  return { buscar, comConta: { ...comConta, login: email }, semConta: { ...semConta, login: null } };
+  const criar = (payload: object, comToken = token) =>
+    comSessao(app, comToken).inject({ method: "POST", url: "/api/fichas", payload });
+  return { barbearia, criar, buscar, comConta: { ...comConta, login: email }, semConta: { ...semConta, login: null } };
 }
 
 describe("GET /api/fichas", () => {
@@ -68,5 +70,52 @@ describe("GET /api/fichas", () => {
     const { buscar } = await preparar();
 
     expect((await buscar({ nome: "a".repeat(121) })).statusCode).toBe(400);
+  });
+});
+
+describe("POST /api/fichas", () => {
+  it("cria a ficha na barbearia, guardando so os digitos do telefone", async () => {
+    const { criar, buscar } = await preparar();
+    const telefone = novoTelefone();
+    const formatado = `(${telefone.slice(0, 2)}) ${telefone.slice(2, 7)}-${telefone.slice(7)}`;
+
+    const resposta = await criar({ nome: " Paulo Lima ", telefone: formatado });
+
+    expect(resposta.statusCode).toBe(201);
+    expect(resposta.json()).toEqual({ ficha: { nome: "Paulo Lima", telefone } });
+    expect((await buscar({ telefone })).json().fichas).toEqual([
+      { nome: "Paulo Lima", telefone, login: null },
+    ]);
+  });
+
+  it("nao altera a ficha de um telefone ja cadastrado", async () => {
+    const { criar, buscar, semConta } = await preparar();
+
+    const resposta = await criar({ nome: "Outro", telefone: semConta.telefone });
+
+    expect(resposta.statusCode).toBe(409);
+    expect(resposta.json()).toEqual({ erro: "telefone-ja-cadastrado" });
+    expect((await buscar({ telefone: semConta.telefone })).json().fichas).toEqual([semConta]);
+  });
+
+  it.each([
+    [{ nome: "  ", telefone: "11977776666" }, "nome-vazio"],
+    [{ nome: "Paulo", telefone: "" }, "telefone-invalido"],
+  ])("recusa %o", async (pedido, erro) => {
+    const { criar } = await preparar();
+
+    const resposta = await criar(pedido);
+
+    expect(resposta.statusCode).toBe(422);
+    expect(resposta.json()).toEqual({ erro });
+  });
+
+  it("recusa o barbeiro e quem nao tem sessao", async () => {
+    const { barbearia, criar } = await preparar();
+    const barbeiro = await liberarConta(repositorio, barbearia.id, "barbeiro", barbearia.rafael);
+    const pedido = { nome: "Paulo", telefone: novoTelefone() };
+
+    expect((await criar(pedido, barbeiro.token)).statusCode).toBe(403);
+    expect((await app.inject({ method: "POST", url: "/api/fichas", payload: pedido })).statusCode).toBe(401);
   });
 });

@@ -26,7 +26,7 @@ O Shaverly é uma plataforma de gestão de agendamentos, clientes e profissionai
 - **Histórico:** agendamentos concluídos, faltas e cancelados de uma ficha de cliente. Só os concluídos são serviços realizados.
 - **Destaque:** profissional escolhido pelo dono para o mês, que pode ter prioridade no agendamento sem preferência.
 - **Conta de cliente:** conta única Shaverly do cliente, reutilizável para se autenticar e agendar em diferentes barbearias. É exigida para o autoagendamento e tem nome, e-mail (o login) e telefone, os dois últimos únicos (RD-019).
-- **Ligação:** associação entre a conta de cliente e a ficha de cliente de uma barbearia, pela chave. Feita no primeiro autoagendamento naquela barbearia, pelo telefone ou pelo e-mail (RD-019).
+- **Ligação:** associação entre a conta de cliente e a ficha de cliente de uma barbearia, pela chave. Feita no primeiro autoagendamento naquela barbearia, somente pelo telefone (RD-022).
 - **Barbearia:** estabelecimento independente, com seus próprios profissionais, serviços, agendamentos e registros de clientes. A conta global do cliente não elimina essa separação.
 - **Equipe da barbearia:** contas de dono, subconta e barbeiro, cada uma de uma única barbearia (RD-018).
 - **Dono:** conta com acesso a tudo da própria barbearia. Pode ser também barbeiro.

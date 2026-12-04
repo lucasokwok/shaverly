@@ -281,6 +281,14 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Risco aceito:** o serviço de login não confirma o e-mail. Quem criar uma conta com o e-mail de outra pessoa, ainda sem conta, verá o histórico da ficha com esse e-mail na barbearia e poderá cancelar os agendamentos. A IA recomendou ligar somente pelo telefone.
 - **Altera a RF-077:** o cliente cadastrado no balcão exige nome e telefone; o e-mail é opcional. Ficha só com e-mail fica fora.
 
+## RD-022 — Sem ligação por e-mail; cliente novo no balcão
+
+- **Status:** decidido por Lucas em 04/12/2026 ([issue #87](https://github.com/lucasokwok/shaverly/issues/87)).
+- **Revoga** a ligação pelo e-mail da RF-075 e a confirmação dela na RD-021: a ficha e o histórico são encontrados unicamente pelo telefone. O risco aceito na RD-021 deixa de existir.
+- **Por quê:** a ligação por e-mail trazia complexidade que a equipe não quer.
+- **Altera a RF-077 e a RD-021:** o cliente cadastrado no balcão tem somente nome e telefone, ambos obrigatórios. A ficha não guarda e-mail. Telefone que já tem ficha na barbearia é recusado, sem alterá-la.
+- **Continua:** o campo de login da busca (RF-076) encontra quem tem conta.
+
 ## Pergunta de descoberta — Q-007
 
 **Na conta única do cliente, seus próprios agendamentos e históricos de atendimentos de diferentes barbearias deverão aparecer em uma visão consolidada ou separados por barbearia?**
