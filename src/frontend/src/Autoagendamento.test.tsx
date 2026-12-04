@@ -348,3 +348,28 @@ describe("barbearia favorita (RF-054)", () => {
     expect(screen.getByRole("heading", { name: "Escolha a barbearia" })).toBeTruthy();
   });
 });
+
+// As listas e o formulario tinham a mesma key ate o primeiro agendamento.
+describe("listas depois de agendar", () => {
+  it("mostra uma unica lista de agendamentos", async () => {
+    const pedidos = apiResponde({
+      meus: { proximos: [], historico: [{
+        id: "antigo", inicio: "2026-11-20T12:00:00.000Z", fuso: "America/Sao_Paulo",
+        situacao: "concluido", servico: "Corte", profissional: "Rafael",
+        precoCentavos: 5000, dependente: null,
+      }] },
+    });
+    render(<Autoagendamento />);
+    await escolherHorario();
+
+    clicar("Agendar");
+
+    await screen.findByText("Agendamento confirmado.");
+    await waitFor(() =>
+      expect(pedidos.filter((url) => url.endsWith("/meus-agendamentos"))).toHaveLength(2),
+    );
+    await waitFor(() =>
+      expect(screen.getAllByRole("heading", { name: "Próximos agendamentos" })).toHaveLength(1),
+    );
+  });
+});

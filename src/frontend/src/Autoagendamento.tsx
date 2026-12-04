@@ -58,10 +58,10 @@ export function Autoagendamento() {
           {favoritaId === escolhida.id ? "Remover favorita" : "Marcar como favorita"}
         </button>
         {falha && <p role="alert">{falha}</p>}
-        <MeusAgendamentos key={`${escolhida.id} ${agendados}`} barbeariaId={escolhida.id} />
+        <MeusAgendamentos key={`listas ${escolhida.id} ${agendados}`} barbeariaId={escolhida.id} />
         <h4>Novo agendamento</h4>
         <EscolhaNaBarbearia
-          key={`${escolhida.id} ${rodada}`}
+          key={`escolha ${escolhida.id} ${rodada}`}
           barbearia={escolhida}
           aoAgendar={() => setAgendados((n) => n + 1)}
           aoRecomecar={() => setRodada((r) => r + 1)}
