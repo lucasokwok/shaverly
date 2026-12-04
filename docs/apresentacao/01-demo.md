@@ -23,6 +23,7 @@
 | Buscar um cliente por trecho do nome e cadastrar quem não é encontrado | Busca só na barbearia; telefone identifica a ficha (RD-019, RD-022) | os mesmos | #84, #86, #88 |
 | Como cliente, agendar para si e para um dependente no mesmo horário | O dependente fica na ficha do titular (RF-048, RF-060) | uma conta de cliente | #93 |
 | Como dono, criar um plano com cotas para o titular e os dependentes | Só o dono cria; a lista sai do menor para o maior preço (RF-078, RF-079) | `npm run contas:criar` | #97 |
+| Como cliente, ver os planos na barbearia escolhida | Só os planos daquela barbearia (RD-023) | um plano criado pelo dono | #99 |
 
 O login exige internet.
 

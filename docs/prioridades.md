@@ -43,7 +43,8 @@ Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e
 
 - [x] Teste de assinatura com split ([issue #26](https://github.com/lucasokwok/shaverly/issues/26)): primeira cobrança aprovada no Asaas e na Stripe ([resultados](architecture/gateways-de-pagamento.md))
 - [x] Dependente no autoagendamento (RF-060, [issue #93](https://github.com/lucasokwok/shaverly/issues/93))
-- [ ] Planos com serviços inclusos, assinatura, atraso e consumo dos benefícios (RD-023)
+- [x] Planos com serviços inclusos: o dono cria e o cliente vê (RF-078 e RF-079, PRs [#96](https://github.com/lucasokwok/shaverly/pull/96) e [#98](https://github.com/lucasokwok/shaverly/pull/98), [issue #99](https://github.com/lucasokwok/shaverly/issues/99))
+- [ ] Assinatura, atraso e consumo das cotas; desativar planos e lista de assinantes (RD-023)
 - [ ] Adapter falso e um adapter de gateway real, com *webhook*
 
 ## 5. Desempenho — o barbeiro acompanha os resultados
