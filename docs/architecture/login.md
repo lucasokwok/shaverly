@@ -79,6 +79,14 @@ A região `gru1` aparece nos identificadores das respostas, então o plano aceit
 
 **Instabilidade:** a conexão do computador de teste oscilou várias vezes, com *timeout*, inclusive até a Vercel e o GitHub. Não houve falha atribuível à publicação depois da correção.
 
+## Conta do barbeiro convidado (05/12/2026)
+
+Para a [issue #178](https://github.com/lucasokwok/shaverly/issues/178), a conta do convidado é criada pelo backend, em `POST /api/convites/aceite`, que chama `/sign-up/email` repassando a origem do pedido. O acesso só é gravado quando o login aceita o cadastro, o que prova que a conta é nova. O repasse recusa o cadastro direto de um e-mail convidado.
+
+Ao convidar, o backend também lê `neon_auth.user`, a tabela de contas que o Neon Auth mantém no mesmo banco, porque uma conta pode existir só no login. Em 05/12, uma consulta de leitura em produção achou 14 contas no login, 8 delas fora das nossas tabelas. **Dependência aceita:** a tabela não é nossa, e uma mudança de formato pelo Neon quebraria o convite. No banco local e no CI ela não existe, e a conferência é pulada.
+
+O fluxo foi conferido com um login falso, nos testes de integração e no navegador. **Não conferido contra o Neon Auth real.**
+
 ## Não testado
 
 Safari e iOS, o repasse na Vercel, o navegador depois de 15 minutos, fim da sessão de 7 dias, limite de tentativas de login, regras de senha, credenciais e domínio de produção e limites do plano gratuito.

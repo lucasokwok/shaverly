@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Agenda } from "./Agenda.js";
 
@@ -55,12 +55,17 @@ function simularApi({
   previsao = null as string | null,
   peloPlano = false,
   saldo = null as object | null,
+  atribuido = undefined as string | undefined,
 } = {}) {
   const enviados: unknown[] = [];
   let consultas = 0;
   vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
     if (url === "/api/catalogo") return Response.json(catalogo);
     if (url === "/api/planos") return Response.json({ planos: [] });
+    if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+    if (url === "/api/barbeiros") return Response.json({ barbeiros: [], escalaPadrao: [] });
+    if (url === "/api/sem-preferencia") return Response.json({ criterio: "aleatorio" });
+    if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
     if (url.startsWith("/api/horarios")) {
       if (url.includes("data=2026-11-28")) return Response.json({ horarios: [] });
       // Depois de uma recusa, o horario das 14:30 deixa de estar livre.
@@ -94,7 +99,7 @@ function simularApi({
     if (opcoes?.method === "POST") {
       if (recusa) return Response.json({ erro: recusa }, { status: 422 });
       enviados.push(JSON.parse(String(opcoes.body)));
-      return Response.json({ id: salvo.id, peloPlano }, { status: 201 });
+      return Response.json({ id: salvo.id, peloPlano, profissional: atribuido }, { status: 201 });
     }
     return Response.json({
       data: "2026-11-28",
@@ -107,6 +112,8 @@ function simularApi({
 const campo = (rotulo: string) => screen.getByLabelText(rotulo);
 const preencher = (rotulo: string, valor: string) =>
   fireEvent.change(campo(rotulo), { target: { value: valor } });
+const escolherProfissional = (id: string) =>
+  fireEvent.click(document.querySelector(`input[name=profissional][value="${id}"]`)!);
 const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { name: nome }));
 // Com telefone, o botao espera a consulta das reservas do cliente.
 const agendarQuandoLiberado = async () => {
@@ -124,7 +131,7 @@ async function continuarCom(telefone: string) {
 
 async function preencherHorario() {
   preencher("Serviço", servicoId);
-  preencher("Profissional", rafael.id);
+  escolherProfissional(rafael.id);
   preencher("Dia", "2026-12-01");
   await screen.findByRole("option", { name: "14:30" });
   preencher("Horário", "14:30");
@@ -137,6 +144,21 @@ afterEach(() => {
 
 describe("agendamento pela barbearia", () => {
   const aviso = () => document.body.textContent!.replace(/\s+/g, " ");
+
+  it("agenda sem preferencia no balcao e diz com quem ficou (RF-025)", async () => {
+    const enviados = simularApi({ cadastro: { nome: "Carlos" }, atribuido: "Rafael" });
+    await continuarCom("11999990000");
+    await screen.findByText("Cadastro encontrado: Carlos");
+    preencher("Serviço", servicoId);
+    escolherProfissional("sem-preferencia");
+    preencher("Dia", "2026-12-01");
+    await screen.findByRole("option", { name: "14:30" });
+    preencher("Horário", "14:30");
+    await agendarQuandoLiberado();
+
+    expect(await screen.findByText("Agendamento salvo com Rafael.")).toBeTruthy();
+    expect(enviados).toMatchObject([{ profissionalId: "sem-preferencia" }]);
+  });
 
   it("mostra o saldo do cliente escolhido (RF-085)", async () => {
     const buscas: string[] = [];
@@ -260,8 +282,8 @@ describe("agendamento pela barbearia", () => {
 
     preencher("Serviço", outroServicoId);
 
-    expect(screen.queryByRole("option", { name: "Rafael" })).toBeNull();
-    expect(screen.getByRole("option", { name: "Marcos" })).toBeTruthy();
+    expect(screen.queryByRole("radio", { name: "Rafael" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "Marcos" })).toBeTruthy();
   });
 
   it("nao avanca com telefone invalido", async () => {
@@ -276,7 +298,7 @@ describe("agendamento pela barbearia", () => {
     simularApi();
     await continuarCom("");
     preencher("Serviço", servicoId);
-    preencher("Profissional", rafael.id);
+    escolherProfissional(rafael.id);
 
     preencher("Dia", "2026-11-28");
 
@@ -507,6 +529,10 @@ describe("agenda do dia e historico", () => {
     vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
       if (url === "/api/catalogo") return Response.json(catalogo);
       if (url === "/api/planos") return Response.json({ planos: [] });
+      if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+      if (url === "/api/barbeiros") return Response.json({ barbeiros: [], escalaPadrao: [] });
+      if (url === "/api/sem-preferencia") return Response.json({ criterio: "aleatorio" });
+      if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
       if (url.startsWith("/api/historico")) {
         return Response.json({
           cadastro: url.includes("11999990000") ? { nome: "Carlos" } : null,
@@ -680,5 +706,60 @@ describe("agenda do dia e historico", () => {
     clicar("Consultar");
 
     expect(await screen.findByText("Nenhum cadastro com este telefone.")).toBeTruthy();
+  });
+});
+
+describe("servico sem barbeiro (RD-024)", () => {
+  it("nao e oferecido no balcao", async () => {
+    const sem = { id: "s9", nome: "Sobrancelha", duracaoMinutos: 15, precoCentavos: 2000, profissionais: [] };
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url === "/api/catalogo") {
+        return Response.json({ ...catalogo, servicos: [...catalogo.servicos, sem] });
+      }
+      if (url === "/api/planos") return Response.json({ planos: [] });
+      return Response.json({ data: "2026-11-28", agendamentos: [], cadastro: null, assinantes: [] });
+    });
+    render(<Agenda perfil="subconta" />);
+    await screen.findByText("Nenhum agendamento neste dia.");
+    preencher("Nome completo", "Jo");
+    clicar("Continuar");
+
+    const servico = (await screen.findByLabelText("Serviço")) as HTMLSelectElement;
+
+    await vi.waitFor(() => expect(servico.options.length).toBeGreaterThan(1));
+    expect(Array.from(servico.options).map((o) => o.text).join()).not.toContain("Sobrancelha");
+  });
+});
+
+describe("mudanca na equipe (RD-026)", () => {
+  it("recarrega os servicos e o sem preferencia sem duplicar as secoes", async () => {
+    const escala = [{ dia: 1, turnos: [{ inicio: "09:00", fim: "12:00" }] }];
+    vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
+      if (url === "/api/catalogo") return Response.json(catalogo);
+      if (url === "/api/planos") return Response.json({ planos: [] });
+      if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
+      if (url === "/api/sem-preferencia") return Response.json({ criterio: "aleatorio" });
+      if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+      if (url.startsWith("/api/barbeiros")) {
+        return opcoes?.method
+          ? new Response(null, { status: 204 })
+          : Response.json({ barbeiros: [{ id: "r", nome: "Rafael", escala }], escalaPadrao: escala });
+      }
+      return Response.json({ data: "2026-11-28", agendamentos: [] });
+    });
+    render(<Agenda />);
+    const salvar = async () =>
+      fireEvent.click(
+        within(await screen.findByRole("group", { name: "Rafael" })).getByRole("button", { name: "Salvar" }),
+      );
+
+    await salvar();
+    await screen.findByText("Salvo.");
+    await salvar();
+    await screen.findByText("Salvo.");
+
+    for (const nome of ["Serviços", "Sem preferência", "Barbeiros"]) {
+      expect(screen.getAllByRole("heading", { name: nome })).toHaveLength(1);
+    }
   });
 });

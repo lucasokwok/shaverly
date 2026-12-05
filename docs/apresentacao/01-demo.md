@@ -26,6 +26,11 @@
 | Como cliente, ver os planos na barbearia escolhida | Só os planos daquela barbearia (RD-023) | um plano criado pelo dono | #99 |
 | Como cliente, assinar um plano, recusar e depois aprovar o pagamento simulado | Só o evento do gateway ativa; nenhum cartão passa pelo sistema (RF-082) | um plano criado pelo dono; `GATEWAY_DE_PAGAMENTO=falso` | #105 |
 | No site publicado, assinar um plano, pagar na página do Asaas e ver a assinatura ativa | Só o aviso do gateway ativa; o cartão fica no Asaas; 90% do líquido vai para a barbearia (RF-081, RF-082) | um plano criado pelo dono; uma conta de cliente sem assinatura; cartão de teste | #110, #111 |
+| Como cliente assinante, agendar, ver "Este agendamento está incluso no plano." e o saldo diminuir | Aviso antes de confirmar e cota por titular e dependentes (RF-084, RF-085) | uma assinatura ativa | #125, #128, #134 |
+| Cancelar a assinatura no site e mostrar no painel do Asaas que a cobrança mensal sumiu | O saldo vale até o fim do ciclo pago; sem cobrança futura (RF-087) | uma conta de cliente nova, para assinar ao vivo | #140 a #143 |
+| Com o pagamento simulado, recusar a próxima cobrança | Prazo de 2h, "Cancelado por falta de pagamento" e "pelo plano · não pago" (RF-086) | sistema local; um agendamento depois do fim do ciclo | #118, #121 |
+| Como dono, desativar um plano e ver os assinantes, ordenando pelo vencimento | O plano sai de venda sem afetar quem assina (RF-078, RF-088) | uma assinatura | #146, #150 |
+| Como dono, definir as comissões de um serviço e consultar o dashboard por período | Comissão do avulso e do plano; o barbeiro só vê a própria (RD-024) | atendimentos já concluídos e comissões acima de zero | #153, #157 |
 
 O login exige internet.
 

@@ -27,7 +27,7 @@ O Shaverly é uma plataforma de gestão de agendamentos, clientes e profissionai
 - **Falta:** o cliente não apareceu.
 - **Cancelado:** agendamento desfeito por outro motivo.
 - **Histórico:** agendamentos concluídos, faltas e cancelados de uma ficha de cliente. Só os concluídos são serviços realizados.
-- **Destaque:** profissional escolhido pelo dono para o mês, que pode ter prioridade no agendamento sem preferência.
+- **Destaque:** profissional escolhido pelo dono, até ser trocado, que pode ter prioridade no agendamento sem preferência.
 - **Conta de cliente:** conta única Shaverly do cliente, reutilizável para se autenticar e agendar em diferentes barbearias. É exigida para o autoagendamento e tem nome, e-mail (o login) e telefone, os dois últimos únicos (RD-019).
 - **Ligação:** associação entre a conta de cliente e a ficha de cliente de uma barbearia, pela chave. Feita no primeiro autoagendamento naquela barbearia, somente pelo telefone (RD-022).
 - **Barbearia:** estabelecimento independente, com seus próprios profissionais, serviços, agendamentos e registros de clientes. A conta global do cliente não elimina essa separação.
@@ -35,6 +35,7 @@ O Shaverly é uma plataforma de gestão de agendamentos, clientes e profissionai
 - **Dono:** conta com acesso a tudo da própria barbearia. Pode ser também barbeiro.
 - **Subconta:** conta que fica conectada na barbearia para agendar, alterar situações e consultar agenda e histórico, sem configurações.
 - **Barbeiro:** conta ligada a um profissional, que vê e atualiza os próprios atendimentos.
+- **Convite de barbeiro:** e-mail que o dono registra para um profissional. A conta criada com ele, por "Sou barbeiro convidado", vira a conta de barbeiro (RD-026).
 - **Acesso da equipe:** registro que permite a uma conta da equipe usar uma barbearia com um perfil. Liberar é criar esse registro, e retirar a liberação é apagá-lo.
 - **Barbearia favorita:** a única barbearia que a conta escolhe para abrir automaticamente no login (RD-017).
 - **Agendamento:** marcação de um serviço com um profissional, criada pelo próprio cliente ou por um usuário autorizado da barbearia. A barbearia pode informar o telefone, mantendo um cadastro reutilizável sem exigir conta de acesso, ou apenas o nome (RD-009).

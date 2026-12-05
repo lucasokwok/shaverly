@@ -51,6 +51,8 @@ function apiResponde({
   cliente = null as string | null,
   // A resposta da conferencia antes de criar a conta, quando diferente da regra.
   conferencia = null as (() => Response) | null,
+  // A recusa do aceite de um convite de barbeiro.
+  aceite = null as string | null,
 } = {}) {
   const servidor = {
     recusa,
@@ -62,6 +64,10 @@ function apiResponde({
     const autorizacao = new Headers(opcoes?.headers).get("authorization");
     const corpo = opcoes?.body ? (JSON.parse(String(opcoes.body)) as unknown) : undefined;
     servidor.pedidos.push({ url, autorizacao, corpo });
+    if (url === "/api/convites/aceite") {
+      if (aceite) return Response.json({ erro: aceite }, { status: 422 });
+      return Response.json({ perfil: "barbeiro" }, { status: 201 });
+    }
     if (url === "/api/clientes/conferencia") {
       if (conferencia) return conferencia();
       const usado = (corpo as { telefone: string }).telefone === TELEFONE_USADO;
@@ -85,7 +91,12 @@ function apiResponde({
     if (url === "/api/sessao" && perfil === "sem-dados") return Response.json({ perfil });
     if (url === "/api/sessao") return Response.json({ perfil, profissionalId: null });
     if (url === "/api/catalogo") return Response.json({ dias: [], servicos: [] });
+    if (url === "/api/agenda-da-semana") return Response.json({ dias: [] });
     if (url === "/api/planos") return Response.json({ planos: [] });
+    if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+    if (url === "/api/barbeiros") return Response.json({ barbeiros: [], escalaPadrao: [] });
+    if (url === "/api/sem-preferencia") return Response.json({ criterio: "aleatorio" });
+    if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
     if (url === "/api/barbearias") {
       return Response.json({ barbearias: [{ id: "alfa", nome: "Barbearia Alfa" }] });
     }
@@ -294,6 +305,7 @@ describe("perfis", () => {
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
     expect(titulo("Novo agendamento")).toBeNull();
     expect(titulo("Histórico do cliente")).toBeNull();
+    expect(titulo("Próximos 7 dias")).toBeTruthy();
     expect(servidor.pedidos.map((p) => p.url)).not.toContain("/api/catalogo");
   });
 });
@@ -449,5 +461,47 @@ describe("completar o cadastro", () => {
 
     expect(await screen.findByRole("button", { name: "Entrar" })).toBeTruthy();
     expect(estado.saidas).toBe(1);
+  });
+});
+
+describe("barbeiro convidado (RD-026)", () => {
+  async function aceitarCom(senha: string) {
+    await screen.findByRole("button", { name: "Entrar" });
+    clicar("Sou barbeiro convidado");
+    preencher("E-mail", "joana@exemplo.com");
+    preencher("Senha", senha);
+    clicar("Criar conta de barbeiro");
+  }
+
+  it("cria a conta so com e-mail e senha e entra como barbeiro", async () => {
+    const servidor = apiResponde({ perfil: "barbeiro" });
+    const { sessao } = sessaoFalsa();
+    render(<App sessao={sessao} />);
+
+    await aceitarCom("segredo123");
+
+    expect(await screen.findByRole("button", { name: "Sair" })).toBeTruthy();
+    expect(screen.queryByLabelText("Telefone")).toBeNull();
+    expect(sessao.cadastrar).not.toHaveBeenCalled();
+    expect(sessao.entrar).toHaveBeenCalledWith("joana@exemplo.com", "segredo123");
+    expect(servidor.pedidos.find((p) => p.url === "/api/convites/aceite")).toMatchObject({
+      autorizacao: null,
+      corpo: { email: "joana@exemplo.com", senha: "segredo123" },
+    });
+  });
+
+  it("mostra a recusa sem entrar, e volta ao login", async () => {
+    apiResponde({ aceite: "convite-nao-aceito" });
+    const { sessao } = sessaoFalsa();
+    render(<App sessao={sessao} />);
+
+    await aceitarCom("segredo123");
+
+    expect(
+      await screen.findByText("Não foi possível aceitar o convite. Confira o e-mail com a barbearia."),
+    ).toBeTruthy();
+    expect(sessao.entrar).not.toHaveBeenCalled();
+    clicar("Voltar ao login");
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeTruthy();
   });
 });

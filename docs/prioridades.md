@@ -45,19 +45,24 @@ Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e
 - [x] Dependente no autoagendamento (RF-060, [issue #93](https://github.com/lucasokwok/shaverly/issues/93))
 - [x] Planos com serviços inclusos: o dono cria e o cliente vê (RF-078 e RF-079, PRs [#96](https://github.com/lucasokwok/shaverly/pull/96) e [#98](https://github.com/lucasokwok/shaverly/pull/98), [issue #99](https://github.com/lucasokwok/shaverly/issues/99))
 - [x] Assinatura com o gateway falso, da tela ao banco: pendente, ativa e em atraso (PRs [#102](https://github.com/lucasokwok/shaverly/pull/102) e [#104](https://github.com/lucasokwok/shaverly/pull/104), [issue #105](https://github.com/lucasokwok/shaverly/issues/105))
-- [ ] Consumo das cotas; cancelamento da assinatura ativa; desativar planos e lista de assinantes (RD-023)
+- [x] Consumo das cotas: a marca "pelo plano", o não pagamento, o aviso antes de confirmar e o saldo (RD-023, PRs [#114](https://github.com/lucasokwok/shaverly/pull/114), [#116](https://github.com/lucasokwok/shaverly/pull/116), [#118](https://github.com/lucasokwok/shaverly/pull/118), [#121](https://github.com/lucasokwok/shaverly/pull/121), [#124](https://github.com/lucasokwok/shaverly/pull/124), [#125](https://github.com/lucasokwok/shaverly/pull/125), [#127](https://github.com/lucasokwok/shaverly/pull/127) e [#128](https://github.com/lucasokwok/shaverly/pull/128))
+- [x] Cancelamento da assinatura ativa, testado no site publicado com o sandbox do Asaas (RF-087, PRs [#140](https://github.com/lucasokwok/shaverly/pull/140) a [#143](https://github.com/lucasokwok/shaverly/pull/143))
+- [x] Desativar e reativar planos (RF-078, [#146](https://github.com/lucasokwok/shaverly/pull/146)) e lista de assinantes (RF-088, PRs [#148](https://github.com/lucasokwok/shaverly/pull/148) e [#150](https://github.com/lucasokwok/shaverly/pull/150))
 - [x] Adapter falso e adapter Asaas, com *webhook*, validado no site publicado com o sandbox (PRs [#108](https://github.com/lucasokwok/shaverly/pull/108) e [#110](https://github.com/lucasokwok/shaverly/pull/110), [issue #111](https://github.com/lucasokwok/shaverly/issues/111))
 
 ## 5. Desempenho — o barbeiro acompanha os resultados
 
-- [ ] Dashboard por barbeiro e comissão (regras a definir)
+- [x] Comissão por serviço e dashboard em tabela, por profissional e período (RD-024, PRs [#152](https://github.com/lucasokwok/shaverly/pull/152), [#153](https://github.com/lucasokwok/shaverly/pull/153), [#156](https://github.com/lucasokwok/shaverly/pull/156) e [#157](https://github.com/lucasokwok/shaverly/pull/157))
+- [ ] Gráficos do dashboard (conteúdo a definir)
 
 ## 6. Complementos — o que couber, nesta ordem
 
-- [ ] Tela de serviços e vínculo com profissionais
-- [ ] Segundo adapter de gateway real
-- [ ] Agendamento sem preferência de profissional e destaque
-- [ ] Benefícios, como cortes grátis no mês (a definir)
+- [x] Tela de serviços com comissões e vínculo com profissionais, adiantada para a comissão (RD-024, [#153](https://github.com/lucasokwok/shaverly/pull/153))
+- [x] Criar e editar serviços (RD-024, [issue #160](https://github.com/lucasokwok/shaverly/issues/160))
+- [x] Agendamento sem preferência de profissional e destaque (RD-026, issues [#166](https://github.com/lucasokwok/shaverly/issues/166) e [#170](https://github.com/lucasokwok/shaverly/issues/170))
+- [x] Agenda dos próximos 7 dias do barbeiro, com a comissão do mês (RD-026, [issue #183](https://github.com/lucasokwok/shaverly/issues/183))
+- [x] Fotos dos barbeiros e escolha do profissional pela foto (RD-026, [issue #185](https://github.com/lucasokwok/shaverly/issues/185))
+- Cortados por Lucas em 05/12/2026, por falta de tempo: segundo adapter de gateway real, benefícios (regras nunca definidas) e integração com WhatsApp
 
 ## Replanejamento
 
@@ -67,9 +72,18 @@ Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e
 
 **30/11/2026:** o login passou a começar pela equipe da barbearia, e o dashboard com comissão entrou depois das assinaturas (RD-018).
 
+**05/12/2026:** a tela de serviços saiu dos complementos e veio junto da comissão, que passou a ser definida por serviço (RD-024). Criar e editar serviços é a primeira parte a cair se faltar tempo, e os gráficos ficaram para uma entrega seguinte.
+
 ## Retrospectivas
 
 Uma curta ao concluir cada prioridade: o que funcionou, o que atrapalhou e o que muda.
+
+### Prioridade 4 — Assinaturas (registrada em 05/12/2026)
+
+- **Cortado:** nada da RD-023.
+- **Funcionou:** as perguntas antes do código mudaram regras, como o prazo de 2h no não pagamento e a ordenação dos assinantes; a porta do gateway deixou as regras independentes do provedor; usar a tela no navegador achou defeitos que os testes não acusavam ([#134](https://github.com/lucasokwok/shaverly/pull/134)).
+- **Atrapalhou:** o consumo, o cancelamento e a lista ficaram para os dois últimos dias; as telas demoraram a ser vistas no navegador; um PR empilhado entrou na branch de baixo, e não na `main` ([#131](https://github.com/lucasokwok/shaverly/pull/131)); o índice de `docs/ai/` deu conflito entre PRs paralelos; um teste de tela ficou instável.
+- **Muda:** conferir a base do PR antes do merge e ver a tela no navegador antes de pedir a revisão.
 
 ### Prioridade 3 — Acesso e publicação (registrada em 04/12/2026)
 

@@ -11,6 +11,10 @@
 | 28/11 | Cancelamento, conclusão e histórico | [issue #32](https://github.com/lucasokwok/shaverly/issues/32), [PR #33](https://github.com/lucasokwok/shaverly/pull/33) |
 | 01/12 | Login da equipe | [issue #39](https://github.com/lucasokwok/shaverly/issues/39), [PR #44](https://github.com/lucasokwok/shaverly/pull/44) |
 | 01/12 | Publicação na Vercel | [issue #46](https://github.com/lucasokwok/shaverly/issues/46) |
+| 04/12 | Planos, assinatura e adapter Asaas com *webhook* | [#98](https://github.com/lucasokwok/shaverly/pull/98), [#104](https://github.com/lucasokwok/shaverly/pull/104), [#110](https://github.com/lucasokwok/shaverly/pull/110) |
+| 04–05/12 | Consumo das cotas, não pagamento e saldo | [#114](https://github.com/lucasokwok/shaverly/pull/114) a [#128](https://github.com/lucasokwok/shaverly/pull/128) |
+| 05/12 | Cancelamento da assinatura, planos desativados e assinantes | [#140](https://github.com/lucasokwok/shaverly/pull/140) a [#150](https://github.com/lucasokwok/shaverly/pull/150) |
+| 05/12 | Comissão por serviço e dashboard | [#152](https://github.com/lucasokwok/shaverly/pull/152) a [#157](https://github.com/lucasokwok/shaverly/pull/157) |
 
 Issues e PRs: <https://github.com/lucasokwok/shaverly/issues?q=>
 

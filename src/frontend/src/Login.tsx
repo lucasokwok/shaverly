@@ -4,10 +4,12 @@ export function Login({
   aviso,
   aoEntrar,
   aoCriarConta,
+  aoSerConvidado,
 }: {
   aviso: string;
   aoEntrar: (email: string, senha: string) => Promise<void>;
   aoCriarConta: () => void;
+  aoSerConvidado: () => void;
 }) {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -51,6 +53,9 @@ export function Login({
       <p role="alert">{aviso}</p>
       <button type="button" onClick={aoCriarConta}>
         Criar conta de cliente
+      </button>{" "}
+      <button type="button" onClick={aoSerConvidado}>
+        Sou barbeiro convidado
       </button>
     </section>
   );

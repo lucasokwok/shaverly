@@ -99,6 +99,10 @@ describe("GET /api/catalogo", () => {
           ],
         },
       ],
+      equipe: [
+        { id: barbearia.marcos, rotulo: "Marcos", foto: null, destaque: false },
+        { id: barbearia.rafael, rotulo: "Rafael", foto: null, destaque: false },
+      ],
     });
   });
 });

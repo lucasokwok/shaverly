@@ -8,6 +8,11 @@ import { registrarRepasseDoLogin } from "./repasse.js";
 import { registrarConferenciaDeConta, registrarRotasDaConta } from "./rotas-da-conta.js";
 import { registrarRotasDoCliente } from "./rotas-do-cliente.js";
 import { registrarRotasDePlanos } from "./rotas-de-planos.js";
+import { registrarRotasDeServicos } from "./rotas-de-servicos.js";
+import { registrarRotasDeDesempenho } from "./rotas-de-desempenho.js";
+import { registrarRotasDoFinanceiro } from "./rotas-do-financeiro.js";
+import { registrarRotasDeBarbeiros } from "./rotas-de-barbeiros.js";
+import { registrarAceiteDeConvite } from "./rotas-de-convites.js";
 import {
   registrarRotasDeAgendamento,
   type DependenciasDeAgendamento,
@@ -33,7 +38,10 @@ export function criarApp({
     return reply.code(saude.status === "ok" ? 200 : 503).send(saude);
   });
 
-  registrarRepasseDoLogin(app, urlDoLogin);
+  registrarRepasseDoLogin(app, urlDoLogin, async (email) =>
+    Boolean(await repositorio.conviteDoEmail(email)),
+  );
+  registrarAceiteDeConvite(app, { repositorio, urlDoLogin });
   registrarConferenciaDeConta(app, { repositorio });
   registrarAvisosDoGateway(app, { repositorio, gateway, relogio });
 
@@ -56,7 +64,11 @@ export function criarApp({
       repositorio.cancelarSemPagamento(request.acesso.barbeariaId, relogio()),
     );
     registrarRotasDeAgendamento(equipe, { repositorio, relogio });
-    registrarRotasDePlanos(equipe, { repositorio });
+    registrarRotasDePlanos(equipe, { repositorio, relogio });
+    registrarRotasDeServicos(equipe, { repositorio });
+    registrarRotasDeDesempenho(equipe, { repositorio, relogio });
+    registrarRotasDoFinanceiro(equipe, { repositorio, relogio });
+    registrarRotasDeBarbeiros(equipe, { repositorio });
   });
 
   return app;

@@ -34,6 +34,11 @@ export function registrarRotasDaConta(
     const dados = lerDadosDoCliente(entrada.data);
     if (!dados.ok) return reply.code(400).send({ erro: dados.erro });
 
+    // O e-mail convidado para barbeiro nao vira cliente (RD-026).
+    if (await repositorio.conviteDoEmail(conta.email)) {
+      return reply.code(409).send({ erro: "ja-cadastrado" });
+    }
+
     const { nome, telefone } = dados;
     const criada = await repositorio.criarCliente({ ...conta, email: conta.email, nome, telefone });
     // Resposta generica, para nao revelar se o e-mail ou o telefone tem conta (RD-019).

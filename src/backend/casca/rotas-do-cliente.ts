@@ -6,6 +6,7 @@ import type { GatewayDePagamento } from "../nucleo/gateway-de-pagamento.js";
 import { registrarRotasDeAssinatura } from "./rotas-de-assinatura.js";
 import {
   agendar,
+  profissionalDoPedido,
   consultarHorarios,
   consultarPrevisao,
   consultaDeHorarios,
@@ -18,7 +19,7 @@ const favorita = z.object({ barbeariaId: z.uuid().nullable() });
 const agendamentoNaUrl = barbeariaNaUrl.extend({ id: z.uuid() });
 const pedidoDoCliente = z.object({
   servicoId: z.uuid(),
-  profissionalId: z.uuid(),
+  profissionalId: profissionalDoPedido,
   inicio: z.string().max(30),
   paraDependente: z.boolean().default(false),
   nomeDoDependente: z.string().max(120).default(""),
@@ -64,7 +65,9 @@ export function registrarRotasDoCliente(
       const { fuso } = await repositorio.configuracao(barbeariaId);
       return {
         dias: diasAgendaveis(relogio(), fuso),
-        servicos: await repositorio.catalogo(barbeariaId),
+        // O servico que ninguem realiza nao e oferecido (RD-024).
+        servicos: (await repositorio.catalogo(barbeariaId)).filter((s) => s.profissionais.length > 0),
+        equipe: await repositorio.equipe(barbeariaId),
       };
     });
 
@@ -183,7 +186,7 @@ export function registrarRotasDoCliente(
         return reply.code(422).send({ erro: "cliente-ocupado" });
       }
       if (!gravado.ok) return reply.code(422).send({ erro: gravado.erro });
-      return reply.code(201).send({ id: gravado.id, peloPlano: gravado.peloPlano });
+      return reply.code(201).send({ ...gravado, ok: undefined });
     });
   });
 }

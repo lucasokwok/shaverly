@@ -12,6 +12,7 @@ import {
   type ConsultaDePrevisao,
 } from "./api.js";
 import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
+import { EscolhaDeProfissional } from "./EscolhaDeProfissional.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 import { MeusAgendamentos } from "./MeusAgendamentos.js";
 import { PlanosDaBarbearia } from "./PlanosDaBarbearia.js";
@@ -129,7 +130,9 @@ function EscolhaNaBarbearia({
   const [enviando, setEnviando] = useState(false);
   const [recusa, setRecusa] = useState("");
   // O que foi gravado, depois de confirmado.
-  const [confirmado, setConfirmado] = useState<{ peloPlano: boolean } | null>(null);
+  const [confirmado, setConfirmado] = useState<{ peloPlano: boolean; profissional?: string } | null>(
+    null,
+  );
   const buscar = useCallback(
     (consulta: { servicoId: string; profissionalId: string; data: string }) =>
       buscarHorariosDaBarbearia(barbeariaId, consulta),
@@ -175,7 +178,8 @@ function EscolhaNaBarbearia({
   }
 
   if (confirmado && servico) {
-    const profissional = profissionais.find((p) => p.id === profissionalId)?.nome;
+    const profissional =
+      confirmado.profissional ?? profissionais.find((p) => p.id === profissionalId)?.nome;
     return (
       <>
         <p>Agendamento confirmado.</p>
@@ -234,22 +238,12 @@ function EscolhaNaBarbearia({
           ))}
         </select>
       </p>
-      <p>
-        <label htmlFor="profissional">Profissional</label>{" "}
-        <select
-          id="profissional"
-          required
-          value={profissionalId}
-          onChange={(e) => setProfissionalId(e.target.value)}
-        >
-          <option value="">Escolha</option>
-          {profissionais.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.nome}
-            </option>
-          ))}
-        </select>
-      </p>
+      <EscolhaDeProfissional
+        profissionais={profissionais}
+        equipe={catalogo.equipe}
+        escolhido={profissionalId}
+        aoEscolher={setProfissionalId}
+      />
       <p>
         <label htmlFor="dia">Dia</label>{" "}
         <select id="dia" required value={data} onChange={(e) => setData(e.target.value)}>
