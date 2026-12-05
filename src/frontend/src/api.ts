@@ -12,6 +12,17 @@ const catalogo = z.object({
       profissionais: z.array(z.object({ id: z.string(), nome: z.string() })),
     }),
   ),
+  // Como cada barbeiro aparece na escolha (RD-026).
+  equipe: z
+    .array(
+      z.object({
+        id: z.string(),
+        rotulo: z.string(),
+        foto: z.string().nullable(),
+        destaque: z.boolean(),
+      }),
+    )
+    .default([]),
 });
 
 const acesso = z.object({ perfil: z.enum(["dono", "subconta", "barbeiro"]) });

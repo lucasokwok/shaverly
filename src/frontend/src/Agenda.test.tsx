@@ -112,6 +112,8 @@ function simularApi({
 const campo = (rotulo: string) => screen.getByLabelText(rotulo);
 const preencher = (rotulo: string, valor: string) =>
   fireEvent.change(campo(rotulo), { target: { value: valor } });
+const escolherProfissional = (id: string) =>
+  fireEvent.click(document.querySelector(`input[name=profissional][value="${id}"]`)!);
 const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { name: nome }));
 // Com telefone, o botao espera a consulta das reservas do cliente.
 const agendarQuandoLiberado = async () => {
@@ -129,7 +131,7 @@ async function continuarCom(telefone: string) {
 
 async function preencherHorario() {
   preencher("Serviço", servicoId);
-  preencher("Profissional", rafael.id);
+  escolherProfissional(rafael.id);
   preencher("Dia", "2026-12-01");
   await screen.findByRole("option", { name: "14:30" });
   preencher("Horário", "14:30");
@@ -148,7 +150,7 @@ describe("agendamento pela barbearia", () => {
     await continuarCom("11999990000");
     await screen.findByText("Cadastro encontrado: Carlos");
     preencher("Serviço", servicoId);
-    preencher("Profissional", "sem-preferencia");
+    escolherProfissional("sem-preferencia");
     preencher("Dia", "2026-12-01");
     await screen.findByRole("option", { name: "14:30" });
     preencher("Horário", "14:30");
@@ -280,8 +282,8 @@ describe("agendamento pela barbearia", () => {
 
     preencher("Serviço", outroServicoId);
 
-    expect(screen.queryByRole("option", { name: "Rafael" })).toBeNull();
-    expect(screen.getByRole("option", { name: "Marcos" })).toBeTruthy();
+    expect(screen.queryByRole("radio", { name: "Rafael" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "Marcos" })).toBeTruthy();
   });
 
   it("nao avanca com telefone invalido", async () => {
@@ -296,7 +298,7 @@ describe("agendamento pela barbearia", () => {
     simularApi();
     await continuarCom("");
     preencher("Serviço", servicoId);
-    preencher("Profissional", rafael.id);
+    escolherProfissional(rafael.id);
 
     preencher("Dia", "2026-11-28");
 

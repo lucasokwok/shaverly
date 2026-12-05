@@ -12,10 +12,11 @@ import {
   type ConsultaDePrevisao,
 } from "./api.js";
 import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
+import { EscolhaDeProfissional } from "./EscolhaDeProfissional.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 import { MeusAgendamentos } from "./MeusAgendamentos.js";
 import { PlanosDaBarbearia } from "./PlanosDaBarbearia.js";
-import { diaPorExtenso, moeda, SEM_PREFERENCIA } from "./textos.js";
+import { diaPorExtenso, moeda } from "./textos.js";
 
 // O cliente escolhe a barbearia e, nela, o servico, o profissional, o dia e o horario (RF-074).
 export function Autoagendamento() {
@@ -237,23 +238,12 @@ function EscolhaNaBarbearia({
           ))}
         </select>
       </p>
-      <p>
-        <label htmlFor="profissional">Profissional</label>{" "}
-        <select
-          id="profissional"
-          required
-          value={profissionalId}
-          onChange={(e) => setProfissionalId(e.target.value)}
-        >
-          <option value="">Escolha</option>
-          {profissionais.length > 0 && <option value={SEM_PREFERENCIA}>Sem preferência</option>}
-          {profissionais.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.nome}
-            </option>
-          ))}
-        </select>
-      </p>
+      <EscolhaDeProfissional
+        profissionais={profissionais}
+        equipe={catalogo.equipe}
+        escolhido={profissionalId}
+        aoEscolher={setProfissionalId}
+      />
       <p>
         <label htmlFor="dia">Dia</label>{" "}
         <select id="dia" required value={data} onChange={(e) => setData(e.target.value)}>
