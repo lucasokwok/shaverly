@@ -43,3 +43,9 @@ describe("profissionalDoRecorte", () => {
     expect(profissionalDoRecorte(acesso)).toBeUndefined();
   });
 });
+
+describe("lista de assinantes (RF-088)", () => {
+  it("somente o dono ve", () => {
+    expect(PERFIS.filter((perfil) => permite(perfil, "ver-assinantes"))).toEqual(["dono"]);
+  });
+});

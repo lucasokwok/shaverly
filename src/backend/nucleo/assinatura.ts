@@ -19,6 +19,11 @@ export function vigente({ situacao, cicloFim }: Vigencia, { fuso, agora }: Momen
   return situacao !== "cancelada" || (cicloFim !== null && dia(agora) < dia(cicloFim));
 }
 
+// Quem o dono ve na lista: ja pagou, e a assinatura ainda vale (RF-088).
+export function eAssinante(assinatura: Vigencia, momento: Momento) {
+  return assinatura.situacao !== "pendente" && vigente(assinatura, momento);
+}
+
 // O cliente tem no maximo uma assinatura vigente em cada barbearia (RF-080, RF-087).
 export function decidirAssinatura<Plano extends { desativado: boolean }>(
   plano: Plano | null,
