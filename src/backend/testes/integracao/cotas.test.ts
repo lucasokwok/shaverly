@@ -75,6 +75,8 @@ async function cenario(resultado = "confirmado", gateway = criarGatewayFalso()) 
 
   return {
     barbearia,
+    app,
+    equipe,
     pedido,
     prever: async (inicio: string, dependente = false) => {
       const query = { servicoId: barbearia.corte, inicio, paraDependente: String(dependente) };
@@ -460,5 +462,44 @@ describe("cancelamento da assinatura pelo cliente (RF-087)", () => {
 
     expect((await pendente.cancelar(ana.assinaturaId)).statusCode).toBe(404);
     expect((await pendente.cancelar()).json()).toEqual({ erro: "assinatura-nao-cancelavel" });
+  });
+});
+
+describe("lista de assinantes do dono (RF-088)", () => {
+  const listar = { method: "GET" as const, url: "/api/assinantes" };
+
+  it("mostra quem assina, com o preco pago, e segue o cancelamento ate o fim do ciclo", async () => {
+    const { equipe, telefone, cancelar, avancarPara } = await cenario();
+    const lista = async () => (await equipe.inject(listar)).json().assinantes;
+    const ana = {
+      nome: "Ana",
+      telefone,
+      plano: "Familia",
+      precoCentavos: 15000,
+      cicloFim: "2026-12-28T12:00:00.000Z",
+    };
+    expect(await lista()).toEqual([{ id: expect.any(String), ...ana, situacao: "ativa" }]);
+
+    await cancelar();
+    expect(await lista()).toMatchObject([{ situacao: "cancelada" }]);
+
+    avancarPara("2026-12-28T09:00");
+    expect(await lista()).toEqual([]);
+  });
+
+  it("nao mostra a pendente, nem assinantes de outra barbearia", async () => {
+    const ana = await cenario();
+    const pendente = await cenario("recusado");
+
+    expect((await pendente.equipe.inject(listar)).json()).toEqual({ assinantes: [] });
+    expect((await ana.equipe.inject(listar)).json().assinantes).toHaveLength(1);
+  });
+
+  it.each(["subconta", "barbeiro"] as const)("recusa o perfil %s", async (perfil) => {
+    const { barbearia, app } = await cenario();
+    const profissionalId = perfil === "barbeiro" ? barbearia.rafael : null;
+    const { token } = await liberarConta(repositorio, barbearia.id, perfil, profissionalId);
+
+    expect((await comSessao(app, token).inject(listar)).statusCode).toBe(403);
   });
 });

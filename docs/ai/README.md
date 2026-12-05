@@ -71,3 +71,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Desativar e reativar planos](2026-12-05-desativar-planos.md) | A equipe pediu para ver como seria a reativação antes de decidir |
 | 05/12 | [Protótipo da área do cliente, parte 1](2026-12-05-prototipo-cliente.md) | Os textos do app corrigiram uma decisão de design |
 | 05/12 | [Protótipo da área do cliente, parte 2](2026-12-05-prototipo-assinatura.md) | Os quatro estados da assinatura, cada um numa tela |
+| 05/12 | [Lista de assinantes](2026-12-05-lista-de-assinantes.md) | A equipe pediu ordenações à escolha do dono no lugar de uma ordem fixa |

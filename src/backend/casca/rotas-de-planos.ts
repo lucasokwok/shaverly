@@ -19,8 +19,13 @@ const planoNaUrl = z.object({ id: z.uuid() });
 // Planos da barbearia do dono (RF-078).
 export function registrarRotasDePlanos(
   app: FastifyInstance,
-  { repositorio }: { repositorio: Repositorio },
+  { repositorio, relogio }: { repositorio: Repositorio; relogio: () => Date },
 ) {
+  // Somente consulta, e somente o dono (RF-088).
+  app.get("/api/assinantes", { config: { acao: "ver-assinantes" } }, async (request) => ({
+    assinantes: await repositorio.assinantes(request.acesso.barbeariaId, relogio()),
+  }));
+
   app.get("/api/planos", { config: { acao: "gerir-planos" } }, async (request) => ({
     planos: await repositorio.planos(request.acesso.barbeariaId),
   }));

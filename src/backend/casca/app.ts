@@ -56,7 +56,7 @@ export function criarApp({
       repositorio.cancelarSemPagamento(request.acesso.barbeariaId, relogio()),
     );
     registrarRotasDeAgendamento(equipe, { repositorio, relogio });
-    registrarRotasDePlanos(equipe, { repositorio });
+    registrarRotasDePlanos(equipe, { repositorio, relogio });
   });
 
   return app;
