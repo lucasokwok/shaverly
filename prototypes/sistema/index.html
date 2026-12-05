@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shaverly — Protótipo das telas do sistema</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <!-- Protótipo estático: nomes, horários e valores fictícios. Nada aqui grava dados. -->
+  <nav class="mostruario" aria-label="Telas do protótipo">
+    <strong>Protótipo das telas · dados fictícios</strong>
+    <a href="#entrar">Entrar</a>
+    <a href="#agenda">Agenda do dono</a>
+  </nav>
+
+  <main>
+    <section class="tela entrada inicial" id="entrar" aria-labelledby="titulo-entrar">
+      <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+      <form class="cartao">
+        <h2 id="titulo-entrar">Entrar</h2>
+        <label class="campo">E-mail <input type="email" autocomplete="username" placeholder="voce@exemplo.com"></label>
+        <label class="campo">Senha <input type="password" autocomplete="current-password"></label>
+        <a class="botao principal" href="#agenda">Entrar</a>
+        <p class="alternativa">É cliente e ainda não tem conta? <a href="#entrar">Criar conta de cliente</a></p>
+      </form>
+      <p class="slogan">Seu negócio no ritmo certo.</p>
+    </section>
+
+    <section class="tela" id="agenda" aria-label="Agenda do dono">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#agenda" aria-current="page">Agenda</a>
+          <a href="#agenda">Histórico</a>
+          <a href="#agenda">Planos</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agenda</h1></div>
+            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="barra">
+              <label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label>
+              <a class="botao principal" href="#agenda">Novo agendamento</a>
+            </div>
+
+            <form class="formulario" aria-labelledby="titulo-novo">
+              <h2 id="titulo-novo">Novo agendamento</h2>
+              <div class="grade">
+                <label class="campo">Nome completo <input value="Pedro Santos"></label>
+                <label class="campo">Telefone (opcional) <input value="(11) 98765-4321"></label>
+                <label class="campo">Serviço <select><option>Corte + barba · R$ 70,00</option></select></label>
+                <label class="campo">Profissional <select><option>Lucas Martins</option></select></label>
+                <label class="campo">Dia <select><option>segunda-feira, 07/12</option></select></label>
+                <label class="campo">Horário <select><option>14:00</option></select></label>
+              </div>
+              <label class="marcar"><input type="checkbox"> É para um dependente</label>
+              <div class="aviso atencao">
+                <p><strong>Pedro Santos já tem Corte com Rafael Alves das 14:00 às 14:30. Esta reserva é para um dependente?</strong></p>
+                <div class="acoes"><button class="botao pequeno" type="button">Sim, é para um dependente</button><button class="botao pequeno" type="button">Não</button></div>
+              </div>
+              <div class="acoes"><a class="botao principal" href="#agenda">Agendar</a><a class="botao" href="#agenda">Fechar</a></div>
+            </form>
+
+            <ul class="lista" aria-label="Agendamentos de 07/12">
+              <li class="agendamento concluido">
+                <span class="hora">09:00</span>
+                <div><strong>André Lima</strong><span class="detalhe">Corte · Rafael Alves · (11) 91234-5678</span></div>
+                <span class="selo concluido">Concluído</span>
+                <div class="acoes"><button class="botao pequeno" type="button">Desfazer conclusão</button></div>
+              </li>
+              <li class="agendamento falta">
+                <span class="hora">09:30</span>
+                <div><strong>Marcos Souza</strong><span class="detalhe">Barba · Bruno Costa · sem telefone</span></div>
+                <span class="selo falta">Falta</span>
+                <div class="acoes"><button class="botao pequeno" type="button">Desfazer falta</button></div>
+              </li>
+              <li class="agendamento">
+                <span class="hora">10:00</span>
+                <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · Lucas Martins · (11) 99876-1234</span></div>
+                <span class="selo agendado">Agendado</span>
+                <div class="acoes">
+                  <button class="botao pequeno principal" type="button">Concluir</button>
+                  <button class="botao pequeno destrutivo" type="button">Registrar falta</button>
+                  <button class="botao pequeno destrutivo" type="button">Cancelar</button>
+                </div>
+              </li>
+              <li class="agendamento">
+                <span class="hora">11:00</span>
+                <div><strong>Daniel Oliveira (dependente de Carla Oliveira)</strong><span class="detalhe">Corte infantil · Rafael Alves · (11) 97654-3210</span></div>
+                <span class="selo agendado">Agendado</span>
+                <div class="confirmacao" role="group" aria-label="Confirmar cancelamento">
+                  <strong>Cancelar este agendamento?</strong>
+                  <div class="acoes">
+                    <button class="botao pequeno destrutivo confirmar" type="button">Confirmar cancelamento</button>
+                    <button class="botao pequeno" type="button">Voltar</button>
+                  </div>
+                </div>
+              </li>
+              <li class="agendamento cancelado">
+                <span class="hora">15:00</span>
+                <div><strong>Thiago Mendes</strong><span class="detalhe">Corte · Bruno Costa · (11) 95555-0101</span></div>
+                <span class="selo cancelado">Cancelado pelo cliente</span>
+                <div class="acoes"><button class="botao pequeno" type="button">Desfazer cancelamento</button></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

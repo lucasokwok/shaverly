@@ -14,6 +14,7 @@ A identidade do Shaverly deve transmitir minimalismo e modernidade, sofisticaç�
 | Inter como fonte secundária | Aprovada pela equipe | [Sistema tipográfico](typography.md#fonte-secundária-aprovada-inter) |
 | Bigode encaixando na logo | Conceito principal selecionado | [Animações da landing page](landing-animation.md) |
 | Tesoura 3D cortando a tela | Animação futura em avaliação, sem aprovação para implementação | [Animações da landing page](landing-animation.md) |
+| Aplicação nas telas do sistema | Decidida em 05/12/2026 | [Identidade nas telas do sistema](sistema.md) |
 
 As aplicações de cores e fontes descritas nos documentos são diretrizes e sugestões. A distribuição exata por componente poderá ser refinada posteriormente. Novas cores oficiais dependem de aprovação da equipe.
 
