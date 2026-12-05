@@ -26,12 +26,12 @@ describe("criterio do dono (RF-028)", () => {
   it("comeca em menos atendimentos e pode virar aleatorio, so na propria barbearia", async () => {
     const { dono } = await cenario();
     const outra = await cenario();
-    expect((await dono.inject(ler)).json()).toEqual({ criterio: "menos-atendimentos" });
+    expect((await dono.inject(ler)).json()).toMatchObject({ criterio: "menos-atendimentos" });
 
     expect((await dono.inject(gravar("aleatorio"))).statusCode).toBe(204);
 
-    expect((await dono.inject(ler)).json()).toEqual({ criterio: "aleatorio" });
-    expect((await outra.dono.inject(ler)).json()).toEqual({ criterio: "menos-atendimentos" });
+    expect((await dono.inject(ler)).json()).toMatchObject({ criterio: "aleatorio" });
+    expect((await outra.dono.inject(ler)).json()).toMatchObject({ criterio: "menos-atendimentos" });
     expect((await dono.inject(gravar("o-mais-alto"))).statusCode).toBe(400);
   });
 

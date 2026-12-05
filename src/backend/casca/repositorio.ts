@@ -969,18 +969,28 @@ export function criarRepositorio({ db }: Banco) {
         );
     },
 
-    async criterioSemPreferencia(barbeariaId: string) {
+    // Como o sem preferencia escolhe, e quem e o destaque.
+    async semPreferencia(barbeariaId: string) {
       const [linha] = await db
-        .select({ criterio: barbearias.criterioSemPreferencia })
+        .select({
+          criterio: barbearias.criterioSemPreferencia,
+          priorizarDestaque: barbearias.priorizarDestaque,
+          destaqueId: barbearias.destaqueId,
+        })
         .from(barbearias)
         .where(eq(barbearias.id, barbeariaId));
-      return linha!.criterio;
+      return linha!;
     },
 
-    async definirCriterioSemPreferencia(barbeariaId: string, criterio: Criterio) {
+    // O que nao vem no pedido fica como esta.
+    async definirSemPreferencia(
+      barbeariaId: string,
+      mudancas: { criterio?: Criterio; priorizarDestaque?: boolean; destaqueId?: string | null },
+    ) {
+      const { criterio: criterioSemPreferencia, ...resto } = mudancas;
       await db
         .update(barbearias)
-        .set({ criterioSemPreferencia: criterio })
+        .set({ criterioSemPreferencia, ...resto })
         .where(eq(barbearias.id, barbeariaId));
     },
 

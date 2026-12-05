@@ -10,11 +10,22 @@ export type Criterio = (typeof CRITERIOS)[number];
 // "sorteio" vem de fora: o nucleo nao sorteia.
 export type Candidato = { id: string; atendimentos: number; sorteio: number };
 
-// Quem tentar primeiro. Com menos atendimentos, o sorteio decide o empate (RF-028).
-export function ordemDeAtribuicao(candidatos: Candidato[], criterio: Criterio) {
+// Quem tentar primeiro. O destaque, quando ha, vem antes de todos (RF-027); os demais
+// seguem o criterio, e com menos atendimentos o sorteio decide o empate (RF-028).
+export function ordemDeAtribuicao(
+  candidatos: Candidato[],
+  criterio: Criterio,
+  destaque: string | null = null,
+) {
   const porMenos = criterio === "menos-atendimentos";
+  const comum = (c: Candidato) => Number(c.id !== destaque);
   return [...candidatos]
-    .sort((a, b) => (porMenos ? a.atendimentos - b.atendimentos : 0) || a.sorteio - b.sorteio)
+    .sort(
+      (a, b) =>
+        comum(a) - comum(b) ||
+        (porMenos ? a.atendimentos - b.atendimentos : 0) ||
+        a.sorteio - b.sorteio,
+    )
     .map((c) => c.id);
 }
 

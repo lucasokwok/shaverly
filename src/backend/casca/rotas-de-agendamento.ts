@@ -338,9 +338,11 @@ export async function agendar(
   const inicio = instanteNoFuso(pedido.inicio, fuso) ?? agora;
   const marcados = await repositorio.agendamentosAoRedor(barbeariaId, inicio);
   const contagem = atendimentosNoMes(marcados, inicio, fuso);
+  const regra = await repositorio.semPreferencia(barbeariaId);
   const ordem = ordemDeAtribuicao(
     quem.map(({ id }) => ({ id, atendimentos: contagem.get(id) ?? 0, sorteio: Math.random() })),
-    await repositorio.criterioSemPreferencia(barbeariaId),
+    regra.criterio,
+    regra.priorizarDestaque ? regra.destaqueId : null,
   );
 
   let recusa: "horario-ocupado" | "fora-do-expediente" | "profissional-nao-realiza-servico" =
