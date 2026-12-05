@@ -81,3 +81,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Agendamento sem preferência](2026-12-05-sem-preferencia.md) | A pessoa preferiu não criar issues antecipadas ao ser lembrada da regra do projeto |
 | 05/12 | [Destaque](2026-12-05-destaque-do-mes.md) | A equipe trocou a escolha mês a mês por uma lista única, depois da primeira versão pronta |
 | 05/12 | [Barbeiros e escala](2026-12-05-barbeiros.md) | O navegador mostrou seções duplicadas por chaves repetidas, que os testes não cobriam |
+| 05/12 | [Convite de barbeiro](2026-12-05-convite-de-barbeiro.md) | A equipe dispensou o aviso por e-mail e manteve a conta criada pelo backend |
