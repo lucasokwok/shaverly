@@ -46,4 +46,4 @@ Aula 2: o teste de quem usa achou o que faltava antes de o visual chegar ao app.
 
 ## Atualização antes do PR (Lucas, 05/12/2026)
 
-Lucas pediu ao Claude Code para aproveitar esta branch e abrir o PR. O agente juntou a branch de #149, já com a `main`, e rodou `npm run check` com o banco local. Na primeira vez, um teste (`fronteira-do-nucleo`) estourou o limite de 5 s ao carregar o ESLint; na segunda, tudo passou. Os critérios de aceitação foram repetidos num Chromium controlado por script, com 40 verificações sem falha. O script ficou fora do repositório.
+Lucas pediu ao Claude Code para aproveitar esta branch e abrir o PR. O agente juntou a branch de #149, já com a `main`, e rodou `npm run check` com o banco local. Na primeira vez, um teste (`fronteira-do-nucleo`) estourou o limite de 5 s ao carregar o ESLint; na segunda, tudo passou. Os critérios de aceitação foram repetidos num Chromium controlado por script, com 41 verificações sem falha. O script ficou fora do repositório.
