@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { usaOPlano, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
+import { recusaDoPlano, usaOPlano, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
 
 const fuso = "America/Sao_Paulo";
 const em = (instante: string) => new Date(`${instante}-03:00`);
@@ -69,5 +69,41 @@ describe("uso do plano ao agendar (RF-084, RF-085)", () => {
 
   it("nao alcanca alem do ciclo seguinte", () => {
     expect(usa("2027-02-04T10:00:00")).toBe(false);
+  });
+});
+
+describe("desfazer um cancelamento pelo plano (RF-084)", () => {
+  const desfazer = (quando: string, usos: UsoDoPlano[] = [], assinatura = ativa) =>
+    recusaDoPlano("cancelado", "agendado", uso(quando), { fuso, assinatura, usos });
+  const emAtraso = { ...ativa, situacao: "em-atraso" as const };
+  const cheio = (dia: string) => [uso(`${dia}T09:00:00`), uso(`${dia}T11:00:00`)];
+
+  it("aceita com saldo e recusa com a cota toda usada", () => {
+    expect(desfazer("2026-12-10T10:00:00")).toBeNull();
+    expect(desfazer("2026-12-10T10:00:00", cheio("2026-12-05"))).toBe("sem-saldo-no-plano");
+  });
+
+  it.each(["agendado", "concluido", "falta"] as const)("confere ao sair de cancelado para %s", (nova) => {
+    const fatos = { fuso, assinatura: ativa, usos: cheio("2026-12-05") };
+    expect(recusaDoPlano("cancelado", nova, uso("2026-12-10T10:00:00"), fatos)).toBe("sem-saldo-no-plano");
+  });
+
+  it("nao confere as mudancas que nao retomam o uso", () => {
+    const fatos = { fuso, assinatura: ativa, usos: cheio("2026-12-05") };
+    expect(recusaDoPlano("falta", "agendado", uso("2026-12-10T10:00:00"), fatos)).toBeNull();
+    expect(recusaDoPlano("agendado", "cancelado", uso("2026-12-10T10:00:00"), fatos)).toBeNull();
+  });
+
+  it("em atraso, aceita somente no ciclo pago", () => {
+    expect(desfazer("2026-12-10T10:00:00", [], emAtraso)).toBeNull();
+    expect(desfazer("2027-01-10T10:00:00", [], emAtraso)).toBe("sem-saldo-no-plano");
+    expect(desfazer("2026-11-20T10:00:00", [], emAtraso)).toBe("sem-saldo-no-plano");
+  });
+
+  it("depois da renovacao, confere o ciclo anterior", () => {
+    expect(desfazer("2026-11-04T10:00:00")).toBeNull();
+    expect(desfazer("2026-12-03T10:00:00", cheio("2026-11-20"))).toBe("sem-saldo-no-plano");
+    expect(desfazer("2026-12-03T10:00:00", cheio("2026-12-05"))).toBeNull();
+    expect(desfazer("2026-11-03T10:00:00")).toBe("sem-saldo-no-plano");
   });
 });

@@ -1,6 +1,7 @@
 import type { SituacaoDaAssinatura } from "./assinatura.js";
 import type { ServicoDoPlano } from "./plano.js";
-import { proximaCobranca } from "./proxima-cobranca.js";
+import { cobrancaAnterior, proximaCobranca } from "./proxima-cobranca.js";
+import type { Situacao } from "./situacao.js";
 
 export type UsoDoPlano = { servicoId: string; inicio: Date; titular: boolean };
 
@@ -24,16 +25,47 @@ export function usaOPlano(novo: UsoDoPlano, { fuso, assinatura, usos }: Fatos): 
   if (assinatura?.situacao !== "ativa") return false;
   const { cicloInicio, cicloFim, servicos } = assinatura;
   if (!cicloInicio || !cicloFim) return false;
+  // O ciclo seguinte ao pago ja vale, presumindo o pagamento (RD-023).
+  const limites = [cicloInicio, cicloFim, proximaCobranca(cicloFim)];
+  return temSaldo(novo, limites, fuso, servicos, usos);
+}
 
-  // Os ciclos sao comparados por dia no fuso da barbearia. O seguinte ao pago ja vale,
-  // presumindo o pagamento (RD-023).
+// Sair de cancelado retoma o uso de um agendamento pelo plano, e exige saldo no ciclo
+// dele (RF-084). "usos" nao inclui o proprio, ainda cancelado.
+export function recusaDoPlano(
+  antes: Situacao,
+  depois: Situacao,
+  uso: UsoDoPlano,
+  { fuso, assinatura, usos }: Fatos,
+) {
+  if (antes !== "cancelado" || depois === "cancelado") return null;
+  const recusa = "sem-saldo-no-plano" as const;
+  if (!assinatura?.cicloInicio || !assinatura.cicloFim) return recusa;
+  const { situacao, cicloInicio, cicloFim, servicos } = assinatura;
+  // Com a assinatura ativa, valem tambem o ciclo anterior e o seguinte. Fora disso,
+  // somente o pago.
+  const limites =
+    situacao === "ativa"
+      ? [cobrancaAnterior(cicloInicio), cicloInicio, cicloFim, proximaCobranca(cicloFim)]
+      : [cicloInicio, cicloFim];
+  return temSaldo(uso, limites, fuso, servicos, usos) ? null : recusa;
+}
+
+// Cada par de limites seguidos e um ciclo, comparado por dia no fuso da barbearia.
+function temSaldo(
+  novo: UsoDoPlano,
+  limites: Date[],
+  fuso: string,
+  servicos: ServicoDoPlano[],
+  usos: UsoDoPlano[],
+) {
   const formato = new Intl.DateTimeFormat("sv-SE", { timeZone: fuso });
   const dia = (instante: Date) => formato.format(instante);
-  const limites = [cicloInicio, cicloFim, proximaCobranca(cicloFim)].map(dia);
-  const cicloDe = (instante: Date) => limites.filter((limite) => limite <= dia(instante)).length;
+  const dias = limites.map(dia);
+  const cicloDe = (instante: Date) => dias.filter((limite) => limite <= dia(instante)).length;
   const ciclo = cicloDe(novo.inicio);
-  // 0 e antes do ciclo pago, e 3, depois do seguinte.
-  if (ciclo === 0 || ciclo === limites.length) return false;
+  // Antes do primeiro limite, ou a partir do ultimo.
+  if (ciclo === 0 || ciclo === dias.length) return false;
 
   const doServico = servicos.find((s) => s.servicoId === novo.servicoId);
   const cota = (novo.titular ? doServico?.cotaTitular : doServico?.cotaDependentes) ?? 0;

@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
 import type { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
-import { usaOPlano, type UsoDoPlano } from "../nucleo/cota.js";
+import { recusaDoPlano, usaOPlano, type UsoDoPlano } from "../nucleo/cota.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
@@ -136,14 +136,9 @@ async function reservas(
   });
 }
 
-// A assinatura pela qual o agendamento novo sai, ou null se for avulso. Chamada com o
+// A assinatura que atende a condicao, com os fatos para a regra das cotas. Chamada com o
 // cadastro travado, para pedidos simultaneos nao passarem da cota.
-async function assinaturaUsada(
-  tx: Transacao,
-  barbeariaId: string,
-  fichaId: string,
-  novo: UsoDoPlano,
-) {
+async function fatosDoPlano(tx: Transacao, barbeariaId: string, condicao: SQL) {
   const [assinatura] = await tx
     .select({
       id: assinaturas.id,
@@ -155,13 +150,7 @@ async function assinaturaUsada(
     })
     .from(assinaturas)
     .innerJoin(barbearias, eq(barbearias.id, assinaturas.barbeariaId))
-    .where(
-      and(
-        eq(assinaturas.barbeariaId, barbeariaId),
-        eq(assinaturas.fichaId, fichaId),
-        ne(assinaturas.situacao, "cancelada"),
-      ),
-    );
+    .where(and(eq(assinaturas.barbeariaId, barbeariaId), condicao));
   if (!assinatura) return null;
   const inclusos = await tx
     .select()
@@ -188,7 +177,19 @@ async function assinaturaUsada(
     );
   const usos = marcados.map((m) => ({ ...m, titular: m.nomeDoAtendido === null }));
   const fatos = { fuso: assinatura.fuso, assinatura: { ...assinatura, servicos: inclusos }, usos };
-  return usaOPlano(novo, fatos) ? assinatura.id : null;
+  return { id: assinatura.id, fatos };
+}
+
+// A assinatura pela qual o agendamento novo sai, ou null se for avulso.
+async function assinaturaUsada(
+  tx: Transacao,
+  barbeariaId: string,
+  fichaId: string,
+  novo: UsoDoPlano,
+) {
+  const emAndamento = and(eq(assinaturas.fichaId, fichaId), ne(assinaturas.situacao, "cancelada"));
+  const plano = await fatosDoPlano(tx, barbeariaId, emAndamento!);
+  return plano && usaOPlano(novo, plano.fatos) ? plano.id : null;
 }
 
 export type Liberacao = Acesso & { contaId: string; email: string };
@@ -709,6 +710,8 @@ export function criarRepositorio({ db }: Banco) {
             profissionalId: agendamentos.profissionalId,
             fichaId: agendamentos.fichaId,
             nomeDoAtendido: agendamentos.nomeDoAtendido,
+            servicoId: agendamentos.servicoId,
+            assinaturaId: agendamentos.assinaturaId,
           })
           .from(agendamentos)
           .where(doAgendamento);
@@ -727,6 +730,15 @@ export function criarRepositorio({ db }: Banco) {
           const depois = { ...atual!, situacao, situacaoAlteradaEm, terminadoEm };
           const titular = alvo.nomeDoAtendido === null;
           const recusa = recusaDaMudanca(atual!, depois, titular, outras);
+          if (recusa) return recusa;
+        }
+        if (alvo.assinaturaId) {
+          const daMarca = eq(assinaturas.id, alvo.assinaturaId);
+          const plano = await fatosDoPlano(tx, barbeariaId, daMarca);
+          const titular = alvo.nomeDoAtendido === null;
+          const uso = { servicoId: alvo.servicoId, inicio: atual!.inicio, titular };
+          // A chave estrangeira garante a assinatura.
+          const recusa = recusaDoPlano(atual!.situacao, situacao, uso, plano!.fatos);
           if (recusa) return recusa;
         }
         await tx

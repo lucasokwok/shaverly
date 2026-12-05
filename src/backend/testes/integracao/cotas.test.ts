@@ -136,6 +136,32 @@ describe("consumo das cotas ao agendar (RF-084, RF-085)", () => {
     expect((await historico()).agendamentos).toMatchObject([{ situacao: "falta", peloPlano: true }]);
   });
 
+  it("recusa o desfazer sem saldo e mantem cancelado", async () => {
+    const { peloCliente, alterar, peloPlano, historico } = await cenario();
+    const primeiro = await peloCliente("2026-11-30T10:00");
+    await alterar(primeiro, "cancelado");
+    const segundo = await peloCliente("2026-12-01T10:00");
+
+    const recusado = await alterar(primeiro, "agendado");
+
+    expect(recusado.statusCode).toBe(422);
+    expect(recusado.json()).toEqual({ erro: "sem-saldo-no-plano" });
+    expect((await historico()).agendamentos).toMatchObject([{ situacao: "cancelado" }]);
+
+    await alterar(segundo, "cancelado");
+    expect((await alterar(primeiro, "agendado")).statusCode).toBe(204);
+    expect(await peloPlano("2026-11-30")).toEqual([true]);
+  });
+
+  it("desfaz o cancelamento de um avulso sem conferir o plano", async () => {
+    const { peloCliente, alterar } = await cenario();
+    await peloCliente("2026-11-30T10:00");
+    const avulso = await peloCliente("2026-12-01T10:00");
+    await alterar(avulso, "cancelado");
+
+    expect((await alterar(avulso, "agendado")).statusCode).toBe(204);
+  });
+
   it("pedidos simultaneos nao passam da cota", async () => {
     const { barbearia, peloCliente, peloPlano } = await cenario();
     const profissionais = [barbearia.rafael, barbearia.marcos, await barbearia.novoProfissional()];
