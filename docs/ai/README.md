@@ -62,3 +62,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 04/12 | [Desfazer um cancelamento sem saldo](2026-12-04-desfazer-sem-saldo.md) | A mesma conferência vale para sair de cancelado por qualquer caminho |
 | 04/12 | [Cancelamento por falta de pagamento](2026-12-04-cancelamento-por-falta-de-pagamento.md) | A equipe trocou o cancelamento imediato por um prazo e escolheu entre alternativas para o já realizado |
 | 05/12 | [Aviso de não pagamento](2026-12-05-aviso-de-nao-pagamento.md) | Sem botões na assinatura ativa, o não pagamento não poderia ser demonstrado pela tela |
+| 05/12 | [Aviso antes de um agendamento avulso](2026-12-05-aviso-de-avulso.md) | O aviso e a marca do agendamento saem da mesma regra |
