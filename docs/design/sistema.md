@@ -1,6 +1,6 @@
 # Shaverly — Identidade visual nas telas do sistema
 
-> Decidido pelo João em 05/12/2026, por `/grill-me` (Q1 a Q25) e no teste do protótipo, a partir do painel de demonstração do [protótipo da landing page](../../prototypes/landing-page/index.html). Aplica a [paleta](colors.md), as [cores operacionais](operational-colors.md) e a [tipografia](typography.md) ao sistema.
+> Decidido pelo João em 05/12/2026, por `/grill-me` (Q1 a Q27) e no teste do protótipo, a partir do painel de demonstração do [protótipo da landing page](../../prototypes/landing-page/index.html). Aplica a [paleta](colors.md), as [cores operacionais](operational-colors.md) e a [tipografia](typography.md) ao sistema.
 
 ## Entregas
 
@@ -45,6 +45,7 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 24. **Dados do protótipo:** ficam só na memória da página; recarregar volta ao início, como uma demonstração que recomeça.
 25. **Prioridade:** o protótipo interativo vem em dois PRs (equipe e cliente) antes da fatia 6, desde que ela continue em 06/12; se o tempo apertar, a fatia 6 vem primeiro.
 26. **Dia do novo agendamento:** escolhido num calendário, como o "Dia da agenda", em vez de uma lista de dias; fora dos próximos 7 dias, aparece a mensagem do app (João, ao testar o protótipo).
+27. **Editar um agendamento:** o protótipo não tem edição, como o app; para mudar algo, cancela-se e agenda-se de novo. Uma função que o app não tem faria a demonstração prometer o que o sistema não entrega (João, 05/12/2026).
 
 ## Como o protótipo funciona
 

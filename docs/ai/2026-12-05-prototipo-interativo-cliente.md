@@ -15,7 +15,7 @@ Um segundo script (`cliente.js`) que usa os mesmos dados da equipe. O que a Carl
 
 ## O que a equipe decidiu ou rejeitou
 
-Valem as decisões 22 a 26 de [`docs/design/sistema.md`](../design/sistema.md). João pediu também a edição de um agendamento. O app não tem essa função, então ela ficou fora até a decisão dele, para não inventar regra de negócio.
+Valem as decisões 22 a 26 de [`docs/design/sistema.md`](../design/sistema.md). João pediu também a edição de um agendamento. O app não tem essa função. A IA perguntou em vez de inventar a regra, recomendou deixar a edição de fora, e João aceitou (decisão 27): para mudar algo, cancela-se e agenda-se de novo.
 
 ## Erros ou limites da IA
 
