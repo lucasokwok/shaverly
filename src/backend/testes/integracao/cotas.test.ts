@@ -76,6 +76,20 @@ async function cenario(resultado = "confirmado") {
   return {
     barbearia,
     pedido,
+    prever: async (inicio: string, dependente = false) => {
+      const query = { servicoId: barbearia.corte, inicio, paraDependente: String(dependente) };
+      const doCliente = await cliente.inject({ method: "GET", url: `${base}/previsao`, query });
+      const noBalcao = await equipe.inject({
+        method: "GET",
+        url: "/api/previsao",
+        query: { ...query, telefone },
+      });
+      return [doCliente.json(), noBalcao.json()];
+    },
+    daEquipe: (url: string) => equipe.inject({ method: "GET", url }),
+    telefone,
+    agendar: async (inicio: string) =>
+      (await cliente.inject({ method: "POST", url: `${base}/agendamentos`, payload: pedido(inicio) })).json(),
     simular,
     doDia,
     peloCliente: (...args: Parameters<typeof pedido>) =>
@@ -301,5 +315,37 @@ describe("indicacao do nao pagamento (RF-086)", () => {
 
     await simular("confirmado");
     expect((await historico()).agendamentos).toMatchObject([{ peloPlano: true, naoPago: false }]);
+  });
+});
+
+describe("aviso antes de confirmar (RF-085)", () => {
+  it("preve para o cliente e para o balcao o que sera gravado", async () => {
+    const { prever, peloCliente, simular } = await cenario();
+    const preve = (previsao: string) => [{ previsao }, { previsao }];
+    expect(await prever("2026-11-30T10:00")).toEqual(preve("pelo-plano"));
+
+    await peloCliente("2026-11-30T10:00");
+
+    expect(await prever("2026-12-01T10:00")).toEqual(preve("sem-saldo"));
+    expect(await prever("2026-12-01T10:00", true)).toEqual(preve("pelo-plano"));
+    await simular("recusado");
+    expect(await prever("2026-12-01T10:00", true)).toEqual(preve("em-atraso"));
+  });
+
+  it("nao enxerga a assinatura de outra barbearia", async () => {
+    const ana = await cenario();
+    const outra = await cenario();
+    const query = `servicoId=${ana.barbearia.corte}&inicio=2026-11-30T10:00&paraDependente=false`;
+
+    const resposta = await outra.daEquipe(`/api/previsao?${query}&telefone=${ana.telefone}`);
+
+    expect(resposta.json()).toEqual({ previsao: null });
+  });
+
+  it("a resposta do agendamento diz se saiu pelo plano", async () => {
+    const { agendar } = await cenario();
+
+    expect((await agendar("2026-11-30T10:00")).peloPlano).toBe(true);
+    expect((await agendar("2026-12-01T10:00")).peloPlano).toBe(false);
   });
 });
