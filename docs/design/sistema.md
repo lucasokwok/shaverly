@@ -1,6 +1,6 @@
 # Shaverly — Identidade visual nas telas do sistema
 
-> Decidido pelo João em 05/12/2026, por `/grill-me` (Q1 a Q16), a partir do painel de demonstração do [protótipo da landing page](../../prototypes/landing-page/index.html). Aplica a [paleta](colors.md), as [cores operacionais](operational-colors.md) e a [tipografia](typography.md) ao sistema.
+> Decidido pelo João em 05/12/2026, por `/grill-me` (Q1 a Q21), a partir do painel de demonstração do [protótipo da landing page](../../prototypes/landing-page/index.html). Aplica a [paleta](colors.md), as [cores operacionais](operational-colors.md) e a [tipografia](typography.md) ao sistema.
 
 ## Entregas
 
@@ -10,8 +10,10 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 |---|---|---|
 | 1. Protótipo da equipe | Entrar e agenda do dono: menu, cabeçalho, novo agendamento, cartões e selos | [#119](https://github.com/lucasokwok/shaverly/issues/119) |
 | 2. Histórico e planos do dono | Consulta pelo telefone, histórico em cartões, planos em cartões e o formulário de novo plano | [#130](https://github.com/lucasokwok/shaverly/issues/130) |
-| 3. Área do cliente | Escolha da barbearia, agendar, meus agendamentos, planos e assinatura | A criar |
-| 4. Aplicação no app | O visual do protótipo nos componentes React | A criar, com as funcionalidades estáveis |
+| 3. Área do cliente, parte 1 | Escolha da barbearia, agendar com o aviso do plano e meus agendamentos | [#135](https://github.com/lucasokwok/shaverly/issues/135) |
+| 4. Área do cliente, parte 2 | Planos, minha assinatura, saldo das cotas e pagamento simulado | A criar |
+| 5. Telas menores | Criar conta, completar cadastro, subconta, barbeiro e sistema indisponível | A criar |
+| 6. Aplicação no app | O visual do protótipo nos componentes React | A criar, em 06/12 (decisão 21) |
 
 ## Decisões
 
@@ -20,7 +22,7 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 3. **Menu da equipe:** lateral, branco, com a logo; o item atual em Oliva Ação com texto Linho. Dono: Agenda · Histórico · Planos. Subconta: Agenda · Histórico. Barbeiro: só a Agenda, sem menu lateral.
 4. **Novo agendamento:** um botão no cabeçalho da Agenda abre o formulário acima da lista; ao salvar, fecha e a lista se atualiza.
 5. **Cabeçalho:** nome da pessoa e botão Sair (secundário) à direita; para a equipe, o nome da barbearia como legenda.
-6. **Área do cliente:** a mesma moldura. Primeiro, a escolha da barbearia em cartões; depois o menu Agendar · Meus agendamentos · Planos (este só se houver planos), com "Trocar barbearia".
+6. **Área do cliente:** a mesma moldura. Primeiro, a escolha da barbearia em cartões; depois o menu Agendar · Meus agendamentos · Planos (este só se houver planos), com "Voltar às barbearias" e o botão da favorita, como no app.
 7. **Navegação:** a seção atual fica no estado do React, sem rotas na URL; ao recarregar, volta à primeira seção.
 8. **Celular** (abaixo de 760px): o menu vira uma faixa horizontal no topo, rolável.
 9. **Aviso do sistema:** aparece só quando há problema (sem banco ou sem servidor), como faixa `critical`.
@@ -31,6 +33,11 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 14. **Botões:** principal (Oliva Ação) para a ação que conclui a tarefa; secundário (contorno) para navegar ou desfazer; destrutivo (contorno `critical`) para cancelar ou marcar falta. Na confirmação de cancelamento, o botão que confirma fica preenchido em `critical`.
 15. **Avisos:** erros em faixa `critical-soft`; avisos informativos em `warning-soft`; sucesso em `success-soft`. Sempre perto do que os causou. Nenhum texto novo.
 16. **Evidência:** capturas antes e depois em [`docs/apresentacao/01-demo.md`](../apresentacao/01-demo.md).
+17. **Novo plano:** o formulário abre por um botão, como o novo agendamento, em vez de ficar sempre aberto.
+18. **Escala de fontes** (preenche a pendência de [`typography.md`](typography.md)): título da página em Paytone One, 1,5rem; título de seção em Inter 600, 1,0625rem; texto em 1rem; detalhes em 0,875rem; legendas em 0,8125rem; selos em 0,75rem.
+19. **Avisos do plano ao agendar:** "sai pelo plano" em `success-soft`; "será avulso" e "pagamento em atraso" em `warning-soft`.
+20. **Barbearia favorita:** na escolha, a favorita se distingue só pela faixa Oliva Ação no topo do cartão, sem texto novo.
+21. **Aplicação no app:** em 06/12, depois do congelamento das funcionalidades, como estabilização, combinada com o Lucas.
 
 ## Como o protótipo funciona
 
