@@ -19,3 +19,5 @@ As telas do cliente desenhadas para o celular, também só em HTML e CSS, estão
 As telas do barbeiro no celular, só em HTML e CSS, estão em `barbeiro.html`.
 
 O Dashboard, os Barbeiros (com o Sem preferência), os Serviços, os Planos e os Assinantes do dono no computador estão em `dono.html`.
+
+O agendamento do balcão, com a busca do cliente, está em `balcao.html`, e a entrada do barbeiro convidado, em `barbeiro.html`.
