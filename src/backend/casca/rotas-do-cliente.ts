@@ -7,7 +7,9 @@ import { registrarRotasDeAssinatura } from "./rotas-de-assinatura.js";
 import {
   agendar,
   consultarHorarios,
+  consultarPrevisao,
   consultaDeHorarios,
+  consultaDePrevisao,
   type DependenciasDeAgendamento,
 } from "./rotas-de-agendamento.js";
 
@@ -77,6 +79,18 @@ export function registrarRotasDoCliente(
 
       const { barbeariaId } = barbeariaNaUrl.parse(request.params);
       const resultado = await consultarHorarios(repositorio, barbeariaId, consulta.data, relogio());
+      if ("erro" in resultado) return reply.code(422).send(resultado);
+      return resultado;
+    });
+
+    // O aviso antes de confirmar, sobre a assinatura do proprio cliente (RF-085).
+    daBarbearia.get("/api/barbearias/:barbeariaId/previsao", async (request, reply) => {
+      const consulta = consultaDePrevisao.safeParse(request.query);
+      if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
+
+      const { barbeariaId } = barbeariaNaUrl.parse(request.params);
+      const { telefone } = request.cliente;
+      const resultado = await consultarPrevisao(repositorio, barbeariaId, telefone, consulta.data);
       if ("erro" in resultado) return reply.code(422).send(resultado);
       return resultado;
     });
@@ -154,7 +168,7 @@ export function registrarRotasDoCliente(
         return reply.code(422).send({ erro: "cliente-ocupado" });
       }
       if (!gravado.ok) return reply.code(422).send({ erro: gravado.erro });
-      return reply.code(201).send({ id: gravado.id });
+      return reply.code(201).send({ id: gravado.id, peloPlano: gravado.peloPlano });
     });
   });
 }
