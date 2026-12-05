@@ -29,7 +29,9 @@ function apiResponde(inicial: typeof pendente | null = null, recusa = "", saldo:
       assinatura = pendente;
       return Response.json({ id: "a1" }, { status: 201 });
     }
-    if (url.endsWith("/abandono")) assinatura = null;
+    if (url.endsWith("/cancelamento")) {
+      assinatura = { ...assinatura!, situacao: "cancelada", aoCancelar: [] } as typeof pendente;
+    } else if (url.endsWith("/abandono")) assinatura = null;
     else if (String(opcoes.body).includes("recusado") && assinatura?.situacao === "ativa") {
       assinatura = { ...assinatura, situacao: "em-atraso" };
     } else if (String(opcoes.body).includes("confirmado")) {
@@ -143,6 +145,48 @@ describe("assinatura pela tela (RD-023)", () => {
     expect(await screen.findByText("Pagamento em atraso: novos agendamentos saem avulsos."))
       .toBeTruthy();
     expect(texto()).not.toContain("restantes");
+  });
+
+  const comAgendamento = {
+    ...ativa,
+    aoCancelar: [
+      {
+        inicio: "2027-01-06T13:00:00.000Z",
+        fuso: "America/Sao_Paulo",
+        servico: "Corte",
+        profissional: "Rafael",
+        dependente: "Pedro",
+      },
+    ],
+  };
+
+  it("confirma o cancelamento listando o que vai cair (RF-087)", async () => {
+    const enviados = apiResponde(comAgendamento);
+    abrir();
+
+    await clicar("Cancelar assinatura");
+    expect(texto()).toContain("As cobranças param e o saldo vale até o fim do ciclo já pago. Não há reembolso.");
+    expect(texto()).toContain("06/01/2027, 10:00 · Corte com Rafael · Para Pedro");
+    expect(enviados).toEqual([]);
+    await clicar("Sim, cancelar assinatura");
+
+    expect(await screen.findByText(/Cancelada/)).toBeTruthy();
+    expect(texto()).toContain("Cancelada · saldo até 04/01/2027");
+    expect(botao("Cancelar assinatura")).toBeNull();
+    expect(botao("Assinar")).toBeNull();
+    expect(enviados).toEqual(["/assinaturas/a1/cancelamento"]);
+  });
+
+  it("desiste de cancelar sem pedir nada", async () => {
+    const enviados = apiResponde(ativa);
+    abrir();
+
+    await clicar("Cancelar assinatura");
+    expect(texto()).not.toContain("serão cancelados");
+    await clicar("Não");
+
+    expect(botao("Sim, cancelar assinatura")).toBeNull();
+    expect(enviados).toEqual([]);
   });
 
   it("explica quando o pagamento esta indisponivel", async () => {

@@ -16,13 +16,13 @@ afterAll(() => banco.encerrar());
 
 // Um cliente assinante de um plano com um corte para o titular e um para os dependentes,
 // pago em 28/11 (sabado).
-async function cenario(resultado = "confirmado") {
+async function cenario(resultado = "confirmado", gateway = criarGatewayFalso()) {
   let momento = new Date("2026-11-28T12:00:00Z");
   const app = criarApp({
     banco,
     repositorio,
     verificarToken,
-    gateway: criarGatewayFalso(),
+    gateway,
     urlDoLogin: SEM_LOGIN,
     relogio: () => momento,
   });
@@ -95,6 +95,13 @@ async function cenario(resultado = "confirmado") {
     agendar: async (inicio: string) =>
       (await cliente.inject({ method: "POST", url: `${base}/agendamentos`, payload: pedido(inicio) })).json(),
     simular,
+    assinaturaId: id as string,
+    cancelar: (qual: string = id) =>
+      cliente.inject({ method: "POST", url: `${base}/assinaturas/${qual}/cancelamento` }),
+    consultar: async () =>
+      (await cliente.inject({ method: "GET", url: `${base}/assinatura` })).json().assinatura,
+    assinarDeNovo: () =>
+      cliente.inject({ method: "POST", url: `${base}/assinaturas`, payload: { planoId } }),
     doDia,
     peloCliente: (...args: Parameters<typeof pedido>) =>
       criado(cliente.inject({ method: "POST", url: `${base}/agendamentos`, payload: pedido(...args) })),
@@ -383,5 +390,75 @@ describe("saldo das cotas (RF-085)", () => {
     const resposta = await outra.daEquipe(`/api/saldo?telefone=${ana.telefone}`);
 
     expect(resposta.json()).toEqual({ saldo: null });
+  });
+});
+
+describe("cancelamento da assinatura pelo cliente (RF-087)", () => {
+  // Em 23/12, marca no ciclo pago (24/12) e no seguinte (28/12, com o ciclo ate 28/12).
+  async function marcados(gateway = criarGatewayFalso()) {
+    const c = await cenario("confirmado", gateway);
+    c.avancarPara("2026-12-23T09:00");
+    await c.peloCliente("2026-12-24T10:00");
+    await c.peloCliente("2026-12-28T10:00");
+    const doDia = async (data: string) => (await c.doDia(data))[0]!;
+    return { ...c, noDia: doDia };
+  }
+
+  it("lista antes o que vai cair, e cancela somente isso, sem desfazer", async () => {
+    const { consultar, cancelar, noDia, alterar } = await marcados();
+    expect((await consultar()).aoCancelar).toMatchObject([
+      { inicio: "2026-12-28T13:00:00.000Z", servico: "Corte", dependente: null },
+    ]);
+
+    expect((await cancelar()).statusCode).toBe(204);
+
+    expect((await noDia("2026-12-24")).situacao).toBe("agendado");
+    const caido = await noDia("2026-12-28");
+    expect(caido).toMatchObject({ situacao: "cancelado", canceladoPor: "fim-da-assinatura", mudancas: [] });
+    expect((await alterar(caido.id, "agendado")).statusCode).toBe(422);
+    expect(await consultar()).toMatchObject({ situacao: "cancelada", aoCancelar: [] });
+  });
+
+  it("vale o saldo ate o fim do ciclo pago, e so depois se assina de novo", async () => {
+    const { cancelar, consultar, peloCliente, peloPlano, saldos, assinarDeNovo, avancarPara } = await marcados();
+    await cancelar();
+
+    await peloCliente("2026-12-23T14:00", "Bia");
+
+    expect(await peloPlano("2026-12-23")).toEqual([true]);
+    expect((await saldos())[0].saldo).toMatchObject({ emAtraso: false, ate: "2026-12-28T12:00:00.000Z" });
+    expect((await assinarDeNovo()).json()).toEqual({ erro: "ciclo-ainda-pago" });
+    avancarPara("2026-12-28T09:00");
+    expect(await consultar()).toBeNull();
+    expect((await assinarDeNovo()).statusCode).toBe(201);
+  });
+
+  it("em atraso, mantem como nao pago o que ja aconteceu", async () => {
+    const { cancelar, simular, avancarPara, noDia } = await marcados();
+    avancarPara("2026-12-28T11:00");
+    await simular("recusado");
+
+    expect((await cancelar()).statusCode).toBe(204);
+
+    expect(await noDia("2026-12-28")).toMatchObject({ naoPago: true });
+  });
+
+  it("nada muda se o gateway recusar", async () => {
+    const recusa = { ...criarGatewayFalso(), encerrarAssinatura: () => Promise.reject(new Error("recusado")) };
+    const { cancelar, consultar, noDia } = await marcados(recusa);
+
+    const resposta = await cancelar();
+
+    expect(resposta.statusCode).toBe(502);
+    expect((await consultar()).situacao).toBe("ativa");
+    expect((await noDia("2026-12-28")).situacao).toBe("agendado");
+  });
+
+  it("recusa a assinatura de outro cliente e a que nao esta paga", async () => {
+    const ana = await cenario();
+    const pendente = await cenario("recusado");
+
+    expect((await pendente.cancelar(ana.assinaturaId)).statusCode).toBe(404);
+    expect((await pendente.cancelar()).json()).toEqual({ erro: "assinatura-nao-cancelavel" });
   });
 });

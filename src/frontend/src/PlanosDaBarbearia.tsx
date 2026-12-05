@@ -5,6 +5,7 @@ import {
   buscarMinhaAssinatura,
   buscarPlanosDaBarbearia,
   buscarSaldoDoCliente,
+  cancelarAssinatura,
   explicar,
   simularPagamento,
   type MinhaAssinatura,
@@ -13,7 +14,7 @@ import {
 } from "./api.js";
 import { ListaDePlanos } from "./ListaDePlanos.js";
 import { SaldoDoPlano } from "./SaldoDoPlano.js";
-import { moeda, situacoesDaAssinatura } from "./textos.js";
+import { moeda, quando, situacoesDaAssinatura } from "./textos.js";
 
 // Os planos da barbearia escolhida e a assinatura do cliente nela (RD-023).
 export function PlanosDaBarbearia({
@@ -83,13 +84,17 @@ export function PlanosDaBarbearia({
             {assinatura.plano} · {moeda.format(assinatura.precoCentavos / 100)} por mês ·{" "}
             {situacoesDaAssinatura[assinatura.situacao]}
             {assinatura.cicloFim &&
-              ` · ciclo até ${new Date(assinatura.cicloFim).toLocaleDateString("pt-BR")}`}
+              ` · ${assinatura.situacao === "cancelada" ? "saldo" : "ciclo"} até ` +
+                new Date(assinatura.cicloFim).toLocaleDateString("pt-BR")}
           </p>
           {assinatura.situacao === "pendente" && (
             <Pagamento barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
           )}
           <SaldoDoPlano saldo={saldo} />
           <Cobranca barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
+          {(assinatura.situacao === "ativa" || assinatura.situacao === "em-atraso") && (
+            <Cancelamento barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
+          )}
         </>
       )}
       {aviso && <p role="alert">{aviso}</p>}
@@ -106,6 +111,55 @@ export function PlanosDaBarbearia({
           />
         </>
       )}
+    </>
+  );
+}
+
+// A confirmacao mostra antes o que vai cair (RF-087).
+function Cancelamento({
+  barbeariaId,
+  assinatura: { id, aoCancelar },
+  botao,
+}: {
+  barbeariaId: string;
+  assinatura: MinhaAssinatura;
+  botao: (rotulo: string, acao: () => Promise<void>) => ReactNode;
+}) {
+  const [confirmando, setConfirmando] = useState(false);
+  if (!confirmando) {
+    return (
+      <p>
+        <button type="button" onClick={() => setConfirmando(true)}>
+          Cancelar assinatura
+        </button>
+      </p>
+    );
+  }
+  return (
+    <>
+      <p>
+        <strong>
+          Cancelar a assinatura? As cobranças param e o saldo vale até o fim do ciclo já pago.
+          Não há reembolso.
+        </strong>
+      </p>
+      {aoCancelar.length > 0 && (
+        <>
+          <p>Estes agendamentos serão cancelados:</p>
+          <ul>
+            {aoCancelar.map((a) => (
+              <li key={`${a.inicio} ${a.profissional}`}>
+                {quando(a)} · {a.servico} com {a.profissional}
+                {a.dependente && ` · Para ${a.dependente}`}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {botao("Sim, cancelar assinatura", () => cancelarAssinatura(barbeariaId, id))}{" "}
+      <button type="button" onClick={() => setConfirmando(false)}>
+        Não
+      </button>
     </>
   );
 }

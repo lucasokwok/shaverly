@@ -68,10 +68,32 @@ export function registrarRotasDeAssinatura(
     return reply.code(204).send();
   });
 
+  // O cliente cancela a propria assinatura ja paga (RF-087).
+  app.post("/api/barbearias/:barbeariaId/assinaturas/:id/cancelamento", async (request, reply) => {
+    const alvo = await doCliente(request);
+    if (!alvo) return reply.code(404).send(naoEncontrada);
+    if (!gateway) return reply.code(503).send({ erro: "pagamento-indisponivel" });
+
+    try {
+      const resultado = await repositorio.cancelarAssinatura(
+        alvo.barbeariaId,
+        alvo.id,
+        relogio(),
+        (referencia) => gateway.encerrarAssinatura(referencia),
+      );
+      if (!resultado.ok) return reply.code(422).send({ erro: resultado.erro });
+    } catch (erro) {
+      // Sem parar a cobranca no gateway, a assinatura continua como estava.
+      console.error("Cancelamento falhou:", (erro as Error).message);
+      return reply.code(502).send({ erro: "pagamento-indisponivel" });
+    }
+    return reply.code(204).send();
+  });
+
   app.get("/api/barbearias/:barbeariaId/assinatura", async (request) => {
     const { barbeariaId } = barbeariaNaUrl.parse(request.params);
     const { telefone } = request.cliente;
-    return { assinatura: await repositorio.assinaturaEmAndamento(barbeariaId, telefone) };
+    return { assinatura: await repositorio.assinaturaEmAndamento(barbeariaId, telefone, relogio()) };
   });
 
   app.post("/api/barbearias/:barbeariaId/assinaturas", async (request, reply) => {
@@ -86,6 +108,7 @@ export function registrarRotasDeAssinatura(
       entrada.data.planoId,
       request.cliente,
       decidirAssinatura,
+      relogio(),
     );
     if (!criada.ok) return reply.code(422).send({ erro: criada.erro });
 

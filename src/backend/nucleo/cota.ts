@@ -1,4 +1,5 @@
 import type { SituacaoDaAssinatura } from "./assinatura.js";
+import { diaNoFuso } from "./horario.js";
 import type { ServicoDoPlano } from "./plano.js";
 import { cobrancaAnterior, proximaCobranca } from "./proxima-cobranca.js";
 import type { Situacao } from "./situacao.js";
@@ -33,11 +34,13 @@ export function preverUso(
   { fuso, assinatura, usos }: Fatos,
 ): "pelo-plano" | MotivoDoAvulso | null {
   if (assinatura?.situacao === "em-atraso") return "em-atraso";
-  if (assinatura?.situacao !== "ativa") return null;
-  const { cicloInicio, cicloFim, servicos } = assinatura;
-  if (!cicloInicio || !cicloFim) return null;
-  // O ciclo seguinte ao pago ja vale, presumindo o pagamento (RD-023).
-  const limites = [cicloInicio, cicloFim, proximaCobranca(cicloFim)];
+  if (!assinatura) return null;
+  const { situacao, cicloInicio, cicloFim, servicos } = assinatura;
+  if (situacao === "pendente" || !cicloInicio || !cicloFim) return null;
+  // Com a assinatura ativa, o ciclo seguinte ao pago ja vale, presumindo o pagamento
+  // (RD-023). Cancelada, somente o pago (RF-087).
+  const limites = [cicloInicio, cicloFim];
+  if (situacao === "ativa") limites.push(proximaCobranca(cicloFim));
   return semSaldoPor(novo, limites, fuso, servicos, usos) ?? "pelo-plano";
 }
 
@@ -47,11 +50,12 @@ export function usaOPlano(novo: UsoDoPlano, fatos: Fatos): boolean {
 }
 
 // O que resta no ciclo pago, para mostrar na tela (RF-085). Um uso ja marcado no ciclo
-// seguinte nao entra. null para quem nao tem assinatura ativa ou em atraso.
+// seguinte nao entra. A cancelada tem saldo ate o fim do ciclo (RF-087). null para quem
+// nunca pagou.
 export function saldoDoCiclo({ fuso, assinatura, usos }: Fatos) {
   // Em atraso nao ha beneficio novo (RF-086), por isso nao ha quantidades.
   if (assinatura?.situacao === "em-atraso") return { emAtraso: true as const };
-  if (assinatura?.situacao !== "ativa") return null;
+  if (!assinatura || assinatura.situacao === "pendente") return null;
   const { cicloInicio, cicloFim, servicos } = assinatura;
   if (!cicloInicio || !cicloFim) return null;
   const dia = diaNoFuso(fuso);
@@ -117,6 +121,19 @@ export function venceSemPagamento(
   return pagarAte !== null && agora >= pagarAte;
 }
 
+// Se o agendamento pelo plano cai quando o cliente cancela a assinatura (RF-087): e depois
+// do ciclo pago e ainda nao comecou.
+export function caiComOCancelamento(
+  { inicio, situacao }: Marcado,
+  { cicloFim }: { cicloFim: Date | null },
+  fuso: string,
+  agora: Date,
+) {
+  if (!cicloFim || situacao !== "agendado" || inicio <= agora) return false;
+  const dia = diaNoFuso(fuso);
+  return dia(inicio) >= dia(cicloFim);
+}
+
 // O que mostrar num agendamento pelo plano do ciclo nao pago (RF-086): "naoPago" no que ja
 // tinha comecado no aviso, e "pagarAte" no ainda ameacado. A assinatura e null no avulso.
 export function pagamentoDoPlano(
@@ -125,19 +142,16 @@ export function pagamentoDoPlano(
   fuso: string,
 ) {
   const nada = { naoPago: false, pagarAte: null };
-  if (assinatura?.situacao !== "em-atraso" || situacao === "cancelado") return nada;
+  // A cancelada em atraso continua marcando o que aconteceu sem pagamento (RF-087).
+  const daFalta = assinatura?.situacao === "em-atraso" || assinatura?.situacao === "cancelada";
+  if (!assinatura || !daFalta || situacao === "cancelado") return nada;
   const { cicloFim, emAtrasoDesde } = assinatura;
   if (!cicloFim || !emAtrasoDesde) return nada;
   const dia = diaNoFuso(fuso);
   if (dia(inicio) < dia(cicloFim)) return nada;
   if (inicio <= emAtrasoDesde) return { naoPago: true, pagarAte: null };
-  if (situacao !== "agendado") return nada;
+  if (assinatura.situacao !== "em-atraso" || situacao !== "agendado") return nada;
   return { naoPago: false, pagarAte: new Date(inicio.getTime() - ANTECEDENCIA_DO_PAGAMENTO) };
-}
-
-function diaNoFuso(fuso: string) {
-  const formato = new Intl.DateTimeFormat("sv-SE", { timeZone: fuso });
-  return (instante: Date) => formato.format(instante);
 }
 
 // Por que nao ha cota para o uso, ou null se houver. Cada par de limites seguidos e um

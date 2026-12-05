@@ -38,6 +38,7 @@
 | Asaas | 04/12: criar checkout com retorno para `localhost` | Recusado (400): `successUrl` e `cancelUrl` inválidos |
 | Asaas | 04/12: consultar pela API a assinatura paga em 29/11 | As cobranças e a assinatura trazem `checkoutSession`; o `nextDueDate` da assinatura já está uma cobrança à frente |
 | Asaas | 04/12: assinar pelo site publicado, pagar o checkout de R$ 80,00 com cartão de teste e receber o *webhook* | **Aprovado:** assinatura ativa no sistema, com ciclo até 04/01/2027; cobrança confirmada (líquido de R$ 77,92) e split de R$ 70,12 (90%) aguardando crédito |
+| Asaas | 05/12: listar assinaturas filtrando por `checkoutSession` | O filtro é ignorado: a listagem traz todas, inclusive com um checkout inexistente. Cada assinatura informa o seu `checkoutSession`, e o adapter procura por ele |
 | Stripe | Criar conta conectada brasileira pela API v1 | Recusado: a Stripe indica a API v2 |
 | Stripe | Criar conta conectada brasileira pela API v2, com a plataforma ou a Stripe responsável | Aceito nas duas configurações |
 | Stripe | Abrir checkout de assinatura com comissão de 10% (valor arbitrário) | Aceito antes do cadastro da conta ser concluído: cobrança direta nas duas configurações; com destino, apenas na configuração com a Stripe responsável (a outra foi recusada por falta da permissão de transferência) |

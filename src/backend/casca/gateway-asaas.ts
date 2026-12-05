@@ -12,6 +12,10 @@ const IMAGEM =
 
 const checkout = z.object({ id: z.string().min(1), link: z.url() });
 const recusa = z.object({ errors: z.array(z.object({ code: z.string() })) });
+const assinaturas = z.object({
+  hasMore: z.boolean(),
+  data: z.array(z.object({ id: z.string().min(1), checkoutSession: z.string().nullish() })),
+});
 
 // So os campos usados; o Asaas pode acrescentar outros.
 const avisoDeCobranca = z.object({
@@ -70,15 +74,15 @@ export function criarGatewayAsaas({
   relogio,
   buscar = fetch,
 }: Configuracao): GatewayDePagamento {
-  async function enviar(caminho: string, corpo: object) {
+  async function pedir(method: "GET" | "POST" | "DELETE", caminho: string, corpo?: object) {
     const resposta = await buscar(`${urlDaApi}${caminho}`, {
-      method: "POST",
+      method,
       headers: {
         access_token: chave,
         "content-type": "application/json",
         "user-agent": "adapter-de-assinaturas",
       },
-      body: JSON.stringify(corpo),
+      body: corpo && JSON.stringify(corpo),
       signal: AbortSignal.timeout(10_000),
     });
     if (resposta.ok) return (await resposta.json()) as unknown;
@@ -93,7 +97,7 @@ export function criarGatewayAsaas({
       if (!carteira) throw new Error("Barbearia sem carteira no Asaas");
       const hoje = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" });
       const criado = checkout.parse(
-        await enviar("/checkouts", {
+        await pedir("POST", "/checkouts", {
           billingTypes: ["CREDIT_CARD"],
           chargeTypes: ["RECURRENT"],
           // O maximo aceito: um dia.
@@ -123,9 +127,24 @@ export function criarGatewayAsaas({
       return lerAviso(corpo);
     },
 
+    // A referencia guardada e a do checkout. O Asaas ignora o filtro por ela na listagem,
+    // por isso a assinatura e procurada aqui. Sem acha-la, falha: a cobranca continuaria.
+    async encerrarAssinatura(referencia) {
+      for (let inicio = 0; ; inicio += 100) {
+        const caminho = `/subscriptions?limit=100&offset=${inicio}`;
+        const pagina = assinaturas.parse(await pedir("GET", caminho));
+        const alvo = pagina.data.find((a) => a.checkoutSession === referencia);
+        if (alvo) {
+          await pedir("DELETE", `/subscriptions/${encodeURIComponent(alvo.id)}`);
+          return;
+        }
+        if (!pagina.hasMore) throw new Error("Assinatura nao encontrada no Asaas");
+      }
+    },
+
     // Vale para a pendente. O Asaas recusa se o checkout ja nao estiver ativo.
     async cancelarAssinatura(referencia) {
-      await enviar(`/checkouts/${encodeURIComponent(referencia)}/cancel`, {});
+      await pedir("POST", `/checkouts/${encodeURIComponent(referencia)}/cancel`, {});
     },
   };
 }

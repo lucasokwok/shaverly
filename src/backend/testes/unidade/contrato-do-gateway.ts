@@ -31,5 +31,12 @@ export function testarContratoDoGateway(nome: string, criar: () => GatewayDePaga
 
       await expect(gateway.cancelarAssinatura(referencia)).resolves.toBeUndefined();
     });
+
+    it("encerra a cobranca mensal de uma assinatura paga", async () => {
+      const gateway = criar();
+      const { referencia } = await gateway.iniciarAssinatura(pedido());
+
+      await expect(gateway.encerrarAssinatura(referencia)).resolves.toBeUndefined();
+    });
   });
 }
