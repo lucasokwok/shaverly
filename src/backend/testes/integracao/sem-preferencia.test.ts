@@ -1,0 +1,131 @@
+import { randomInt, randomUUID } from "node:crypto";
+import { afterAll, describe, expect, it } from "vitest";
+import { criarApp } from "../../casca/app.js";
+import { criarBanco } from "../../casca/banco.js";
+import { criarRepositorio } from "../../casca/repositorio.js";
+import { criarBarbeariaDeTeste } from "./apoio.js";
+import { assinar, comSessao, liberarConta, SEM_LOGIN, verificarToken } from "./sessao.js";
+
+const urlDoBanco = process.env.DATABASE_URL;
+if (!urlDoBanco) throw new Error("Defina DATABASE_URL (veja .env.example)");
+
+const banco = criarBanco(urlDoBanco);
+const repositorio = criarRepositorio(banco);
+// Sabado, 28/11.
+const app = criarApp({
+  banco,
+  repositorio,
+  verificarToken,
+  urlDoLogin: SEM_LOGIN,
+  relogio: () => new Date("2026-11-28T12:00:00Z"),
+});
+afterAll(() => banco.encerrar());
+
+const SEM = "sem-preferencia";
+
+async function cenario() {
+  const barbearia = await criarBarbeariaDeTeste(banco);
+  const dono = comSessao(app, (await liberarConta(repositorio, barbearia.id)).token);
+  const marcar = (inicio: string, profissionalId = SEM, servicoId = barbearia.corte) =>
+    dono.inject({
+      method: "POST",
+      url: "/api/agendamentos",
+      payload: {
+        telefone: "", nome: "Joao", paraDependente: false, nomeDoDependente: "",
+        servicoId, profissionalId, inicio,
+      },
+    });
+  const quem = async (inicio: string) => (await marcar(inicio)).json().profissional;
+  const horarios = async (data: string, servicoId = barbearia.corte) =>
+    (
+      await dono.inject({
+        method: "GET",
+        url: "/api/horarios",
+        query: { servicoId, profissionalId: SEM, data },
+      })
+    ).json().horarios as string[];
+  const mudar = (id: string, situacao: string) =>
+    dono.inject({ method: "POST", url: `/api/agendamentos/${id}/situacao`, payload: { situacao } });
+  return { barbearia, dono, marcar, quem, horarios, mudar };
+}
+
+describe("agendamento sem preferencia (RF-025, RF-028)", () => {
+  it("mostra os horarios livres de qualquer profissional do servico", async () => {
+    const { barbearia, marcar, horarios } = await cenario();
+    await marcar("2026-11-30T10:00", barbearia.rafael);
+    expect(await horarios("2026-11-30")).toContain("10:00");
+
+    await marcar("2026-11-30T10:00", barbearia.marcos);
+
+    expect(await horarios("2026-11-30")).not.toContain("10:00");
+    expect(await horarios("2026-11-30", barbearia.barba)).not.toContain("10:00");
+  });
+
+  it("atribui quem tem menos atendimentos no mes do horario, e diz quem foi", async () => {
+    const { barbearia, marcar, quem } = await cenario();
+    await marcar("2026-11-30T09:00", barbearia.rafael);
+
+    expect(await quem("2026-11-30T14:00")).toBe("Marcos");
+    // Dezembro e outro mes.
+    await marcar("2026-12-01T09:00", barbearia.marcos);
+    expect(await quem("2026-12-01T14:00")).toBe("Rafael");
+  });
+
+  it("o cancelado nao conta", async () => {
+    const { barbearia, marcar, quem, mudar } = await cenario();
+    const { id } = (await marcar("2026-11-30T09:00", barbearia.rafael)).json();
+    await marcar("2026-11-30T11:00", barbearia.rafael);
+    await marcar("2026-11-30T15:00", barbearia.marcos);
+    await mudar(id, "cancelado");
+    await marcar("2026-11-30T16:00", barbearia.marcos);
+
+    expect(await quem("2026-11-30T14:00")).toBe("Rafael");
+  });
+
+  it("passa ao proximo livre, e recusa quando ninguem sobra", async () => {
+    const { barbearia, marcar, quem } = await cenario();
+    await marcar("2026-11-30T09:00", barbearia.marcos);
+    await marcar("2026-11-30T10:00", barbearia.rafael);
+
+    expect(await quem("2026-11-30T10:00")).toBe("Marcos");
+    expect((await marcar("2026-11-30T10:00")).json()).toEqual({ erro: "horario-ocupado" });
+  });
+
+  it("pedidos simultaneos no mesmo horario pegam profissionais diferentes", async () => {
+    const { marcar } = await cenario();
+
+    const respostas = await Promise.all([1, 2, 3].map(() => marcar("2026-11-30T10:00")));
+
+    expect(respostas.map((r) => r.statusCode).sort()).toEqual([201, 201, 422]);
+    expect(new Set(respostas.filter((r) => r.statusCode === 201).map((r) => r.json().profissional)).size).toBe(2);
+  });
+
+  it("agenda tambem com o criterio aleatorio", async () => {
+    const { dono, quem } = await cenario();
+    await dono.inject({ method: "PUT", url: "/api/sem-preferencia", payload: { criterio: "aleatorio" } });
+
+    expect(["Rafael", "Marcos"]).toContain(await quem("2026-11-30T10:00"));
+  });
+
+  it("vale no autoagendamento, so entre os da barbearia", async () => {
+    const { barbearia } = await cenario();
+    const conta = comSessao(app, await assinar(randomUUID(), { email: `${randomUUID()}@cliente.example` }));
+    const telefone = `119${String(randomInt(1e8)).padStart(8, "0")}`;
+    await conta.inject({ method: "POST", url: "/api/clientes", payload: { nome: "Ana", telefone } });
+    const base = `/api/barbearias/${barbearia.id}`;
+
+    const livres = await conta.inject({
+      method: "GET",
+      url: `${base}/horarios`,
+      query: { servicoId: barbearia.barba, profissionalId: SEM, data: "2026-11-30" },
+    });
+    const gravado = await conta.inject({
+      method: "POST",
+      url: `${base}/agendamentos`,
+      payload: { servicoId: barbearia.barba, profissionalId: SEM, inicio: "2026-11-30T10:00" },
+    });
+
+    expect(livres.json().horarios).toContain("10:00");
+    expect(gravado.json()).toMatchObject({ profissional: "Marcos", profissionalId: barbearia.marcos });
+  });
+});
