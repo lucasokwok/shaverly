@@ -229,7 +229,7 @@ function Detalhes({
         </button>
       </p>
 
-      {telefone && <SaldoBuscado buscar={saldoDoCliente} />}
+      {telefone && <SaldoBuscado key={consultas} buscar={saldoDoCliente} />}
       {!telefone && (
         <p>Sem telefone, este agendamento não entrará no histórico do cliente.</p>
       )}

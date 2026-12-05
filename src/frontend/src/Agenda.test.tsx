@@ -149,6 +149,25 @@ describe("agendamento pela barbearia", () => {
     expect(buscas).toContain("/api/saldo?telefone=11999990000");
   });
 
+  it("consulta o saldo de novo depois de um cancelamento na agenda (#133)", async () => {
+    const buscas: string[] = [];
+    simularApi({ cadastro: { nome: "Carlos" }, buscas });
+    const saldos = () => buscas.filter((url) => url.startsWith("/api/saldo")).length;
+    await continuarCom("11999990000");
+    await screen.findByText("Cadastro encontrado: Carlos");
+    await preencherHorario();
+    await agendarQuandoLiberado();
+    await screen.findByText("Agendamento salvo.");
+    preencher("Telefone (opcional)", "11999990000");
+    clicar("Continuar");
+    await vi.waitFor(() => expect(saldos()).toBe(2));
+
+    clicar("Cancelar");
+    clicar("Confirmar cancelamento");
+
+    await vi.waitFor(() => expect(saldos()).toBe(3));
+  });
+
   it("avisa no balcao que sai avulso, com o preco e o motivo (RF-085)", async () => {
     const buscas: string[] = [];
     simularApi({ cadastro: { nome: "Carlos" }, previsao: "sem-saldo", buscas });
@@ -167,12 +186,12 @@ describe("agendamento pela barbearia", () => {
     );
   });
 
-  it("avisa que sai pelo plano e confirma o que foi gravado (RF-085)", async () => {
+  it("avisa que esta incluso no plano e confirma o que foi gravado (RF-085)", async () => {
     simularApi({ cadastro: { nome: "Carlos" }, previsao: "pelo-plano", peloPlano: true });
     await continuarCom("11999990000");
     await screen.findByText("Cadastro encontrado: Carlos");
     await preencherHorario();
-    expect(await screen.findByText("Este agendamento sai pelo plano.")).toBeTruthy();
+    expect(await screen.findByText("Este agendamento está incluso no plano.")).toBeTruthy();
 
     await agendarQuandoLiberado();
 

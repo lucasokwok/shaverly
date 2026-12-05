@@ -72,6 +72,7 @@ export function Autoagendamento() {
         <EscolhaNaBarbearia
           key={`escolha ${escolhida.id} ${rodada}`}
           barbearia={escolhida}
+          atualizacao={`${agendados} ${cancelados}`}
           aoAgendar={() => setAgendados((n) => n + 1)}
           aoRecomecar={() => setRodada((r) => r + 1)}
         />
@@ -106,10 +107,13 @@ export function Autoagendamento() {
 
 function EscolhaNaBarbearia({
   barbearia,
+  atualizacao,
   aoAgendar,
   aoRecomecar,
 }: {
   barbearia: Barbearia;
+  // Muda quando a assinatura ou os agendamentos do cliente mudam.
+  atualizacao: string;
   aoAgendar: () => void;
   aoRecomecar: () => void;
 }) {
@@ -139,6 +143,7 @@ function EscolhaNaBarbearia({
   const plano = usePrevisao(
     horario ? { servicoId, inicio: `${data}T${horario}`, paraDependente } : null,
     prever,
+    atualizacao,
   );
 
   useEffect(() => {
