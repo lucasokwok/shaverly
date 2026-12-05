@@ -13,10 +13,11 @@ const pendente = {
 };
 
 // A rede e a fronteira do frontend. A assinatura muda como o servidor faria.
-function apiResponde(inicial: typeof pendente | null = null, recusa = "") {
+function apiResponde(inicial: typeof pendente | null = null, recusa = "", saldo: object | null = null) {
   let assinatura = inicial;
   const enviados: string[] = [];
   vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
+    if (url.endsWith("/saldo")) return Response.json({ saldo });
     if (opcoes?.method !== "POST") {
       return url.endsWith("/planos")
         ? Response.json({ planos: [familia] })
@@ -116,6 +117,32 @@ describe("assinatura pela tela (RD-023)", () => {
     await screen.findByRole("heading", { name: "Minha assinatura" });
 
     expect(screen.queryByRole("button", { name: /Simular/ })).toBeNull();
+  });
+
+  it("mostra o saldo do ciclo junto da assinatura (RF-085)", async () => {
+    apiResponde(ativa, "", {
+      plano: "Família",
+      emAtraso: false,
+      ate: "2027-01-04T15:00:00.000Z",
+      servicos: [
+        { servico: "Corte", titular: { restantes: 1, total: 2 }, dependentes: { restantes: 0, total: 1 } },
+        { servico: "Barba", titular: null, dependentes: { restantes: 1, total: 1 } },
+      ],
+    });
+    abrir();
+
+    expect(await screen.findByText("Saldo do plano Família no ciclo até 04/01/2027:")).toBeTruthy();
+    expect(texto()).toContain("Corte: titular, 1 de 2 restantes; dependentes, 0 de 1 restantes");
+    expect(texto()).toContain("Barba: dependentes, 1 de 1 restantes");
+  });
+
+  it("em atraso avisa no lugar das quantidades (RF-086)", async () => {
+    apiResponde({ ...ativa, situacao: "em-atraso" }, "", { plano: "Família", emAtraso: true });
+    abrir();
+
+    expect(await screen.findByText("Pagamento em atraso: novos agendamentos saem avulsos."))
+      .toBeTruthy();
+    expect(texto()).not.toContain("restantes");
   });
 
   it("explica quando o pagamento esta indisponivel", async () => {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   buscarCadastro,
   buscarPrevisao,
+  buscarSaldo,
   criarFicha,
   enviarAgendamento,
   explicar,
@@ -11,6 +12,7 @@ import {
 import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
 import { NovoCliente, ResultadosDaBusca } from "./BuscaDeCliente.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
+import { SaldoBuscado } from "./SaldoDoPlano.js";
 import { diaPorExtenso, hora, moeda } from "./textos.js";
 import { useConflito } from "./useConflito.js";
 
@@ -175,6 +177,7 @@ function Detalhes({
   const [horario, setHorario] = useState("");
   const profissionais = servicos.find((s) => s.id === servicoId)?.profissionais ?? [];
   const { telefone, nomeDoCadastro } = cliente;
+  const saldoDoCliente = useCallback(() => buscarSaldo(telefone), [telefone]);
   // Por que o horario escolhido acabou de ser desmarcado.
   const [motivo, setMotivo] = useState("");
   const escolherHorario = useCallback((novo: string) => {
@@ -226,6 +229,7 @@ function Detalhes({
         </button>
       </p>
 
+      {telefone && <SaldoBuscado buscar={saldoDoCliente} />}
       {!telefone && (
         <p>Sem telefone, este agendamento não entrará no histórico do cliente.</p>
       )}

@@ -339,6 +339,30 @@ export const buscarPrevisao = (consulta: ConsultaDePrevisao) =>
 export const buscarPrevisaoDoCliente = (barbeariaId: string, consulta: ConsultaDePrevisao) =>
   lerPrevisao(`/api/barbearias/${barbeariaId}/previsao`, consulta);
 
+const cota = z.object({ restantes: z.number(), total: z.number() }).nullable();
+const saldo = z.object({
+  saldo: z
+    .discriminatedUnion("emAtraso", [
+      z.object({ plano: z.string(), emAtraso: z.literal(true) }),
+      z.object({
+        plano: z.string(),
+        emAtraso: z.literal(false),
+        ate: z.string(),
+        servicos: z.array(z.object({ servico: z.string(), titular: cota, dependentes: cota })),
+      }),
+    ])
+    .nullable()
+    .default(null),
+});
+// null para quem nao tem assinatura ativa ou em atraso (RF-085).
+export type Saldo = z.infer<typeof saldo>["saldo"];
+
+const lerSaldo = async (url: string) => saldo.parse(await corpo(await pedir(url))).saldo;
+export const buscarSaldo = (telefone: string) =>
+  lerSaldo(`/api/saldo?${new URLSearchParams({ telefone })}`);
+export const buscarSaldoDoCliente = (barbeariaId: string) =>
+  lerSaldo(`/api/barbearias/${barbeariaId}/saldo`);
+
 // O que foi de fato gravado.
 const gravado = z.object({ peloPlano: z.boolean().default(false) });
 

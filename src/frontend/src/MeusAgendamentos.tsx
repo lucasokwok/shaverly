@@ -12,7 +12,14 @@ type Proximo = Listas["proximos"][number];
 
 // Proximos e historico do cliente na barbearia escolhida (RF-053, RF-057; issue #72).
 // Quem usa este componente troca a key para recarregar as listas.
-export function MeusAgendamentos({ barbeariaId }: { barbeariaId: string }) {
+export function MeusAgendamentos({
+  barbeariaId,
+  aoCancelar,
+}: {
+  barbeariaId: string;
+  // Avisa que um cancelamento pode ter devolvido uma cota.
+  aoCancelar?: () => void;
+}) {
   const [listas, setListas] = useState<Listas | null>(null);
   const [falha, setFalha] = useState("");
   // Cada cancelamento recarrega as listas.
@@ -38,6 +45,7 @@ export function MeusAgendamentos({ barbeariaId }: { barbeariaId: string }) {
       setOcupado(false);
       // Mesmo recusado, o pedido indica que a lista pode estar desatualizada.
       setVersao((v) => v + 1);
+      aoCancelar?.();
     }
   }
 
