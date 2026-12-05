@@ -248,6 +248,17 @@ describe("area do cliente", () => {
     expect(texto()).toContain("Barba com Rafael · R$ 50,00 · Falta · Para Pedro");
   });
 
+  it("mostra pelo plano no lugar do preco (RF-085)", async () => {
+    apiResponde({ meus: { proximos: [{ ...item, peloPlano: true }], historico: [] } });
+    render(<Autoagendamento />);
+
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+    await screen.findByRole("heading", { name: "Próximos agendamentos" });
+
+    expect(texto()).toContain("Corte com Rafael · pelo plano · Agendado");
+  });
+
   it("avisa quando o cliente ainda nao tem agendamentos na barbearia", async () => {
     apiResponde();
     render(<Autoagendamento />);

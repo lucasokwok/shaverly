@@ -5,7 +5,7 @@ import {
   explicar,
   type AgendamentoDoCliente,
 } from "./api.js";
-import { moeda, quando, situacoes } from "./textos.js";
+import { quando, situacoes, valor } from "./textos.js";
 
 type Listas = Awaited<ReturnType<typeof buscarMeusAgendamentos>>;
 type Proximo = Listas["proximos"][number];
@@ -91,7 +91,7 @@ export function MeusAgendamentos({ barbeariaId }: { barbeariaId: string }) {
 function Item({ agendamento: a }: { agendamento: AgendamentoDoCliente }) {
   return (
     <>
-      {quando(a)} · {a.servico} com {a.profissional} · {moeda.format(a.precoCentavos / 100)} ·{" "}
+      {quando(a)} · {a.servico} com {a.profissional} · {valor(a)} ·{" "}
       {situacoes[a.situacao]}
       {a.dependente && ` · Para ${a.dependente}`}
     </>

@@ -427,9 +427,9 @@ describe("reservas simultaneas", () => {
 
 describe("agenda do dia e historico", () => {
   // Uma API com um agendamento que muda de situacao.
-  function simularDia({ recusa = null as string | null } = {}) {
+  function simularDia({ recusa = null as string | null, peloPlano = false } = {}) {
     const pedidos: string[] = [];
-    let atual = { ...salvo, mudancas: ["concluido", "falta", "cancelado"] };
+    let atual = { ...salvo, peloPlano, mudancas: ["concluido", "falta", "cancelado"] };
     vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
       if (url === "/api/catalogo") return Response.json(catalogo);
       if (url === "/api/planos") return Response.json({ planos: [] });
@@ -437,7 +437,7 @@ describe("agenda do dia e historico", () => {
         return Response.json({
           cadastro: url.includes("11999990000") ? { nome: "Carlos" } : null,
           agendamentos: url.includes("11999990000")
-            ? [{ ...salvo, situacao: "falta", dependente: "Pedro" }]
+            ? [{ ...salvo, peloPlano, situacao: "falta", dependente: "Pedro" }]
             : [],
         });
       }
@@ -463,6 +463,23 @@ describe("agenda do dia e historico", () => {
     expect(screen.getByRole("button", { name: "Concluir" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Desfazer cancelamento" })).toBeNull();
     expect((campo("Dia da agenda") as HTMLInputElement).value).toBe("2026-12-01");
+  });
+
+  it("mostra pelo plano junto do atendimento (RF-085)", async () => {
+    simularDia({ peloPlano: true });
+    render(<Agenda />);
+
+    expect(await screen.findByText(/Corte · pelo plano · Rafael/)).toBeTruthy();
+  });
+
+  it("mostra pelo plano no lugar do preco no historico (RF-085)", async () => {
+    simularDia({ peloPlano: true });
+    render(<Agenda />);
+    fireEvent.change(campo("Telefone do histórico"), { target: { value: "11999990000" } });
+    clicar("Consultar");
+
+    expect(await screen.findByText(/Rafael · pelo plano · Falta/)).toBeTruthy();
+    expect(screen.queryByText(/R\$/, { selector: "li" })).toBeNull();
   });
 
   it("registra a falta e atualiza a agenda", async () => {

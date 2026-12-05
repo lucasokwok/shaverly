@@ -26,6 +26,8 @@ const atendimento = z.object({
   inicio: z.string(),
   fuso: z.string(),
   precoCentavos: z.number(),
+  // Saiu pelo plano da assinatura, e nao avulso (RF-085).
+  peloPlano: z.boolean().default(false),
   servico: z.string(),
   profissional: z.string(),
   situacao,
@@ -313,6 +315,7 @@ const itemDoCliente = z.object({
   servico: z.string(),
   profissional: z.string(),
   precoCentavos: z.number(),
+  peloPlano: z.boolean().default(false),
   dependente: z.string().nullable(),
 });
 const meusAgendamentos = z.object({

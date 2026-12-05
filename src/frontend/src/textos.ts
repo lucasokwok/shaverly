@@ -56,3 +56,7 @@ export function hora(instante: string, fuso: string) {
     new Date(instante),
   );
 }
+
+// No agendamento pelo plano, o preco nao aparece (RF-085).
+export const valor = (a: { precoCentavos: number; peloPlano: boolean }) =>
+  a.peloPlano ? "pelo plano" : moeda.format(a.precoCentavos / 100);
