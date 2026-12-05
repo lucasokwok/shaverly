@@ -247,13 +247,16 @@ describe("cancelamento por falta de pagamento (RF-086)", () => {
   });
 
   it("com o aviso a menos de 2h cancela na hora e libera o horario", async () => {
-    const { simular, avancarPara, noBalcao, situacao } = await marcados();
+    const { simular, avancarPara, noBalcao, doDia, doTitular } = await marcados();
     avancarPara("2026-12-28T09:00");
 
     await simular("recusado");
 
-    await noBalcao("2026-12-28T10:00");
-    expect(await situacao("2026-12-28")).toBe("cancelado");
+    const novo = await noBalcao("2026-12-28T10:00");
+    // Os dois comecam as 10:00, e a ordem entre eles nao e fixa.
+    const noDia = await doDia("2026-12-28");
+    expect(noDia.find((a) => a.id === doTitular)?.situacao).toBe("cancelado");
+    expect(noDia.find((a) => a.id === novo)?.situacao).toBe("agendado");
   });
 
   it("com o aviso depois do inicio, o atendimento fica", async () => {

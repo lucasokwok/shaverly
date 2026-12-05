@@ -19,7 +19,7 @@ Lucas trocou o cancelamento imediato, decidido antes, por um prazo de até 2h an
 
 ## Erros ou limites da IA
 
-A primeira proposta, de cancelar na recusa, não considerava o prazo para o cliente pagar. A indicação "não pago" e o aviso ao cliente ficam para a próxima entrega. As telas não foram vistas no navegador.
+A primeira proposta, de cancelar na recusa, não considerava o prazo para o cliente pagar. Um teste de integração dependia da ordem entre dois agendamentos no mesmo horário: passou no computador e falhou no CI, e foi corrigido. A indicação "não pago" e o aviso ao cliente ficam para a próxima entrega. As telas não foram vistas no navegador.
 
 ## Como foi verificado
 
