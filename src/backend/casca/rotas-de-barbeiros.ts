@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { ESCALA_PADRAO, escalaDe, lerBarbeiro } from "../nucleo/barbeiro.js";
+import { decidirConvite } from "../nucleo/convite.js";
 import type { Repositorio } from "./repositorio.js";
 
 const barbeiroNaUrl = z.object({ id: z.uuid() });
@@ -56,5 +57,32 @@ export function registrarRotasDeBarbeiros(
     if (resultado.ok) return reply.code(204).send();
     const codigo = resultado.erro === "profissional-nao-encontrado" ? 404 : 422;
     return reply.code(codigo).send({ erro: resultado.erro });
+  });
+
+  // O e-mail com que o barbeiro vai criar a conta. O sistema nao envia nada (RD-026).
+  app.put("/api/barbeiros/:id/convite", doDono, async (request, reply) => {
+    const alvo = barbeiroNaUrl.safeParse(request.params);
+    const entrada = z.object({ email: z.string().max(200) }).safeParse(request.body);
+    if (!alvo.success || !entrada.success) {
+      return reply.code(400).send({ erro: "entrada-invalida" });
+    }
+
+    const { email } = entrada.data;
+    const resultado = await repositorio.convidar(
+      request.acesso.barbeariaId,
+      alvo.data.id,
+      email,
+      (fatos) => decidirConvite({ email, ...fatos }),
+    );
+    if (resultado.ok) return reply.code(204).send();
+    const codigo = resultado.erro === "profissional-nao-encontrado" ? 404 : 422;
+    return reply.code(codigo).send({ erro: resultado.erro });
+  });
+
+  app.delete("/api/barbeiros/:id/convite", doDono, async (request, reply) => {
+    const alvo = barbeiroNaUrl.safeParse(request.params);
+    if (!alvo.success) return reply.code(400).send({ erro: "entrada-invalida" });
+    await repositorio.cancelarConvite(request.acesso.barbeariaId, alvo.data.id);
+    return reply.code(204).send();
   });
 }
