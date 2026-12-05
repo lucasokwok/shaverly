@@ -3,7 +3,7 @@
 - **Data:** 05/12/2026
 - **Integrante:** João
 - **Agente:** Claude Code
-- **Issue / PR:** [#130](https://github.com/lucasokwok/shaverly/issues/130), [PR #131](https://github.com/lucasokwok/shaverly/pull/131)
+- **Issue / PR:** [#130](https://github.com/lucasokwok/shaverly/issues/130), [PR #131](https://github.com/lucasokwok/shaverly/pull/131) e [PR #132](https://github.com/lucasokwok/shaverly/pull/132)
 
 ## Pedido
 
@@ -19,7 +19,7 @@ João pediu para seguir. O botão do novo plano ainda não foi confirmado por el
 
 ## Erros ou limites da IA
 
-A IA escreveu uma legenda na tela de planos que não existe no app e a retirou, pela decisão de não criar textos. As primeiras capturas no celular mostraram a faixa do menu esticada até a altura da tela; foi corrigido. O saldo das cotas ficou de fora, pois os PRs #127 e #128 do Lucas ainda estavam abertos.
+A IA escreveu uma legenda na tela de planos que não existe no app e a retirou, pela decisão de não criar textos. As primeiras capturas no celular mostraram a faixa do menu esticada até a altura da tela; foi corrigido. O saldo das cotas ficou de fora, pois os PRs #127 e #128 do Lucas ainda estavam abertos. A IA não trocou a base do PR #131 para a `main` depois do merge do #129; o #131 recebeu o merge na branch do #129, e o conteúdo foi reaberto para a `main` no PR #132.
 
 ## Como foi verificado
 
