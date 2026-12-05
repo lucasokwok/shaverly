@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Agenda } from "./Agenda.js";
 
@@ -63,6 +63,7 @@ function simularApi({
     if (url === "/api/catalogo") return Response.json(catalogo);
     if (url === "/api/planos") return Response.json({ planos: [] });
     if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+    if (url === "/api/barbeiros") return Response.json({ barbeiros: [], escalaPadrao: [] });
     if (url === "/api/sem-preferencia") return Response.json({ criterio: "aleatorio" });
     if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
     if (url.startsWith("/api/horarios")) {
@@ -527,6 +528,7 @@ describe("agenda do dia e historico", () => {
       if (url === "/api/catalogo") return Response.json(catalogo);
       if (url === "/api/planos") return Response.json({ planos: [] });
       if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+      if (url === "/api/barbeiros") return Response.json({ barbeiros: [], escalaPadrao: [] });
       if (url === "/api/sem-preferencia") return Response.json({ criterio: "aleatorio" });
       if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
       if (url.startsWith("/api/historico")) {
@@ -724,5 +726,38 @@ describe("servico sem barbeiro (RD-024)", () => {
 
     await vi.waitFor(() => expect(servico.options.length).toBeGreaterThan(1));
     expect(Array.from(servico.options).map((o) => o.text).join()).not.toContain("Sobrancelha");
+  });
+});
+
+describe("mudanca na equipe (RD-026)", () => {
+  it("recarrega os servicos e o sem preferencia sem duplicar as secoes", async () => {
+    const escala = [{ dia: 1, turnos: [{ inicio: "09:00", fim: "12:00" }] }];
+    vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
+      if (url === "/api/catalogo") return Response.json(catalogo);
+      if (url === "/api/planos") return Response.json({ planos: [] });
+      if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
+      if (url === "/api/sem-preferencia") return Response.json({ criterio: "aleatorio" });
+      if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+      if (url.startsWith("/api/barbeiros")) {
+        return opcoes?.method
+          ? new Response(null, { status: 204 })
+          : Response.json({ barbeiros: [{ id: "r", nome: "Rafael", escala }], escalaPadrao: escala });
+      }
+      return Response.json({ data: "2026-11-28", agendamentos: [] });
+    });
+    render(<Agenda />);
+    const salvar = async () =>
+      fireEvent.click(
+        within(await screen.findByRole("group", { name: "Rafael" })).getByRole("button", { name: "Salvar" }),
+      );
+
+    await salvar();
+    await screen.findByText("Salvo.");
+    await salvar();
+    await screen.findByText("Salvo.");
+
+    for (const nome of ["Serviços", "Sem preferência", "Barbeiros"]) {
+      expect(screen.getAllByRole("heading", { name: nome })).toHaveLength(1);
+    }
   });
 });
