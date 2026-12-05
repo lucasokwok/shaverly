@@ -1,7 +1,9 @@
 import { randomInt, randomUUID } from "node:crypto";
+import { asc, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { criarApp } from "../../casca/app.js";
 import { criarBanco } from "../../casca/banco.js";
+import { pagamentosDeAssinaturas } from "../../casca/esquema.js";
 import { criarGatewayFalso } from "../../casca/gateway-falso.js";
 import { criarRepositorio } from "../../casca/repositorio.js";
 import { criarBarbeariaDeTeste } from "./apoio.js";
@@ -568,5 +570,35 @@ describe("dashboard de comissoes (RD-024)", () => {
     expect(await ver("periodo=30", await entrar("subconta", null))).toEqual({ erro: "acao-nao-permitida" });
     const outra = await cenario();
     expect(await ver("periodo=30", outra.equipe)).toMatchObject({ linhas: [] });
+  });
+});
+
+describe("pagamentos das mensalidades (RD-025)", () => {
+  const pagos = async (barbeariaId: string) =>
+    (
+      await banco.db
+        .select()
+        .from(pagamentosDeAssinaturas)
+        .where(eq(pagamentosDeAssinaturas.barbeariaId, barbeariaId))
+        .orderBy(asc(pagamentosDeAssinaturas.cicloInicio))
+    ).map((p) => [p.valorCentavos, p.cicloInicio.toISOString().slice(0, 10)]);
+
+  it("grava cada ciclo confirmado uma vez, e nao grava a recusa", async () => {
+    const { barbearia, simular, avancarPara } = await cenario();
+    expect(await pagos(barbearia.id)).toEqual([[15000, "2026-11-28"]]);
+
+    // A mesma confirmacao outra vez.
+    await simular("confirmado");
+    await simular("recusado");
+    expect(await pagos(barbearia.id)).toHaveLength(1);
+
+    avancarPara("2026-12-30T09:00");
+    await simular("confirmado");
+    expect(await pagos(barbearia.id)).toEqual([[15000, "2026-11-28"], [15000, "2026-12-30"]]);
+  });
+
+  it("nao grava nada para a assinatura que nunca foi paga", async () => {
+    const { barbearia } = await cenario("recusado");
+    expect(await pagos(barbearia.id)).toEqual([]);
   });
 });
