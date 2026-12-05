@@ -44,6 +44,7 @@ h1, h2 { font-family: var(--titulo); font-weight: 400; letter-spacing: -.02em; l
 .conteudo { padding: 1.5rem 2rem 3rem; }
 .barra { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
 .barra .campo { margin-bottom: 0; }
+.barra.consulta { justify-content: flex-start; }
 
 /* Formulários e botões. */
 .campo { display: grid; gap: .3rem; margin-bottom: 1rem; font-size: .875rem; font-weight: 500; }
@@ -72,7 +73,7 @@ h1, h2 { font-family: var(--titulo); font-weight: 400; letter-spacing: -.02em; l
 
 /* Agendamentos: cartão com faixa à esquerda e selo de situação. */
 .lista { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
-.agendamento { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: .25rem 1rem; align-items: start; padding: .9rem 1rem; border-radius: 8px; background: var(--surface-appointment); border-left: 4px solid var(--olive-action); font-variant-numeric: tabular-nums; }
+.agendamento { display: grid; grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr) auto; gap: .25rem 1rem; align-items: start; padding: .9rem 1rem; border-radius: 8px; background: var(--surface-appointment); border-left: 4px solid var(--olive-action); font-variant-numeric: tabular-nums; }
 .agendamento .hora { font-weight: 600; }
 .agendamento strong { display: block; font-weight: 600; }
 .agendamento .detalhe { font-size: .875rem; color: var(--ink-muted); }
@@ -90,9 +91,21 @@ h1, h2 { font-family: var(--titulo); font-weight: 400; letter-spacing: -.02em; l
 .selo.em-atraso { background: var(--warning-soft); color: var(--warning-text); }
 .etiqueta { color: var(--olive-action); font-weight: 600; }
 
+/* Histórico e planos. */
+.subtitulo { font: 600 1.0625rem var(--texto); margin: 1.5rem 0 1rem; }
+.campo textarea { min-height: 4.5rem; padding: .55rem .75rem; border: 1px solid var(--border); border-radius: 8px; font: 400 1rem var(--texto); resize: vertical; }
+.cotas { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 1rem; margin: 0; padding: 1rem 1rem 0; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+.cotas legend { padding-inline: .4rem; font-size: .875rem; font-weight: 600; }
+.planos { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.plano { padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; border-top: 4px solid var(--olive-action); }
+.plano .topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin-bottom: .5rem; }
+.plano .topo span { color: var(--olive-action); font-weight: 600; font-variant-numeric: tabular-nums; }
+.plano p { margin-bottom: .75rem; color: var(--ink-muted); font-size: .9375rem; }
+.plano ul { margin: 0; padding-left: 1.1rem; font-size: .875rem; }
+
 /* Celular: o menu vira uma faixa no topo. */
 @media (max-width: 760px) {
-  .painel { grid-template-columns: 1fr; }
+  .painel { grid-template-columns: 1fr; align-content: start; }
   .menu { flex-direction: row; align-items: center; overflow-x: auto; padding: .75rem; border-right: 0; border-bottom: 1px solid var(--line); }
   .menu .logo { width: 90px; margin: 0 .5rem 0 0; flex-shrink: 0; }
   .menu a { white-space: nowrap; }

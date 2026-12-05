@@ -13,6 +13,8 @@
     <strong>Protótipo das telas · dados fictícios</strong>
     <a href="#entrar">Entrar</a>
     <a href="#agenda">Agenda do dono</a>
+    <a href="#historico">Histórico</a>
+    <a href="#planos">Planos do dono</a>
   </nav>
 
   <main>
@@ -33,8 +35,8 @@
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
           <a href="#agenda" aria-current="page">Agenda</a>
-          <a href="#agenda">Histórico</a>
-          <a href="#agenda">Planos</a>
+          <a href="#historico">Histórico</a>
+          <a href="#planos">Planos</a>
           <p class="rodape">Seu dia, organizado.</p>
         </nav>
         <div>
@@ -106,6 +108,104 @@
                 <div><strong>Thiago Mendes</strong><span class="detalhe">Corte · Bruno Costa · (11) 95555-0101</span></div>
                 <span class="selo cancelado">Cancelado pelo cliente</span>
                 <div class="acoes"><button class="botao pequeno" type="button">Desfazer cancelamento</button></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="historico" aria-label="Histórico do cliente">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#agenda">Agenda</a>
+          <a href="#historico" aria-current="page">Histórico</a>
+          <a href="#planos">Planos</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Histórico do cliente</h1></div>
+            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <form class="barra consulta">
+              <label class="campo">Telefone do histórico <input type="tel" value="(11) 97654-3210"></label>
+              <button class="botao principal" type="button">Consultar</button>
+            </form>
+            <h2 class="subtitulo">Histórico de Carla Oliveira</h2>
+            <ul class="lista" aria-label="Histórico de Carla Oliveira">
+              <li class="agendamento">
+                <span class="hora">07/12/2026 11:00</span>
+                <div><strong>Corte infantil · dependente Daniel Oliveira</strong><span class="detalhe">Rafael Alves · <span class="etiqueta">pelo plano</span></span></div>
+                <span class="selo agendado">Agendado</span>
+              </li>
+              <li class="agendamento cancelado">
+                <span class="hora">02/12/2026 16:30</span>
+                <div><strong>Corte + barba</strong><span class="detalhe">Lucas Martins · pelo plano · não pago · R$ 70,00</span></div>
+                <span class="selo cancelado">Cancelado por falta de pagamento</span>
+              </li>
+              <li class="agendamento concluido">
+                <span class="hora">18/11/2026 10:00</span>
+                <div><strong>Corte + barba</strong><span class="detalhe">Lucas Martins · <span class="etiqueta">pelo plano</span></span></div>
+                <span class="selo concluido">Concluído</span>
+              </li>
+              <li class="agendamento falta">
+                <span class="hora">04/11/2026 09:30</span>
+                <div><strong>Barba</strong><span class="detalhe">Bruno Costa · R$ 35,00</span></div>
+                <span class="selo falta">Falta</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tela" id="planos" aria-label="Planos do dono">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#agenda">Agenda</a>
+          <a href="#historico">Histórico</a>
+          <a href="#planos" aria-current="page">Planos</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Planos</h1></div>
+            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="barra">
+              <span></span>
+              <a class="botao principal" href="#planos">Novo plano</a>
+            </div>
+            <form class="formulario" aria-labelledby="titulo-novo-plano">
+              <h2 id="titulo-novo-plano">Novo plano</h2>
+              <div class="grade">
+                <label class="campo">Nome do plano <input value="Barba sempre feita"></label>
+                <label class="campo">Preço por mês (R$) <input type="number" value="59.90"></label>
+              </div>
+              <label class="campo">Descrição (opcional) <textarea rows="2">Para quem apara a barba toda semana.</textarea></label>
+              <fieldset class="cotas">
+                <legend>Quantidade por mês em cada serviço</legend>
+                <label class="campo">Corte: titular <input type="number" placeholder="0"></label>
+                <label class="campo">Corte: dependentes <input type="number" placeholder="0"></label>
+                <label class="campo">Barba: titular <input type="number" value="4"></label>
+                <label class="campo">Barba: dependentes <input type="number" placeholder="0"></label>
+              </fieldset>
+              <div class="acoes"><button class="botao principal" type="button">Criar plano</button><a class="botao" href="#planos">Fechar</a></div>
+            </form>
+            <ul class="lista planos" aria-label="Planos da barbearia">
+              <li class="plano">
+                <div class="topo"><strong>Corte mensal</strong><span>R$ 49,90 por mês</span></div>
+                <p>Dois cortes por mês, sem preocupação.</p>
+                <ul><li>Corte: 2 do titular, 0 dos dependentes</li></ul>
+              </li>
+              <li class="plano">
+                <div class="topo"><strong>Família</strong><span>R$ 129,90 por mês</span></div>
+                <p>Corte e barba para o titular e cortes para os filhos.</p>
+                <ul><li>Corte: 2 do titular, 3 dos dependentes</li><li>Barba: 2 do titular, 0 dos dependentes</li><li>Corte infantil: 0 do titular, 2 dos dependentes</li></ul>
               </li>
             </ul>
           </div>
