@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { CRITERIOS } from "../nucleo/sem-preferencia.js";
 import { lerConfiguracaoDoServico, lerServico } from "../nucleo/servico.js";
 import type { Repositorio } from "./repositorio.js";
 
@@ -18,12 +19,41 @@ const pedido = z.object({
   profissionais: z.array(z.uuid()).max(100),
 });
 
+// Cada campo ausente fica como esta.
+const semPreferencia = z.object({
+  criterio: z.enum(CRITERIOS).optional(),
+  priorizarDestaque: z.boolean().optional(),
+  destaqueId: z.uuid().nullable().optional(),
+});
+
 // Os servicos da barbearia do dono: comissoes e quem realiza cada um (RD-024).
 export function registrarRotasDeServicos(
   app: FastifyInstance,
   { repositorio }: { repositorio: Repositorio },
 ) {
   const doDono = { config: { acao: "gerir-servicos" as const } };
+
+  // Como escolher o profissional de quem marca sem preferencia, e quem e o destaque
+  // (RF-026, RF-028).
+  app.get("/api/sem-preferencia", doDono, async (request) => {
+    const { barbeariaId } = request.acesso;
+    const { profissionais } = await repositorio.servicosDaBarbearia(barbeariaId);
+    return { ...(await repositorio.semPreferencia(barbeariaId)), profissionais };
+  });
+
+  app.put("/api/sem-preferencia", doDono, async (request, reply) => {
+    const entrada = semPreferencia.safeParse(request.body);
+    if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
+
+    const { barbeariaId } = request.acesso;
+    const { destaqueId } = entrada.data;
+    const { profissionais } = await repositorio.servicosDaBarbearia(barbeariaId);
+    if (destaqueId && !profissionais.some((p) => p.id === destaqueId)) {
+      return reply.code(422).send({ erro: "profissional-nao-encontrado" });
+    }
+    await repositorio.definirSemPreferencia(barbeariaId, entrada.data);
+    return reply.code(204).send();
+  });
 
   app.get("/api/servicos", doDono, async (request) =>
     repositorio.servicosDaBarbearia(request.acesso.barbeariaId),

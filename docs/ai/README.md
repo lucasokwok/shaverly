@@ -78,3 +78,5 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Criar e editar serviços](2026-12-05-criar-e-editar-servicos.md) | A conferência do planejamento achou quatro pontos ainda abertos antes do código |
 | 05/12 | [Financeiro da barbearia](2026-12-05-financeiro.md) | O sistema não guardava os pagamentos, e a equipe pediu o backend antes das telas |
 | 05/12 | [Protótipo das telas menores e dos perfis](2026-12-05-prototipo-telas-menores.md) | O teste do João achou a navegação que as capturas não mostravam |
+| 05/12 | [Agendamento sem preferência](2026-12-05-sem-preferencia.md) | A pessoa preferiu não criar issues antecipadas ao ser lembrada da regra do projeto |
+| 05/12 | [Destaque](2026-12-05-destaque-do-mes.md) | A equipe trocou a escolha mês a mês por uma lista única, depois da primeira versão pronta |

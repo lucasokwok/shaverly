@@ -12,8 +12,10 @@ import {
   unique,
   uniqueIndex,
   uuid,
+  type PgTableExtraConfigValue,
 } from "drizzle-orm/pg-core";
 import { SITUACOES_DA_ASSINATURA } from "../nucleo/assinatura.js";
+import { CRITERIOS } from "../nucleo/sem-preferencia.js";
 import { PERFIS } from "../nucleo/permissao.js";
 import { CANCELADO_POR, SITUACOES } from "../nucleo/situacao.js";
 
@@ -33,7 +35,23 @@ export const barbearias = pgTable("barbearias", {
   intervaloMinutos: integer("intervalo_minutos").notNull().default(15),
   // Recebe o split; vazia, a barbearia nao vende assinaturas por um gateway real (RD-023).
   carteiraNoGateway: text("carteira_no_gateway"),
-}, (t) => [check("barbearias_intervalo_positivo", sql`${t.intervaloMinutos} > 0`)]);
+  // Como escolher o profissional de quem marca sem preferencia (RF-028).
+  criterioSemPreferencia: text("criterio_sem_preferencia", { enum: CRITERIOS })
+    .notNull()
+    .default("menos-atendimentos"),
+  // O profissional destaque, ate o dono trocar, e se ele passa na frente no sem
+  // preferencia (RF-026, RD-026).
+  destaqueId: uuid("destaque_id"),
+  priorizarDestaque: boolean("priorizar_destaque").notNull().default(false),
+}, (t): PgTableExtraConfigValue[] => [
+  foreignKey({
+    name: "barbearias_destaque",
+    columns: [t.id, t.destaqueId],
+    foreignColumns: [profissionais.barbeariaId, profissionais.id],
+  }),
+  check("barbearias_intervalo_positivo", sql`${t.intervaloMinutos} > 0`),
+  check("barbearias_criterio_valido", sql`${t.criterioSemPreferencia} in ('menos-atendimentos', 'aleatorio')`),
+]);
 
 export const profissionais = pgTable(
   "profissionais",

@@ -71,3 +71,6 @@ export function situacaoLida(a: Pick<AgendamentoDoCliente, "situacao" | "cancela
   if (a.canceladoPor === "fim-da-assinatura") return "Cancelado pelo fim da assinatura";
   return situacoes[a.situacao];
 }
+
+// A opcao em que o sistema escolhe o profissional (RF-025).
+export const SEM_PREFERENCIA = "sem-preferencia";

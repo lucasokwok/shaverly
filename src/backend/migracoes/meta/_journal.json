@@ -183,6 +183,20 @@
       "when": 1796495923656,
       "tag": "0025_pagamentos_das_assinaturas",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796498995028,
+      "tag": "0026_criterio_sem_preferencia",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796499960434,
+      "tag": "0027_destaque",
+      "breakpoints": true
     }
   ]
 }

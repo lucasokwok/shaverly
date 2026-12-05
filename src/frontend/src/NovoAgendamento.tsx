@@ -13,7 +13,7 @@ import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
 import { NovoCliente, ResultadosDaBusca } from "./BuscaDeCliente.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 import { SaldoBuscado } from "./SaldoDoPlano.js";
-import { diaPorExtenso, hora, moeda } from "./textos.js";
+import { diaPorExtenso, hora, moeda, SEM_PREFERENCIA } from "./textos.js";
 import { useConflito } from "./useConflito.js";
 
 type Cliente = { telefone: string; nomeDoCadastro: string | null };
@@ -137,12 +137,13 @@ export function NovoAgendamento({
           }}
           aoEnviar={(pedido) =>
             void executar(async () => {
-              const { peloPlano } = await enviarAgendamento(pedido);
+              const { peloPlano, profissional } = await enviarAgendamento(pedido);
               setCliente(null);
               setTelefone("");
               setNomeBuscado("");
               setLoginBuscado("");
-              setAviso(peloPlano ? "Agendamento salvo pelo plano." : "Agendamento salvo.");
+              const salvo = peloPlano ? "Agendamento salvo pelo plano" : "Agendamento salvo";
+              setAviso(`${salvo}${profissional ? ` com ${profissional}` : ""}.`);
               aoSalvar();
             })
           }
@@ -294,6 +295,7 @@ function Detalhes({
           onChange={(e) => setProfissionalId(e.target.value)}
         >
           <option value="">Escolha</option>
+          {profissionais.length > 0 && <option value={SEM_PREFERENCIA}>Sem preferência</option>}
           {profissionais.map((p) => (
             <option key={p.id} value={p.id}>
               {p.nome}

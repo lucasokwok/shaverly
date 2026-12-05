@@ -11,6 +11,7 @@ import {
 import { caiComOCancelamento, preverUso, saldoDoCiclo, recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
+import type { Criterio } from "../nucleo/sem-preferencia.js";
 import type { ConfiguracaoDoServico, DadosDoServico } from "../nucleo/servico.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
 import {
@@ -940,7 +941,61 @@ export function criarRepositorio({ db }: Banco) {
       });
     },
 
-    async servicoEVinculo(barbeariaId: string, servicoId: string, profissionalId: string) {
+    // Quem realiza o servico.
+    async profissionaisDoServico(barbeariaId: string, servicoId: string) {
+      return db
+        .select({ id: profissionais.id, nome: profissionais.nome })
+        .from(vinculos)
+        .innerJoin(profissionais, eq(profissionais.id, vinculos.profissionalId))
+        .where(and(eq(vinculos.barbeariaId, barbeariaId), eq(vinculos.servicoId, servicoId)));
+    },
+
+    // Os agendamentos perto de um instante, para a contagem do mes dele (RF-028).
+    async agendamentosAoRedor(barbeariaId: string, instante: Date) {
+      const mes = 32 * 86_400_000;
+      return db
+        .select({
+          profissionalId: agendamentos.profissionalId,
+          inicio: agendamentos.inicio,
+          situacao: agendamentos.situacao,
+        })
+        .from(agendamentos)
+        .where(
+          and(
+            eq(agendamentos.barbeariaId, barbeariaId),
+            gt(agendamentos.inicio, new Date(instante.getTime() - mes)),
+            lte(agendamentos.inicio, new Date(instante.getTime() + mes)),
+          ),
+        );
+    },
+
+    // Como o sem preferencia escolhe, e quem e o destaque.
+    async semPreferencia(barbeariaId: string) {
+      const [linha] = await db
+        .select({
+          criterio: barbearias.criterioSemPreferencia,
+          priorizarDestaque: barbearias.priorizarDestaque,
+          destaqueId: barbearias.destaqueId,
+        })
+        .from(barbearias)
+        .where(eq(barbearias.id, barbeariaId));
+      return linha!;
+    },
+
+    // O que nao vem no pedido fica como esta.
+    async definirSemPreferencia(
+      barbeariaId: string,
+      mudancas: { criterio?: Criterio; priorizarDestaque?: boolean; destaqueId?: string | null },
+    ) {
+      const { criterio: criterioSemPreferencia, ...resto } = mudancas;
+      await db
+        .update(barbearias)
+        .set({ criterioSemPreferencia, ...resto })
+        .where(eq(barbearias.id, barbeariaId));
+    },
+
+    // Sem profissional, devolve so o servico.
+    async servicoEVinculo(barbeariaId: string, servicoId: string, profissionalId: string | null) {
       const [linha] = await db
         .select({
           duracaoMinutos: servicos.duracaoMinutos,
@@ -950,7 +1005,10 @@ export function criarRepositorio({ db }: Banco) {
         .from(servicos)
         .leftJoin(
           vinculos,
-          and(eq(vinculos.servicoId, servicos.id), eq(vinculos.profissionalId, profissionalId)),
+          and(
+            eq(vinculos.servicoId, servicos.id),
+            profissionalId ? eq(vinculos.profissionalId, profissionalId) : sql`false`,
+          ),
         )
         .where(and(eq(servicos.barbeariaId, barbeariaId), eq(servicos.id, servicoId)));
 

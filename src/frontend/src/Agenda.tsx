@@ -6,6 +6,7 @@ import { Dashboard } from "./Dashboard.js";
 import { Historico } from "./Historico.js";
 import { NovoAgendamento } from "./NovoAgendamento.js";
 import { Planos } from "./Planos.js";
+import { SemPreferencia } from "./SemPreferencia.js";
 import { Servicos } from "./Servicos.js";
 
 export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
@@ -35,6 +36,7 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
       {perfil !== "subconta" && <Dashboard atualizacao={versao + versaoDoCatalogo} />}
       {/* Somente o dono (RD-024). O servidor tambem recusa. */}
       {perfil === "dono" && <Servicos aoMudar={() => setVersaoDoCatalogo((n) => n + 1)} />}
+      {perfil === "dono" && <SemPreferencia />}
       {/* Somente o dono gere os planos (RF-078). O servidor tambem recusa. */}
       {perfil === "dono" && <Planos servicos={catalogo.servicos} />}
       {perfil === "dono" && <Assinantes />}
