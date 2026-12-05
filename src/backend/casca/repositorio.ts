@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
-import type { aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
+import type { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
@@ -494,11 +494,22 @@ export function criarRepositorio({ db }: Banco) {
       return Boolean(linha);
     },
 
+    // O aviso do gateway chega sem barbearia: a referencia e unica no sistema todo.
+    async assinaturaDaReferencia(referencia: string) {
+      const [linha] = await db
+        .select({ barbeariaId: assinaturas.barbeariaId, id: assinaturas.id })
+        .from(assinaturas)
+        .where(eq(assinaturas.referenciaNoGateway, referencia));
+      return linha ?? null;
+    },
+
     // A decisao e tomada com a assinatura relida sob a trava.
-    async registrarPagamento(
+    async mudarAssinatura(
       barbeariaId: string,
       id: string,
-      decidir: (atual: Parameters<typeof aplicarPagamento>[0]) => ReturnType<typeof aplicarPagamento>,
+      decidir: (
+        atual: Parameters<typeof aplicarPagamento>[0],
+      ) => ReturnType<typeof aplicarPagamento> | ReturnType<typeof aoEncerrarCobranca>,
     ) {
       const esta = and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.id, id));
       await db.transaction(async (tx) => {

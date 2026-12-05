@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
+import { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
 import type { GatewayDePagamento } from "../nucleo/gateway-de-pagamento.js";
 import type { Repositorio } from "./repositorio.js";
 
@@ -39,7 +39,7 @@ export function registrarRotasDeAssinatura(
     if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
 
     const evento = simular(entrada.data.resultado, relogio());
-    await repositorio.registrarPagamento(alvo.barbeariaId, alvo.id, (atual) =>
+    await repositorio.mudarAssinatura(alvo.barbeariaId, alvo.id, (atual) =>
       aplicarPagamento(atual, evento),
     );
     return reply.code(204).send();
@@ -102,5 +102,30 @@ export function registrarRotasDeAssinatura(
       await repositorio.descartarAssinatura(barbeariaId, criada.id);
       return reply.code(502).send(indisponivel);
     }
+  });
+}
+
+// Os avisos do gateway. Rota publica: quem autentica a origem e o adapter (RF-018).
+export function registrarAvisosDoGateway(
+  app: FastifyInstance,
+  { repositorio, gateway }: Pick<Dependencias, "repositorio" | "gateway">,
+) {
+  app.post("/api/gateway/eventos", async (request, reply) => {
+    if (!gateway?.interpretarEvento) return reply.code(404).send({ erro: "sem-avisos" });
+    const aviso = gateway.interpretarEvento(request.headers, request.body);
+    if (aviso.tipo === "nao-autorizado") return reply.code(401).send({ erro: "nao-autorizado" });
+
+    // O que nao interessa tambem e aceito: recusas repetidas pausam a fila do gateway.
+    if (aviso.tipo !== "ignorado") {
+      const alvo = await repositorio.assinaturaDaReferencia(aviso.referencia);
+      if (alvo) {
+        await repositorio.mudarAssinatura(alvo.barbeariaId, alvo.id, (atual) =>
+          aviso.tipo === "encerrada"
+            ? aoEncerrarCobranca(atual)
+            : aplicarPagamento(atual, aviso.evento),
+        );
+      }
+    }
+    return { recebido: true };
   });
 }

@@ -36,6 +36,7 @@
 | Asaas | 29/11: criar e pagar o checkout de R$ 80,00 com 90% para a subconta (percentual arbitrário) | **Aprovado:** assinatura e primeira cobrança confirmada, com split de R$ 70,12 registrado nas duas contas, aguardando crédito |
 | Asaas | 04/12: criar checkout de assinatura com split pelo campo `splits` e `percentageValue`, e cancelá-lo, inclusive pelo adapter do sistema | Aceito; cancelar de novo é recusado (400, `invalid_action`) |
 | Asaas | 04/12: criar checkout com retorno para `localhost` | Recusado (400): `successUrl` e `cancelUrl` inválidos |
+| Asaas | 04/12: consultar pela API a assinatura paga em 29/11 | As cobranças e a assinatura trazem `checkoutSession`; o `nextDueDate` da assinatura já está uma cobrança à frente |
 | Stripe | Criar conta conectada brasileira pela API v1 | Recusado: a Stripe indica a API v2 |
 | Stripe | Criar conta conectada brasileira pela API v2, com a plataforma ou a Stripe responsável | Aceito nas duas configurações |
 | Stripe | Abrir checkout de assinatura com comissão de 10% (valor arbitrário) | Aceito antes do cadastro da conta ser concluído: cobrança direta nas duas configurações; com destino, apenas na configuração com a Stripe responsável (a outra foi recusada por falta da permissão de transferência) |

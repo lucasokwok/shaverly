@@ -5,6 +5,8 @@ import { testarContratoDoGateway } from "./contrato-do-gateway.js";
 
 type Enviado = { url: string; chave: string | null; corpo: Record<string, unknown> };
 
+const SENHA = "senha-do-webhook-de-teste-com-32-letras";
+
 // A rede e a fronteira: o Asaas e substituido, com as respostas vistas no sandbox.
 function criar(resposta?: () => Response) {
   const enviados: Enviado[] = [];
@@ -13,6 +15,7 @@ function criar(resposta?: () => Response) {
     urlDaApi: "https://asaas.teste/v3",
     urlDoSite: "https://site.teste",
     taxaPercentual: 10,
+    senhaDoWebhook: SENHA,
     // 23h em Sao Paulo no dia 04, ja dia 05 em UTC.
     relogio: () => new Date("2026-12-05T02:00:00Z"),
     buscar: async (url, opcoes) => {
@@ -70,5 +73,45 @@ describe("gateway Asaas (RF-016, RF-017, RF-081)", () => {
     const { gateway } = criar(() => Response.json({ errors: [{ code: "invalid_action" }] }, { status: 400 }));
 
     await expect(gateway.cancelarAssinatura("c1")).rejects.toThrow(/^Asaas respondeu 400: invalid_action$/);
+  });
+});
+
+describe("avisos do Asaas (RF-018, RF-083)", () => {
+  const interpretar = (corpo: unknown, senha: string | undefined = SENHA) =>
+    criar().gateway.interpretarEvento!({ "asaas-access-token": senha }, corpo);
+  const cobranca = (event: string) => ({ event, payment: { checkoutSession: "c1", dueDate: "2026-12-31" } });
+  const doCiclo = { em: new Date("2026-12-31T12:00:00Z"), proximaCobranca: new Date("2027-01-31T12:00:00Z") };
+
+  it.each([undefined, "", "outra"])("recusa a senha %s", (senha) => {
+    expect(
+      criar().gateway.interpretarEvento!({ "asaas-access-token": senha }, cobranca("PAYMENT_CONFIRMED")),
+    ).toEqual({ tipo: "nao-autorizado" });
+  });
+
+  it.each([
+    ["PAYMENT_CONFIRMED", "confirmado"],
+    ["PAYMENT_RECEIVED", "confirmado"],
+    ["PAYMENT_OVERDUE", "recusado"],
+    ["PAYMENT_CREDIT_CARD_CAPTURE_REFUSED", "recusado"],
+    ["PAYMENT_REPROVED_BY_RISK_ANALYSIS", "recusado"],
+  ])("%s e um pagamento %s, no ciclo do vencimento", (event, resultado) => {
+    expect(interpretar(cobranca(event))).toEqual({
+      tipo: "pagamento",
+      referencia: "c1",
+      evento: { resultado, ...doCiclo },
+    });
+  });
+
+  it.each(["CHECKOUT_EXPIRED", "CHECKOUT_CANCELED"])("%s encerra a cobranca", (event) => {
+    expect(interpretar({ event, checkout: { id: "c1" } })).toEqual({ tipo: "encerrada", referencia: "c1" });
+  });
+
+  it.each([
+    cobranca("PAYMENT_CREATED"),
+    { event: "CHECKOUT_PAID", checkout: { id: "c1" } },
+    { event: "PAYMENT_CONFIRMED", payment: { checkoutSession: null, dueDate: "2026-12-31" } },
+    "texto",
+  ])("ignora o que nao interessa", (corpo) => {
+    expect(interpretar(corpo)).toEqual({ tipo: "ignorado" });
   });
 });

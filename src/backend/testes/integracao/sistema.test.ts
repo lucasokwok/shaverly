@@ -31,8 +31,16 @@ describe("criarAppDoSistema", () => {
 
     expect(() => criarAppDoSistema(asaas)).toThrow("ASAAS_API_KEY");
     expect(() => criarAppDoSistema({ ...asaas, ASAAS_API_KEY: "$aact_prod_x" })).toThrow("sandbox");
+    expect(() => criarAppDoSistema({ ...asaas, ASAAS_API_KEY: "$aact_hmlg_x" })).toThrow(
+      "ASAAS_WEBHOOK_TOKEN",
+    );
     expect(() =>
-      criarAppDoSistema({ ...asaas, ASAAS_API_KEY: "$aact_hmlg_x", URL_DO_SITE: undefined }),
+      criarAppDoSistema({
+        ...asaas,
+        ASAAS_API_KEY: "$aact_hmlg_x",
+        ASAAS_WEBHOOK_TOKEN: "x".repeat(32),
+        URL_DO_SITE: undefined,
+      }),
     ).toThrow("URL_DO_SITE");
   });
 

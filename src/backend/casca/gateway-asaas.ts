@@ -1,5 +1,7 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import type { GatewayDePagamento } from "../nucleo/gateway-de-pagamento.js";
+import type { AvisoDoGateway, GatewayDePagamento } from "../nucleo/gateway-de-pagamento.js";
+import { proximaCobranca } from "./proxima-cobranca.js";
 
 // Somente o ambiente de teste: nada aqui cobra de verdade.
 export const SANDBOX_DO_ASAAS = "https://api-sandbox.asaas.com/v3";
@@ -11,6 +13,40 @@ const IMAGEM =
 const checkout = z.object({ id: z.string().min(1), link: z.url() });
 const recusa = z.object({ errors: z.array(z.object({ code: z.string() })) });
 
+// So os campos usados; o Asaas pode acrescentar outros.
+const avisoDeCobranca = z.object({
+  event: z.string(),
+  payment: z.object({ checkoutSession: z.string().min(1), dueDate: z.iso.date() }),
+});
+const avisoDeCheckout = z.object({
+  event: z.enum(["CHECKOUT_EXPIRED", "CHECKOUT_CANCELED"]),
+  checkout: z.object({ id: z.string().min(1) }),
+});
+
+const RESULTADOS: Record<string, "confirmado" | "recusado"> = {
+  PAYMENT_CONFIRMED: "confirmado",
+  PAYMENT_RECEIVED: "confirmado",
+  PAYMENT_OVERDUE: "recusado",
+  PAYMENT_CREDIT_CARD_CAPTURE_REFUSED: "recusado",
+  PAYMENT_REPROVED_BY_RISK_ANALYSIS: "recusado",
+};
+
+function lerAviso(corpo: unknown): AvisoDoGateway {
+  const checkout = avisoDeCheckout.safeParse(corpo);
+  if (checkout.success) return { tipo: "encerrada", referencia: checkout.data.checkout.id };
+  const cobranca = avisoDeCobranca.safeParse(corpo);
+  const resultado = cobranca.success ? RESULTADOS[cobranca.data.event] : undefined;
+  if (!cobranca.success || !resultado) return { tipo: "ignorado" };
+  const { checkoutSession, dueDate } = cobranca.data.payment;
+  // O ciclo vai do vencimento ao mes seguinte; meio-dia evita a troca de dia pelo fuso.
+  const em = new Date(`${dueDate}T12:00:00Z`);
+  const evento = { resultado, em, proximaCobranca: proximaCobranca(em) };
+  return { tipo: "pagamento", referencia: checkoutSession, evento };
+}
+
+// Compara resumos de mesmo tamanho, sem revelar a senha pelo tempo da resposta.
+const resumo = (texto: string) => createHash("sha256").update(texto).digest();
+
 type Configuracao = {
   chave: string;
   urlDaApi?: string;
@@ -18,6 +54,8 @@ type Configuracao = {
   urlDoSite: string;
   // A parte do Shaverly (RF-081); o restante do valor liquido vai para a barbearia.
   taxaPercentual: number;
+  // O Asaas a envia em cada aviso.
+  senhaDoWebhook: string;
   relogio: () => Date;
   buscar?: typeof fetch;
 };
@@ -28,6 +66,7 @@ export function criarGatewayAsaas({
   urlDaApi = SANDBOX_DO_ASAAS,
   urlDoSite,
   taxaPercentual,
+  senhaDoWebhook,
   relogio,
   buscar = fetch,
 }: Configuracao): GatewayDePagamento {
@@ -74,6 +113,14 @@ export function criarGatewayAsaas({
         }),
       );
       return { referencia: criado.id, urlDePagamento: criado.link };
+    },
+
+    interpretarEvento(cabecalhos, corpo) {
+      const recebida = cabecalhos["asaas-access-token"];
+      if (typeof recebida !== "string" || !timingSafeEqual(resumo(recebida), resumo(senhaDoWebhook))) {
+        return { tipo: "nao-autorizado" };
+      }
+      return lerAviso(corpo);
     },
 
     // Vale para a pendente. O Asaas recusa se o checkout ja nao estiver ativo.
