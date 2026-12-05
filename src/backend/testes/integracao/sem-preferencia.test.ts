@@ -129,3 +129,67 @@ describe("agendamento sem preferencia (RF-025, RF-028)", () => {
     expect(gravado.json()).toMatchObject({ profissional: "Marcos", profissionalId: barbearia.marcos });
   });
 });
+
+describe("destaque (RF-027, RD-026)", () => {
+  async function comDestaque(priorizarDestaque: boolean, destaque: "marcos" | "rafael" = "marcos") {
+    const c = await cenario();
+    const configurar = (payload: object) =>
+      c.dono.inject({ method: "PUT", url: "/api/sem-preferencia", payload });
+    await configurar({ priorizarDestaque, destaqueId: c.barbearia[destaque] });
+    // O Marcos fica com mais atendimentos em novembro e em dezembro.
+    await c.marcar("2026-11-30T09:00", c.barbearia.marcos);
+    await c.marcar("2026-12-01T09:00", c.barbearia.marcos);
+    const ler = async () => (await c.dono.inject({ method: "GET", url: "/api/sem-preferencia" })).json();
+    return { ...c, configurar, ler };
+  }
+
+  it("comeca desligado e sem destaque, com os barbeiros para escolher", async () => {
+    const { dono, barbearia } = await cenario();
+
+    const resposta = await dono.inject({ method: "GET", url: "/api/sem-preferencia" });
+
+    expect(resposta.json()).toEqual({
+      criterio: "menos-atendimentos",
+      priorizarDestaque: false,
+      destaqueId: null,
+      profissionais: [
+        { id: barbearia.marcos, nome: "Marcos" },
+        { id: barbearia.rafael, nome: "Rafael" },
+      ],
+    });
+  });
+
+  it("sem a prioridade vale o criterio", async () => {
+    const { quem } = await comDestaque(false);
+    expect(await quem("2026-11-30T14:00")).toBe("Rafael");
+  });
+
+  it("com a prioridade o destaque livre recebe, em qualquer mes, ate ser trocado", async () => {
+    const { quem } = await comDestaque(true);
+
+    expect(await quem("2026-11-30T14:00")).toBe("Marcos");
+    expect(await quem("2026-12-01T14:00")).toBe("Marcos");
+  });
+
+  it("o destaque ocupado ou que nao faz o servico da a vez", async () => {
+    const { quem, marcar, barbearia } = await comDestaque(true, "rafael");
+    await marcar("2026-11-30T14:00", barbearia.rafael);
+
+    expect(await quem("2026-11-30T14:00")).toBe("Marcos");
+    // A barba so o Marcos faz.
+    expect((await marcar("2026-11-30T16:00", "sem-preferencia", barbearia.barba)).json().profissional).toBe("Marcos");
+  });
+
+  it("troca so o que vem no pedido, volta a nenhum e recusa o de outra barbearia", async () => {
+    const { configurar, ler, barbearia } = await comDestaque(true);
+    const outra = await cenario();
+
+    expect((await configurar({ destaqueId: outra.barbearia.rafael })).json()).toEqual({
+      erro: "profissional-nao-encontrado",
+    });
+    expect((await configurar({ criterio: "aleatorio" })).statusCode).toBe(204);
+    expect(await ler()).toMatchObject({ priorizarDestaque: true, destaqueId: barbearia.marcos });
+    expect((await configurar({ destaqueId: null })).statusCode).toBe(204);
+    expect(await ler()).toMatchObject({ criterio: "aleatorio", destaqueId: null });
+  });
+});

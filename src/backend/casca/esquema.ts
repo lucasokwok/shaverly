@@ -12,6 +12,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
+  type PgTableExtraConfigValue,
 } from "drizzle-orm/pg-core";
 import { SITUACOES_DA_ASSINATURA } from "../nucleo/assinatura.js";
 import { CRITERIOS } from "../nucleo/sem-preferencia.js";
@@ -38,7 +39,16 @@ export const barbearias = pgTable("barbearias", {
   criterioSemPreferencia: text("criterio_sem_preferencia", { enum: CRITERIOS })
     .notNull()
     .default("menos-atendimentos"),
-}, (t) => [
+  // O profissional destaque, ate o dono trocar, e se ele passa na frente no sem
+  // preferencia (RF-026, RD-026).
+  destaqueId: uuid("destaque_id"),
+  priorizarDestaque: boolean("priorizar_destaque").notNull().default(false),
+}, (t): PgTableExtraConfigValue[] => [
+  foreignKey({
+    name: "barbearias_destaque",
+    columns: [t.id, t.destaqueId],
+    foreignColumns: [profissionais.barbeariaId, profissionais.id],
+  }),
   check("barbearias_intervalo_positivo", sql`${t.intervaloMinutos} > 0`),
   check("barbearias_criterio_valido", sql`${t.criterioSemPreferencia} in ('menos-atendimentos', 'aleatorio')`),
 ]);
