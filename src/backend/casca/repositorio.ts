@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
 import {
   decidirCancelamento,
@@ -1166,6 +1166,42 @@ export function criarRepositorio({ db }: Banco) {
           precoCentavos: a.precoCentavos,
           peloPlano: a.assinaturaId !== null,
         }));
+    },
+
+    // O que o financeiro soma alem dos concluidos: pagamentos, assinaturas e os avulsos
+    // do periodo ainda por concluir (RD-025).
+    async dadosDoFinanceiro(barbeariaId: string, de: string, ate: string, agora: Date) {
+      const pagamentos = await db
+        .select({
+          valorCentavos: pagamentosDeAssinaturas.valorCentavos,
+          cicloInicio: pagamentosDeAssinaturas.cicloInicio,
+        })
+        .from(pagamentosDeAssinaturas)
+        .where(eq(pagamentosDeAssinaturas.barbeariaId, barbeariaId));
+      const todas = await db
+        .select({
+          situacao: assinaturas.situacao,
+          precoCentavos: assinaturas.precoCentavos,
+          cicloFim: assinaturas.cicloFim,
+        })
+        .from(assinaturas)
+        .where(eq(assinaturas.barbeariaId, barbeariaId));
+      const dia = sql`(${agendamentos.inicio} at time zone ${barbearias.fuso})::date`;
+      const marcados = await db
+        .select({ agendamento: agendamentos })
+        .from(agendamentos)
+        .innerJoin(barbearias, eq(barbearias.id, agendamentos.barbeariaId))
+        .where(
+          and(
+            eq(agendamentos.barbeariaId, barbeariaId),
+            isNull(agendamentos.assinaturaId),
+            sql`${dia} between ${de}::date and ${ate}::date`,
+          ),
+        );
+      const avulsosMarcados = marcados
+        .filter(({ agendamento }) => situacaoAtual(agendamento, agora) === "agendado")
+        .map(({ agendamento }) => agendamento.precoCentavos);
+      return { pagamentos, assinaturas: todas, avulsosMarcados };
     },
 
     // O que ja tem resultado: alterado pela barbearia ou terminado (RD-015).
