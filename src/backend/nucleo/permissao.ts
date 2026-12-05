@@ -17,7 +17,8 @@ export type Acao =
   | "ver-assinantes"
   | "gerir-servicos"
   | "ver-desempenho"
-  | "ver-financeiro";
+  | "ver-financeiro"
+  | "gerir-barbeiros";
 
 const doBalcao: Acao[] = [
   "agendar",
@@ -28,7 +29,7 @@ const doBalcao: Acao[] = [
 
 const permissoes: Record<Perfil, Acao[]> = {
   // A subconta nao acessa configuracoes (RF-064, RF-078) nem os assinantes (RF-088).
-  dono: [...doBalcao, "gerir-planos", "ver-assinantes", "gerir-servicos", "ver-desempenho", "ver-financeiro"],
+  dono: [...doBalcao, "gerir-planos", "ver-assinantes", "gerir-servicos", "ver-desempenho", "ver-financeiro", "gerir-barbeiros"],
   subconta: doBalcao,
   // O barbeiro ve somente o proprio desempenho (RD-024).
   barbeiro: ["ver-agenda", "alterar-situacao", "ver-desempenho"],
