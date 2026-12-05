@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gt, inArray, lte, ne, or, sql, type SQL } from "dri
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
 import {
   decidirCancelamento,
+  eAssinante,
   vigente,
   type aoEncerrarCobranca,
   type aplicarPagamento,
@@ -788,6 +789,28 @@ export function criarRepositorio({ db }: Banco) {
         }));
         return { ...linha!, aoCancelar };
       });
+    },
+
+    // Quem assina os planos da barbearia, com o preco que cada um paga (RF-088).
+    async assinantes(barbeariaId: string, agora: Date) {
+      const linhas = await db
+        .select({
+          id: assinaturas.id,
+          nome: fichasDeClientes.nome,
+          telefone: fichasDeClientes.telefone,
+          plano: planos.nome,
+          precoCentavos: assinaturas.precoCentavos,
+          situacao: assinaturas.situacao,
+          cicloFim: assinaturas.cicloFim,
+          fuso: barbearias.fuso,
+        })
+        .from(assinaturas)
+        .innerJoin(barbearias, eq(barbearias.id, assinaturas.barbeariaId))
+        .innerJoin(fichasDeClientes, eq(fichasDeClientes.id, assinaturas.fichaId))
+        .innerJoin(planos, eq(planos.id, assinaturas.planoId))
+        .where(eq(assinaturas.barbeariaId, barbeariaId))
+        .orderBy(asc(fichasDeClientes.nome), asc(assinaturas.id));
+      return linhas.flatMap(({ fuso, ...a }) => (eAssinante(a, { fuso, agora }) ? [a] : []));
     },
 
     // As cobrancas param no gateway antes de gravar; se ele recusar, nada muda (RF-087).
