@@ -3,7 +3,7 @@
 - **Data:** 05/12/2026
 - **Integrante:** Lucas
 - **Agente:** Claude Code
-- **Issue / PR:** [#122](https://github.com/lucasokwok/shaverly/issues/122)
+- **Issue / PR:** [#122](https://github.com/lucasokwok/shaverly/issues/122), PRs [#124](https://github.com/lucasokwok/shaverly/pull/124) (API) e [#125](https://github.com/lucasokwok/shaverly/pull/125) (telas)
 
 ## Pedido
 
