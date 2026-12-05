@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   foreignKey,
   index,
@@ -248,6 +249,8 @@ export const planos = pgTable(
     nome: text("nome").notNull(),
     descricao: text("descricao").notNull(),
     precoCentavos: integer("preco_centavos").notNull(),
+    // Fora de venda, sem afetar quem ja assinou (RF-078).
+    desativado: boolean("desativado").notNull().default(false),
   },
   (t) => [
     unique("planos_da_barbearia").on(t.barbeariaId, t.id),

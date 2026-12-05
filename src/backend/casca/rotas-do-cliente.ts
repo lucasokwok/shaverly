@@ -70,7 +70,9 @@ export function registrarRotasDoCliente(
 
     daBarbearia.get("/api/barbearias/:barbeariaId/planos", async (request) => {
       const { barbeariaId } = barbeariaNaUrl.parse(request.params);
-      return { planos: await repositorio.planos(barbeariaId) };
+      // O desativado nao e oferecido (RF-078).
+      const todos = await repositorio.planos(barbeariaId);
+      return { planos: todos.filter((p) => !p.desativado) };
     });
 
     daBarbearia.get("/api/barbearias/:barbeariaId/horarios", async (request, reply) => {
