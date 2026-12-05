@@ -22,3 +22,9 @@ export function instanteNoFuso(local: string, fuso: string): Date | null {
   }
   return null;
 }
+
+// O dia ("AAAA-MM-DD") de um instante no fuso.
+export function diaNoFuso(fuso: string) {
+  const formato = new Intl.DateTimeFormat("sv-SE", { timeZone: fuso });
+  return (instante: Date) => formato.format(instante);
+}

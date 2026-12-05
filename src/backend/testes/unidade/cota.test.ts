@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mudancasPermitidas, type Situacao } from "../../nucleo/situacao.js";
-import { pagamentoDoPlano, preverUso, saldoDoCiclo, recusaDoPlano, usaOPlano, venceSemPagamento, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
+import { caiComOCancelamento, pagamentoDoPlano, preverUso, saldoDoCiclo, recusaDoPlano, usaOPlano, venceSemPagamento, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
 
 const fuso = "America/Sao_Paulo";
 const em = (instante: string) => new Date(`${instante}-03:00`);
@@ -46,7 +46,7 @@ describe("uso do plano ao agendar (RF-084, RF-085)", () => {
     expect(usaOPlano(barba, { fuso, assinatura: ativa, usos: [] })).toBe(false);
   });
 
-  it.each(["pendente", "em-atraso", "cancelada"] as const)("nao usa com a assinatura %s", (situacao) => {
+  it.each(["pendente", "em-atraso"] as const)("nao usa com a assinatura %s", (situacao) => {
     expect(usa("2026-12-10T10:00:00", [], { ...ativa, situacao })).toBe(false);
   });
 
@@ -196,7 +196,8 @@ describe("aviso antes de confirmar (RF-085)", () => {
   it("nao avisa quem nao tem assinatura ativa ou em atraso", () => {
     expect(preve("2026-12-10T10:00:00", { assinatura: null })).toBeNull();
     expect(preve("2026-12-10T10:00:00", { assinatura: { ...ativa, situacao: "pendente" } })).toBeNull();
-    expect(preve("2026-12-10T10:00:00", { assinatura: { ...ativa, situacao: "cancelada" } })).toBeNull();
+    const abandonada = { ...ativa, situacao: "cancelada" as const, cicloInicio: null, cicloFim: null };
+    expect(preve("2026-12-10T10:00:00", { assinatura: abandonada })).toBeNull();
   });
 });
 
@@ -229,5 +230,48 @@ describe("saldo do ciclo pago (RF-085)", () => {
     expect(saldo([], { ...ativa, situacao: "em-atraso" })).toEqual({ emAtraso: true });
     expect(saldo([], { ...ativa, situacao: "pendente" })).toBeNull();
     expect(saldo([], null)).toBeNull();
+  });
+});
+
+describe("assinatura cancelada (RF-087)", () => {
+  const cancelada = { ...ativa, situacao: "cancelada" as const };
+  const fatos = { fuso, assinatura: cancelada, usos: [] };
+
+  it("usa o saldo somente ate o fim do ciclo pago", () => {
+    expect(preverUso(uso("2027-01-03T10:00:00"), fatos)).toBe("pelo-plano");
+    expect(preverUso(uso("2027-01-04T10:00:00"), fatos)).toBe("data-fora-do-ciclo");
+    expect(saldoDoCiclo(fatos)).toMatchObject({ emAtraso: false, ate: ativa.cicloFim });
+  });
+
+  it("derruba o que e depois do ciclo pago e ainda nao comecou", () => {
+    const cai = (inicio: string, situacao: Situacao = "agendado") =>
+      caiComOCancelamento({ inicio: em(inicio), situacao }, ativa, fuso, em("2027-01-05T09:00:00"));
+    expect(cai("2027-01-06T10:00:00")).toBe(true);
+    expect(cai("2027-01-05T08:00:00")).toBe(false);
+    expect(cai("2027-01-06T10:00:00", "cancelado")).toBe(false);
+    expect(
+      caiComOCancelamento({ inicio: em("2027-01-03T10:00:00"), situacao: "agendado" }, ativa, fuso, em("2027-01-01T09:00:00")),
+    ).toBe(false);
+  });
+
+  it("mantem nao pago o que aconteceu antes de cancelar em atraso", () => {
+    const emAtraso = { ...cancelada, emAtrasoDesde: em("2027-01-04T09:00:00") };
+    const le = (inicio: string) => pagamentoDoPlano({ inicio: em(inicio), situacao: "concluido" }, emAtraso, fuso);
+    expect(le("2027-01-04T08:30:00")).toEqual({ naoPago: true, pagarAte: null });
+    expect(
+      pagamentoDoPlano({ inicio: em("2027-01-04T08:30:00"), situacao: "concluido" }, { ...cancelada, emAtrasoDesde: null }, fuso),
+    ).toEqual({ naoPago: false, pagarAte: null });
+  });
+
+  it("nao permite desfazer o cancelamento pelo fim da assinatura", () => {
+    const registro = {
+      inicio: em("2027-01-06T10:00:00"),
+      fim: em("2027-01-06T10:45:00"),
+      situacao: "cancelado" as const,
+      situacaoAlteradaEm: em("2027-01-05T08:00:00"),
+      terminadoEm: null,
+      canceladoPor: "fim-da-assinatura" as const,
+    };
+    expect(mudancasPermitidas(registro, em("2027-01-05T09:00:00"))).toEqual([]);
   });
 });

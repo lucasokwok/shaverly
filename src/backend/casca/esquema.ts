@@ -215,7 +215,7 @@ export const agendamentos = pgTable(
     check("agendamentos_fim_depois_do_inicio", sql`${t.fim} > ${t.inicio}`),
     check(
       "agendamentos_cancelado_por_valido",
-      sql`${t.canceladoPor} in ('barbearia', 'cliente', 'falta-de-pagamento')`,
+      sql`${t.canceladoPor} in ('barbearia', 'cliente', 'falta-de-pagamento', 'fim-da-assinatura')`,
     ),
     check(
       "agendamentos_cancelado_por_so_no_cancelado",
