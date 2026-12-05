@@ -91,6 +91,7 @@ function apiResponde({
     if (url === "/api/sessao" && perfil === "sem-dados") return Response.json({ perfil });
     if (url === "/api/sessao") return Response.json({ perfil, profissionalId: null });
     if (url === "/api/catalogo") return Response.json({ dias: [], servicos: [] });
+    if (url === "/api/agenda-da-semana") return Response.json({ dias: [] });
     if (url === "/api/planos") return Response.json({ planos: [] });
     if (url === "/api/assinantes") return Response.json({ assinantes: [] });
     if (url === "/api/barbeiros") return Response.json({ barbeiros: [], escalaPadrao: [] });
@@ -304,6 +305,7 @@ describe("perfis", () => {
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
     expect(titulo("Novo agendamento")).toBeNull();
     expect(titulo("Histórico do cliente")).toBeNull();
+    expect(titulo("Próximos 7 dias")).toBeTruthy();
     expect(servidor.pedidos.map((p) => p.url)).not.toContain("/api/catalogo");
   });
 });

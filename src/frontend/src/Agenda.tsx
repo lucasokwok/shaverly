@@ -7,6 +7,7 @@ import { Dashboard } from "./Dashboard.js";
 import { Historico } from "./Historico.js";
 import { NovoAgendamento } from "./NovoAgendamento.js";
 import { Planos } from "./Planos.js";
+import { ProximosDias } from "./ProximosDias.js";
 import { SemPreferencia } from "./SemPreferencia.js";
 import { Servicos } from "./Servicos.js";
 
@@ -37,6 +38,7 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
       {doBalcao && (
         <NovoAgendamento catalogo={catalogo} versao={versao} aoSalvar={atualizar} />
       )}
+      {perfil === "barbeiro" && <ProximosDias versao={versao} />}
       <AgendaDoDia versao={versao + versaoDoCatalogo} aoAlterar={atualizar} />
       {doBalcao && <Historico />}
       {/* A subconta nao ve comissoes (RF-064). O servidor tambem recusa. */}
