@@ -1,0 +1,1 @@
+ALTER TABLE "barbearias" ADD COLUMN "carteira_no_gateway" text;

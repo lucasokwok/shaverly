@@ -127,6 +127,13 @@
       "when": 1796422925654,
       "tag": "0017_ciclo_da_assinatura",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796430495990,
+      "tag": "0018_carteira_no_gateway",
+      "breakpoints": true
     }
   ]
 }

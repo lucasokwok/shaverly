@@ -30,6 +30,8 @@ export const barbearias = pgTable("barbearias", {
   fuso: text("fuso").notNull().default("America/Sao_Paulo"),
   // De quantos em quantos minutos os horarios sao oferecidos (RD-014).
   intervaloMinutos: integer("intervalo_minutos").notNull().default(15),
+  // Recebe o split; vazia, a barbearia nao vende assinaturas por um gateway real (RD-023).
+  carteiraNoGateway: text("carteira_no_gateway"),
 }, (t) => [check("barbearias_intervalo_positivo", sql`${t.intervaloMinutos} > 0`)]);
 
 export const profissionais = pgTable(

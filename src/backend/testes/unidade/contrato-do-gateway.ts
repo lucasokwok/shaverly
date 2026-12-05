@@ -4,7 +4,12 @@ import type { GatewayDePagamento } from "../../nucleo/gateway-de-pagamento.js";
 
 // Todo adapter de pagamento passa por estes testes (ADR 0004).
 export function testarContratoDoGateway(nome: string, criar: () => GatewayDePagamento) {
-  const pedido = () => ({ assinaturaId: randomUUID(), nomeDoPlano: "Familia", precoCentavos: 15000 });
+  const pedido = () => ({
+    assinaturaId: randomUUID(),
+    nomeDoPlano: "Familia",
+    precoCentavos: 15000,
+    carteira: "carteira",
+  });
 
   describe(`contrato do gateway: ${nome}`, () => {
     it("inicia a assinatura com uma referencia propria e o endereco de pagamento", async () => {

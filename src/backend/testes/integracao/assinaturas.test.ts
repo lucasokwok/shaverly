@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { criarApp } from "../../casca/app.js";
 import { criarBanco } from "../../casca/banco.js";
-import { assinaturas, fichasDeClientes } from "../../casca/esquema.js";
+import { assinaturas, barbearias, fichasDeClientes } from "../../casca/esquema.js";
 import { criarGatewayFalso } from "../../casca/gateway-falso.js";
 import { criarRepositorio } from "../../casca/repositorio.js";
 import type { GatewayDePagamento } from "../../nucleo/gateway-de-pagamento.js";
@@ -88,6 +88,32 @@ describe("assinatura de um plano (RF-080, RF-082)", () => {
     expect(respostas.map((r) => r.statusCode).sort()).toEqual([201, 422, 422]);
     expect((await assinar()).json()).toEqual({ erro: "assinatura-em-andamento" });
     expect(await gravadas()).toBe(1);
+  });
+
+  it("entrega ao gateway a carteira da barbearia, e avisa se ele recusar o abandono", async () => {
+    const carteiras: (string | null)[] = [];
+    const falso = criarGatewayFalso();
+    const { barbearia, assinar, abandonar } = await cenario(
+      montar({
+        ...falso,
+        iniciarAssinatura: (pedido) => {
+          carteiras.push(pedido.carteira);
+          return falso.iniciarAssinatura(pedido);
+        },
+        cancelarAssinatura: () => Promise.reject(new Error("recusado")),
+      }),
+    );
+    await banco.db
+      .update(barbearias)
+      .set({ carteiraNoGateway: "carteira-1" })
+      .where(eq(barbearias.id, barbearia.id));
+
+    const { id } = (await assinar()).json();
+    const resposta = await abandonar(id);
+
+    expect(carteiras).toEqual(["carteira-1"]);
+    expect(resposta.statusCode).toBe(502);
+    expect(resposta.json()).toEqual({ erro: "pagamento-indisponivel" });
   });
 
   it("recusa o plano de outra barbearia", async () => {
