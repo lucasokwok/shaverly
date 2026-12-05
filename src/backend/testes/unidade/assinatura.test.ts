@@ -1,23 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura } from "../../nucleo/assinatura.js";
+import { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura, decidirCancelamento, type SituacaoDaAssinatura } from "../../nucleo/assinatura.js";
 
 const plano = { nome: "Familia", precoCentavos: 15000 };
 
+const fuso = "America/Sao_Paulo";
+const agora = new Date("2026-12-05T12:00:00Z");
+const sem = (situacao: SituacaoDaAssinatura, cicloFim: Date | null = null) => ({ situacao, cicloFim });
+
 describe("decidirAssinatura (RF-080)", () => {
+  const decide = (anteriores: ReturnType<typeof sem>[], p: typeof plano | null = plano) =>
+    decidirAssinatura(p, anteriores, { fuso, agora });
+
   it("aceita com o preco atual do plano", () => {
-    expect(decidirAssinatura(plano, [])).toEqual({ ok: true, plano });
-    expect(decidirAssinatura(plano, ["cancelada"])).toEqual({ ok: true, plano });
+    expect(decide([])).toEqual({ ok: true, plano });
+    expect(decide([sem("cancelada"), sem("cancelada", new Date("2026-12-05T12:00:00Z"))])).toEqual({ ok: true, plano });
   });
 
   it("recusa o plano que a barbearia nao tem", () => {
-    expect(decidirAssinatura(null, [])).toEqual({ ok: false, erro: "plano-nao-encontrado" });
+    expect(decide([], null)).toEqual({ ok: false, erro: "plano-nao-encontrado" });
   });
 
   it.each(["pendente", "ativa", "em-atraso"] as const)("recusa com uma %s", (situacao) => {
-    expect(decidirAssinatura(plano, ["cancelada", situacao])).toEqual({
-      ok: false,
-      erro: "assinatura-em-andamento",
-    });
+    expect(decide([sem("cancelada"), sem(situacao)])).toEqual({ ok: false, erro: "assinatura-em-andamento" });
+  });
+
+  it("recusa enquanto o ciclo pago da cancelada nao termina (RF-087)", () => {
+    const paga = sem("cancelada", new Date("2026-12-06T12:00:00Z"));
+    expect(decide([paga])).toEqual({ ok: false, erro: "ciclo-ainda-pago" });
+  });
+});
+
+describe("decidirCancelamento (RF-087)", () => {
+  it.each(["ativa", "em-atraso"] as const)("cancela a %s", (situacao) => {
+    expect(decidirCancelamento({ situacao })).toEqual({ ok: true });
+  });
+
+  it.each(["pendente", "cancelada"] as const)("recusa a %s", (situacao) => {
+    expect(decidirCancelamento({ situacao })).toEqual({ ok: false, erro: "assinatura-nao-cancelavel" });
   });
 });
 
