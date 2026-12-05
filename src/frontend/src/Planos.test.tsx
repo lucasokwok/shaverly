@@ -88,3 +88,43 @@ describe("planos do dono (RF-078, RF-079)", () => {
     expect(screen.getByLabelText<HTMLInputElement>("Nome do plano").value).toBe("Vazio");
   });
 });
+
+describe("desativar e reativar planos (RF-078)", () => {
+  // O plano muda como o servidor faria.
+  function apiMuda(recusa = "") {
+    let desativado = false;
+    const enviados: string[] = [];
+    vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
+      if (opcoes?.method !== "POST") return Response.json({ planos: [{ ...familia, desativado }] });
+      enviados.push(url);
+      if (recusa) return Response.json({ erro: recusa }, { status: 404 });
+      desativado = url.endsWith("/desativacao");
+      return new Response(null, { status: 204 });
+    });
+    return enviados;
+  }
+  const clicar = async (nome: string) => fireEvent.click(await screen.findByRole("button", { name: nome }));
+
+  it("desativa e reativa no primeiro clique, marcando o desativado", async () => {
+    const enviados = apiMuda();
+    render(<Planos servicos={servicos} />);
+
+    await clicar("Desativar");
+    await screen.findByRole("button", { name: "Reativar" });
+    expect(texto()).toContain("Família · R$ 150,00 por mês · Desativado");
+
+    await clicar("Reativar");
+    await screen.findByRole("button", { name: "Desativar" });
+    expect(texto()).not.toContain("Desativado");
+    expect(enviados).toEqual(["/api/planos/p1/desativacao", "/api/planos/p1/reativacao"]);
+  });
+
+  it("mostra o motivo quando a mudanca e recusada", async () => {
+    apiMuda("plano-nao-encontrado");
+    render(<Planos servicos={servicos} />);
+
+    await clicar("Desativar");
+
+    expect(await screen.findByRole("alert")).toBeTruthy();
+  });
+});

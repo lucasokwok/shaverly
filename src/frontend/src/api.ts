@@ -22,7 +22,7 @@ const semDados = z.object({ perfil: z.literal("sem-dados") });
 const situacao = z.enum(["agendado", "concluido", "falta", "cancelado"]);
 
 const canceladoPor = z
-  .enum(["barbearia", "cliente", "falta-de-pagamento"])
+  .enum(["barbearia", "cliente", "falta-de-pagamento", "fim-da-assinatura"])
   .nullable()
   .default(null);
 
@@ -81,6 +81,7 @@ const planos = z.object({
       nome: z.string(),
       descricao: z.string(),
       precoCentavos: z.number(),
+      desativado: z.boolean().default(false),
       servicos: z.array(
         z.object({
           servicoId: z.string(),
@@ -108,6 +109,18 @@ const minhaAssinatura = z.object({
   situacao: z.enum(["pendente", "ativa", "em-atraso", "cancelada"]),
   urlDePagamento: z.string().nullable(),
   cicloFim: z.string().nullable(),
+  // Os agendamentos que caem se o cliente cancelar agora (RF-087).
+  aoCancelar: z
+    .array(
+      z.object({
+        inicio: z.string(),
+        fuso: z.string(),
+        servico: z.string(),
+        profissional: z.string(),
+        dependente: z.string().nullable(),
+      }),
+    )
+    .default([]),
 });
 export type MinhaAssinatura = z.infer<typeof minhaAssinatura>;
 
@@ -152,9 +165,13 @@ export const mensagens: Record<string, string> = {
   "sem-saldo-no-plano": "Não há saldo no plano para desfazer este cancelamento.",
   "agendamento-nao-encontrado": "Agendamento não encontrado.",
   "plano-nao-encontrado": "Plano não encontrado.",
+  "plano-desativado": "Este plano não aceita novas assinaturas.",
   "assinatura-em-andamento": "Você já tem uma assinatura nesta barbearia.",
   "assinatura-nao-encontrada": "Assinatura não encontrada.",
   "assinatura-nao-pendente": "Esta assinatura não está mais pendente.",
+  "assinatura-nao-cancelavel": "Esta assinatura não pode ser cancelada.",
+  "ciclo-ainda-pago":
+    "Sua assinatura cancelada vale até o fim do ciclo pago. Assine de novo depois.",
   "pagamento-indisponivel": "Pagamento indisponível no momento.",
   "preco-invalido": "Informe um preço maior que zero.",
   "plano-sem-servicos": "Inclua ao menos um serviço no plano.",
@@ -437,6 +454,13 @@ export async function enviarAgendamento(pedido: PedidoDeAgendamento) {
 export const buscarPlanos = async () =>
   planos.parse(await corpo(await pedir("/api/planos"))).planos;
 
+// Tira o plano de venda, ou o devolve (RF-078).
+export async function mudarVendaDoPlano(id: string, acao: "desativacao" | "reativacao") {
+  const resposta = await pedir(`/api/planos/${id}/${acao}`, { method: "POST" });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
+
 export async function criarPlano(pedido: PedidoDePlano) {
   await corpo(
     await pedir("/api/planos", {
@@ -477,3 +501,5 @@ export const simularPagamento = (
 
 export const abandonarAssinatura = (barbeariaId: string, id: string) =>
   enviarNaBarbearia(barbeariaId, `assinaturas/${id}/abandono`);
+export const cancelarAssinatura = (barbeariaId: string, id: string) =>
+  enviarNaBarbearia(barbeariaId, `assinaturas/${id}/cancelamento`);

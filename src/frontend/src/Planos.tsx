@@ -1,24 +1,56 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { buscarPlanos, criarPlano, explicar, type Plano, type Servico } from "./api.js";
+import {
+  buscarPlanos,
+  criarPlano,
+  explicar,
+  mudarVendaDoPlano,
+  type Plano,
+  type Servico,
+} from "./api.js";
 import { ListaDePlanos } from "./ListaDePlanos.js";
 
 // O dono cria os planos da barbearia e os ve, do menor para o maior preco (RF-078, RF-079).
 export function Planos({ servicos }: { servicos: Servico[] }) {
   const [planos, setPlanos] = useState<Plano[] | null>(null);
   const [falha, setFalha] = useState("");
-  // Cada plano criado recarrega a lista.
+  const [ocupado, setOcupado] = useState(false);
+  const [recusa, setRecusa] = useState("");
+  // Cada plano criado ou mudado recarrega a lista.
   const [versao, setVersao] = useState(0);
 
   useEffect(() => {
     buscarPlanos().then(setPlanos, (erro) => setFalha(explicar(erro)));
   }, [versao]);
 
+  // Sem confirmacao: uma acao desfaz a outra, e nenhum assinante e afetado (RF-078).
+  async function mudar({ id, desativado }: Plano) {
+    setRecusa("");
+    setOcupado(true);
+    try {
+      await mudarVendaDoPlano(id, desativado ? "reativacao" : "desativacao");
+    } catch (erro) {
+      setRecusa(explicar(erro));
+    }
+    setOcupado(false);
+    setVersao((v) => v + 1);
+  }
+
   return (
     <section>
       <h2>Planos</h2>
+      {recusa && <p role="alert">{recusa}</p>}
       {falha && <p role="alert">{falha}</p>}
       {planos?.length === 0 && <p>Nenhum plano criado.</p>}
-      {planos && <ListaDePlanos planos={planos} />}
+      {planos && (
+        <ListaDePlanos
+          planos={planos}
+          acao={(p) => (
+            <button type="button" disabled={ocupado} onClick={() => void mudar(p)}>
+              {p.desativado ? "Reativar" : "Desativar"}
+            </button>
+          )}
+        />
+      )}
       <NovoPlano servicos={servicos} aoCriar={() => setVersao((v) => v + 1)} />
     </section>
   );

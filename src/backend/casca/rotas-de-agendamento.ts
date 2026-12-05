@@ -91,12 +91,13 @@ export async function consultarPrevisao(
   barbeariaId: string,
   telefone: string,
   { servicoId, paraDependente, ...consulta }: z.infer<typeof consultaDePrevisao>,
+  agora: Date,
 ) {
   const { fuso } = await repositorio.configuracao(barbeariaId);
   const inicio = instanteNoFuso(consulta.inicio, fuso);
   if (!inicio) return { erro: "inicio-invalido" as const };
   const novo = { servicoId, inicio, titular: paraDependente === "false" };
-  return { previsao: await repositorio.previsaoDoPlano(barbeariaId, telefone, novo) };
+  return { previsao: await repositorio.previsaoDoPlano(barbeariaId, telefone, novo, agora) };
 }
 
 export function registrarRotasDeAgendamento(
@@ -194,7 +195,7 @@ export function registrarRotasDeAgendamento(
     if (telefone.tipo !== "valido") return reply.code(422).send({ erro: "telefone-invalido" });
 
     const { barbeariaId } = request.acesso;
-    return { saldo: await repositorio.saldoDoPlano(barbeariaId, telefone.telefone) };
+    return { saldo: await repositorio.saldoDoPlano(barbeariaId, telefone.telefone, relogio()) };
   });
 
   app.get("/api/previsao", { config: { acao: "agendar" } }, async (request, reply) => {
@@ -205,7 +206,13 @@ export function registrarRotasDeAgendamento(
     if (telefone.tipo !== "valido") return reply.code(422).send({ erro: "telefone-invalido" });
 
     const { barbeariaId } = request.acesso;
-    const resultado = await consultarPrevisao(repositorio, barbeariaId, telefone.telefone, consulta.data);
+    const resultado = await consultarPrevisao(
+      repositorio,
+      barbeariaId,
+      telefone.telefone,
+      consulta.data,
+      relogio(),
+    );
     if ("erro" in resultado) return reply.code(422).send(resultado);
     return resultado;
   });
@@ -320,5 +327,5 @@ export async function agendar(
   });
   if (!decisao.ok) return decisao;
   const ids = { servicoId, profissionalId };
-  return repositorio.salvar(barbeariaId, ids, decisao, contaDeClienteId);
+  return repositorio.salvar(barbeariaId, ids, decisao, contaDeClienteId, agora);
 }

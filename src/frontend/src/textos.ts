@@ -65,5 +65,9 @@ export function valor(a: { precoCentavos: number; peloPlano: boolean; naoPago: b
   return a.peloPlano ? "pelo plano" : preco;
 }
 
-export const situacaoLida = (a: Pick<AgendamentoDoCliente, "situacao" | "canceladoPor">) =>
-  a.canceladoPor === "falta-de-pagamento" ? "Cancelado por falta de pagamento" : situacoes[a.situacao];
+// Os cancelamentos pelo sistema dizem o motivo (RF-086, RF-087).
+export function situacaoLida(a: Pick<AgendamentoDoCliente, "situacao" | "canceladoPor">) {
+  if (a.canceladoPor === "falta-de-pagamento") return "Cancelado por falta de pagamento";
+  if (a.canceladoPor === "fim-da-assinatura") return "Cancelado pelo fim da assinatura";
+  return situacoes[a.situacao];
+}

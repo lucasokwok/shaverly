@@ -1,7 +1,13 @@
 import { and, asc, desc, eq, gt, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
-import type { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
-import { preverUso, saldoDoCiclo, recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
+import {
+  decidirCancelamento,
+  vigente,
+  type aoEncerrarCobranca,
+  type aplicarPagamento,
+  type decidirAssinatura,
+} from "../nucleo/assinatura.js";
+import { caiComOCancelamento, preverUso, saldoDoCiclo, recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
@@ -183,18 +189,68 @@ async function fatosDoPlano(tx: Transacao, barbeariaId: string, condicao: SQL) {
   return { id: assinatura.id, planoId: assinatura.planoId, fatos };
 }
 
-const emAndamentoDaFicha = (fichaId: string) =>
-  and(eq(assinaturas.fichaId, fichaId), ne(assinaturas.situacao, "cancelada"))!;
+// As assinaturas da ficha, e a que ainda vale: nao cancelada, ou com o ciclo pago em curso.
+async function assinaturaVigente(tx: Transacao, barbeariaId: string, fichaId: string, agora: Date) {
+  const doCliente = await tx
+    .select({
+      id: assinaturas.id,
+      situacao: assinaturas.situacao,
+      cicloFim: assinaturas.cicloFim,
+      fuso: barbearias.fuso,
+    })
+    .from(assinaturas)
+    .innerJoin(barbearias, eq(barbearias.id, assinaturas.barbeariaId))
+    .where(and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.fichaId, fichaId)));
+  return doCliente.find((a) => vigente(a, { fuso: a.fuso, agora })) ?? null;
+}
 
-// A assinatura em andamento do cadastro do telefone, com os fatos das cotas.
-async function planoDoTelefone(tx: Transacao, barbeariaId: string, telefone: string) {
+async function fatosDaVigente(tx: Transacao, barbeariaId: string, fichaId: string, agora: Date) {
+  const atual = await assinaturaVigente(tx, barbeariaId, fichaId, agora);
+  return atual ? fatosDoPlano(tx, barbeariaId, eq(assinaturas.id, atual.id)) : null;
+}
+
+// Os agendamentos que o cancelamento da assinatura derruba (RF-087), com o que a
+// confirmacao mostra.
+async function agendamentosQueCaem(
+  tx: Transacao,
+  barbeariaId: string,
+  assinatura: { id: string; cicloFim: Date | null },
+  agora: Date,
+) {
+  const marcados = await tx
+    .select({
+      id: agendamentos.id,
+      inicio: agendamentos.inicio,
+      situacao: agendamentos.situacao,
+      fuso: barbearias.fuso,
+      servico: servicos.nome,
+      profissional: profissionais.nome,
+      dependente: agendamentos.nomeDoAtendido,
+    })
+    .from(agendamentos)
+    .innerJoin(barbearias, eq(barbearias.id, agendamentos.barbeariaId))
+    .innerJoin(servicos, eq(servicos.id, agendamentos.servicoId))
+    .innerJoin(profissionais, eq(profissionais.id, agendamentos.profissionalId))
+    .where(
+      and(
+        eq(agendamentos.barbeariaId, barbeariaId),
+        eq(agendamentos.assinaturaId, assinatura.id),
+        eq(agendamentos.situacao, "agendado"),
+      ),
+    )
+    .orderBy(asc(agendamentos.inicio), asc(agendamentos.id));
+  return marcados.filter((a) => caiComOCancelamento(a, assinatura, a.fuso, agora));
+}
+
+// A assinatura vigente do cadastro do telefone, com os fatos das cotas.
+async function planoDoTelefone(tx: Transacao, barbeariaId: string, telefone: string, agora: Date) {
   const [ficha] = await tx
     .select({ id: fichasDeClientes.id })
     .from(fichasDeClientes)
     .where(
       and(eq(fichasDeClientes.barbeariaId, barbeariaId), eq(fichasDeClientes.telefone, telefone)),
     );
-  return ficha ? fatosDoPlano(tx, barbeariaId, emAndamentoDaFicha(ficha.id)) : null;
+  return ficha ? fatosDaVigente(tx, barbeariaId, ficha.id, agora) : null;
 }
 
 // A assinatura pela qual o agendamento novo sai, ou null se for avulso.
@@ -203,8 +259,9 @@ async function assinaturaUsada(
   barbeariaId: string,
   fichaId: string,
   novo: UsoDoPlano,
+  agora: Date,
 ) {
-  const plano = await fatosDoPlano(tx, barbeariaId, emAndamentoDaFicha(fichaId));
+  const plano = await fatosDaVigente(tx, barbeariaId, fichaId, agora);
   return plano && usaOPlano(novo, plano.fatos) ? plano.id : null;
 }
 
@@ -501,6 +558,16 @@ export function criarRepositorio({ db }: Banco) {
       });
     },
 
+    // false se a barbearia nao tiver o plano.
+    async desativarPlano(barbeariaId: string, id: string, desativado: boolean) {
+      const alterados = await db
+        .update(planos)
+        .set({ desativado })
+        .where(and(eq(planos.barbeariaId, barbeariaId), eq(planos.id, id)))
+        .returning({ id: planos.id });
+      return alterados.length > 0;
+    },
+
     // Os planos da barbearia do menor para o maior preco, com os servicos por nome.
     async planos(barbeariaId: string) {
       const doPlano = await db
@@ -520,11 +587,12 @@ export function criarRepositorio({ db }: Banco) {
         .innerJoin(servicos, eq(servicos.id, servicosDosPlanos.servicoId))
         .where(eq(servicosDosPlanos.barbeariaId, barbeariaId))
         .orderBy(asc(servicos.nome), asc(servicos.id));
-      return doPlano.map(({ id, nome, descricao, precoCentavos }) => ({
+      return doPlano.map(({ id, nome, descricao, precoCentavos, desativado }) => ({
         id,
         nome,
         descricao,
         precoCentavos,
+        desativado,
         servicos: inclusos
           .filter((s) => s.planoId === id)
           .map(({ servicoId, nome, cotaTitular, cotaDependentes }) => ({
@@ -541,11 +609,16 @@ export function criarRepositorio({ db }: Banco) {
       barbeariaId: string,
       planoId: string,
       cliente: { id: string; nome: string; telefone: string },
-      decidir: typeof decidirAssinatura<{ nome: string; precoCentavos: number }>,
+      decidir: typeof decidirAssinatura<{ nome: string; precoCentavos: number; desativado: boolean }>,
+      agora: Date,
     ) {
       return db.transaction(async (tx) => {
         const [plano] = await tx
-          .select({ nome: planos.nome, precoCentavos: planos.precoCentavos })
+          .select({
+            nome: planos.nome,
+            precoCentavos: planos.precoCentavos,
+            desativado: planos.desativado,
+          })
           .from(planos)
           .where(and(eq(planos.barbeariaId, barbeariaId), eq(planos.id, planoId)));
         if (!plano) return { ok: false as const, erro: "plano-nao-encontrado" as const };
@@ -565,10 +638,14 @@ export function criarRepositorio({ db }: Banco) {
         const fichaId = ficha!.id;
 
         const anteriores = await tx
-          .select({ situacao: assinaturas.situacao })
+          .select({ situacao: assinaturas.situacao, cicloFim: assinaturas.cicloFim })
           .from(assinaturas)
           .where(and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.fichaId, fichaId)));
-        const decisao = decidir(plano, anteriores.map((a) => a.situacao));
+        const [{ fuso } = { fuso: "" }] = await tx
+          .select({ fuso: barbearias.fuso })
+          .from(barbearias)
+          .where(eq(barbearias.id, barbeariaId));
+        const decisao = decidir(plano, anteriores, { fuso, agora });
         if (!decisao.ok) return decisao;
 
         const { precoCentavos } = decisao.plano;
@@ -672,28 +749,82 @@ export function criarRepositorio({ db }: Banco) {
       });
     },
 
-    async assinaturaEmAndamento(barbeariaId: string, telefone: string) {
-      const [linha] = await db
-        .select({
-          id: assinaturas.id,
-          planoId: assinaturas.planoId,
-          plano: planos.nome,
-          precoCentavos: assinaturas.precoCentavos,
-          situacao: assinaturas.situacao,
-          urlDePagamento: assinaturas.urlDePagamento,
-          cicloFim: assinaturas.cicloFim,
-        })
-        .from(assinaturas)
-        .innerJoin(fichasDeClientes, eq(fichasDeClientes.id, assinaturas.fichaId))
-        .innerJoin(planos, eq(planos.id, assinaturas.planoId))
-        .where(
-          and(
-            eq(assinaturas.barbeariaId, barbeariaId),
-            eq(fichasDeClientes.telefone, telefone),
-            ne(assinaturas.situacao, "cancelada"),
-          ),
-        );
-      return linha ?? null;
+    // A assinatura vigente do telefone, com o que cairia se fosse cancelada (RF-087).
+    async assinaturaEmAndamento(barbeariaId: string, telefone: string, agora: Date) {
+      return db.transaction(async (tx) => {
+        const [ficha] = await tx
+          .select({ id: fichasDeClientes.id })
+          .from(fichasDeClientes)
+          .where(
+            and(
+              eq(fichasDeClientes.barbeariaId, barbeariaId),
+              eq(fichasDeClientes.telefone, telefone),
+            ),
+          );
+        const atual = ficha && (await assinaturaVigente(tx, barbeariaId, ficha.id, agora));
+        if (!atual) return null;
+        const [linha] = await tx
+          .select({
+            id: assinaturas.id,
+            planoId: assinaturas.planoId,
+            plano: planos.nome,
+            precoCentavos: assinaturas.precoCentavos,
+            situacao: assinaturas.situacao,
+            urlDePagamento: assinaturas.urlDePagamento,
+            cicloFim: assinaturas.cicloFim,
+          })
+          .from(assinaturas)
+          .innerJoin(planos, eq(planos.id, assinaturas.planoId))
+          .where(and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.id, atual.id)));
+        const caem = decidirCancelamento(atual).ok
+          ? await agendamentosQueCaem(tx, barbeariaId, atual, agora)
+          : [];
+        const aoCancelar = caem.map(({ inicio, fuso, servico, profissional, dependente }) => ({
+          inicio,
+          fuso,
+          servico,
+          profissional,
+          dependente,
+        }));
+        return { ...linha!, aoCancelar };
+      });
+    },
+
+    // As cobrancas param no gateway antes de gravar; se ele recusar, nada muda (RF-087).
+    async cancelarAssinatura(
+      barbeariaId: string,
+      id: string,
+      agora: Date,
+      encerrarNoGateway: (referencia: string) => Promise<void>,
+    ) {
+      const esta = and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.id, id));
+      return db.transaction(async (tx) => {
+        const [alvo] = await tx.select({ fichaId: assinaturas.fichaId }).from(assinaturas).where(esta);
+        // A mesma trava do agendamento: nada novo entra pelo plano durante o cancelamento.
+        await travarCadastro(tx, barbeariaId, alvo!.fichaId);
+        await cancelarVencidos(tx, barbeariaId, agora, id);
+        const [atual] = await tx.select().from(assinaturas).where(esta).for("update");
+        const decisao = decidirCancelamento(atual!);
+        if (!decisao.ok) return decisao;
+
+        const caem = await agendamentosQueCaem(tx, barbeariaId, atual!, agora);
+        if (atual!.referenciaNoGateway) await encerrarNoGateway(atual!.referenciaNoGateway);
+        // Fora do atraso, um aviso antigo ja resolvido nao marca nada como nao pago.
+        const emAtrasoDesde = atual!.situacao === "em-atraso" ? atual!.emAtrasoDesde : null;
+        await tx.update(assinaturas).set({ situacao: "cancelada", emAtrasoDesde }).where(esta);
+        if (caem.length > 0) {
+          await tx
+            .update(agendamentos)
+            .set({ situacao: "cancelado", canceladoPor: "fim-da-assinatura", situacaoAlteradaEm: agora })
+            .where(
+              and(
+                eq(agendamentos.barbeariaId, barbeariaId),
+                inArray(agendamentos.id, caem.map((a) => a.id)),
+              ),
+            );
+        }
+        return decisao;
+      });
     },
 
     async servicoEVinculo(barbeariaId: string, servicoId: string, profissionalId: string) {
@@ -724,7 +855,8 @@ export function criarRepositorio({ db }: Banco) {
       ids: { servicoId: string; profissionalId: string },
       { agendamento, cliente }: AgendamentoAceito,
       // No autoagendamento, a conta se liga ao cadastro do telefone, se ainda nao ligado (RF-075).
-      contaDeClienteId: string | null = null,
+      contaDeClienteId: string | null,
+      agora: Date,
     ) {
       const gravacao = db.transaction(async (tx) => {
         await travarProfissional(tx, barbeariaId, ids.profissionalId);
@@ -753,7 +885,7 @@ export function criarRepositorio({ db }: Banco) {
           const recusa = recusaDoCadastro(nova, outras);
           if (recusa) return { ok: false as const, erro: recusa };
           const uso = { ...nova, servicoId: ids.servicoId };
-          assinaturaId = await assinaturaUsada(tx, barbeariaId, fichaId, uso);
+          assinaturaId = await assinaturaUsada(tx, barbeariaId, fichaId, uso, agora);
         }
         const [salvo] = await tx
           .insert(agendamentos)
@@ -769,17 +901,17 @@ export function criarRepositorio({ db }: Banco) {
     },
 
     // Como sairia um agendamento do cadastro do telefone. Nada e gravado.
-    async previsaoDoPlano(barbeariaId: string, telefone: string, novo: UsoDoPlano) {
+    async previsaoDoPlano(barbeariaId: string, telefone: string, novo: UsoDoPlano, agora: Date) {
       return db.transaction(async (tx) => {
-        const plano = await planoDoTelefone(tx, barbeariaId, telefone);
+        const plano = await planoDoTelefone(tx, barbeariaId, telefone, agora);
         return plano && preverUso(novo, plano.fatos);
       });
     },
 
     // O saldo do cadastro do telefone, com os nomes do plano e dos servicos.
-    async saldoDoPlano(barbeariaId: string, telefone: string) {
+    async saldoDoPlano(barbeariaId: string, telefone: string, agora: Date) {
       return db.transaction(async (tx) => {
-        const plano = await planoDoTelefone(tx, barbeariaId, telefone);
+        const plano = await planoDoTelefone(tx, barbeariaId, telefone, agora);
         const saldo = plano && saldoDoCiclo(plano.fatos);
         if (!plano || !saldo) return null;
         const doPlano = and(eq(planos.barbeariaId, barbeariaId), eq(planos.id, plano.planoId));

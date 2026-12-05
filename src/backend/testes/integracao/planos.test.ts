@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { criarApp } from "../../casca/app.js";
 import { criarBanco } from "../../casca/banco.js";
+import { criarGatewayFalso } from "../../casca/gateway-falso.js";
 import { criarRepositorio } from "../../casca/repositorio.js";
 import { criarBarbeariaDeTeste } from "./apoio.js";
 import { assinar, comSessao, liberarConta, SEM_LOGIN, verificarToken } from "./sessao.js";
@@ -16,6 +17,15 @@ const app = criarApp({
   repositorio,
   verificarToken,
   urlDoLogin: SEM_LOGIN,
+  relogio: () => new Date("2026-11-28T12:00:00Z"),
+});
+
+const comGateway = criarApp({
+  banco,
+  repositorio,
+  verificarToken,
+  urlDoLogin: SEM_LOGIN,
+  gateway: criarGatewayFalso(),
   relogio: () => new Date("2026-11-28T12:00:00Z"),
 });
 
@@ -51,6 +61,7 @@ describe("planos da barbearia (RF-078, RF-079)", () => {
           nome: "Família",
           descricao: "Para a casa toda",
           precoCentavos: 15000,
+          desativado: false,
           servicos: [
             { servicoId: barbearia.corte, nome: "Corte", cotaTitular: 3, cotaDependentes: 3 },
           ],
@@ -135,5 +146,77 @@ describe("planos vistos pelo cliente (RD-023)", () => {
     expect((await dono.inject(daBarbearia(barbearia.id))).statusCode).toBe(403);
     expect((await app.inject(daBarbearia(barbearia.id))).statusCode).toBe(401);
     expect((await (await cliente()).inject(daBarbearia(randomUUID()))).statusCode).toBe(404);
+  });
+});
+
+describe("desativar e reativar planos (RF-078)", () => {
+  const mudar = (id: string, acao: "desativacao" | "reativacao") => ({
+    method: "POST" as const,
+    url: `/api/planos/${id}/${acao}`,
+  });
+
+  async function comPlano() {
+    const { barbearia, dono } = await barbeariaComDono();
+    const { id } = (await dono.inject(criar(familia(barbearia.corte)))).json();
+    const dosDono = async () => (await dono.inject(listar)).json().planos;
+    return { barbearia, dono, id: id as string, dosDono };
+  }
+
+  async function doCliente(barbeariaId: string) {
+    const token = await assinar(randomUUID(), { email: `${randomUUID()}@cliente.example` });
+    const conta = comSessao(comGateway, token);
+    const telefone = `119${String(randomInt(1e8)).padStart(8, "0")}`;
+    await conta.inject({ method: "POST", url: "/api/clientes", payload: { nome: "Ana", telefone } });
+    const base = `/api/barbearias/${barbeariaId}`;
+    return {
+      planos: async () => (await conta.inject({ method: "GET", url: `${base}/planos` })).json().planos,
+      assinar: (planoId: string) =>
+        conta.inject({ method: "POST", url: `${base}/assinaturas`, payload: { planoId } }),
+      pagar: (id: string) =>
+        conta.inject({
+          method: "POST",
+          url: `${base}/assinaturas/${id}/simulacao`,
+          payload: { resultado: "confirmado" },
+        }),
+      minha: async () =>
+        (await conta.inject({ method: "GET", url: `${base}/assinatura` })).json().assinatura,
+    };
+  }
+
+  it("some para o cliente e recusa assinar, e volta igual ao reativar", async () => {
+    const { barbearia, dono, id, dosDono } = await comPlano();
+    const antes = await dosDono();
+    const cliente = await doCliente(barbearia.id);
+
+    expect((await dono.inject(mudar(id, "desativacao"))).statusCode).toBe(204);
+
+    expect(await dosDono()).toEqual([{ ...antes[0], desativado: true }]);
+    expect(await cliente.planos()).toEqual([]);
+    expect((await cliente.assinar(id)).json()).toEqual({ erro: "plano-desativado" });
+
+    expect((await dono.inject(mudar(id, "reativacao"))).statusCode).toBe(204);
+    expect(await cliente.planos()).toEqual(antes);
+    expect((await cliente.assinar(id)).statusCode).toBe(201);
+  });
+
+  it("nao afeta quem ja comecou a assinar: a pendente ainda pode ser paga", async () => {
+    const { barbearia, dono, id } = await comPlano();
+    const cliente = await doCliente(barbearia.id);
+    const pendente = (await cliente.assinar(id)).json().id;
+    await dono.inject(mudar(id, "desativacao"));
+
+    expect((await cliente.pagar(pendente)).statusCode).toBe(204);
+
+    expect(await cliente.minha()).toMatchObject({ situacao: "ativa", plano: "Família" });
+  });
+
+  it("nao encontra o plano de outra barbearia, e recusa quem nao e dono", async () => {
+    const { barbearia, id, dosDono } = await comPlano();
+    const outra = await barbeariaComDono();
+    const { token } = await liberarConta(repositorio, barbearia.id, "subconta");
+
+    expect((await outra.dono.inject(mudar(id, "desativacao"))).statusCode).toBe(404);
+    expect((await comSessao(app, token).inject(mudar(id, "desativacao"))).statusCode).toBe(403);
+    expect(await dosDono()).toMatchObject([{ desativado: false }]);
   });
 });

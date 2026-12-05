@@ -16,6 +16,7 @@ export function ListaDePlanos({
       {planos.map((p) => (
         <li key={p.id}>
           <strong>{p.nome}</strong> · {moeda.format(p.precoCentavos / 100)} por mês
+          {p.desativado && " · Desativado"}
           {p.descricao && <p>{p.descricao}</p>}
           <ul>
             {p.servicos.map((s) => (
