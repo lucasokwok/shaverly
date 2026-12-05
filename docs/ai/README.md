@@ -70,3 +70,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Protótipo da área do cliente, parte 1](2026-12-05-prototipo-cliente.md) | Os textos do app corrigiram uma decisão de design |
 | 05/12 | [Protótipo da área do cliente, parte 2](2026-12-05-prototipo-assinatura.md) | Os quatro estados da assinatura, cada um numa tela |
 | 05/12 | [Protótipo das telas menores e dos perfis](2026-12-05-prototipo-telas-menores.md) | O teste do João achou a navegação que as capturas não mostravam |
+| 05/12 | [Protótipo interativo da equipe](2026-12-05-prototipo-interativo-equipe.md) | Um teste de cliques achou o histórico desatualizado |
