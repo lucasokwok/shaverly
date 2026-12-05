@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gt, inArray, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
+import type { lerBarbeiro } from "../nucleo/barbeiro.js";
 import {
   decidirCancelamento,
   eAssinante,
@@ -938,6 +939,68 @@ export function criarRepositorio({ db }: Banco) {
             );
         }
         return decisao;
+      });
+    },
+
+    // Os barbeiros da barbearia, por nome, com os periodos de trabalho.
+    async barbeiros(barbeariaId: string) {
+      const todos = await db
+        .select({ id: profissionais.id, nome: profissionais.nome })
+        .from(profissionais)
+        .where(eq(profissionais.barbeariaId, barbeariaId))
+        .orderBy(asc(profissionais.nome), asc(profissionais.id));
+      const periodos = await db
+        .select()
+        .from(expedientes)
+        .where(eq(expedientes.barbeariaId, barbeariaId));
+      return todos.map((p) => ({
+        ...p,
+        periodos: periodos.filter((e) => e.profissionalId === p.id),
+      }));
+    },
+
+    // Cria (id null) ou edita um barbeiro e troca a escala. A decisao e tomada com a
+    // barbearia travada, para pedidos simultaneos nao repetirem o nome. Os agendamentos
+    // ja marcados nao mudam.
+    async salvarBarbeiro(
+      barbeariaId: string,
+      id: string | null,
+      decidir: (outrosNomes: string[]) => ReturnType<typeof lerBarbeiro>,
+    ) {
+      return db.transaction(async (tx) => {
+        await tx
+          .select({ id: barbearias.id })
+          .from(barbearias)
+          .where(eq(barbearias.id, barbeariaId))
+          .for("no key update");
+        const todos = await tx
+          .select({ id: profissionais.id, nome: profissionais.nome })
+          .from(profissionais)
+          .where(eq(profissionais.barbeariaId, barbeariaId));
+        if (id && !todos.some((p) => p.id === id)) {
+          return { ok: false as const, erro: "profissional-nao-encontrado" as const };
+        }
+        const decisao = decidir(todos.filter((p) => p.id !== id).map((p) => p.nome));
+        if (!decisao.ok) return decisao;
+        const { nome, periodos } = decisao.barbeiro;
+
+        let profissionalId = id;
+        if (profissionalId) {
+          await tx.update(profissionais).set({ nome }).where(eq(profissionais.id, profissionalId));
+          await tx.delete(expedientes).where(eq(expedientes.profissionalId, profissionalId));
+        } else {
+          const [criado] = await tx
+            .insert(profissionais)
+            .values({ barbeariaId, nome })
+            .returning({ id: profissionais.id });
+          profissionalId = criado!.id;
+        }
+        if (periodos.length > 0) {
+          await tx
+            .insert(expedientes)
+            .values(periodos.map((p) => ({ barbeariaId, profissionalId, ...p })));
+        }
+        return { ok: true as const, id: profissionalId };
       });
     },
 
