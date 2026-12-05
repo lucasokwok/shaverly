@@ -1,0 +1,38 @@
+# Shaverly — Identidade visual nas telas do sistema
+
+> Decidido pelo João em 05/12/2026, por `/grill-me` (Q1 a Q16), a partir do painel de demonstração do [protótipo da landing page](../../prototypes/landing-page/index.html). Aplica a [paleta](colors.md), as [cores operacionais](operational-colors.md) e a [tipografia](typography.md) ao sistema.
+
+## Entregas
+
+As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sistema/`](../../prototypes/sistema/index.html)), com dados fictícios. Como as funcionalidades ainda mudam, o app só recebe o visual quando elas estabilizarem (João, 05/12/2026).
+
+| Fatia | Conteúdo | Issue |
+|---|---|---|
+| 1. Protótipo da equipe | Entrar e agenda do dono: menu, cabeçalho, novo agendamento, cartões e selos | [#119](https://github.com/lucasokwok/shaverly/issues/119) |
+| 2. Protótipo do restante | Histórico, planos, assinatura e área do cliente | A criar |
+| 3. Aplicação no app | O visual do protótipo nos componentes React | A criar, com as funcionalidades estáveis |
+
+## Decisões
+
+1. **Escopo:** o sistema adota o painel do protótipo. A animação 3D do bigode e a landing page seguem pausadas.
+2. **Telas de entrada** (login, criar conta, completar dados): fundo Linho, logo oficial centralizada, formulário num cartão branco estreito e o slogan "Seu negócio no ritmo certo." em Paytone One.
+3. **Menu da equipe:** lateral, branco, com a logo; o item atual em Oliva Ação com texto Linho. Dono: Agenda · Histórico · Planos. Subconta: Agenda · Histórico. Barbeiro: só a Agenda, sem menu lateral.
+4. **Novo agendamento:** um botão no cabeçalho da Agenda abre o formulário acima da lista; ao salvar, fecha e a lista se atualiza.
+5. **Cabeçalho:** nome da pessoa e botão Sair (secundário) à direita; para a equipe, o nome da barbearia como legenda.
+6. **Área do cliente:** a mesma moldura. Primeiro, a escolha da barbearia em cartões; depois o menu Agendar · Meus agendamentos · Planos (este só se houver planos), com "Trocar barbearia".
+7. **Navegação:** a seção atual fica no estado do React, sem rotas na URL; ao recarregar, volta à primeira seção.
+8. **Celular** (abaixo de 760px): o menu vira uma faixa horizontal no topo, rolável.
+9. **Aviso do sistema:** aparece só quando há problema (sem banco ou sem servidor), como faixa `critical`.
+10. **Selos de situação**, sempre com o texto: agendado `neutral`, concluído `success`, falta `serious`, cancelado (por qualquer motivo) `critical`. Assinatura: pendente `info`, ativa `success`, em atraso `warning`, cancelada `neutral`.
+11. **Agenda do dia:** lista por horário, sem grade por profissional. Cada agendamento é um cartão com faixa à esquerda (Oliva Ação quando agendado; a cor da situação nos demais), horário, cliente, serviço · profissional, selo e ações. A grade fica para os complementos.
+12. **Fontes e logo:** arquivos dentro do projeto, sem CDN; o protótipo usa as fontes da landing page e o SVG oficial, e o app receberá cópias em `src/frontend/public/`. A logo usa o filtro provisório do protótipo sobre fundo claro.
+13. **Registro:** decisões visuais ficam neste arquivo, não em RDs.
+14. **Botões:** principal (Oliva Ação) para a ação que conclui a tarefa; secundário (contorno) para navegar ou desfazer; destrutivo (contorno `critical`) para cancelar ou marcar falta. Na confirmação de cancelamento, o botão que confirma fica preenchido em `critical`.
+15. **Avisos:** erros em faixa `critical-soft`; avisos informativos em `warning-soft`; sucesso em `success-soft`. Sempre perto do que os causou. Nenhum texto novo.
+16. **Evidência:** capturas antes e depois em [`docs/apresentacao/01-demo.md`](../apresentacao/01-demo.md).
+
+## Como o protótipo funciona
+
+- [`estilo.css`](../../prototypes/sistema/estilo.css) importa os [tokens](tokens.css) e define as classes que o app vai reaproveitar: `painel`, `menu`, `cabecalho`, `campo`, `botao` (`principal`, `destrutivo`), `aviso`, `agendamento` e `selo`.
+- Cada tela é uma seção; a faixa do mostruário, fora do sistema, troca de tela pelo `#` da URL, sem JavaScript.
+- Os textos seguem os do app (`textos.ts` e componentes), para a aplicação ser direta.
