@@ -40,6 +40,7 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 04/12 | [Busca no balcão: tela](2026-12-04-busca-no-balcao-tela.md) | A tela reaproveita o campo de telefone que já existia |
 | 04/12 | [Busca no balcão: API](2026-12-04-busca-no-balcao-api.md) | Lucas aceitou o risco de ligar a conta pelo e-mail |
 | 04/12 | [Renomeia para fichas de clientes](2026-12-04-renomeia-fichas-de-clientes.md) | A renomeação das funções ficou de fora, para não crescer o PR |
+| 04/12 | [Adapter Asaas](2026-12-04-adapter-asaas.md) | O sandbox decidiu onde a documentação divergia |
 | 04/12 | [Telas da assinatura](2026-12-04-telas-da-assinatura.md) | O pagamento simulado ficou na própria área da barbearia |
 | 04/12 | [Resultado do pagamento](2026-12-04-resultado-do-pagamento.md) | O *webhook* público ficou para o Asaas, que o autentica |
 | 04/12 | [Início da assinatura](2026-12-04-iniciar-assinatura.md) | A porta do gateway nasce só com o que esta entrega usa |
