@@ -170,6 +170,8 @@ export const agendamentos = pgTable(
     fichaId: uuid("ficha_id"),
     // Preenchido para dependente ou agendamento sem telefone.
     nomeDoAtendido: text("nome_do_atendido"),
+    // Preenchida no agendamento pelo plano; vazia no avulso (RF-085).
+    assinaturaId: uuid("assinatura_id"),
     profissionalId: uuid("profissional_id").notNull(),
     servicoId: uuid("servico_id").notNull(),
     inicio: timestamp("inicio", { withTimezone: true }).notNull(),
@@ -189,6 +191,11 @@ export const agendamentos = pgTable(
       name: "agendamentos_ficha",
       columns: [t.barbeariaId, t.fichaId],
       foreignColumns: [fichasDeClientes.barbeariaId, fichasDeClientes.id],
+    }),
+    foreignKey({
+      name: "agendamentos_assinatura",
+      columns: [t.barbeariaId, t.assinaturaId],
+      foreignColumns: [assinaturas.barbeariaId, assinaturas.id],
     }),
     // Nao referencia o vinculo: desfazer um vinculo no futuro nao pode apagar o historico.
     foreignKey({
@@ -296,6 +303,7 @@ export const assinaturas = pgTable(
     cicloFim: timestamp("ciclo_fim", { withTimezone: true }),
   },
   (t) => [
+    unique("assinaturas_da_barbearia").on(t.barbeariaId, t.id),
     foreignKey({
       name: "assinaturas_ficha",
       columns: [t.barbeariaId, t.fichaId],

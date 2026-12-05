@@ -1,0 +1,3 @@
+ALTER TABLE "agendamentos" ADD COLUMN "assinatura_id" uuid;--> statement-breakpoint
+ALTER TABLE "assinaturas" ADD CONSTRAINT "assinaturas_da_barbearia" UNIQUE("barbearia_id","id");--> statement-breakpoint
+ALTER TABLE "agendamentos" ADD CONSTRAINT "agendamentos_assinatura" FOREIGN KEY ("barbearia_id","assinatura_id") REFERENCES "public"."assinaturas"("barbearia_id","id") ON DELETE no action ON UPDATE no action;

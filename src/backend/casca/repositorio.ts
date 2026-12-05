@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
 import type { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
+import { usaOPlano, type UsoDoPlano } from "../nucleo/cota.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
@@ -94,6 +95,7 @@ function paraLeitura({ agendamento: a, cadastro, servico, profissional, fuso }: 
     atendido: a.nomeDoAtendido ?? cadastro!.nome,
     responsavel: a.nomeDoAtendido && cadastro ? cadastro.nome : null,
     telefone: cadastro?.telefone ?? null,
+    peloPlano: a.assinaturaId !== null,
   };
 }
 
@@ -132,6 +134,61 @@ async function reservas(
     const { nomeDoAtendido, servico, profissional } = linha;
     return { ...intervalo, titular: nomeDoAtendido === null, servico, profissional };
   });
+}
+
+// A assinatura pela qual o agendamento novo sai, ou null se for avulso. Chamada com o
+// cadastro travado, para pedidos simultaneos nao passarem da cota.
+async function assinaturaUsada(
+  tx: Transacao,
+  barbeariaId: string,
+  fichaId: string,
+  novo: UsoDoPlano,
+) {
+  const [assinatura] = await tx
+    .select({
+      id: assinaturas.id,
+      planoId: assinaturas.planoId,
+      situacao: assinaturas.situacao,
+      cicloInicio: assinaturas.cicloInicio,
+      cicloFim: assinaturas.cicloFim,
+      fuso: barbearias.fuso,
+    })
+    .from(assinaturas)
+    .innerJoin(barbearias, eq(barbearias.id, assinaturas.barbeariaId))
+    .where(
+      and(
+        eq(assinaturas.barbeariaId, barbeariaId),
+        eq(assinaturas.fichaId, fichaId),
+        ne(assinaturas.situacao, "cancelada"),
+      ),
+    );
+  if (!assinatura) return null;
+  const inclusos = await tx
+    .select()
+    .from(servicosDosPlanos)
+    .where(
+      and(
+        eq(servicosDosPlanos.barbeariaId, barbeariaId),
+        eq(servicosDosPlanos.planoId, assinatura.planoId),
+      ),
+    );
+  const marcados = await tx
+    .select({
+      servicoId: agendamentos.servicoId,
+      inicio: agendamentos.inicio,
+      nomeDoAtendido: agendamentos.nomeDoAtendido,
+    })
+    .from(agendamentos)
+    .where(
+      and(
+        eq(agendamentos.barbeariaId, barbeariaId),
+        eq(agendamentos.assinaturaId, assinatura.id),
+        ne(agendamentos.situacao, "cancelado"),
+      ),
+    );
+  const usos = marcados.map((m) => ({ ...m, titular: m.nomeDoAtendido === null }));
+  const fatos = { fuso: assinatura.fuso, assinatura: { ...assinatura, servicos: inclusos }, usos };
+  return usaOPlano(novo, fatos) ? assinatura.id : null;
 }
 
 export type Liberacao = Acesso & { contaId: string; email: string };
@@ -593,6 +650,7 @@ export function criarRepositorio({ db }: Banco) {
         await travarProfissional(tx, barbeariaId, ids.profissionalId);
 
         let fichaId: string | null = null;
+        let assinaturaId: string | null = null;
         if (cliente) {
           // Se o telefone ja existir, inclusive por um pedido simultaneo, o nome e mantido.
           const [cadastro] = await tx
@@ -614,10 +672,12 @@ export function criarRepositorio({ db }: Banco) {
           const outras = await reservas(tx, barbeariaId, doCadastro, nova.inicio);
           const recusa = recusaDoCadastro(nova, outras);
           if (recusa) return { ok: false as const, erro: recusa };
+          const uso = { ...nova, servicoId: ids.servicoId };
+          assinaturaId = await assinaturaUsada(tx, barbeariaId, fichaId, uso);
         }
         const [salvo] = await tx
           .insert(agendamentos)
-          .values({ barbeariaId, fichaId, ...ids, ...agendamento })
+          .values({ barbeariaId, fichaId, assinaturaId, ...ids, ...agendamento })
           .returning({ id: agendamentos.id });
         return { ok: true as const, id: salvo!.id };
       });

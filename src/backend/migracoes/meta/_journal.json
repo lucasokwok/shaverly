@@ -134,6 +134,13 @@
       "when": 1796430495990,
       "tag": "0018_carteira_no_gateway",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796436990502,
+      "tag": "0019_consumo_das_cotas",
+      "breakpoints": true
     }
   ]
 }

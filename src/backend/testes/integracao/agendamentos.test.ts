@@ -123,6 +123,7 @@ describe("POST /api/agendamentos", () => {
         telefone: "11999990000",
         situacao: "agendado",
         canceladoPor: null,
+        peloPlano: false,
         mudancas: ["cancelado"],
       },
     ]);
