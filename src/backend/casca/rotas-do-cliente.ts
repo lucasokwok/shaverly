@@ -83,6 +83,12 @@ export function registrarRotasDoCliente(
       return resultado;
     });
 
+    // O saldo da assinatura do proprio cliente (RF-085).
+    daBarbearia.get("/api/barbearias/:barbeariaId/saldo", async (request) => {
+      const { barbeariaId } = barbeariaNaUrl.parse(request.params);
+      return { saldo: await repositorio.saldoDoPlano(barbeariaId, request.cliente.telefone) };
+    });
+
     // O aviso antes de confirmar, sobre a assinatura do proprio cliente (RF-085).
     daBarbearia.get("/api/barbearias/:barbeariaId/previsao", async (request, reply) => {
       const consulta = consultaDePrevisao.safeParse(request.query);

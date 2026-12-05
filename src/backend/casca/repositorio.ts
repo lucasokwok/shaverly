@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
 import type { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
-import { preverUso, recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
+import { preverUso, saldoDoCiclo, recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
@@ -180,11 +180,22 @@ async function fatosDoPlano(tx: Transacao, barbeariaId: string, condicao: SQL) {
     );
   const usos = marcados.map((m) => ({ ...m, titular: m.nomeDoAtendido === null }));
   const fatos = { fuso: assinatura.fuso, assinatura: { ...assinatura, servicos: inclusos }, usos };
-  return { id: assinatura.id, fatos };
+  return { id: assinatura.id, planoId: assinatura.planoId, fatos };
 }
 
 const emAndamentoDaFicha = (fichaId: string) =>
   and(eq(assinaturas.fichaId, fichaId), ne(assinaturas.situacao, "cancelada"))!;
+
+// A assinatura em andamento do cadastro do telefone, com os fatos das cotas.
+async function planoDoTelefone(tx: Transacao, barbeariaId: string, telefone: string) {
+  const [ficha] = await tx
+    .select({ id: fichasDeClientes.id })
+    .from(fichasDeClientes)
+    .where(
+      and(eq(fichasDeClientes.barbeariaId, barbeariaId), eq(fichasDeClientes.telefone, telefone)),
+    );
+  return ficha ? fatosDoPlano(tx, barbeariaId, emAndamentoDaFicha(ficha.id)) : null;
+}
 
 // A assinatura pela qual o agendamento novo sai, ou null se for avulso.
 async function assinaturaUsada(
@@ -760,18 +771,34 @@ export function criarRepositorio({ db }: Banco) {
     // Como sairia um agendamento do cadastro do telefone. Nada e gravado.
     async previsaoDoPlano(barbeariaId: string, telefone: string, novo: UsoDoPlano) {
       return db.transaction(async (tx) => {
-        const [ficha] = await tx
-          .select({ id: fichasDeClientes.id })
-          .from(fichasDeClientes)
-          .where(
-            and(
-              eq(fichasDeClientes.barbeariaId, barbeariaId),
-              eq(fichasDeClientes.telefone, telefone),
-            ),
-          );
-        if (!ficha) return null;
-        const plano = await fatosDoPlano(tx, barbeariaId, emAndamentoDaFicha(ficha.id));
+        const plano = await planoDoTelefone(tx, barbeariaId, telefone);
         return plano && preverUso(novo, plano.fatos);
+      });
+    },
+
+    // O saldo do cadastro do telefone, com os nomes do plano e dos servicos.
+    async saldoDoPlano(barbeariaId: string, telefone: string) {
+      return db.transaction(async (tx) => {
+        const plano = await planoDoTelefone(tx, barbeariaId, telefone);
+        const saldo = plano && saldoDoCiclo(plano.fatos);
+        if (!plano || !saldo) return null;
+        const doPlano = and(eq(planos.barbeariaId, barbeariaId), eq(planos.id, plano.planoId));
+        const [{ nome } = { nome: "" }] = await tx
+          .select({ nome: planos.nome })
+          .from(planos)
+          .where(doPlano);
+        if (saldo.emAtraso) return { plano: nome, ...saldo };
+        const nomes = await tx
+          .select({ id: servicos.id, nome: servicos.nome })
+          .from(servicos)
+          .where(eq(servicos.barbeariaId, barbeariaId))
+          .orderBy(asc(servicos.nome));
+        const inclusos = nomes.flatMap(({ id, nome: servico }) =>
+          saldo.servicos
+            .filter((s) => s.servicoId === id)
+            .map(({ titular, dependentes }) => ({ servico, titular, dependentes })),
+        );
+        return { plano: nome, ...saldo, servicos: inclusos };
       });
     },
 
