@@ -14,6 +14,7 @@ import type { PedidoDePlano } from "../nucleo/plano.js";
 import type { ConfiguracaoDoServico } from "../nucleo/servico.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
 import {
+  situacaoAtual,
   intervaloOcupado,
   type DecisaoDeSituacao,
   type Registro,
@@ -1095,6 +1096,44 @@ export function criarRepositorio({ db }: Banco) {
         [asc(agendamentos.inicio), asc(agendamentos.id)],
       );
       return linhas.map(paraLeitura);
+    },
+
+    // Os atendimentos concluidos entre dois dias, no fuso da barbearia, com as
+    // porcentagens atuais do servico (RD-024).
+    async atendimentos(
+      barbeariaId: string,
+      de: string,
+      ate: string,
+      agora: Date,
+      profissionalId?: string,
+    ) {
+      const dia = sql`(${agendamentos.inicio} at time zone ${barbearias.fuso})::date`;
+      const linhas = await db
+        .select({
+          agendamento: agendamentos,
+          profissional: profissionais.nome,
+          comissaoAvulso: servicos.comissaoAvulso,
+          comissaoPlano: servicos.comissaoPlano,
+        })
+        .from(agendamentos)
+        .innerJoin(barbearias, eq(barbearias.id, agendamentos.barbeariaId))
+        .innerJoin(servicos, eq(servicos.id, agendamentos.servicoId))
+        .innerJoin(profissionais, eq(profissionais.id, agendamentos.profissionalId))
+        .where(
+          and(
+            eq(agendamentos.barbeariaId, barbeariaId),
+            sql`${dia} between ${de}::date and ${ate}::date`,
+            profissionalId ? eq(agendamentos.profissionalId, profissionalId) : undefined,
+          ),
+        );
+      return linhas
+        .filter(({ agendamento }) => situacaoAtual(agendamento, agora) === "concluido")
+        .map(({ agendamento: a, ...resto }) => ({
+          ...resto,
+          profissionalId: a.profissionalId,
+          precoCentavos: a.precoCentavos,
+          peloPlano: a.assinaturaId !== null,
+        }));
     },
 
     // O que ja tem resultado: alterado pela barbearia ou terminado (RD-015).

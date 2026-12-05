@@ -503,3 +503,70 @@ describe("lista de assinantes do dono (RF-088)", () => {
     expect((await comSessao(app, token).inject(listar)).statusCode).toBe(403);
   });
 });
+
+describe("dashboard de comissoes (RD-024)", () => {
+  // Um corte pelo plano em 30/11 e um avulso em 01/12, com 40% no avulso e 20% no plano.
+  async function atendidos() {
+    const c = await cenario();
+    const { barbearia } = c;
+    await repositorio.configurarServico(barbearia.id, barbearia.corte, {
+      comissaoAvulso: 40,
+      comissaoPlano: 20,
+      profissionais: [barbearia.rafael, barbearia.marcos],
+    });
+    await c.peloCliente("2026-11-30T10:00");
+    await c.peloCliente("2026-12-01T10:00");
+    c.avancarPara("2026-12-01T12:00");
+    const ver = async (query: string, conta = c.equipe) =>
+      (await conta.inject({ method: "GET", url: `/api/desempenho?${query}` })).json();
+    return { ...c, ver };
+  }
+
+  it("soma o periodo escolhido, no fuso da barbearia", async () => {
+    const { ver } = await atendidos();
+
+    expect(await ver("periodo=30")).toMatchObject({
+      de: "2026-11-02",
+      ate: "2026-12-01",
+      linhas: [{ profissional: "Rafael", atendimentos: 2, valorCentavos: 10000, comissaoAvulsoCentavos: 2000, comissaoPlanoCentavos: 1000 }],
+      total: { atendimentos: 2, comissaoCentavos: 3000 },
+    });
+    expect(await ver("periodo=mes")).toMatchObject({ de: "2026-12-01", total: { comissaoCentavos: 2000 } });
+    expect(await ver("periodo=entre&de=2026-11-30&ate=2026-11-30")).toMatchObject({ total: { comissaoCentavos: 1000 } });
+    expect(await ver("periodo=entre&de=2026-12-02&ate=2026-12-01")).toEqual({ erro: "periodo-invalido" });
+  });
+
+  it("nao conta a falta nem o que ainda nao terminou", async () => {
+    const { ver, alterar, doDia, peloCliente } = await atendidos();
+    await alterar((await doDia("2026-11-30"))[0]!.id, "falta");
+    await peloCliente("2026-12-02T10:00");
+
+    expect(await ver("periodo=mes")).toMatchObject({ total: { atendimentos: 1 } });
+    expect(await ver("periodo=entre&de=2026-11-30&ate=2026-11-30")).toMatchObject({ linhas: [] });
+  });
+
+  it("o nao pago gera a comissao: a barbearia assume o prejuizo", async () => {
+    const { ver, peloCliente, simular, avancarPara, alterar, doDia } = await atendidos();
+    await alterar((await doDia("2026-11-30"))[0]!.id, "cancelado");
+    avancarPara("2026-12-23T09:00");
+    await peloCliente("2026-12-28T10:00");
+    avancarPara("2026-12-28T11:00");
+    await simular("recusado");
+
+    expect(await ver("periodo=entre&de=2026-12-28&ate=2026-12-28")).toMatchObject({
+      total: { atendimentos: 1, valorCentavos: 5000, comissaoPlanoCentavos: 1000 },
+    });
+  });
+
+  it("o barbeiro ve so os proprios, a subconta nao ve, e outra barbearia nao aparece", async () => {
+    const { ver, barbearia, app } = await atendidos();
+    const entrar = async (perfil: "barbeiro" | "subconta", profissionalId: string | null) =>
+      comSessao(app, (await liberarConta(repositorio, barbearia.id, perfil, profissionalId)).token);
+
+    expect(await ver("periodo=30", await entrar("barbeiro", barbearia.marcos))).toMatchObject({ linhas: [] });
+    expect(await ver("periodo=30", await entrar("barbeiro", barbearia.rafael))).toMatchObject({ total: { atendimentos: 2 } });
+    expect(await ver("periodo=30", await entrar("subconta", null))).toEqual({ erro: "acao-nao-permitida" });
+    const outra = await cenario();
+    expect(await ver("periodo=30", outra.equipe)).toMatchObject({ linhas: [] });
+  });
+});
