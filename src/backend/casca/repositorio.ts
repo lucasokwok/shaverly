@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
 import type { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
-import { recusaDoPlano, usaOPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
+import { recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
@@ -75,12 +75,13 @@ const registro = {
 type Linha = {
   agendamento: typeof agendamentos.$inferSelect;
   cadastro: typeof fichasDeClientes.$inferSelect | null;
+  assinatura: typeof assinaturas.$inferSelect | null;
   servico: string;
   profissional: string;
   fuso: string;
 };
 
-function paraLeitura({ agendamento: a, cadastro, servico, profissional, fuso }: Linha) {
+function paraLeitura({ agendamento: a, cadastro, assinatura, servico, profissional, fuso }: Linha) {
   return {
     id: a.id,
     inicio: a.inicio,
@@ -97,6 +98,7 @@ function paraLeitura({ agendamento: a, cadastro, servico, profissional, fuso }: 
     responsavel: a.nomeDoAtendido && cadastro ? cadastro.nome : null,
     telefone: cadastro?.telefone ?? null,
     peloPlano: a.assinaturaId !== null,
+    ...pagamentoDoPlano(a, assinatura, fuso),
   };
 }
 
@@ -248,6 +250,7 @@ export function criarRepositorio({ db }: Banco) {
       .select({
         agendamento: agendamentos,
         cadastro: fichasDeClientes,
+        assinatura: assinaturas,
         servico: servicos.nome,
         profissional: profissionais.nome,
         fuso: barbearias.fuso,
@@ -257,6 +260,13 @@ export function criarRepositorio({ db }: Banco) {
       .innerJoin(servicos, eq(servicos.id, agendamentos.servicoId))
       .innerJoin(profissionais, eq(profissionais.id, agendamentos.profissionalId))
       .leftJoin(fichasDeClientes, eq(fichasDeClientes.id, agendamentos.fichaId))
+      .leftJoin(
+        assinaturas,
+        and(
+          eq(assinaturas.barbeariaId, agendamentos.barbeariaId),
+          eq(assinaturas.id, agendamentos.assinaturaId),
+        ),
+      )
       .where(condicao)
       .orderBy(...ordem);
   }

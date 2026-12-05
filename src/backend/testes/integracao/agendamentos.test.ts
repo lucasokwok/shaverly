@@ -124,6 +124,7 @@ describe("POST /api/agendamentos", () => {
         situacao: "agendado",
         canceladoPor: null,
         peloPlano: false,
+        naoPago: false,
         mudancas: ["cancelado"],
       },
     ]);

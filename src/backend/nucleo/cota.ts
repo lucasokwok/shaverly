@@ -53,6 +53,8 @@ export function recusaDoPlano(
 
 const ANTECEDENCIA_DO_PAGAMENTO = 2 * 60 * 60_000;
 
+type Marcado = { inicio: Date; situacao: Situacao };
+
 type Inadimplente = {
   situacao: SituacaoDaAssinatura;
   cicloFim: Date | null;
@@ -63,19 +65,31 @@ type Inadimplente = {
 // Se o agendamento pelo plano deve ser cancelado por falta de pagamento (RF-086): e do ciclo
 // nao pago, ainda nao tinha comecado no aviso e faltam 2h ou menos para o inicio.
 export function venceSemPagamento(
-  { inicio, situacao }: { inicio: Date; situacao: Situacao },
-  { situacao: daAssinatura, cicloFim, emAtrasoDesde }: Inadimplente,
+  agendamento: Marcado,
+  assinatura: Inadimplente,
   fuso: string,
   agora: Date,
 ) {
-  if (daAssinatura !== "em-atraso" || !cicloFim || !emAtrasoDesde) return false;
+  const { pagarAte } = pagamentoDoPlano(agendamento, assinatura, fuso);
+  return pagarAte !== null && agora >= pagarAte;
+}
+
+// O que mostrar num agendamento pelo plano do ciclo nao pago (RF-086): "naoPago" no que ja
+// tinha comecado no aviso, e "pagarAte" no ainda ameacado. A assinatura e null no avulso.
+export function pagamentoDoPlano(
+  { inicio, situacao }: Marcado,
+  assinatura: Inadimplente | null,
+  fuso: string,
+) {
+  const nada = { naoPago: false, pagarAte: null };
+  if (assinatura?.situacao !== "em-atraso" || situacao === "cancelado") return nada;
+  const { cicloFim, emAtrasoDesde } = assinatura;
+  if (!cicloFim || !emAtrasoDesde) return nada;
   const dia = diaNoFuso(fuso);
-  return (
-    situacao === "agendado" &&
-    dia(inicio) >= dia(cicloFim) &&
-    emAtrasoDesde < inicio &&
-    agora.getTime() >= inicio.getTime() - ANTECEDENCIA_DO_PAGAMENTO
-  );
+  if (dia(inicio) < dia(cicloFim)) return nada;
+  if (inicio <= emAtrasoDesde) return { naoPago: true, pagarAte: null };
+  if (situacao !== "agendado") return nada;
+  return { naoPago: false, pagarAte: new Date(inicio.getTime() - ANTECEDENCIA_DO_PAGAMENTO) };
 }
 
 function diaNoFuso(fuso: string) {
