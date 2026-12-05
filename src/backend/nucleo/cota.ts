@@ -46,6 +46,33 @@ export function usaOPlano(novo: UsoDoPlano, fatos: Fatos): boolean {
   return preverUso(novo, fatos) === "pelo-plano";
 }
 
+// O que resta no ciclo pago, para mostrar na tela (RF-085). Um uso ja marcado no ciclo
+// seguinte nao entra. null para quem nao tem assinatura ativa ou em atraso.
+export function saldoDoCiclo({ fuso, assinatura, usos }: Fatos) {
+  // Em atraso nao ha beneficio novo (RF-086), por isso nao ha quantidades.
+  if (assinatura?.situacao === "em-atraso") return { emAtraso: true as const };
+  if (assinatura?.situacao !== "ativa") return null;
+  const { cicloInicio, cicloFim, servicos } = assinatura;
+  if (!cicloInicio || !cicloFim) return null;
+  const dia = diaNoFuso(fuso);
+  const [inicio, fim] = [dia(cicloInicio), dia(cicloFim)];
+  const doCiclo = usos.filter((u) => dia(u.inicio) >= inicio && dia(u.inicio) < fim);
+  const resta = (servicoId: string, titular: boolean, total: number) => {
+    if (total === 0) return null;
+    const gastos = doCiclo.filter((u) => u.servicoId === servicoId && u.titular === titular);
+    return { restantes: Math.max(total - gastos.length, 0), total };
+  };
+  return {
+    emAtraso: false as const,
+    ate: cicloFim,
+    servicos: servicos.map(({ servicoId, cotaTitular, cotaDependentes }) => ({
+      servicoId,
+      titular: resta(servicoId, true, cotaTitular),
+      dependentes: resta(servicoId, false, cotaDependentes),
+    })),
+  };
+}
+
 // Sair de cancelado retoma o uso de um agendamento pelo plano, e exige saldo no ciclo
 // dele (RF-084). "usos" nao inclui o proprio, ainda cancelado.
 export function recusaDoPlano(
