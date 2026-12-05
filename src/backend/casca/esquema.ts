@@ -12,8 +12,10 @@ import {
   unique,
   uniqueIndex,
   uuid,
+  type PgTableExtraConfigValue,
 } from "drizzle-orm/pg-core";
 import { SITUACOES_DA_ASSINATURA } from "../nucleo/assinatura.js";
+import { CRITERIOS } from "../nucleo/sem-preferencia.js";
 import { PERFIS } from "../nucleo/permissao.js";
 import { CANCELADO_POR, SITUACOES } from "../nucleo/situacao.js";
 
@@ -33,11 +35,33 @@ export const barbearias = pgTable("barbearias", {
   intervaloMinutos: integer("intervalo_minutos").notNull().default(15),
   // Recebe o split; vazia, a barbearia nao vende assinaturas por um gateway real (RD-023).
   carteiraNoGateway: text("carteira_no_gateway"),
-}, (t) => [check("barbearias_intervalo_positivo", sql`${t.intervaloMinutos} > 0`)]);
+  // Como escolher o profissional de quem marca sem preferencia (RF-028).
+  criterioSemPreferencia: text("criterio_sem_preferencia", { enum: CRITERIOS })
+    .notNull()
+    .default("menos-atendimentos"),
+  // O profissional destaque, ate o dono trocar, e se ele passa na frente no sem
+  // preferencia (RF-026, RD-026).
+  destaqueId: uuid("destaque_id"),
+  priorizarDestaque: boolean("priorizar_destaque").notNull().default(false),
+}, (t): PgTableExtraConfigValue[] => [
+  foreignKey({
+    name: "barbearias_destaque",
+    columns: [t.id, t.destaqueId],
+    foreignColumns: [profissionais.barbeariaId, profissionais.id],
+  }),
+  check("barbearias_intervalo_positivo", sql`${t.intervaloMinutos} > 0`),
+  check("barbearias_criterio_valido", sql`${t.criterioSemPreferencia} in ('menos-atendimentos', 'aleatorio')`),
+]);
 
 export const profissionais = pgTable(
   "profissionais",
-  { id: id(), barbeariaId: daBarbearia(), nome: text("nome").notNull() },
+  {
+    id: id(),
+    barbeariaId: daBarbearia(),
+    nome: text("nome").notNull(),
+    // Endereco "data:" com a imagem ja reduzida (RD-026).
+    foto: text("foto"),
+  },
   (t) => [unique("profissionais_da_barbearia").on(t.barbeariaId, t.id)],
 );
 
@@ -49,9 +73,16 @@ export const servicos = pgTable(
     nome: text("nome").notNull(),
     duracaoMinutos: integer("duracao_minutos").notNull(),
     precoCentavos: integer("preco_centavos").notNull(),
+    // Porcentagens do barbeiro no atendimento avulso e no pelo plano (RD-024).
+    comissaoAvulso: integer("comissao_avulso").notNull().default(0),
+    comissaoPlano: integer("comissao_plano").notNull().default(0),
   },
   (t) => [
     unique("servicos_da_barbearia").on(t.barbeariaId, t.id),
+    // O nome nao se repete na barbearia, tambem em pedidos simultaneos (RD-024).
+    uniqueIndex("servicos_nome_unico").on(t.barbeariaId, sql`lower(btrim(${t.nome}))`),
+    check("servicos_comissao_avulso_valida", sql`${t.comissaoAvulso} between 0 and 100`),
+    check("servicos_comissao_plano_valida", sql`${t.comissaoPlano} between 0 and 100`),
     check("servicos_duracao_positiva", sql`${t.duracaoMinutos} > 0`),
     check("servicos_preco_nao_negativo", sql`${t.precoCentavos} >= 0`),
   ],
@@ -326,5 +357,45 @@ export const assinaturas = pgTable(
       "assinaturas_situacao_valida",
       sql`${t.situacao} in ('pendente', 'ativa', 'em-atraso', 'cancelada')`,
     ),
+  ],
+);
+
+// As mensalidades confirmadas pelo gateway, uma por ciclo pago (RD-025).
+export const pagamentosDeAssinaturas = pgTable(
+  "pagamentos_de_assinaturas",
+  {
+    id: id(),
+    barbeariaId: daBarbearia(),
+    assinaturaId: uuid("assinatura_id").notNull(),
+    valorCentavos: integer("valor_centavos").notNull(),
+    cicloInicio: timestamp("ciclo_inicio", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    unique("pagamentos_um_por_ciclo").on(t.assinaturaId, t.cicloInicio),
+    foreignKey({
+      name: "pagamentos_assinatura",
+      columns: [t.barbeariaId, t.assinaturaId],
+      foreignColumns: [assinaturas.barbeariaId, assinaturas.id],
+    }),
+    check("pagamentos_valor_positivo", sql`${t.valorCentavos} > 0`),
+  ],
+);
+
+// O e-mail com que um barbeiro ainda vai criar a conta (RD-026).
+export const convitesDeBarbeiros = pgTable(
+  "convites_de_barbeiros",
+  {
+    barbeariaId: daBarbearia(),
+    profissionalId: uuid("profissional_id").notNull(),
+    // Em minusculas, e unico no sistema todo.
+    email: text("email").notNull().unique("convites_email_unico"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.barbeariaId, t.profissionalId] }),
+    foreignKey({
+      name: "convites_profissional",
+      columns: [t.barbeariaId, t.profissionalId],
+      foreignColumns: [profissionais.barbeariaId, profissionais.id],
+    }),
   ],
 );

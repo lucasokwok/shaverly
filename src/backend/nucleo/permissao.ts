@@ -11,9 +11,15 @@ export type Acesso = { barbeariaId: string } & (
 export type Acao =
   | "agendar"
   | "ver-agenda"
+  | "ver-agenda-da-semana"
   | "alterar-situacao"
   | "consultar-historico"
-  | "gerir-planos";
+  | "gerir-planos"
+  | "ver-assinantes"
+  | "gerir-servicos"
+  | "ver-desempenho"
+  | "ver-financeiro"
+  | "gerir-barbeiros";
 
 const doBalcao: Acao[] = [
   "agendar",
@@ -23,10 +29,11 @@ const doBalcao: Acao[] = [
 ];
 
 const permissoes: Record<Perfil, Acao[]> = {
-  // A subconta nao acessa configuracoes (RF-064, RF-078).
-  dono: [...doBalcao, "gerir-planos"],
+  // A subconta nao acessa configuracoes (RF-064, RF-078) nem os assinantes (RF-088).
+  dono: [...doBalcao, "gerir-planos", "ver-assinantes", "gerir-servicos", "ver-desempenho", "ver-financeiro", "gerir-barbeiros"],
   subconta: doBalcao,
-  barbeiro: ["ver-agenda", "alterar-situacao"],
+  // O barbeiro ve somente o proprio desempenho (RD-024).
+  barbeiro: ["ver-agenda", "ver-agenda-da-semana", "alterar-situacao", "ver-desempenho"],
 };
 
 export function permite(perfil: Perfil, acao: Acao) {

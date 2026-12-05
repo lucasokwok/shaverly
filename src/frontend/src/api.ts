@@ -12,6 +12,17 @@ const catalogo = z.object({
       profissionais: z.array(z.object({ id: z.string(), nome: z.string() })),
     }),
   ),
+  // Como cada barbeiro aparece na escolha (RD-026).
+  equipe: z
+    .array(
+      z.object({
+        id: z.string(),
+        rotulo: z.string(),
+        foto: z.string().nullable(),
+        destaque: z.boolean(),
+      }),
+    )
+    .default([]),
 });
 
 const acesso = z.object({ perfil: z.enum(["dono", "subconta", "barbeiro"]) });
@@ -51,6 +62,23 @@ const agenda = z.object({
       telefone: z.string().nullable(),
       // As situacoes para as quais o servidor aceita mudar agora.
       mudancas: z.array(situacao),
+    }),
+  ),
+});
+
+const agendaDaSemana = z.object({
+  dias: z.array(
+    z.object({
+      data: z.string(),
+      agendamentos: z.array(
+        atendimento
+          .pick({ id: true, inicio: true, fuso: true, servico: true, peloPlano: true, naoPago: true })
+          .extend({
+            atendido: z.string(),
+            responsavel: z.string().nullable(),
+            telefone: z.string().nullable(),
+          }),
+      ),
     }),
   ),
 });
@@ -129,6 +157,7 @@ export type Catalogo = z.infer<typeof catalogo>;
 export type Servico = Catalogo["servicos"][number];
 export type Situacao = z.infer<typeof situacao>;
 export type AgendaDeUmDia = z.infer<typeof agenda>;
+export type AgendaDaSemana = z.infer<typeof agendaDaSemana>;
 export type HistoricoDoCliente = z.infer<typeof historico>;
 
 export type Conflito = z.infer<typeof conflito>;
@@ -153,6 +182,8 @@ export const mensagens: Record<string, string> = {
   "telefone-invalido":
     "Informe o telefone com DDD, com 10 ou 11 dígitos.",
   "nome-obrigatorio": "Informe o nome.",
+  "nome-repetido": "Já existe um serviço com este nome.",
+  "duracao-invalida": "A duração deve ser de 1 a 480 minutos.",
   "nome-do-dependente-obrigatorio": "Informe o nome do dependente.",
   "servico-nao-encontrado": "Serviço não encontrado.",
   "profissional-nao-realiza-servico": "Este profissional não faz o serviço escolhido.",
@@ -165,6 +196,19 @@ export const mensagens: Record<string, string> = {
   "sem-saldo-no-plano": "Não há saldo no plano para desfazer este cancelamento.",
   "agendamento-nao-encontrado": "Agendamento não encontrado.",
   "plano-nao-encontrado": "Plano não encontrado.",
+  "comissao-invalida": "A comissão deve ser um número inteiro de 0 a 100.",
+  "profissional-nao-encontrado": "Profissional não encontrado.",
+  "periodo-invalido": "A data final não pode ser anterior à inicial.",
+  "barbeiro-repetido": "Já existe um barbeiro com este nome.",
+  "foto-invalida": "Envie uma foto JPG, PNG ou WebP.",
+  "foto-grande": "A foto ficou grande demais.",
+  "escala-invalida":
+    "Confira os horários: o fim vem depois do início, e o segundo turno depois do primeiro.",
+  "convite-nao-aceito": "Não foi possível aceitar o convite. Confira o e-mail com a barbearia.",
+  "email-ja-usado": "Este e-mail já foi usado na Shaverly.",
+  "barbeiro-com-acesso": "Este barbeiro já tem acesso.",
+  "email-invalido": "Informe um e-mail válido.",
+  "login-indisponivel": "Não foi possível criar a conta. Tente de novo.",
   "plano-desativado": "Este plano não aceita novas assinaturas.",
   "assinatura-em-andamento": "Você já tem uma assinatura nesta barbearia.",
   "assinatura-nao-encontrada": "Assinatura não encontrada.",
@@ -278,6 +322,10 @@ export async function buscarAgenda(data: string) {
   return agenda.parse(await corpo(await pedir(`/api/agendamentos${query}`)));
 }
 
+// Os proximos 7 dias do barbeiro, somente com os agendados (RD-026).
+export const buscarAgendaDaSemana = async () =>
+  agendaDaSemana.parse(await corpo(await pedir("/api/agenda-da-semana")));
+
 export async function alterarSituacao(id: string, nova: string) {
   const resposta = await pedir(`/api/agendamentos/${id}/situacao`, {
     method: "POST",
@@ -381,7 +429,11 @@ export const buscarSaldoDoCliente = (barbeariaId: string) =>
   lerSaldo(`/api/barbearias/${barbeariaId}/saldo`);
 
 // O que foi de fato gravado.
-const gravado = z.object({ peloPlano: z.boolean().default(false) });
+const gravado = z.object({
+  peloPlano: z.boolean().default(false),
+  // Quem foi atribuido, quando o pedido foi sem preferencia (RF-025).
+  profissional: z.string().optional(),
+});
 
 const itemDoCliente = z.object({
   id: z.string(),
@@ -459,6 +511,199 @@ export async function mudarVendaDoPlano(id: string, acao: "desativacao" | "reati
   const resposta = await pedir(`/api/planos/${id}/${acao}`, { method: "POST" });
   // O sucesso nao tem corpo.
   if (!resposta.ok) await corpo(resposta);
+}
+
+const listaDeAssinantes = z.object({
+  assinantes: z.array(
+    z.object({
+      id: z.string(),
+      nome: z.string(),
+      telefone: z.string(),
+      plano: z.string(),
+      precoCentavos: z.number(),
+      situacao: z.enum(["pendente", "ativa", "em-atraso", "cancelada"]),
+      cicloFim: z.string(),
+    }),
+  ),
+});
+export type Assinante = z.infer<typeof listaDeAssinantes>["assinantes"][number];
+
+// Quem assina os planos da barbearia do dono (RF-088).
+export const buscarAssinantes = async () =>
+  listaDeAssinantes.parse(await corpo(await pedir("/api/assinantes"))).assinantes;
+
+const servicosDoDono = z.object({
+  profissionais: z.array(z.object({ id: z.string(), nome: z.string() })),
+  servicos: z.array(
+    z.object({
+      id: z.string(),
+      nome: z.string(),
+      duracaoMinutos: z.number(),
+      precoCentavos: z.number(),
+      comissaoAvulso: z.number(),
+      comissaoPlano: z.number(),
+      profissionais: z.array(z.string()),
+    }),
+  ),
+});
+export type ServicosDoDono = z.infer<typeof servicosDoDono>;
+export type ServicoDoDono = ServicosDoDono["servicos"][number];
+
+// As comissoes e quem realiza cada servico (RD-024).
+export const buscarServicos = async () =>
+  servicosDoDono.parse(await corpo(await pedir("/api/servicos")));
+
+export type DadosDoServico = { nome: string; duracaoMinutos: number; precoCentavos: number };
+
+export async function criarServico(dados: DadosDoServico) {
+  await corpo(
+    await pedir("/api/servicos", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(dados),
+    }),
+  );
+}
+
+export async function configurarServico(
+  id: string,
+  configuracao: {
+    comissaoAvulso: number;
+    comissaoPlano: number;
+    profissionais: string[];
+    dados: DadosDoServico;
+  },
+) {
+  const resposta = await pedir(`/api/servicos/${id}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(configuracao),
+  });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
+
+const soma = z.object({
+  atendimentos: z.number(),
+  valorCentavos: z.number(),
+  comissaoAvulsoCentavos: z.number(),
+  comissaoPlanoCentavos: z.number(),
+  comissaoCentavos: z.number(),
+});
+const desempenho = z.object({
+  de: z.string(),
+  ate: z.string(),
+  linhas: z.array(soma.extend({ profissional: z.string() })),
+  total: soma,
+});
+export type Desempenho = z.infer<typeof desempenho>;
+
+// Atendimentos e comissoes do periodo, como "periodo=mes" (RD-024).
+export const buscarDesempenho = async (consulta: string) =>
+  desempenho.parse(await corpo(await pedir(`/api/desempenho?${consulta}`)));
+
+const semPreferencia = z.object({
+  criterio: z.enum(["menos-atendimentos", "aleatorio"]),
+  priorizarDestaque: z.boolean().default(false),
+  profissionais: z.array(z.object({ id: z.string(), nome: z.string() })).default([]),
+  destaqueId: z.string().nullable().default(null),
+});
+export type SemPreferencia = z.infer<typeof semPreferencia>;
+
+// Como escolher o profissional de quem marca sem preferencia (RF-026, RF-028).
+export const buscarSemPreferencia = async () =>
+  semPreferencia.parse(await corpo(await pedir("/api/sem-preferencia")));
+
+// O que nao vai no pedido fica como esta.
+export async function definirSemPreferencia(
+  mudancas: Partial<Pick<SemPreferencia, "criterio" | "priorizarDestaque" | "destaqueId">>,
+) {
+  const resposta = await pedir("/api/sem-preferencia", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(mudancas),
+  });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
+
+const escala = z.array(
+  z.object({ dia: z.number(), turnos: z.array(z.object({ inicio: z.string(), fim: z.string() })) }),
+);
+const barbeiros = z.object({
+  barbeiros: z.array(
+    z.object({
+      id: z.string(),
+      nome: z.string(),
+      escala,
+      temAcesso: z.boolean().default(false),
+      // O e-mail do convite pendente.
+      convite: z.string().nullable().default(null),
+      // Endereco "data:" com a imagem ja reduzida.
+      foto: z.string().nullable().default(null),
+    }),
+  ),
+  escalaPadrao: escala,
+});
+export type Escala = z.infer<typeof escala>;
+export type Barbeiro = z.infer<typeof barbeiros>["barbeiros"][number];
+
+// Os barbeiros e a escala de cada um (RD-026).
+export const buscarBarbeiros = async () =>
+  barbeiros.parse(await corpo(await pedir("/api/barbeiros")));
+
+// Sem id, cadastra um barbeiro novo.
+export async function salvarBarbeiro(id: string | null, dados: { nome: string; escala: Escala }) {
+  const resposta = await pedir(id ? `/api/barbeiros/${id}` : "/api/barbeiros", {
+    method: id ? "PUT" : "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(dados),
+  });
+  // A edicao nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
+
+// O e-mail com que o barbeiro vai criar a conta (RD-026).
+export async function convidarBarbeiro(id: string, email: string) {
+  const resposta = await pedir(`/api/barbeiros/${id}/convite`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
+
+export async function cancelarConvite(id: string) {
+  const resposta = await pedir(`/api/barbeiros/${id}/convite`, { method: "DELETE" });
+  if (!resposta.ok) await corpo(resposta);
+}
+
+// A foto ja reduzida do barbeiro (RD-026).
+export async function salvarFoto(id: string, foto: string) {
+  const resposta = await pedir(`/api/barbeiros/${id}/foto`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ foto }),
+  });
+  if (!resposta.ok) await corpo(resposta);
+}
+
+export async function removerFoto(id: string) {
+  const resposta = await pedir(`/api/barbeiros/${id}/foto`, { method: "DELETE" });
+  if (!resposta.ok) await corpo(resposta);
+}
+
+// Rota aberta: o convidado ainda nao tem conta.
+export async function aceitarConvite(email: string, senha: string) {
+  const resposta = await fetch("/api/convites/aceite", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, senha }),
+  }).catch(() => {
+    throw new Recusa("Não foi possível criar a conta. Tente de novo.");
+  });
+  await corpo(resposta);
 }
 
 export async function criarPlano(pedido: PedidoDePlano) {

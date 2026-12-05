@@ -11,6 +11,7 @@ import {
 } from "./api.js";
 import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
 import { NovoCliente, ResultadosDaBusca } from "./BuscaDeCliente.js";
+import { EscolhaDeProfissional } from "./EscolhaDeProfissional.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 import { SaldoBuscado } from "./SaldoDoPlano.js";
 import { diaPorExtenso, hora, moeda } from "./textos.js";
@@ -137,12 +138,13 @@ export function NovoAgendamento({
           }}
           aoEnviar={(pedido) =>
             void executar(async () => {
-              const { peloPlano } = await enviarAgendamento(pedido);
+              const { peloPlano, profissional } = await enviarAgendamento(pedido);
               setCliente(null);
               setTelefone("");
               setNomeBuscado("");
               setLoginBuscado("");
-              setAviso(peloPlano ? "Agendamento salvo pelo plano." : "Agendamento salvo.");
+              const salvo = peloPlano ? "Agendamento salvo pelo plano" : "Agendamento salvo";
+              setAviso(`${salvo}${profissional ? ` com ${profissional}` : ""}.`);
               aoSalvar();
             })
           }
@@ -155,7 +157,7 @@ export function NovoAgendamento({
 
 function Detalhes({
   cliente,
-  catalogo: { servicos, dias },
+  catalogo: { servicos, dias, equipe },
   consultas,
   ocupado,
   aoVoltar,
@@ -277,29 +279,20 @@ function Detalhes({
           }}
         >
           <option value="">Escolha</option>
-          {servicos.map((s) => (
+          {/* O servico que ninguem realiza nao e oferecido (RD-024). */}
+          {servicos.filter((s) => s.profissionais.length > 0).map((s) => (
             <option key={s.id} value={s.id}>
               {s.nome} ({s.duracaoMinutos} min, {moeda.format(s.precoCentavos / 100)})
             </option>
           ))}
         </select>
       </p>
-      <p>
-        <label htmlFor="profissional">Profissional</label>{" "}
-        <select
-          id="profissional"
-          required
-          value={profissionalId}
-          onChange={(e) => setProfissionalId(e.target.value)}
-        >
-          <option value="">Escolha</option>
-          {profissionais.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.nome}
-            </option>
-          ))}
-        </select>
-      </p>
+      <EscolhaDeProfissional
+        profissionais={profissionais}
+        equipe={equipe}
+        escolhido={profissionalId}
+        aoEscolher={setProfissionalId}
+      />
       <p>
         <label htmlFor="dia">Dia</label>{" "}
         <select id="dia" required value={data} onChange={(e) => setData(e.target.value)}>

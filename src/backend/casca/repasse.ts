@@ -1,10 +1,28 @@
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import { lerEmail } from "../nucleo/convite.js";
+
+const comEmail = z.object({ email: z.string() });
+
+function emailDoPedido(corpo: Buffer | undefined) {
+  try {
+    return lerEmail(comEmail.parse(JSON.parse(String(corpo))).email);
+  } catch {
+    // O que nao se le segue para o login, que o recusa.
+    return null;
+  }
+}
 
 // Somente o que o login precisa. O pedido leva senhas: nada aqui e registrado (ADR 0007).
 const DO_PEDIDO = ["accept", "content-type", "cookie", "origin", "user-agent"];
 const DA_RESPOSTA = ["content-type", "set-auth-jwt"];
 
-export function registrarRepasseDoLogin(app: FastifyInstance, urlDoLogin: string) {
+export function registrarRepasseDoLogin(
+  app: FastifyInstance,
+  urlDoLogin: string,
+  // Se o e-mail tem um convite de barbeiro pendente.
+  convidado: (email: string) => Promise<boolean>,
+) {
   const base = new URL(urlDoLogin).href;
 
   app.register(async (rotas) => {
@@ -22,6 +40,14 @@ export function registrarRepasseDoLogin(app: FastifyInstance, urlDoLogin: string
         // O endereco e normalizado antes de conferir que continua sob o configurado.
         if (!destino.href.startsWith(`${base}/`)) {
           return reply.code(404).send({ erro: "nao-encontrado" });
+        }
+
+        // O e-mail convidado so cria conta pelo aceite do convite; por aqui, quem errar de
+        // botao nao o queima. A resposta e a de um e-mail ja cadastrado (RD-026).
+        const cadastro = destino.pathname.replace(/\/+$/, "").endsWith("/sign-up/email");
+        const email = cadastro ? emailDoPedido(request.body as Buffer | undefined) : null;
+        if (email && (await convidado(email))) {
+          return reply.code(422).send({ erro: "ja-cadastrado" });
         }
 
         const headers = new Headers();

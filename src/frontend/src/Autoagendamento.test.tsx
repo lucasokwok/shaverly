@@ -83,7 +83,7 @@ async function escolherHorario() {
   clicar("Alfa");
   await screen.findByLabelText("Serviço");
   escolher("Serviço", "barba");
-  escolher("Profissional", "marcos");
+  escolherProfissional("marcos");
   escolher("Dia", "2026-12-01");
   await screen.findByRole("option", { name: "09:15" });
   escolher("Horário", "09:15");
@@ -94,6 +94,10 @@ async function escolherHorario() {
 
 const escolher = (rotulo: string, valor: string) =>
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } });
+const profissionais = () =>
+  Array.from(document.querySelectorAll<HTMLInputElement>("input[name=profissional]"));
+const escolherProfissional = (id: string) =>
+  fireEvent.click(profissionais().find((o) => o.value === id)!);
 const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { name: nome }));
 const opcoes = (rotulo: string) =>
   // O formato de moeda usa espaco fixo depois do "R$"; \s tambem o reconhece.
@@ -122,8 +126,8 @@ describe("autoagendamento", () => {
     ]);
 
     escolher("Serviço", "barba");
-    expect(opcoes("Profissional")).toEqual(["Escolha", "Marcos"]);
-    escolher("Profissional", "marcos");
+    expect(profissionais().map((o) => o.value)).toEqual(["sem-preferencia", "marcos"]);
+    escolherProfissional("marcos");
     escolher("Dia", "2026-12-01");
     await screen.findByRole("option", { name: "09:15" });
     escolher("Horário", "09:15");
@@ -141,7 +145,7 @@ describe("autoagendamento", () => {
     clicar("Alfa");
     await screen.findByLabelText("Serviço");
     escolher("Serviço", "corte");
-    escolher("Profissional", "rafael");
+    escolherProfissional("rafael");
     escolher("Dia", "2026-12-02");
 
     expect(await screen.findByText("Nenhum horário livre neste dia.")).toBeTruthy();
@@ -300,6 +304,30 @@ describe("autoagendamento", () => {
     clicar("Sim, cancelar");
 
     expect(await screen.findByText("Este agendamento está incluso no plano.")).toBeTruthy();
+  });
+
+  it("agenda sem preferencia e diz quem foi atribuido (RF-025)", async () => {
+    const pedidos = apiResponde({
+      agendar: () => Response.json({ id: "novo", profissional: "Marcos" }, { status: 201 }),
+    });
+    render(<Autoagendamento />);
+
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+    await screen.findByLabelText("Serviço");
+    escolher("Serviço", "barba");
+    expect(profissionais().some((o) => o.checked)).toBe(false);
+    escolherProfissional("sem-preferencia");
+    escolher("Dia", "2026-12-01");
+    await screen.findByRole("option", { name: "09:15" });
+    escolher("Horário", "09:15");
+    const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
+    await waitFor(() => expect(botao.disabled).toBe(false));
+    fireEvent.click(botao);
+
+    expect(await screen.findByText("Agendamento confirmado.")).toBeTruthy();
+    expect(document.body.textContent!.replace(/\s+/g, " ")).toContain("Barba com Marcos, terça-feira");
+    expect(pedidos.enviados).toMatchObject([{ corpo: { profissionalId: "sem-preferencia" } }]);
   });
 
   it("mostra pelo plano no lugar do preco na confirmacao (RF-085)", async () => {

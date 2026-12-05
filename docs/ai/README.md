@@ -71,6 +71,19 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Desativar e reativar planos](2026-12-05-desativar-planos.md) | A equipe pediu para ver como seria a reativação antes de decidir |
 | 05/12 | [Protótipo da área do cliente, parte 1](2026-12-05-prototipo-cliente.md) | Os textos do app corrigiram uma decisão de design |
 | 05/12 | [Protótipo da área do cliente, parte 2](2026-12-05-prototipo-assinatura.md) | Os quatro estados da assinatura, cada um numa tela |
+| 05/12 | [Lista de assinantes](2026-12-05-lista-de-assinantes.md) | A equipe pediu ordenações à escolha do dono no lugar de uma ordem fixa |
+| 05/12 | [Comissão por serviço](2026-12-05-comissoes-por-servico.md) | A equipe trocou a comissão por profissional pela comissão por serviço, com duas porcentagens |
+| 05/12 | [Dashboard de comissões](2026-12-05-dashboard.md) | O navegador mostrou uma ordem errada de opções que os testes não conferiam |
+| 05/12 | [Registro da prioridade 4](2026-12-05-registro-da-prioridade-4.md) | O cancelamento no Asaas foi feito à mão pela pessoa e conferido pela IA só em leitura |
+| 05/12 | [Criar e editar serviços](2026-12-05-criar-e-editar-servicos.md) | A conferência do planejamento achou quatro pontos ainda abertos antes do código |
+| 05/12 | [Financeiro da barbearia](2026-12-05-financeiro.md) | O sistema não guardava os pagamentos, e a equipe pediu o backend antes das telas |
 | 05/12 | [Protótipo das telas menores e dos perfis](2026-12-05-prototipo-telas-menores.md) | O teste do João achou a navegação que as capturas não mostravam |
+| 05/12 | [Agendamento sem preferência](2026-12-05-sem-preferencia.md) | A pessoa preferiu não criar issues antecipadas ao ser lembrada da regra do projeto |
+| 05/12 | [Destaque](2026-12-05-destaque-do-mes.md) | A equipe trocou a escolha mês a mês por uma lista única, depois da primeira versão pronta |
+| 05/12 | [Barbeiros e escala](2026-12-05-barbeiros.md) | O navegador mostrou seções duplicadas por chaves repetidas, que os testes não cobriam |
+| 05/12 | [Convite de barbeiro](2026-12-05-convite-de-barbeiro.md) | A equipe dispensou o aviso por e-mail e manteve a conta criada pelo backend |
+| 05/12 | [Agenda de 7 dias do barbeiro](2026-12-05-agenda-de-7-dias.md) | A conferência do planejamento achou quatro pontos abertos antes do código |
+| 05/12 | [Fotos dos barbeiros](2026-12-05-fotos-dos-barbeiros.md) | A equipe preferiu reduzir a imagem no navegador, sem biblioteca nova no servidor |
+| 05/12 | [Pausa das prévias da Vercel](2026-12-05-pausa-das-previas.md) | As prévias de cada push esgotaram a cota diária, o que a IA não tinha previsto ao enviar commits em sequência |
 | 05/12 | [Protótipo interativo da equipe](2026-12-05-prototipo-interativo-equipe.md) | Um teste de cliques achou o histórico desatualizado |
 | 05/12 | [Protótipo interativo do cliente](2026-12-05-prototipo-interativo-cliente.md) | A edição de agendamento ficou fora, como no app (decisão 27) |

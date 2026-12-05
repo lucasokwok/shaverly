@@ -3,7 +3,7 @@
 - **Data:** 05/12/2026
 - **Integrante:** João
 - **Agente:** Claude Code
-- **Issue / PR:** [#149](https://github.com/lucasokwok/shaverly/issues/149)
+- **Issue / PR:** [#149](https://github.com/lucasokwok/shaverly/issues/149), [PR #191](https://github.com/lucasokwok/shaverly/pull/191)
 
 ## Pedido
 
@@ -35,3 +35,7 @@ Teste de cliques num Chrome controlado por script, com 43 verificações: login 
 ## Aula relacionada
 
 Aula 2: protótipo como forma barata de obter feedback antes de construir.
+
+## Atualização antes do PR (Lucas, 05/12/2026)
+
+Lucas pediu ao Claude Code para aproveitar esta branch e abrir o PR. O agente juntou a `main`, resolveu o único conflito (índice de `docs/ai/`, mantendo as duas listas), rodou `npm run check` com o banco local e repetiu os critérios de aceitação num Chromium controlado por script: 64 verificações, mais a mudança de situação feita no barbeiro vista no dono e na subconta, todas sem falha. O script ficou fora do repositório.

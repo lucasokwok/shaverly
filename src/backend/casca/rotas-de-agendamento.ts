@@ -11,9 +11,11 @@ import {
   situacaoAtual,
 } from "../nucleo/situacao.js";
 import { instanteNoFuso } from "../nucleo/horario.js";
+import { atendimentosNoMes, ordemDeAtribuicao, SEM_PREFERENCIA } from "../nucleo/sem-preferencia.js";
 import { profissionalDoRecorte } from "../nucleo/permissao.js";
 import { recusaDoCadastro, reservaDoTitular } from "../nucleo/reservas.js";
 import { lerTelefone } from "../nucleo/telefone.js";
+import { aindaAgendados, diasDaSemana } from "../nucleo/semana.js";
 import type { Repositorio } from "./repositorio.js";
 
 export type DependenciasDeAgendamento = {
@@ -22,13 +24,15 @@ export type DependenciasDeAgendamento = {
 };
 
 const texto = z.string().max(120);
+// Um profissional, ou a escolha do sistema (RF-025).
+export const profissionalDoPedido = z.union([z.uuid(), z.literal(SEM_PREFERENCIA)]);
 const pedidoDeAgendamento = z.object({
   telefone: z.string().max(30),
   nome: texto,
   paraDependente: z.boolean(),
   nomeDoDependente: texto,
   servicoId: z.uuid(),
-  profissionalId: z.uuid(),
+  profissionalId: profissionalDoPedido,
   inicio: z.string().max(30),
 });
 
@@ -38,14 +42,14 @@ const campoDaBusca = z.string().max(120).default("");
 const buscaDeFichas = z.object({ nome: campoDaBusca, telefone: campoDaBusca, login: campoDaBusca });
 export const consultaDeHorarios = z.object({
   servicoId: z.uuid(),
-  profissionalId: z.uuid(),
+  profissionalId: profissionalDoPedido,
   data: z.iso.date(),
 });
 
 const consultaDeConflito = z.object({
   telefone: z.string().max(30),
   servicoId: z.uuid(),
-  profissionalId: z.uuid(),
+  profissionalId: profissionalDoPedido,
   inicio: z.string().max(30),
 });
 
@@ -66,23 +70,34 @@ export async function consultarHorarios(
   { servicoId, profissionalId, data }: z.infer<typeof consultaDeHorarios>,
   agora: Date,
 ) {
+  const sem = profissionalId === SEM_PREFERENCIA;
   const { servico, profissionalRealizaServico } = await repositorio.servicoEVinculo(
     barbeariaId,
     servicoId,
-    profissionalId,
+    sem ? null : profissionalId,
   );
   if (!servico) return { erro: "servico-nao-encontrado" as const };
-  if (!profissionalRealizaServico) return { erro: "profissional-nao-realiza-servico" as const };
+  const quem = sem
+    ? (await repositorio.profissionaisDoServico(barbeariaId, servicoId)).map((p) => p.id)
+    : profissionalRealizaServico
+      ? [profissionalId]
+      : [];
+  if (quem.length === 0) return { erro: "profissional-nao-realiza-servico" as const };
 
-  return {
-    horarios: horariosLivres({
-      data,
-      agora,
-      duracaoMinutos: servico.duracaoMinutos,
-      ...(await repositorio.configuracao(barbeariaId)),
-      ...(await repositorio.agendaDoProfissional(barbeariaId, profissionalId, agora)),
-    }),
-  };
+  const configuracao = await repositorio.configuracao(barbeariaId);
+  // Sem preferencia, vale o horario livre de qualquer um deles.
+  const livres = await Promise.all(
+    quem.map(async (id) =>
+      horariosLivres({
+        data,
+        agora,
+        duracaoMinutos: servico.duracaoMinutos,
+        ...configuracao,
+        ...(await repositorio.agendaDoProfissional(barbeariaId, id, agora)),
+      }),
+    ),
+  );
+  return { horarios: [...new Set(livres.flat())].sort() };
 }
 
 // Se o agendamento sairia pelo plano ou avulso, e por que, antes de confirmar (RF-085).
@@ -110,6 +125,7 @@ export function registrarRotasDeAgendamento(
     return {
       dias: diasAgendaveis(relogio(), fuso),
       servicos: await repositorio.catalogo(barbeariaId),
+      equipe: await repositorio.equipe(barbeariaId),
     };
   });
 
@@ -174,7 +190,8 @@ export function registrarRotasDeAgendamento(
     const { fuso } = await repositorio.configuracao(barbeariaId);
     const inicio = instanteNoFuso(consulta.data.inicio, fuso);
     if (!inicio) return reply.code(422).send({ erro: "inicio-invalido" });
-    const { servico } = await repositorio.servicoEVinculo(barbeariaId, servicoId, profissionalId);
+    const escolhido = profissionalId === SEM_PREFERENCIA ? null : profissionalId;
+    const { servico } = await repositorio.servicoEVinculo(barbeariaId, servicoId, escolhido);
     if (!servico) return reply.code(422).send({ erro: "servico-nao-encontrado" });
 
     const periodo = { inicio, fim: new Date(inicio.getTime() + servico.duracaoMinutos * 60_000) };
@@ -244,6 +261,35 @@ export function registrarRotasDeAgendamento(
     };
   });
 
+  // Os proximos 7 dias do barbeiro, somente com os agendados (RD-026).
+  const daSemana = { config: { acao: "ver-agenda-da-semana" as const } };
+  app.get("/api/agenda-da-semana", daSemana, async (request) => {
+    const { barbeariaId } = request.acesso;
+    const agora = relogio();
+    const { fuso } = await repositorio.configuracao(barbeariaId);
+    const recorte = profissionalDoRecorte(request.acesso);
+    const dias = await Promise.all(
+      diasDaSemana(agora, fuso).map(async (data) => ({
+        data,
+        agendamentos: aindaAgendados(
+          await repositorio.doDia(barbeariaId, data, recorte),
+          agora,
+        ).map((a) => ({
+          id: a.id,
+          inicio: a.inicio,
+          fuso: a.fuso,
+          servico: a.servico,
+          atendido: a.atendido,
+          responsavel: a.responsavel,
+          telefone: a.telefone,
+          peloPlano: a.peloPlano,
+          naoPago: a.naoPago,
+        })),
+      })),
+    );
+    return { dias };
+  });
+
   const aoAlterar = { config: { acao: "alterar-situacao" as const } };
   app.post("/api/agendamentos/:id/situacao", aoAlterar, async (request, reply) => {
     const alvo = agendamentoNaUrl.safeParse(request.params);
@@ -300,13 +346,54 @@ export function registrarRotasDeAgendamento(
 
     const gravado = await agendar(repositorio, request.acesso.barbeariaId, entrada.data, relogio());
     if (!gravado.ok) return reply.code(422).send({ erro: gravado.erro });
-    return reply.code(201).send({ id: gravado.id, peloPlano: gravado.peloPlano });
+    // Sem preferencia, vai tambem quem foi atribuido (RF-025).
+    return reply.code(201).send({ ...gravado, ok: undefined });
   });
 }
 
-// Decide pelo nucleo e grava, para o balcao e para o cliente. No autoagendamento,
-// a conta do cliente se liga ao cadastro do telefone (RF-075).
+// Com um profissional ou sem preferencia, para o balcao e para o cliente.
 export async function agendar(
+  repositorio: Repositorio,
+  barbeariaId: string,
+  pedido: z.infer<typeof pedidoDeAgendamento>,
+  agora: Date,
+  contaDeClienteId: string | null = null,
+) {
+  const com = (profissionalId: string) =>
+    agendarCom(repositorio, barbeariaId, { ...pedido, profissionalId }, agora, contaDeClienteId);
+  if (pedido.profissionalId !== SEM_PREFERENCIA) return com(pedido.profissionalId);
+
+  const quem = await repositorio.profissionaisDoServico(barbeariaId, pedido.servicoId);
+  const { fuso } = await repositorio.configuracao(barbeariaId);
+  // O horario invalido e recusado adiante.
+  const inicio = instanteNoFuso(pedido.inicio, fuso) ?? agora;
+  const marcados = await repositorio.agendamentosAoRedor(barbeariaId, inicio);
+  const contagem = atendimentosNoMes(marcados, inicio, fuso);
+  const regra = await repositorio.semPreferencia(barbeariaId);
+  const ordem = ordemDeAtribuicao(
+    quem.map(({ id }) => ({ id, atendimentos: contagem.get(id) ?? 0, sorteio: Math.random() })),
+    regra.criterio,
+    regra.priorizarDestaque ? regra.destaqueId : null,
+  );
+
+  let recusa: "horario-ocupado" | "fora-do-expediente" | "profissional-nao-realiza-servico" =
+    "profissional-nao-realiza-servico";
+  // Quem nao puder, ou for ocupado por outro pedido, da a vez ao proximo.
+  for (const id of ordem) {
+    const gravado = await com(id);
+    if (gravado.ok) {
+      const { nome } = quem.find((p) => p.id === id)!;
+      return { ...gravado, profissionalId: id, profissional: nome };
+    }
+    if (gravado.erro !== "horario-ocupado" && gravado.erro !== "fora-do-expediente") return gravado;
+    if (recusa !== "horario-ocupado") recusa = gravado.erro;
+  }
+  return { ok: false as const, erro: recusa };
+}
+
+// Decide pelo nucleo e grava. No autoagendamento, a conta do cliente se liga ao cadastro
+// do telefone (RF-075).
+async function agendarCom(
   repositorio: Repositorio,
   barbeariaId: string,
   { servicoId, profissionalId, ...pedido }: z.infer<typeof pedidoDeAgendamento>,

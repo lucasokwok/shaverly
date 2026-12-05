@@ -1,7 +1,7 @@
 # ADR 0001 — TypeScript no backend e no frontend
 
 - **Data:** 28/11/2026
-- **Status:** proposto, aguardando revisão no PR
+- **Status:** aceito por Lucas em 05/12/2026
 
 ## Contexto
 

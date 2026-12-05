@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura, decidirCancelamento, type SituacaoDaAssinatura } from "../../nucleo/assinatura.js";
+import { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura, decidirCancelamento, eAssinante, type SituacaoDaAssinatura } from "../../nucleo/assinatura.js";
 
 const plano = { nome: "Familia", precoCentavos: 15000, desativado: false };
 
@@ -79,5 +79,23 @@ describe("aoEncerrarCobranca (RF-082)", () => {
   it("cancela so a pendente", () => {
     expect(aoEncerrarCobranca({ situacao: "pendente" })).toEqual({ situacao: "cancelada" });
     expect(aoEncerrarCobranca({ situacao: "ativa" })).toBeNull();
+  });
+});
+
+describe("quem aparece na lista de assinantes (RF-088)", () => {
+  const entra = (situacao: SituacaoDaAssinatura, cicloFim: Date | null = null) =>
+    eAssinante(sem(situacao, cicloFim), { fuso, agora });
+  const depois = new Date("2026-12-20T12:00:00Z");
+
+  it("entram a ativa, a em atraso e a cancelada com o ciclo pago em curso", () => {
+    expect(entra("ativa", depois)).toBe(true);
+    expect(entra("em-atraso", new Date("2026-12-01T12:00:00Z"))).toBe(true);
+    expect(entra("cancelada", depois)).toBe(true);
+  });
+
+  it("nao entram a pendente, a desistencia nem a cancelada com o ciclo encerrado", () => {
+    expect(entra("pendente")).toBe(false);
+    expect(entra("cancelada")).toBe(false);
+    expect(entra("cancelada", new Date("2026-12-05T12:00:00Z"))).toBe(false);
   });
 });
