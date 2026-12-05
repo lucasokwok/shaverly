@@ -22,7 +22,7 @@ const semDados = z.object({ perfil: z.literal("sem-dados") });
 const situacao = z.enum(["agendado", "concluido", "falta", "cancelado"]);
 
 const canceladoPor = z
-  .enum(["barbearia", "cliente", "falta-de-pagamento"])
+  .enum(["barbearia", "cliente", "falta-de-pagamento", "fim-da-assinatura"])
   .nullable()
   .default(null);
 
@@ -108,6 +108,18 @@ const minhaAssinatura = z.object({
   situacao: z.enum(["pendente", "ativa", "em-atraso", "cancelada"]),
   urlDePagamento: z.string().nullable(),
   cicloFim: z.string().nullable(),
+  // Os agendamentos que caem se o cliente cancelar agora (RF-087).
+  aoCancelar: z
+    .array(
+      z.object({
+        inicio: z.string(),
+        fuso: z.string(),
+        servico: z.string(),
+        profissional: z.string(),
+        dependente: z.string().nullable(),
+      }),
+    )
+    .default([]),
 });
 export type MinhaAssinatura = z.infer<typeof minhaAssinatura>;
 
@@ -155,6 +167,9 @@ export const mensagens: Record<string, string> = {
   "assinatura-em-andamento": "Você já tem uma assinatura nesta barbearia.",
   "assinatura-nao-encontrada": "Assinatura não encontrada.",
   "assinatura-nao-pendente": "Esta assinatura não está mais pendente.",
+  "assinatura-nao-cancelavel": "Esta assinatura não pode ser cancelada.",
+  "ciclo-ainda-pago":
+    "Sua assinatura cancelada vale até o fim do ciclo pago. Assine de novo depois.",
   "pagamento-indisponivel": "Pagamento indisponível no momento.",
   "preco-invalido": "Informe um preço maior que zero.",
   "plano-sem-servicos": "Inclua ao menos um serviço no plano.",
@@ -477,3 +492,5 @@ export const simularPagamento = (
 
 export const abandonarAssinatura = (barbeariaId: string, id: string) =>
   enviarNaBarbearia(barbeariaId, `assinaturas/${id}/abandono`);
+export const cancelarAssinatura = (barbeariaId: string, id: string) =>
+  enviarNaBarbearia(barbeariaId, `assinaturas/${id}/cancelamento`);
