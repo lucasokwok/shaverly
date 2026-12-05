@@ -167,6 +167,7 @@ export const mensagens: Record<string, string> = {
   "plano-nao-encontrado": "Plano não encontrado.",
   "comissao-invalida": "A comissão deve ser um número inteiro de 0 a 100.",
   "profissional-nao-encontrado": "Profissional não encontrado.",
+  "periodo-invalido": "A data final não pode ser anterior à inicial.",
   "plano-desativado": "Este plano não aceita novas assinaturas.",
   "assinatura-em-andamento": "Você já tem uma assinatura nesta barbearia.",
   "assinatura-nao-encontrada": "Assinatura não encontrada.",
@@ -515,6 +516,25 @@ export async function configurarServico(
   // O sucesso nao tem corpo.
   if (!resposta.ok) await corpo(resposta);
 }
+
+const soma = z.object({
+  atendimentos: z.number(),
+  valorCentavos: z.number(),
+  comissaoAvulsoCentavos: z.number(),
+  comissaoPlanoCentavos: z.number(),
+  comissaoCentavos: z.number(),
+});
+const desempenho = z.object({
+  de: z.string(),
+  ate: z.string(),
+  linhas: z.array(soma.extend({ profissional: z.string() })),
+  total: soma,
+});
+export type Desempenho = z.infer<typeof desempenho>;
+
+// Atendimentos e comissoes do periodo, como "periodo=mes" (RD-024).
+export const buscarDesempenho = async (consulta: string) =>
+  desempenho.parse(await corpo(await pedir(`/api/desempenho?${consulta}`)));
 
 export async function criarPlano(pedido: PedidoDePlano) {
   await corpo(
