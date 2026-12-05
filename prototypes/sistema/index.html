@@ -15,6 +15,9 @@
     <a href="#agenda">Agenda do dono</a>
     <a href="#historico">Histórico</a>
     <a href="#planos">Planos do dono</a>
+    <a href="#barbearias">Escolha da barbearia</a>
+    <a href="#agendar">Agendar</a>
+    <a href="#meus">Meus agendamentos</a>
   </nav>
 
   <main>
@@ -206,6 +209,117 @@
                 <div class="topo"><strong>Família</strong><span>R$ 129,90 por mês</span></div>
                 <p>Corte e barba para o titular e cortes para os filhos.</p>
                 <ul><li>Corte: 2 do titular, 3 dos dependentes</li><li>Barba: 2 do titular, 0 dos dependentes</li><li>Corte infantil: 0 do titular, 2 dos dependentes</li></ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="barbearias" aria-label="Escolha da barbearia">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><h1>Escolha a barbearia</h1></div>
+            <div class="pessoa"><span>Carla Oliveira · cliente</span><a class="botao pequeno" href="#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <ul class="lista barbearias" aria-label="Barbearias">
+              <li><a class="barbearia favorita" href="#agendar">Barbearia Navalha de Ouro</a></li>
+              <li><a class="barbearia" href="#agendar">Barba &amp; Cia</a></li>
+              <li><a class="barbearia" href="#agendar">Corte Certo</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="agendar" aria-label="Agendar">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#agendar" aria-current="page">Agendar</a>
+          <a href="#meus">Meus agendamentos</a>
+          <a href="#agendar">Planos</a>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agendar</h1></div>
+            <div class="pessoa"><span>Carla Oliveira · cliente</span><a class="botao pequeno" href="#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="acoes barra-cliente">
+              <a class="botao pequeno" href="#barbearias">Voltar às barbearias</a>
+              <button class="botao pequeno" type="button">Remover favorita</button>
+            </div>
+            <form class="formulario" aria-labelledby="titulo-agendar">
+              <h2 id="titulo-agendar">Novo agendamento</h2>
+              <label class="marcar"><input type="checkbox"> É para um dependente</label>
+              <div class="grade">
+                <label class="campo">Serviço <select><option>Corte + barba · 45 min · R$ 70,00</option></select></label>
+                <label class="campo">Profissional <select><option>Lucas Martins</option></select></label>
+                <label class="campo">Dia <select><option>quarta-feira, 09/12</option></select></label>
+                <label class="campo">Horário <select><option>15:30</option></select></label>
+              </div>
+              <p class="aviso atencao"><strong>Este agendamento será avulso (R$ 70,00): não há saldo de Corte + barba neste ciclo.</strong></p>
+              <div class="acoes"><button class="botao principal" type="button">Agendar</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="meus" aria-label="Meus agendamentos">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#agendar">Agendar</a>
+          <a href="#meus" aria-current="page">Meus agendamentos</a>
+          <a href="#agendar">Planos</a>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Meus agendamentos</h1></div>
+            <div class="pessoa"><span>Carla Oliveira · cliente</span><a class="botao pequeno" href="#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="acoes barra-cliente">
+              <a class="botao pequeno" href="#barbearias">Voltar às barbearias</a>
+              <button class="botao pequeno" type="button">Remover favorita</button>
+            </div>
+            <h2 class="subtitulo">Próximos agendamentos</h2>
+            <ul class="lista" aria-label="Próximos agendamentos">
+              <li class="agendamento">
+                <span class="hora">09/12/2026 10:00</span>
+                <div><strong>Corte com Rafael Alves</strong><span class="detalhe"><span class="etiqueta">pelo plano</span></span></div>
+                <span class="selo agendado">Agendado</span>
+                <div class="confirmacao" role="group" aria-label="Confirmar cancelamento">
+                  <strong>Cancelar Corte com Rafael Alves, quarta-feira, 09/12, às 10:00? Depois de cancelado, só a barbearia pode desfazer.</strong>
+                  <div class="acoes">
+                    <button class="botao pequeno destrutivo confirmar" type="button">Sim, cancelar</button>
+                    <button class="botao pequeno" type="button">Não</button>
+                  </div>
+                </div>
+              </li>
+              <li class="agendamento">
+                <span class="hora">11/12/2026 16:00</span>
+                <div><strong>Corte infantil com Bruno Costa</strong><span class="detalhe">pelo plano · não pago · R$ 40,00 · Para Daniel Oliveira</span></div>
+                <span class="selo agendado">Agendado</span>
+                <p class="aviso atencao alerta-do-cartao"><strong>Pagamento não confirmado: será cancelado se não for confirmado até 11/12/2026 14:00.</strong></p>
+                <div class="acoes"><button class="botao pequeno destrutivo" type="button">Cancelar</button></div>
+              </li>
+            </ul>
+            <h2 class="subtitulo">Histórico</h2>
+            <ul class="lista" aria-label="Histórico">
+              <li class="agendamento concluido">
+                <span class="hora">18/11/2026 10:00</span>
+                <div><strong>Corte + barba com Lucas Martins</strong><span class="detalhe"><span class="etiqueta">pelo plano</span></span></div>
+                <span class="selo concluido">Concluído</span>
+              </li>
+              <li class="agendamento cancelado">
+                <span class="hora">10/11/2026 17:30</span>
+                <div><strong>Barba com Bruno Costa</strong><span class="detalhe">R$ 35,00</span></div>
+                <span class="selo cancelado">Cancelado</span>
               </li>
             </ul>
           </div>
