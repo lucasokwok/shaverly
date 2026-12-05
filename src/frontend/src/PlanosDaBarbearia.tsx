@@ -4,24 +4,34 @@ import {
   assinarPlano,
   buscarMinhaAssinatura,
   buscarPlanosDaBarbearia,
+  buscarSaldoDoCliente,
   explicar,
   simularPagamento,
   type MinhaAssinatura,
   type Plano,
+  type Saldo,
 } from "./api.js";
 import { ListaDePlanos } from "./ListaDePlanos.js";
+import { SaldoDoPlano } from "./SaldoDoPlano.js";
 import { moeda, situacoesDaAssinatura } from "./textos.js";
 
 // Os planos da barbearia escolhida e a assinatura do cliente nela (RD-023).
 export function PlanosDaBarbearia({
   barbeariaId,
   aoMudar,
+  atualizacao = "",
 }: {
   barbeariaId: string;
+  // Muda quando os agendamentos do cliente mudam, e com eles o saldo.
+  atualizacao?: string;
   // Avisa que uma acao pode ter mudado os agendamentos do cliente.
   aoMudar?: () => void;
 }) {
-  const [dados, setDados] = useState<{ planos: Plano[]; assinatura: MinhaAssinatura | null }>();
+  const [dados, setDados] = useState<{
+    planos: Plano[];
+    assinatura: MinhaAssinatura | null;
+    saldo: Saldo;
+  }>();
   const [falha, setFalha] = useState("");
   // Cada acao recarrega os planos e a assinatura.
   const [versao, setVersao] = useState(0);
@@ -29,11 +39,15 @@ export function PlanosDaBarbearia({
   const [aviso, setAviso] = useState("");
 
   useEffect(() => {
-    Promise.all([buscarPlanosDaBarbearia(barbeariaId), buscarMinhaAssinatura(barbeariaId)]).then(
-      ([planos, assinatura]) => setDados({ planos, assinatura }),
+    Promise.all([
+      buscarPlanosDaBarbearia(barbeariaId),
+      buscarMinhaAssinatura(barbeariaId),
+      buscarSaldoDoCliente(barbeariaId),
+    ]).then(
+      ([planos, assinatura, saldo]) => setDados({ planos, assinatura, saldo }),
       (erro) => setFalha(explicar(erro)),
     );
-  }, [barbeariaId, versao]);
+  }, [barbeariaId, versao, atualizacao]);
 
   async function agir(acao: () => Promise<void>, depois = "") {
     setAviso("");
@@ -52,7 +66,7 @@ export function PlanosDaBarbearia({
 
   if (falha) return <p role="alert">{falha}</p>;
   if (!dados) return null;
-  const { planos, assinatura } = dados;
+  const { planos, assinatura, saldo } = dados;
   if (planos.length === 0 && !assinatura) return null;
   const botao = (rotulo: string, acao: () => Promise<void>, depois?: string) => (
     <button type="button" disabled={ocupado} onClick={() => void agir(acao, depois)}>
@@ -74,6 +88,7 @@ export function PlanosDaBarbearia({
           {assinatura.situacao === "pendente" && (
             <Pagamento barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
           )}
+          <SaldoDoPlano saldo={saldo} />
           <Cobranca barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
         </>
       )}
