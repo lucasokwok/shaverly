@@ -15,7 +15,7 @@ import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 import { MeusAgendamentos } from "./MeusAgendamentos.js";
 import { PlanosDaBarbearia } from "./PlanosDaBarbearia.js";
-import { diaPorExtenso, moeda } from "./textos.js";
+import { diaPorExtenso, moeda, SEM_PREFERENCIA } from "./textos.js";
 
 // O cliente escolhe a barbearia e, nela, o servico, o profissional, o dia e o horario (RF-074).
 export function Autoagendamento() {
@@ -129,7 +129,9 @@ function EscolhaNaBarbearia({
   const [enviando, setEnviando] = useState(false);
   const [recusa, setRecusa] = useState("");
   // O que foi gravado, depois de confirmado.
-  const [confirmado, setConfirmado] = useState<{ peloPlano: boolean } | null>(null);
+  const [confirmado, setConfirmado] = useState<{ peloPlano: boolean; profissional?: string } | null>(
+    null,
+  );
   const buscar = useCallback(
     (consulta: { servicoId: string; profissionalId: string; data: string }) =>
       buscarHorariosDaBarbearia(barbeariaId, consulta),
@@ -175,7 +177,8 @@ function EscolhaNaBarbearia({
   }
 
   if (confirmado && servico) {
-    const profissional = profissionais.find((p) => p.id === profissionalId)?.nome;
+    const profissional =
+      confirmado.profissional ?? profissionais.find((p) => p.id === profissionalId)?.nome;
     return (
       <>
         <p>Agendamento confirmado.</p>
@@ -243,6 +246,7 @@ function EscolhaNaBarbearia({
           onChange={(e) => setProfissionalId(e.target.value)}
         >
           <option value="">Escolha</option>
+          {profissionais.length > 0 && <option value={SEM_PREFERENCIA}>Sem preferência</option>}
           {profissionais.map((p) => (
             <option key={p.id} value={p.id}>
               {p.nome}

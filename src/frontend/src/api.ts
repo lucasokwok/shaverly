@@ -386,7 +386,11 @@ export const buscarSaldoDoCliente = (barbeariaId: string) =>
   lerSaldo(`/api/barbearias/${barbeariaId}/saldo`);
 
 // O que foi de fato gravado.
-const gravado = z.object({ peloPlano: z.boolean().default(false) });
+const gravado = z.object({
+  peloPlano: z.boolean().default(false),
+  // Quem foi atribuido, quando o pedido foi sem preferencia (RF-025).
+  profissional: z.string().optional(),
+});
 
 const itemDoCliente = z.object({
   id: z.string(),
@@ -554,6 +558,23 @@ export type Desempenho = z.infer<typeof desempenho>;
 // Atendimentos e comissoes do periodo, como "periodo=mes" (RD-024).
 export const buscarDesempenho = async (consulta: string) =>
   desempenho.parse(await corpo(await pedir(`/api/desempenho?${consulta}`)));
+
+const criterio = z.object({ criterio: z.enum(["menos-atendimentos", "aleatorio"]) });
+export type Criterio = z.infer<typeof criterio>["criterio"];
+
+// Como escolher o profissional de quem marca sem preferencia (RF-028).
+export const buscarCriterio = async () =>
+  criterio.parse(await corpo(await pedir("/api/sem-preferencia"))).criterio;
+
+export async function definirCriterio(novo: Criterio) {
+  const resposta = await pedir("/api/sem-preferencia", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ criterio: novo }),
+  });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
 
 export async function criarPlano(pedido: PedidoDePlano) {
   await corpo(

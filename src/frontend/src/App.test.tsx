@@ -87,6 +87,7 @@ function apiResponde({
     if (url === "/api/catalogo") return Response.json({ dias: [], servicos: [] });
     if (url === "/api/planos") return Response.json({ planos: [] });
     if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+    if (url === "/api/sem-preferencia") return Response.json({ criterio: "aleatorio" });
     if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
     if (url === "/api/barbearias") {
       return Response.json({ barbearias: [{ id: "alfa", nome: "Barbearia Alfa" }] });
