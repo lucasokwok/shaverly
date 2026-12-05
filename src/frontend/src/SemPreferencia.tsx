@@ -1,39 +1,78 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { buscarCriterio, definirCriterio, explicar, type Criterio } from "./api.js";
+import {
+  buscarSemPreferencia,
+  definirSemPreferencia,
+  explicar,
+  type SemPreferencia as Regra,
+} from "./api.js";
 
-const criterios: [Criterio, string][] = [
+const criterios: [Regra["criterio"], string][] = [
   ["menos-atendimentos", "Quem tem menos atendimentos no mês"],
   ["aleatorio", "Aleatoriamente"],
 ];
 
-// Como o sistema escolhe o profissional de quem marca sem preferencia (RF-028).
+// Como o sistema escolhe o profissional de quem marca sem preferencia (RF-026, RF-028).
 export function SemPreferencia() {
-  const [criterio, setCriterio] = useState<Criterio | null>(null);
+  const [regra, setRegra] = useState<Regra | null>(null);
   const [aviso, setAviso] = useState("");
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
-    buscarCriterio().then(setCriterio, (erro) => setAviso(explicar(erro)));
+    buscarSemPreferencia().then(setRegra, (erro) => setAviso(explicar(erro)));
   }, []);
 
-  async function salvar(evento: FormEvent) {
-    evento.preventDefault();
+  function mudar(nova: Partial<Regra>) {
+    setAviso("");
+    setRegra({ ...regra!, ...nova });
+  }
+
+  async function gravar(mudancas: Parameters<typeof definirSemPreferencia>[0], feito: string) {
     setAviso("");
     setEnviando(true);
     try {
-      await definirCriterio(criterio!);
-      setAviso("Salvo.");
+      await definirSemPreferencia(mudancas);
+      setAviso(feito);
     } catch (erro) {
       setAviso(explicar(erro));
     }
     setEnviando(false);
   }
 
+  function salvar(evento: FormEvent) {
+    evento.preventDefault();
+    const { criterio, priorizarDestaque } = regra!;
+    void gravar({ criterio, priorizarDestaque }, "Salvo.");
+  }
+
+  // O destaque vale assim que e escolhido, e fica ate o dono trocar (RD-026).
+  function destacar(destaqueId: string | null) {
+    mudar({ destaqueId });
+    void gravar({ destaqueId }, "Destaque salvo.");
+  }
+
   return (
     <section>
       <h2>Sem preferência</h2>
-      {criterio && (
-        <form onSubmit={(e) => void salvar(e)}>
+      {regra && (
+        <p>
+          <label htmlFor="destaque">Destaque</label>{" "}
+          <select
+            id="destaque"
+            value={regra.destaqueId ?? ""}
+            disabled={enviando}
+            onChange={(e) => destacar(e.target.value || null)}
+          >
+            <option value="">Nenhum</option>
+            {regra.profissionais.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.nome}
+              </option>
+            ))}
+          </select>
+        </p>
+      )}
+      {regra && (
+        <form onSubmit={salvar}>
           <fieldset>
             <legend>Quando o cliente não escolhe o profissional, marcar com</legend>
             {criterios.map(([valor, rotulo]) => (
@@ -42,16 +81,23 @@ export function SemPreferencia() {
                   <input
                     type="radio"
                     name="criterio"
-                    checked={criterio === valor}
-                    onChange={() => {
-                      setAviso("");
-                      setCriterio(valor);
-                    }}
+                    checked={regra.criterio === valor}
+                    onChange={() => mudar({ criterio: valor })}
                   />{" "}
                   {rotulo}
                 </label>
               </p>
             ))}
+            <p>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={regra.priorizarDestaque}
+                  onChange={(e) => mudar({ priorizarDestaque: e.target.checked })}
+                />{" "}
+                Priorizar o destaque
+              </label>
+            </p>
             <button disabled={enviando}>Salvar</button>
           </fieldset>
         </form>
