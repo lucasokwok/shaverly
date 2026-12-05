@@ -5,6 +5,7 @@ import { Assinantes } from "./Assinantes.js";
 import { Historico } from "./Historico.js";
 import { NovoAgendamento } from "./NovoAgendamento.js";
 import { Planos } from "./Planos.js";
+import { Servicos } from "./Servicos.js";
 
 export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
   // O barbeiro nao agenda nem consulta o historico (RD-018). O servidor tambem recusa.
@@ -14,10 +15,12 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
   // Cresce a cada gravacao, para a agenda e os horarios livres serem consultados de novo.
   const [versao, setVersao] = useState(0);
   const atualizar = useCallback(() => setVersao((n) => n + 1), []);
+  // Cresce quando o dono muda um servico.
+  const [versaoDoCatalogo, setVersaoDoCatalogo] = useState(0);
 
   useEffect(() => {
     if (doBalcao) buscarCatalogo().then(setCatalogo, () => setFalhou(true));
-  }, [doBalcao]);
+  }, [doBalcao, versaoDoCatalogo]);
 
   return (
     <>
@@ -28,6 +31,8 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
       <AgendaDoDia versao={versao} aoAlterar={atualizar} />
       {doBalcao && <Historico />}
       {/* Somente o dono gere os planos (RF-078). O servidor tambem recusa. */}
+      {/* Somente o dono (RD-024). O servidor tambem recusa. */}
+      {perfil === "dono" && <Servicos aoMudar={() => setVersaoDoCatalogo((n) => n + 1)} />}
       {perfil === "dono" && <Planos servicos={catalogo.servicos} />}
       {perfil === "dono" && <Assinantes />}
     </>

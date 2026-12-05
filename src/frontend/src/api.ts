@@ -165,6 +165,8 @@ export const mensagens: Record<string, string> = {
   "sem-saldo-no-plano": "Não há saldo no plano para desfazer este cancelamento.",
   "agendamento-nao-encontrado": "Agendamento não encontrado.",
   "plano-nao-encontrado": "Plano não encontrado.",
+  "comissao-invalida": "A comissão deve ser um número inteiro de 0 a 100.",
+  "profissional-nao-encontrado": "Profissional não encontrado.",
   "plano-desativado": "Este plano não aceita novas assinaturas.",
   "assinatura-em-andamento": "Você já tem uma assinatura nesta barbearia.",
   "assinatura-nao-encontrada": "Assinatura não encontrada.",
@@ -479,6 +481,40 @@ export type Assinante = z.infer<typeof listaDeAssinantes>["assinantes"][number];
 // Quem assina os planos da barbearia do dono (RF-088).
 export const buscarAssinantes = async () =>
   listaDeAssinantes.parse(await corpo(await pedir("/api/assinantes"))).assinantes;
+
+const servicosDoDono = z.object({
+  profissionais: z.array(z.object({ id: z.string(), nome: z.string() })),
+  servicos: z.array(
+    z.object({
+      id: z.string(),
+      nome: z.string(),
+      duracaoMinutos: z.number(),
+      precoCentavos: z.number(),
+      comissaoAvulso: z.number(),
+      comissaoPlano: z.number(),
+      profissionais: z.array(z.string()),
+    }),
+  ),
+});
+export type ServicosDoDono = z.infer<typeof servicosDoDono>;
+export type ServicoDoDono = ServicosDoDono["servicos"][number];
+
+// As comissoes e quem realiza cada servico (RD-024).
+export const buscarServicos = async () =>
+  servicosDoDono.parse(await corpo(await pedir("/api/servicos")));
+
+export async function configurarServico(
+  id: string,
+  configuracao: { comissaoAvulso: number; comissaoPlano: number; profissionais: string[] },
+) {
+  const resposta = await pedir(`/api/servicos/${id}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(configuracao),
+  });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
 
 export async function criarPlano(pedido: PedidoDePlano) {
   await corpo(
