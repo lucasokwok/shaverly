@@ -29,8 +29,8 @@ export function lerConfiguracaoDoServico(
 
 export type DadosDoServico = { nome: string; duracaoMinutos: number; precoCentavos: number };
 
-// "Corte", "corte" e " Corte " sao o mesmo nome (RD-024).
-const comparavel = (nome: string) => nome.trim().toLocaleLowerCase("pt-BR");
+// "Corte", "corte" e " Corte " sao o mesmo nome, de servico ou de barbeiro (RD-024, RD-026).
+export const nomeComparavel = (nome: string) => nome.trim().toLocaleLowerCase("pt-BR");
 
 // Nome, duracao e preco de um servico novo ou editado. "outrosNomes" sao os dos demais
 // servicos da barbearia.
@@ -41,8 +41,8 @@ export function lerServico(
   const recusar = (
     erro: "nome-obrigatorio" | "nome-repetido" | "duracao-invalida" | "preco-invalido",
   ) => ({ ok: false as const, erro });
-  if (!comparavel(nome)) return recusar("nome-obrigatorio");
-  if (outrosNomes.some((outro) => comparavel(outro) === comparavel(nome))) {
+  if (!nomeComparavel(nome)) return recusar("nome-obrigatorio");
+  if (outrosNomes.some((outro) => nomeComparavel(outro) === nomeComparavel(nome))) {
     return recusar("nome-repetido");
   }
   if (!Number.isInteger(duracaoMinutos) || duracaoMinutos < 1 || duracaoMinutos > 480) {
