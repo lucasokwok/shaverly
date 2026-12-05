@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   buscarCadastro,
+  buscarPrevisao,
   criarFicha,
   enviarAgendamento,
   explicar,
   mensagens,
   type Catalogo,
 } from "./api.js";
+import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
 import { NovoCliente, ResultadosDaBusca } from "./BuscaDeCliente.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 import { diaPorExtenso, hora, moeda } from "./textos.js";
@@ -133,12 +135,12 @@ export function NovoAgendamento({
           }}
           aoEnviar={(pedido) =>
             void executar(async () => {
-              await enviarAgendamento(pedido);
+              const { peloPlano } = await enviarAgendamento(pedido);
               setCliente(null);
               setTelefone("");
               setNomeBuscado("");
               setLoginBuscado("");
-              setAviso("Agendamento salvo.");
+              setAviso(peloPlano ? "Agendamento salvo pelo plano." : "Agendamento salvo.");
               aoSalvar();
             })
           }
@@ -185,6 +187,12 @@ function Detalhes({
       : null,
   );
   const reserva = paraDependente ? undefined : conflito?.reserva;
+  const plano = usePrevisao(
+    telefone && horario
+      ? { telefone, servicoId, inicio: `${data}T${horario}`, paraDependente }
+      : null,
+    buscarPrevisao,
+  );
 
   function desmarcar(recusa: string) {
     setHorario("");
@@ -322,8 +330,13 @@ function Detalhes({
           </button>
         </p>
       )}
-      <p role="alert">{motivo || falha}</p>
-      <button disabled={ocupado || pendente || Boolean(reserva)}>Agendar</button>
+      <AvisoDoPlano
+        previsao={plano.previsao}
+        servico={servicos.find((s) => s.id === servicoId)}
+        paraDependente={paraDependente}
+      />
+      <p role="alert">{motivo || falha || plano.falha}</p>
+      <button disabled={ocupado || pendente || plano.pendente || Boolean(reserva)}>Agendar</button>
     </form>
   );
 }
