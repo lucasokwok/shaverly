@@ -1,0 +1,32 @@
+# Fotos dos barbeiros
+
+- **Data:** 05/12/2026
+- **Integrante:** Lucas
+- **Agente:** Claude Code
+- **Issue / PR:** [issue #185](https://github.com/lucasokwok/shaverly/issues/185) / [PR #186](https://github.com/lucasokwok/shaverly/pull/186)
+
+## Pedido
+
+Entregar no mesmo dia as fotos dos barbeiros da RD-026, antes da trava de funcionalidades.
+
+## O que a IA propôs
+
+Três fatias (banco e API, tela do dono, escolha pela foto) e quatro perguntas antes do código: onde reduzir e quais limites, o recorte, entre quem o nome se repete e a confirmação ao remover.
+
+## O que a equipe decidiu ou rejeitou
+
+Redução no navegador a 256×256, com arquivo de até 5 MB, sem a redução no servidor; recorte automático pelo centro, sem ajuste pelo dono; nome repetido considerando toda a barbearia; remover sem confirmação.
+
+A IA escolheu sozinha: o limite de 100 mil bytes para a foto já reduzida e a coluna de texto na tabela `profissionais`.
+
+## Erros ou limites da IA
+
+O servidor não decodifica a imagem: confere o formato declarado, os primeiros bytes e o tamanho, não as dimensões.
+
+## Como foi verificado
+
+Testes da regra e das rotas escritos antes do código e vistos falhar.
+
+## Aula relacionada
+
+Secure Systems Architecture: validação da entrada e autorização por barbearia no backend.

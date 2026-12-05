@@ -55,7 +55,13 @@ export const barbearias = pgTable("barbearias", {
 
 export const profissionais = pgTable(
   "profissionais",
-  { id: id(), barbeariaId: daBarbearia(), nome: text("nome").notNull() },
+  {
+    id: id(),
+    barbeariaId: daBarbearia(),
+    nome: text("nome").notNull(),
+    // Endereco "data:" com a imagem ja reduzida (RD-026).
+    foto: text("foto"),
+  },
   (t) => [unique("profissionais_da_barbearia").on(t.barbeariaId, t.id)],
 );
 
