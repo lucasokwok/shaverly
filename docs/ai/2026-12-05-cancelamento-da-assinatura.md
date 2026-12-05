@@ -19,11 +19,11 @@ Lucas aceitou as seis propostas.
 
 ## Erros ou limites da IA
 
-O encerramento no Asaas foi testado com a rede substituída. No sandbox houve somente consultas: nenhuma assinatura foi excluída.
+O encerramento no Asaas foi testado com a rede substituída. No sandbox houve somente consultas: nenhuma assinatura foi excluída. Se o Asaas excluir a assinatura e a gravação falhar em seguida, repetir o cancelamento pode não achá-la; o caso não foi tratado.
 
 ## Como foi verificado
 
-Antes da implementação do adapter, 4 testes novos falharam.
+Antes da implementação do adapter, 4 testes novos falharam; antes das regras e da API, 15. Um teste antigo, que esperava a assinatura cancelada sem uso nenhum, foi ajustado, pois a RF-087 mantém o saldo até o fim do ciclo. `npm run check` passou com o banco local: 416 testes no backend. A entrega foi dividida em PRs: adapters, regras das cotas com a migração, API e telas.
 
 ## Aula relacionada
 

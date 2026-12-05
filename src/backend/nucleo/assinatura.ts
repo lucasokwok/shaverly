@@ -1,15 +1,36 @@
+import { diaNoFuso } from "./horario.js";
+
 // Situacoes de uma assinatura (RF-082).
 export const SITUACOES_DA_ASSINATURA = ["pendente", "ativa", "em-atraso", "cancelada"] as const;
 export type SituacaoDaAssinatura = (typeof SITUACOES_DA_ASSINATURA)[number];
 
-export type ErroDeAssinatura = "plano-nao-encontrado" | "assinatura-em-andamento";
+export type ErroDeAssinatura =
+  | "plano-nao-encontrado"
+  | "assinatura-em-andamento"
+  | "ciclo-ainda-pago";
 
-// O cliente tem no maximo uma assinatura nao cancelada em cada barbearia (RF-080).
-export function decidirAssinatura<Plano>(plano: Plano | null, doCliente: SituacaoDaAssinatura[]) {
+type Vigencia = { situacao: SituacaoDaAssinatura; cicloFim: Date | null };
+type Momento = { fuso: string; agora: Date };
+
+// A cancelada ainda vale ate a vespera do fim do ciclo pago (RF-087).
+export function vigente({ situacao, cicloFim }: Vigencia, { fuso, agora }: Momento) {
+  const dia = diaNoFuso(fuso);
+  return situacao !== "cancelada" || (cicloFim !== null && dia(agora) < dia(cicloFim));
+}
+
+// O cliente tem no maximo uma assinatura vigente em cada barbearia (RF-080, RF-087).
+export function decidirAssinatura<Plano>(plano: Plano | null, doCliente: Vigencia[], momento: Momento) {
   const recusar = (erro: ErroDeAssinatura) => ({ ok: false as const, erro });
   if (!plano) return recusar("plano-nao-encontrado");
-  if (doCliente.some((s) => s !== "cancelada")) return recusar("assinatura-em-andamento");
+  if (doCliente.some((a) => a.situacao !== "cancelada")) return recusar("assinatura-em-andamento");
+  if (doCliente.some((a) => vigente(a, momento))) return recusar("ciclo-ainda-pago");
   return { ok: true as const, plano };
+}
+
+// O cliente cancela quando quiser a assinatura ja paga (RF-087). A pendente e abandonada.
+export function decidirCancelamento({ situacao }: { situacao: SituacaoDaAssinatura }) {
+  if (situacao === "ativa" || situacao === "em-atraso") return { ok: true as const };
+  return { ok: false as const, erro: "assinatura-nao-cancelavel" as const };
 }
 
 // O que o gateway informa sobre uma cobranca (RF-018).
