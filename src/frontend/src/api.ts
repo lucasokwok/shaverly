@@ -153,6 +153,8 @@ export const mensagens: Record<string, string> = {
   "telefone-invalido":
     "Informe o telefone com DDD, com 10 ou 11 dígitos.",
   "nome-obrigatorio": "Informe o nome.",
+  "nome-repetido": "Já existe um serviço com este nome.",
+  "duracao-invalida": "A duração deve ser de 1 a 480 minutos.",
   "nome-do-dependente-obrigatorio": "Informe o nome do dependente.",
   "servico-nao-encontrado": "Serviço não encontrado.",
   "profissional-nao-realiza-servico": "Este profissional não faz o serviço escolhido.",
@@ -504,9 +506,26 @@ export type ServicoDoDono = ServicosDoDono["servicos"][number];
 export const buscarServicos = async () =>
   servicosDoDono.parse(await corpo(await pedir("/api/servicos")));
 
+export type DadosDoServico = { nome: string; duracaoMinutos: number; precoCentavos: number };
+
+export async function criarServico(dados: DadosDoServico) {
+  await corpo(
+    await pedir("/api/servicos", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(dados),
+    }),
+  );
+}
+
 export async function configurarServico(
   id: string,
-  configuracao: { comissaoAvulso: number; comissaoPlano: number; profissionais: string[] },
+  configuracao: {
+    comissaoAvulso: number;
+    comissaoPlano: number;
+    profissionais: string[];
+    dados: DadosDoServico;
+  },
 ) {
   const resposta = await pedir(`/api/servicos/${id}`, {
     method: "PUT",
