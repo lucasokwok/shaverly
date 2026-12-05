@@ -33,6 +33,8 @@ const atendimento = z.object({
   precoCentavos: z.number(),
   // Saiu pelo plano da assinatura, e nao avulso (RF-085).
   peloPlano: z.boolean().default(false),
+  // Pelo plano, de um ciclo que nao foi pago (RF-086).
+  naoPago: z.boolean().default(false),
   servico: z.string(),
   profissional: z.string(),
   situacao,
@@ -322,11 +324,18 @@ const itemDoCliente = z.object({
   profissional: z.string(),
   precoCentavos: z.number(),
   peloPlano: z.boolean().default(false),
+  naoPago: z.boolean().default(false),
   canceladoPor,
   dependente: z.string().nullable(),
 });
 const meusAgendamentos = z.object({
-  proximos: z.array(itemDoCliente.extend({ podeCancelar: z.boolean() })),
+  proximos: z.array(
+    itemDoCliente.extend({
+      podeCancelar: z.boolean(),
+      // Ate quando o pagamento precisa ser confirmado para o agendamento nao cair (RF-086).
+      pagarAte: z.string().nullable().default(null),
+    }),
+  ),
   historico: z.array(itemDoCliente),
 });
 export type AgendamentoDoCliente = z.infer<typeof itemDoCliente>;

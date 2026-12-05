@@ -271,6 +271,22 @@ describe("area do cliente", () => {
     expect(texto()).toContain("Cancelado por falta de pagamento");
   });
 
+  it("avisa o limite do agendamento ameacado e marca o nao pago (RF-086)", async () => {
+    const ameacado = { ...item, peloPlano: true, pagarAte: "2026-12-01T11:00:00.000Z" };
+    const semPagar = { ...item, id: "a0", peloPlano: true, naoPago: true, situacao: "concluido" };
+    apiResponde({ meus: { proximos: [ameacado], historico: [semPagar] } });
+    render(<Autoagendamento />);
+
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+    await screen.findByRole("heading", { name: "Próximos agendamentos" });
+
+    expect(texto()).toContain(
+      "Pagamento não confirmado: será cancelado se não for confirmado até 01/12/2026, 08:00.",
+    );
+    expect(texto()).toContain("pelo plano · não pago · R$ 50,00 · Concluído");
+  });
+
   it("avisa quando o cliente ainda nao tem agendamentos na barbearia", async () => {
     apiResponde();
     render(<Autoagendamento />);

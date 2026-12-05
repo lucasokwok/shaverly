@@ -427,9 +427,9 @@ describe("reservas simultaneas", () => {
 
 describe("agenda do dia e historico", () => {
   // Uma API com um agendamento que muda de situacao.
-  function simularDia({ recusa = null as string | null, peloPlano = false } = {}) {
+  function simularDia({ recusa = null as string | null, peloPlano = false, naoPago = false } = {}) {
     const pedidos: string[] = [];
-    let atual = { ...salvo, peloPlano, mudancas: ["concluido", "falta", "cancelado"] };
+    let atual = { ...salvo, peloPlano, naoPago, mudancas: ["concluido", "falta", "cancelado"] };
     vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
       if (url === "/api/catalogo") return Response.json(catalogo);
       if (url === "/api/planos") return Response.json({ planos: [] });
@@ -437,7 +437,7 @@ describe("agenda do dia e historico", () => {
         return Response.json({
           cadastro: url.includes("11999990000") ? { nome: "Carlos" } : null,
           agendamentos: url.includes("11999990000")
-            ? [{ ...salvo, peloPlano, situacao: "falta", dependente: "Pedro" }]
+            ? [{ ...salvo, peloPlano, naoPago, situacao: "falta", dependente: "Pedro" }]
             : [],
         });
       }
@@ -470,6 +470,17 @@ describe("agenda do dia e historico", () => {
     render(<Agenda />);
 
     expect(await screen.findByText(/Corte · pelo plano · Rafael/)).toBeTruthy();
+  });
+
+  it("marca o nao pago na agenda sem preco, e no historico com o preco (RF-086)", async () => {
+    simularDia({ peloPlano: true, naoPago: true });
+    render(<Agenda />);
+    expect(await screen.findByText(/Corte · pelo plano · não pago · Rafael/)).toBeTruthy();
+
+    fireEvent.change(campo("Telefone do histórico"), { target: { value: "11999990000" } });
+    clicar("Consultar");
+
+    expect(await screen.findByText(/Rafael · pelo plano · não pago · R\$\s50,00 · Falta/)).toBeTruthy();
   });
 
   it("mostra pelo plano no lugar do preco no historico (RF-085)", async () => {

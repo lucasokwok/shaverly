@@ -65,6 +65,7 @@ export function AgendaDoDia({ versao, aoAlterar }: { versao: number; aoAlterar: 
             {quando(a)} · {a.atendido}
             {a.responsavel && ` (dependente de ${a.responsavel})`} · {a.servico} ·{" "}
             {a.peloPlano && "pelo plano · "}
+            {a.naoPago && "não pago · "}
             {a.profissional} ·{" "}
             {a.canceladoPor === "cliente" ? "Cancelado pelo cliente" : situacaoLida(a)} ·{" "}
             {a.telefone ?? "sem telefone"}{" "}
