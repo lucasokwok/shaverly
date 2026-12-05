@@ -13,14 +13,22 @@ const segunda = [
 ];
 
 // A rede e a fronteira do frontend, por isso apenas o fetch e substituido.
-function apiResponde(recusa = "") {
-  const barbeiros = [{ id: "r", nome: "Rafael", escala: segunda }];
+function apiResponde(recusa = "", extra: object = {}) {
+  const barbeiros = [{ id: "r", nome: "Rafael", escala: segunda, ...extra }];
   const enviados: { url: string; corpo: unknown }[] = [];
   vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
     if (!opcoes?.method) return Response.json({ barbeiros, escalaPadrao: segunda });
+    if (opcoes.method === "DELETE") {
+      enviados.push({ url, corpo: null });
+      Object.assign(barbeiros[0]!, { convite: null });
+      return new Response(null, { status: 204 });
+    }
     const corpo = JSON.parse(String(opcoes.body)) as { nome: string; escala: typeof segunda };
     enviados.push({ url, corpo });
     if (recusa) return Response.json({ erro: recusa }, { status: 422 });
+    if (url.endsWith("/convite")) {
+      Object.assign(barbeiros[0]!, { convite: (corpo as unknown as { email: string }).email });
+    }
     if (opcoes.method === "POST") {
       barbeiros.push({ id: "j", ...corpo });
       return Response.json({ id: "j" }, { status: 201 });
@@ -98,5 +106,44 @@ describe("barbeiros do dono (RD-026)", () => {
 
     expect(await screen.findByText("Já existe um barbeiro com este nome.")).toBeTruthy();
     expect(campo(novo, "Nome").value).toBe("rafael");
+  });
+});
+
+describe("convite do barbeiro (RD-026)", () => {
+  it("registra o e-mail, mostra pendente, e cancela", async () => {
+    const enviados = apiResponde();
+    render(<Barbeiros aoMudar={() => {}} />);
+    const rafael = await quadro("Rafael");
+
+    mudar(rafael, "E-mail do convite", "rafa@exemplo.com");
+    fireEvent.click(rafael.getByRole("button", { name: "Convidar" }));
+    expect(await screen.findByText("Convite pendente: rafa@exemplo.com")).toBeTruthy();
+    fireEvent.click(rafael.getByRole("button", { name: "Cancelar convite" }));
+    await vi.waitFor(() => expect(screen.queryByText(/Convite pendente/)).toBeNull());
+
+    expect(enviados).toEqual([
+      { url: "/api/barbeiros/r/convite", corpo: { email: "rafa@exemplo.com" } },
+      { url: "/api/barbeiros/r/convite", corpo: null },
+    ]);
+  });
+
+  it("mostra a recusa do e-mail ja usado", async () => {
+    apiResponde("email-ja-usado");
+    render(<Barbeiros aoMudar={() => {}} />);
+    const rafael = await quadro("Rafael");
+
+    mudar(rafael, "E-mail do convite", "usado@exemplo.com");
+    fireEvent.click(rafael.getByRole("button", { name: "Convidar" }));
+
+    expect(await screen.findByText("Este e-mail já foi usado na Shaverly.")).toBeTruthy();
+  });
+
+  it("quem ja tem acesso nao recebe convite", async () => {
+    apiResponde("", { temAcesso: true });
+    render(<Barbeiros aoMudar={() => {}} />);
+    const rafael = await quadro("Rafael");
+
+    expect(rafael.getByText("Já tem acesso ao sistema.")).toBeTruthy();
+    expect(rafael.queryByLabelText("E-mail do convite")).toBeNull();
   });
 });
