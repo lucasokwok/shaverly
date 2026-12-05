@@ -86,3 +86,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Fotos dos barbeiros](2026-12-05-fotos-dos-barbeiros.md) | A equipe preferiu reduzir a imagem no navegador, sem biblioteca nova no servidor |
 | 05/12 | [Pausa das prévias da Vercel](2026-12-05-pausa-das-previas.md) | As prévias de cada push esgotaram a cota diária, o que a IA não tinha previsto ao enviar commits em sequência |
 | 05/12 | [Protótipo interativo da equipe](2026-12-05-prototipo-interativo-equipe.md) | Um teste de cliques achou o histórico desatualizado |
+| 05/12 | [Protótipo interativo do cliente](2026-12-05-prototipo-interativo-cliente.md) | A edição de agendamento ficou fora, como no app (decisão 27) |

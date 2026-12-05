@@ -24,7 +24,7 @@
     <div class="grupo dono"><a href="#agenda">Agenda</a><a href="#historico">Histórico</a><a href="#planos">Planos</a></div>
     <div class="grupo subconta"><a href="#subconta">Agenda</a><a href="#historico-subconta">Histórico</a></div>
     <div class="grupo barbeiro"><a href="#barbeiro">Agenda</a><span class="obs">Sem menu: só os próprios atendimentos.</span></div>
-    <div class="grupo cliente"><a href="#completar">Completar cadastro</a><a href="#barbearias">Escolha da barbearia</a><a href="#agendar">Agendar</a><a href="#meus">Meus agendamentos</a><a href="#planos-cliente">Planos</a><a href="#assinatura-pendente">Assinatura pendente</a><a href="#assinatura-ativa">Ativa</a><a href="#assinatura-em-atraso">Em atraso</a></div>
+    <div class="grupo cliente"><a href="#completar">Completar cadastro</a><a href="#barbearias">Escolha da barbearia</a><a href="#agendar">Agendar</a><a href="#meus">Meus agendamentos</a><a href="#planos-cliente">Planos</a></div>
   </nav>
 
   <main>
@@ -191,18 +191,7 @@
               <p class="aviso erro" data-erro role="alert" hidden></p>
               <div class="acoes"><button class="botao principal">Criar plano</button><button class="botao" type="button" data-fechar>Fechar</button></div>
             </form>
-            <ul class="lista planos" aria-label="Planos da barbearia">
-              <li class="plano">
-                <div class="topo"><strong>Corte mensal</strong><span>R$ 49,90 por mês</span></div>
-                <p>Dois cortes por mês, sem preocupação.</p>
-                <ul><li>Corte: 2 do titular, 0 dos dependentes</li></ul>
-              </li>
-              <li class="plano">
-                <div class="topo"><strong>Família</strong><span>R$ 129,90 por mês</span></div>
-                <p>Corte e barba para o titular e cortes para os filhos.</p>
-                <ul><li>Corte: 2 do titular, 3 dos dependentes</li><li>Barba: 2 do titular, 0 dos dependentes</li><li>Corte infantil: 0 do titular, 2 dos dependentes</li></ul>
-              </li>
-            </ul>
+            <ul class="lista planos" aria-label="Planos da barbearia" data-planos></ul>
           </div>
         </div>
       </div>
@@ -218,11 +207,7 @@
             <div class="pessoa"><span>Carla Oliveira · cliente</span><a class="botao pequeno" href="#entrar">Sair</a></div>
           </header>
           <div class="conteudo">
-            <ul class="lista barbearias" aria-label="Barbearias">
-              <li><a class="barbearia favorita" href="#agendar">Barbearia Navalha de Ouro</a></li>
-              <li><a class="barbearia" href="#agendar">Barba &amp; Cia</a></li>
-              <li><a class="barbearia" href="#agendar">Corte Certo</a></li>
-            </ul>
+            <ul class="lista barbearias" aria-label="Barbearias" data-barbearias></ul>
           </div>
         </div>
       </div>
@@ -237,26 +222,29 @@
         </nav>
         <div>
           <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agendar</h1></div>
+            <div><p class="legenda" data-barbearia></p><h1>Agendar</h1></div>
             <div class="pessoa"><span>Carla Oliveira · cliente</span><a class="botao pequeno" href="#entrar">Sair</a></div>
           </header>
           <div class="conteudo">
             <div class="acoes barra-cliente">
               <a class="botao pequeno" href="#barbearias">Voltar às barbearias</a>
-              <button class="botao pequeno" type="button">Remover favorita</button>
+              <button class="botao pequeno" type="button" data-favorita></button>
             </div>
-            <form class="formulario" aria-labelledby="titulo-agendar">
-              <h2 id="titulo-agendar">Novo agendamento</h2>
-              <label class="marcar"><input type="checkbox"> É para um dependente</label>
+            <form class="formulario" aria-label="Novo agendamento" data-agendar novalidate>
+              <h2>Novo agendamento</h2>
+              <label class="marcar"><input type="checkbox" name="paraDependente"> É para um dependente</label>
+              <label class="campo" data-campo-dependente hidden>Nome do dependente <input name="dependente" autocomplete="off"></label>
               <div class="grade">
-                <label class="campo">Serviço <select><option>Corte + barba · 45 min · R$ 70,00</option></select></label>
-                <label class="campo">Profissional <select><option>Lucas Martins</option></select></label>
-                <label class="campo">Dia <select><option>quarta-feira, 09/12</option></select></label>
-                <label class="campo">Horário <select><option>15:30</option></select></label>
+                <label class="campo">Serviço <select name="servico"></select></label>
+                <label class="campo">Profissional <select name="profissional"></select></label>
+                <label class="campo">Dia <input type="date" name="dia"></label>
+                <label class="campo">Horário <select name="horario"></select></label>
               </div>
-              <p class="aviso atencao"><strong>Este agendamento será avulso (R$ 70,00): não há saldo de Corte + barba neste ciclo.</strong></p>
-              <div class="acoes"><button class="botao principal" type="button">Agendar</button></div>
+              <p class="aviso" data-aviso-do-plano hidden></p>
+              <p class="aviso erro" data-erro role="alert" hidden></p>
+              <div class="acoes"><button class="botao principal">Agendar</button></div>
             </form>
+            <p class="aviso sucesso" data-sucesso hidden>Agendamento confirmado.</p>
           </div>
         </div>
       </div>
@@ -271,49 +259,19 @@
         </nav>
         <div>
           <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Meus agendamentos</h1></div>
+            <div><p class="legenda" data-barbearia></p><h1>Meus agendamentos</h1></div>
             <div class="pessoa"><span>Carla Oliveira · cliente</span><a class="botao pequeno" href="#entrar">Sair</a></div>
           </header>
           <div class="conteudo">
             <div class="acoes barra-cliente">
               <a class="botao pequeno" href="#barbearias">Voltar às barbearias</a>
-              <button class="botao pequeno" type="button">Remover favorita</button>
+              <button class="botao pequeno" type="button" data-favorita></button>
             </div>
+            <p class="nota" data-sem-agendamentos hidden>Você ainda não tem agendamentos nesta barbearia.</p>
             <h2 class="subtitulo">Próximos agendamentos</h2>
-            <ul class="lista" aria-label="Próximos agendamentos">
-              <li class="agendamento">
-                <span class="hora">09/12/2026 10:00</span>
-                <div><strong>Corte com Rafael Alves</strong><span class="detalhe"><span class="etiqueta">pelo plano</span></span></div>
-                <span class="selo agendado">Agendado</span>
-                <div class="confirmacao" role="group" aria-label="Confirmar cancelamento">
-                  <strong>Cancelar Corte com Rafael Alves, quarta-feira, 09/12, às 10:00? Depois de cancelado, só a barbearia pode desfazer.</strong>
-                  <div class="acoes">
-                    <button class="botao pequeno destrutivo confirmar" type="button">Sim, cancelar</button>
-                    <button class="botao pequeno" type="button">Não</button>
-                  </div>
-                </div>
-              </li>
-              <li class="agendamento">
-                <span class="hora">11/12/2026 16:00</span>
-                <div><strong>Corte infantil com Bruno Costa</strong><span class="detalhe">pelo plano · não pago · R$ 40,00 · Para Daniel Oliveira</span></div>
-                <span class="selo agendado">Agendado</span>
-                <p class="aviso atencao alerta-do-cartao"><strong>Pagamento não confirmado: será cancelado se não for confirmado até 11/12/2026 14:00.</strong></p>
-                <div class="acoes"><button class="botao pequeno destrutivo" type="button">Cancelar</button></div>
-              </li>
-            </ul>
+            <ul class="lista" aria-label="Próximos agendamentos" data-proximos></ul>
             <h2 class="subtitulo">Histórico</h2>
-            <ul class="lista" aria-label="Histórico">
-              <li class="agendamento concluido">
-                <span class="hora">18/11/2026 10:00</span>
-                <div><strong>Corte + barba com Lucas Martins</strong><span class="detalhe"><span class="etiqueta">pelo plano</span></span></div>
-                <span class="selo concluido">Concluído</span>
-              </li>
-              <li class="agendamento cancelado">
-                <span class="hora">10/11/2026 17:30</span>
-                <div><strong>Barba com Bruno Costa</strong><span class="detalhe">R$ 35,00</span></div>
-                <span class="selo cancelado">Cancelado</span>
-              </li>
-            </ul>
+            <ul class="lista" aria-label="Histórico" data-passados></ul>
           </div>
         </div>
       </div>
@@ -328,162 +286,17 @@
         </nav>
         <div>
           <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Planos</h1></div>
+            <div><p class="legenda" data-barbearia></p><h1>Planos</h1></div>
             <div class="pessoa"><span>Carla Oliveira · cliente</span><a class="botao pequeno" href="#entrar">Sair</a></div>
           </header>
           <div class="conteudo">
             <div class="acoes barra-cliente">
               <a class="botao pequeno" href="#barbearias">Voltar às barbearias</a>
-              <button class="botao pequeno" type="button">Remover favorita</button>
+              <button class="botao pequeno" type="button" data-favorita></button>
             </div>
+            <div data-assinatura></div>
             <h2 class="subtitulo">Planos</h2>
-            <ul class="lista planos" aria-label="Planos da barbearia">
-              <li class="plano">
-                <div class="topo"><strong>Corte mensal</strong><span>R$ 49,90 por mês</span></div>
-                <p>Dois cortes por mês, sem preocupação.</p>
-                <ul><li>Corte: 2 do titular, 0 dos dependentes</li></ul>
-                <div class="acoes"><a class="botao principal pequeno" href="#assinatura-pendente">Assinar</a></div>
-              </li>
-              <li class="plano">
-                <div class="topo"><strong>Família</strong><span>R$ 129,90 por mês</span></div>
-                <p>Corte e barba para o titular e cortes para os filhos.</p>
-                <ul><li>Corte + barba: 2 do titular, 0 dos dependentes</li><li>Corte infantil: 0 do titular, 2 dos dependentes</li></ul>
-                <div class="acoes"><a class="botao principal pequeno" href="#assinatura-pendente">Assinar</a></div>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="tela do-cliente" id="assinatura-pendente" aria-label="Assinatura pendente">
-      <div class="painel">
-        <nav class="menu" aria-label="Seções">
-          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
-          <a href="#agendar">Agendar</a>
-          <a href="#meus">Meus agendamentos</a>
-          <a href="#planos-cliente" aria-current="page">Planos</a>
-        </nav>
-        <div>
-          <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Planos</h1></div>
-            <div class="pessoa"><span>Carla Oliveira · cliente</span><a class="botao pequeno" href="#entrar">Sair</a></div>
-          </header>
-          <div class="conteudo">
-            <div class="acoes barra-cliente">
-              <a class="botao pequeno" href="#barbearias">Voltar às barbearias</a>
-              <button class="botao pequeno" type="button">Remover favorita</button>
-            </div>
-            <h2 class="subtitulo">Minha assinatura</h2>
-            <div class="assinatura">
-              <p><strong>Família</strong> · R$ 129,90 por mês <span class="selo pendente">Pendente</span></p>
-              <div class="simulado">
-                <h3>Pagamento simulado</h3>
-                <p>Demonstração: nada é cobrado e nenhum cartão é pedido.</p>
-                <div class="acoes">
-                  <a class="botao principal pequeno" href="#assinatura-ativa">Aprovar</a>
-                  <button class="botao destrutivo pequeno" type="button">Recusar</button>
-                  <button class="botao pequeno" type="button">Desistir</button>
-                </div>
-              </div>
-            </div>
-            <h2 class="subtitulo">Planos</h2>
-            <ul class="lista planos" aria-label="Planos da barbearia">
-              <li class="plano">
-                <div class="topo"><strong>Corte mensal</strong><span>R$ 49,90 por mês</span></div>
-                <p>Dois cortes por mês, sem preocupação.</p>
-                <ul><li>Corte: 2 do titular, 0 dos dependentes</li></ul>
-              </li>
-              <li class="plano">
-                <div class="topo"><strong>Família</strong><span>R$ 129,90 por mês</span></div>
-                <p>Corte e barba para o titular e cortes para os filhos.</p>
-                <ul><li>Corte + barba: 2 do titular, 0 dos dependentes</li><li>Corte infantil: 0 do titular, 2 dos dependentes</li></ul>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="tela do-cliente" id="assinatura-ativa" aria-label="Assinatura ativa">
-      <div class="painel">
-        <nav class="menu" aria-label="Seções">
-          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
-          <a href="#agendar">Agendar</a>
-          <a href="#meus">Meus agendamentos</a>
-          <a href="#planos-cliente" aria-current="page">Planos</a>
-        </nav>
-        <div>
-          <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Planos</h1></div>
-            <div class="pessoa"><span>Carla Oliveira · cliente</span><a class="botao pequeno" href="#entrar">Sair</a></div>
-          </header>
-          <div class="conteudo">
-            <div class="acoes barra-cliente">
-              <a class="botao pequeno" href="#barbearias">Voltar às barbearias</a>
-              <button class="botao pequeno" type="button">Remover favorita</button>
-            </div>
-            <h2 class="subtitulo">Minha assinatura</h2>
-            <div class="assinatura">
-              <p><strong>Família</strong> · R$ 129,90 por mês · ciclo até 03/01/2027 <span class="selo ativa">Ativa</span></p>
-              <div class="saldo">
-                <p>Saldo do plano Família no ciclo até 03/01/2027:</p>
-                <ul><li>Corte + barba: titular, 1 de 2 restantes</li><li>Corte infantil: dependentes, 2 de 2 restantes</li></ul>
-              </div>
-              <div class="acoes"><a class="botao pequeno" href="#assinatura-em-atraso">Simular recusa da próxima cobrança</a></div>
-            </div>
-            <h2 class="subtitulo">Planos</h2>
-            <ul class="lista planos" aria-label="Planos da barbearia">
-              <li class="plano">
-                <div class="topo"><strong>Corte mensal</strong><span>R$ 49,90 por mês</span></div>
-                <p>Dois cortes por mês, sem preocupação.</p>
-                <ul><li>Corte: 2 do titular, 0 dos dependentes</li></ul>
-              </li>
-              <li class="plano">
-                <div class="topo"><strong>Família</strong><span>R$ 129,90 por mês</span></div>
-                <p>Corte e barba para o titular e cortes para os filhos.</p>
-                <ul><li>Corte + barba: 2 do titular, 0 dos dependentes</li><li>Corte infantil: 0 do titular, 2 dos dependentes</li></ul>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="tela do-cliente" id="assinatura-em-atraso" aria-label="Assinatura em atraso">
-      <div class="painel">
-        <nav class="menu" aria-label="Seções">
-          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
-          <a href="#agendar">Agendar</a>
-          <a href="#meus">Meus agendamentos</a>
-          <a href="#planos-cliente" aria-current="page">Planos</a>
-        </nav>
-        <div>
-          <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Planos</h1></div>
-            <div class="pessoa"><span>Carla Oliveira · cliente</span><a class="botao pequeno" href="#entrar">Sair</a></div>
-          </header>
-          <div class="conteudo">
-            <div class="acoes barra-cliente">
-              <a class="botao pequeno" href="#barbearias">Voltar às barbearias</a>
-              <button class="botao pequeno" type="button">Remover favorita</button>
-            </div>
-            <h2 class="subtitulo">Minha assinatura</h2>
-            <div class="assinatura">
-              <p><strong>Família</strong> · R$ 129,90 por mês · ciclo até 03/01/2027 <span class="selo em-atraso">Em atraso</span></p>
-              <p class="aviso atencao">Pagamento em atraso: novos agendamentos saem avulsos.</p>
-              <div class="acoes"><a class="botao principal pequeno" href="#assinatura-ativa">Simular pagamento</a></div>
-            </div>
-            <h2 class="subtitulo">Planos</h2>
-            <ul class="lista planos" aria-label="Planos da barbearia">
-              <li class="plano">
-                <div class="topo"><strong>Corte mensal</strong><span>R$ 49,90 por mês</span></div>
-                <p>Dois cortes por mês, sem preocupação.</p>
-                <ul><li>Corte: 2 do titular, 0 dos dependentes</li></ul>
-              </li>
-              <li class="plano">
-                <div class="topo"><strong>Família</strong><span>R$ 129,90 por mês</span></div>
-                <p>Corte e barba para o titular e cortes para os filhos.</p>
-                <ul><li>Corte + barba: 2 do titular, 0 dos dependentes</li><li>Corte infantil: 0 do titular, 2 dos dependentes</li></ul>
-              </li>
-            </ul>
+            <ul class="lista planos" aria-label="Planos da barbearia" data-planos-cliente></ul>
           </div>
         </div>
       </div>
@@ -554,5 +367,6 @@
     </section>
   </main>
   <script src="interacao.js"></script>
+  <script src="cliente.js"></script>
 </body>
 </html>

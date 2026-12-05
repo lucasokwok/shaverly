@@ -126,6 +126,7 @@ body:has(.do-dono:target, .do-subconta:target, .do-barbeiro:target, .do-cliente:
 .barbearias { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .barbearia { display: block; padding: 1.5rem 1.25rem; border: 1px solid var(--border); border-radius: 12px; color: var(--ink); font-weight: 600; text-decoration: none; transition: border-color 160ms ease, background-color 160ms ease; }
 .barbearia:hover { border-color: var(--olive-light); background: var(--surface-appointment); }
+button.barbearia { width: 100%; background: var(--white); font: inherit; text-align: left; cursor: pointer; }
 .barbearia.favorita { border-top: 4px solid var(--olive-action); }
 .barra-cliente { margin-bottom: 1.25rem; }
 .formulario .aviso { margin-bottom: 0; }

@@ -1,6 +1,6 @@
 # Shaverly — Identidade visual nas telas do sistema
 
-> Decidido pelo João em 05/12/2026, por `/grill-me` (Q1 a Q25) e no teste do protótipo, a partir do painel de demonstração do [protótipo da landing page](../../prototypes/landing-page/index.html). Aplica a [paleta](colors.md), as [cores operacionais](operational-colors.md) e a [tipografia](typography.md) ao sistema.
+> Decidido pelo João em 05/12/2026, por `/grill-me` (Q1 a Q27) e no teste do protótipo, a partir do painel de demonstração do [protótipo da landing page](../../prototypes/landing-page/index.html). Aplica a [paleta](colors.md), as [cores operacionais](operational-colors.md) e a [tipografia](typography.md) ao sistema.
 
 ## Entregas
 
@@ -15,7 +15,7 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 | 5. Telas menores | Criar conta, completar cadastro, subconta, barbeiro e sistema indisponível | [#138](https://github.com/lucasokwok/shaverly/issues/138) |
 | 6. Aplicação no app | O visual do protótipo nos componentes React | A criar, em 06/12 (decisão 21) |
 | 7. Interação da equipe | Entrar por perfil, novo agendamento, situações, histórico e novo plano funcionando com dados fictícios | [#149](https://github.com/lucasokwok/shaverly/issues/149) |
-| 8. Interação do cliente | Escolha da barbearia, agendar, cancelar e os estados da assinatura | A criar (decisão 25) |
+| 8. Interação do cliente | Escolha da barbearia, favorita, agendar, cancelar e os estados da assinatura | [#155](https://github.com/lucasokwok/shaverly/issues/155) |
 
 ## Decisões
 
@@ -45,9 +45,10 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 24. **Dados do protótipo:** ficam só na memória da página; recarregar volta ao início, como uma demonstração que recomeça.
 25. **Prioridade:** o protótipo interativo vem em dois PRs (equipe e cliente) antes da fatia 6, desde que ela continue em 06/12; se o tempo apertar, a fatia 6 vem primeiro.
 26. **Dia do novo agendamento:** escolhido num calendário, como o "Dia da agenda", em vez de uma lista de dias; fora dos próximos 7 dias, aparece a mensagem do app (João, ao testar o protótipo).
+27. **Editar um agendamento:** o protótipo não tem edição, como o app; para mudar algo, cancela-se e agenda-se de novo. Uma função que o app não tem faria a demonstração prometer o que o sistema não entrega (João, 05/12/2026).
 
 ## Como o protótipo funciona
 
 - [`estilo.css`](../../prototypes/sistema/estilo.css) importa os [tokens](tokens.css) e define as classes que o app vai reaproveitar: `painel`, `menu`, `cabecalho`, `campo`, `botao` (`principal`, `destrutivo`), `aviso`, `agendamento` e `selo`.
-- Cada tela é uma seção, e a faixa do mostruário, fora do sistema, troca de tela pelo `#` da URL, sem JavaScript. Os cliques nas telas ficam em [`interacao.js`](../../prototypes/sistema/interacao.js), que guarda os dados fictícios na memória e desenha as agendas, o histórico e os planos. Ela tem quatro abas de perfil (Dono, Subconta, Barbeiro e Cliente): a aba do perfil da tela aberta fica marcada, e abaixo dela aparecem só as telas desse perfil. As telas de antes do login (Entrar, Sem banco e Criar conta) ficam à parte, à direita. Os menus de dentro das telas só levam a telas do mesmo perfil, como no app.
+- Cada tela é uma seção, e a faixa do mostruário, fora do sistema, troca de tela pelo `#` da URL, sem JavaScript. Os cliques nas telas ficam em [`interacao.js`](../../prototypes/sistema/interacao.js), que guarda os dados fictícios na memória e desenha as agendas, o histórico e os planos, e em [`cliente.js`](../../prototypes/sistema/cliente.js), que usa os mesmos dados na área do cliente: o que o cliente agenda aparece na agenda da equipe. Os Planos do cliente são uma só tela, que passa pelos estados da assinatura ao clicar. Ela tem quatro abas de perfil (Dono, Subconta, Barbeiro e Cliente): a aba do perfil da tela aberta fica marcada, e abaixo dela aparecem só as telas desse perfil. As telas de antes do login (Entrar, Sem banco e Criar conta) ficam à parte, à direita. Os menus de dentro das telas só levam a telas do mesmo perfil, como no app.
 - Os textos seguem os do app (`textos.ts` e componentes), para a aplicação ser direta.
