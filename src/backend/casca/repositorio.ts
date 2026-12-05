@@ -958,7 +958,7 @@ export function criarRepositorio({ db }: Banco) {
     // Os barbeiros da barbearia, por nome, com os periodos de trabalho.
     async barbeiros(barbeariaId: string) {
       const todos = await db
-        .select({ id: profissionais.id, nome: profissionais.nome })
+        .select({ id: profissionais.id, nome: profissionais.nome, foto: profissionais.foto })
         .from(profissionais)
         .where(eq(profissionais.barbeariaId, barbeariaId))
         .orderBy(asc(profissionais.nome), asc(profissionais.id));
@@ -980,6 +980,18 @@ export function criarRepositorio({ db }: Banco) {
         temAcesso: acessos.some((a) => a.profissionalId === p.id),
         convite: convites.find((c) => c.profissionalId === p.id)?.email ?? null,
       }));
+    },
+
+    // Grava ou, com null, remove a foto. false quando o barbeiro nao e da barbearia.
+    async salvarFoto(barbeariaId: string, profissionalId: string, foto: string | null) {
+      const gravados = await db
+        .update(profissionais)
+        .set({ foto })
+        .where(
+          and(eq(profissionais.barbeariaId, barbeariaId), eq(profissionais.id, profissionalId)),
+        )
+        .returning({ id: profissionais.id });
+      return gravados.length > 0;
     },
 
     // Registra ou troca o e-mail convidado do barbeiro. A decisao e tomada com a barbearia
