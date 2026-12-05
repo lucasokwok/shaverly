@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shaverly — Elementos das telas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="elementos.css">
+  <style>
+    /* Só a moldura da página de elementos; não faz parte do sistema. */
+    .galeria { max-width: 62rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    .bloco { margin-bottom: 1.5rem; padding: 1.25rem; border-radius: 12px; background: var(--white); color: var(--ink); scroll-margin-top: 7rem; }
+    .bloco > h2 { margin-bottom: 1rem; font-size: 1.25rem; }
+    .bloco > * + * { margin-top: .75rem; }
+    .amostras { display: flex; flex-wrap: wrap; align-items: start; gap: 1rem; }
+    .amostra { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .amostra.lateral { width: 13rem; }
+    .amostra.celular { width: 100%; max-width: 23rem; }
+    .amostra.lateral .menu { flex-direction: column; align-items: stretch; border: 0; }
+    .amostra.celular .cabecalho { flex-wrap: wrap; padding: 1rem; }
+  </style>
+</head>
+<body>
+  <!-- Elementos com dados fictícios. Só HTML e CSS. -->
+  <nav class="mostruario" aria-label="Elementos">
+    <div class="linha"><strong>Elementos das telas · dados fictícios</strong><a href="index.html">Telas</a></div>
+    <div class="linha"><a href="#botoes">Botões</a><a href="#campos">Campos</a><a href="#escolhas">Escolhas</a><a href="#selos">Selos e avisos</a><a href="#cartoes">Cartões</a><a href="#numeros">Números</a><a href="#menus">Navegação</a><a href="#estados">Estados</a></div>
+  </nav>
+  <main class="galeria">
+    <section class="bloco" id="botoes" aria-labelledby="t-botoes">
+      <h2 id="t-botoes">Botões</h2>
+      <div class="acoes">
+        <button class="botao principal" type="button">Agendar</button>
+        <button class="botao" type="button">Fechar</button>
+        <button class="botao destrutivo" type="button">Registrar falta</button>
+        <button class="botao destrutivo confirmar" type="button">Confirmar cancelamento</button>
+        <button class="botao" type="button" disabled>Salvar</button>
+      </div>
+      <div class="acoes">
+        <button class="botao pequeno principal" type="button">Concluir</button>
+        <button class="botao pequeno" type="button">Desfazer conclusão</button>
+        <button class="botao pequeno destrutivo" type="button">Cancelar</button>
+      </div>
+    </section>
+    <section class="bloco" id="campos" aria-labelledby="t-campos">
+      <h2 id="t-campos">Campos</h2>
+      <form class="formulario">
+        <div class="grade">
+          <label class="campo">Nome completo <input value="Carla Oliveira"></label>
+          <label class="campo">Telefone <input type="tel" value="123" aria-invalid="true"><span class="erro-do-campo">Informe o telefone com DDD, com 10 ou 11 dígitos.</span></label>
+          <label class="campo">E-mail <input type="email" placeholder="voce@exemplo.com"></label>
+          <label class="campo">Senha <input type="password" value="12345678"></label>
+          <label class="campo">Serviço <select><option>Corte (30 min, R$ 40,00)</option></select></label>
+          <label class="campo">Dia <input type="date" value="2026-12-07"></label>
+          <label class="campo">Foto <input type="file" accept="image/*"></label>
+        </div>
+        <label class="campo">Descrição (opcional) <textarea rows="2">Para quem apara a barba toda semana.</textarea></label>
+        <label class="marcar"><input type="checkbox" checked> É para um dependente</label>
+        <label class="marcar"><input type="radio" checked> Priorizar o destaque</label>
+      </form>
+    </section>
+    <section class="bloco" id="escolhas" aria-labelledby="t-escolhas">
+      <h2 id="t-escolhas">Escolha de profissional e de horário</h2>
+      <fieldset class="escolhas"><legend>Profissional</legend>
+        <div class="opcoes">
+          <label class="opcao"><input type="radio" name="profissional"><span class="avatar" aria-hidden="true">?</span>Sem preferência</label>
+          <label class="opcao"><input type="radio" name="profissional" checked><span class="avatar" aria-hidden="true">R</span>Rafael<span class="destaque" role="img" aria-label="Destaque">★</span></label>
+          <label class="opcao"><input type="radio" name="profissional"><span class="avatar" aria-hidden="true">B</span>Bruno</label>
+          <label class="opcao"><input type="radio" name="profissional"><span class="avatar" aria-hidden="true">L</span>Lucas</label>
+        </div>
+      </fieldset>
+      <fieldset class="escolhas"><legend>Horário</legend>
+        <div class="opcoes horarios">
+          <label class="opcao"><input type="radio" name="horario">09:00</label>
+          <label class="opcao"><input type="radio" name="horario">09:30</label>
+          <label class="opcao"><input type="radio" name="horario" checked>10:00</label>
+          <label class="opcao"><input type="radio" name="horario">11:00</label>
+          <label class="opcao"><input type="radio" name="horario">14:00</label>
+          <label class="opcao"><input type="radio" name="horario">14:30</label>
+          <label class="opcao"><input type="radio" name="horario">16:00</label>
+          <label class="opcao"><input type="radio" name="horario">17:30</label>
+        </div>
+      </fieldset>
+    </section>
+    <section class="bloco" id="selos" aria-labelledby="t-selos">
+      <h2 id="t-selos">Selos e avisos</h2>
+      <div class="acoes">
+        <span class="selo agendado">Agendado</span>
+        <span class="selo concluido">Concluído</span>
+        <span class="selo falta">Falta</span>
+        <span class="selo cancelado">Cancelado</span>
+        <span class="selo pendente">Pendente</span>
+        <span class="selo ativa">Ativa</span>
+        <span class="selo em-atraso">Em atraso</span>
+        <span class="selo cancelada">Cancelada</span>
+        <span class="etiqueta">pelo plano</span>
+      </div>
+      <p class="aviso sucesso">Este agendamento está incluso no plano.</p>
+      <p class="aviso atencao">Pagamento em atraso: novos agendamentos saem avulsos.</p>
+      <p class="aviso erro">E-mail ou senha inválidos, ou conta sem acesso.</p>
+    </section>
+    <section class="bloco" id="cartoes" aria-labelledby="t-cartoes">
+      <h2 id="t-cartoes">Cartões</h2>
+      <ul class="lista">
+        <li class="agendamento "><span class="hora">10:00</span>
+          <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · Lucas Martins · (11) 99876-1234</span></div>
+          <span class="selo agendado">Agendado</span><div class="acoes"><button class="botao pequeno principal" type="button">Concluir</button><button class="botao pequeno destrutivo" type="button">Registrar falta</button><button class="botao pequeno destrutivo" type="button">Cancelar</button></div></li>
+        <li class="agendamento concluido"><span class="hora">09:00</span>
+          <div><strong>André Lima</strong><span class="detalhe">Corte · Rafael Alves · (11) 91234-5678</span></div>
+          <span class="selo concluido">Concluído</span><div class="acoes"><button class="botao pequeno " type="button">Desfazer conclusão</button></div></li>
+        <li class="agendamento falta"><span class="hora">09:30</span>
+          <div><strong>Marcos Souza</strong><span class="detalhe">Barba · Bruno Costa · sem telefone</span></div>
+          <span class="selo falta">Falta</span><div class="acoes"><button class="botao pequeno " type="button">Desfazer falta</button></div></li>
+        <li class="agendamento cancelado"><span class="hora">15:00</span>
+          <div><strong>Thiago Mendes</strong><span class="detalhe">Corte · Bruno Costa · (11) 95555-0101</span></div>
+          <span class="selo cancelado">Cancelado</span><div class="acoes"><button class="botao pequeno " type="button">Desfazer cancelamento</button></div></li>
+        <li class="agendamento "><span class="hora">16:00</span>
+          <div><strong>Daniel Oliveira (dependente de Carla Oliveira)</strong><span class="detalhe">Corte infantil · Rafael Alves · (11) 97654-3210</span></div>
+          <span class="selo agendado">Agendado</span><div class="confirmacao"><strong>Cancelar este agendamento?</strong><div class="acoes"><button class="botao pequeno destrutivo confirmar" type="button">Confirmar cancelamento</button><button class="botao pequeno " type="button">Voltar</button></div></div></li>
+      </ul>
+      <ul class="lista barbearias">
+        <li><a class="barbearia favorita" href="#cartoes">Barbearia Navalha de Ouro</a></li>
+        <li><a class="barbearia" href="#cartoes">Corte Certo</a></li>
+      </ul>
+      <ul class="lista planos">
+        <li class="plano"><div class="topo"><strong>Família</strong><span>R$ 129,90 por mês</span></div>
+          <p>Corte e barba para o titular e cortes para os filhos.</p>
+          <ul><li>Corte + barba: 2 do titular, 0 dos dependentes</li></ul>
+          <div class="acoes"><button class="botao principal pequeno" type="button">Assinar</button></div></li>
+      </ul>
+      <div class="saldo"><p>Saldo do plano Família no ciclo até 03/01/2027:</p><ul><li>Corte + barba: titular, 1 de 2 restantes</li></ul></div>
+    </section>
+    <section class="bloco" id="numeros" aria-labelledby="t-numeros">
+      <h2 id="t-numeros">Indicadores e tabela</h2>
+      <dl class="indicadores">
+        <div class="indicador principal"><dt>Comissão a receber no mês atual</dt><dd>R$ 271,00</dd></div>
+        <div class="indicador"><dt>Atendimentos</dt><dd>21</dd></div>
+        <div class="indicador"><dt>Valor dos serviços</dt><dd>R$ 940,00</dd></div>
+      </dl>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Comissões por profissional">
+        <table class="tabela">
+          <thead><tr><th scope="col">Profissional</th><th scope="col">Atendimentos</th><th scope="col">Valor dos serviços</th><th scope="col">Comissão dos avulsos</th><th scope="col">Comissão pelo plano</th><th scope="col">Comissão total</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Rafael Alves</th><td>12</td><td>R$ 580,00</td><td>R$ 116,00</td><td>R$ 45,00</td><td>R$ 161,00</td></tr>
+            <tr><th scope="row">Bruno Costa</th><td>9</td><td>R$ 360,00</td><td>R$ 90,00</td><td>R$ 20,00</td><td>R$ 110,00</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Total</th><td>21</td><td>R$ 940,00</td><td>R$ 206,00</td><td>R$ 65,00</td><td>R$ 271,00</td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+    <section class="bloco" id="menus" aria-labelledby="t-menus">
+      <h2 id="t-menus">Navegação</h2>
+      <div class="amostras">
+        <div class="amostra lateral">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#menus" aria-current="page">Agenda</a>
+          <a href="#menus">Histórico</a>
+          <a href="#menus">Dashboard</a>
+          <a href="#menus">Barbeiros</a>
+          <a href="#menus">Serviços</a>
+          <a href="#menus">Planos</a>
+        </nav>
+        </div>
+        <div class="amostra lateral">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#menus" aria-current="page">Agenda</a>
+          <a href="#menus">Histórico</a>
+        </nav>
+        </div>
+        <div class="amostra celular">
+          <header class="cabecalho"><div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agendar</h1></div><button class="botao pequeno " type="button">Remover favorita</button></header>
+        <nav class="barra-inferior" aria-label="Seções">
+          <a href="#menus" aria-current="page">Agendar</a>
+          <a href="#menus">Meus agendamentos</a>
+          <a href="#menus">Planos</a>
+        </nav>
+        </div>
+        <div class="amostra celular">
+          <header class="cabecalho"><div><p class="legenda">Lucas Martins · barbeiro</p><h1>Agenda</h1></div><button class="botao pequeno " type="button">Sair</button></header>
+        <nav class="barra-inferior" aria-label="Seções">
+          <a href="#menus" aria-current="page">Agenda</a>
+          <a href="#menus">Próximos 7 dias</a>
+          <a href="#menus">Dashboard</a>
+        </nav>
+        </div>
+      </div>
+    </section>
+    <section class="bloco" id="estados" aria-labelledby="t-estados">
+      <h2 id="t-estados">Estados vazio, carregando e erro</h2>
+      <p class="estado">Nenhum atendimento concluído no período.</p>
+      <p class="estado" role="status">Conferindo o acesso…</p>
+      <div class="estado"><p class="aviso erro">Não foi possível conferir o seu acesso.</p><button class="botao" type="button">Tentar de novo</button></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -11,3 +11,5 @@ python -m http.server 8000 --bind 127.0.0.1
 ```
 
 Abra <http://127.0.0.1:8000/prototypes/sistema/>. A faixa escura no topo troca de tela; ela não faz parte do sistema. Para entrar, use `dono@exemplo.com`, `subconta@exemplo.com`, `barbeiro@exemplo.com` ou `cliente@exemplo.com`, com qualquer senha. Os dados ficam só na memória: recarregar a página volta ao início. As fontes vêm de `../landing-page/fonts/` e a logo de `assets/branding/`, por isso o servidor precisa servir a raiz.
+
+Os elementos usados nas telas estão em <http://127.0.0.1:8000/prototypes/sistema/componentes.html>, só em HTML e CSS.
