@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shaverly — Barbeiro no celular</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="elementos.css">
+</head>
+<body>
+  <!-- Telas estáticas com dados fictícios. Só HTML e CSS; decisões 28, 29 e 32 de docs/design/sistema.md. -->
+  <nav class="mostruario" aria-label="Telas do barbeiro">
+    <div class="linha"><strong>Barbeiro no celular · dados fictícios</strong><a href="index.html">Telas clicáveis</a><a href="componentes.html">Elementos</a></div>
+    <div class="linha"><a href="#agenda">Agenda</a><a href="#cancelar">Cancelar</a><a href="#semana">Próximos 7 dias</a><a href="#dashboard">Dashboard</a><a href="#sem-atendimentos">Dashboard vazio</a></div>
+  </nav>
+  <main>
+    <section class="tela celular inicial" id="agenda" aria-label="Agenda">
+      <header class="cabecalho">
+        <div><p class="legenda">Barbearia Navalha de Ouro · Lucas Martins</p><h1>Agenda</h1></div><a class="botao pequeno" href="index.html#entrar">Sair</a>
+      </header>
+      <div class="conteudo">
+        <label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label>
+        <ul class="lista" aria-label="Agendamentos de 07/12">
+          <li class="agendamento "><span class="hora">10:00</span>
+            <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · (11) 99876-1234</span></div>
+            <span class="selo agendado">Agendado</span>
+            <div class="acoes"><a class="botao principal" href="#agenda">Concluir</a><a class="botao destrutivo" href="#agenda">Registrar falta</a><a class="botao destrutivo" href="#cancelar">Cancelar</a></div></li>
+          <li class="agendamento falta"><span class="hora">11:30</span>
+            <div><strong>Ricardo Nunes</strong><span class="detalhe">Barba · (11) 93333-2020</span></div>
+            <span class="selo falta">Falta</span>
+            <div class="acoes"><a class="botao " href="#agenda">Desfazer falta</a></div></li>
+          <li class="agendamento "><span class="hora">14:00</span>
+            <div><strong>Daniel Oliveira (dependente de Carla Oliveira)</strong><span class="detalhe">Corte infantil · (11) 97654-3210</span></div>
+            <span class="selo agendado">Agendado</span>
+            <div class="acoes"><a class="botao principal" href="#agenda">Concluir</a><a class="botao destrutivo" href="#agenda">Registrar falta</a><a class="botao destrutivo" href="#cancelar">Cancelar</a></div></li>
+        </ul>
+      </div>
+      <nav class="barra-inferior" aria-label="Seções"><a href="#agenda" aria-current="page">Agenda</a><a href="#semana">Próximos 7 dias</a><a href="#dashboard">Dashboard</a></nav>
+    </section>
+    <section class="tela celular" id="cancelar" aria-label="Agenda">
+      <header class="cabecalho">
+        <div><p class="legenda">Barbearia Navalha de Ouro · Lucas Martins</p><h1>Agenda</h1></div><a class="botao pequeno" href="index.html#entrar">Sair</a>
+      </header>
+      <div class="conteudo">
+        <label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label>
+        <ul class="lista" aria-label="Agendamentos de 07/12">
+          <li class="agendamento "><span class="hora">10:00</span>
+            <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · (11) 99876-1234</span></div>
+            <span class="selo agendado">Agendado</span>
+            <div class="confirmacao"><strong>Cancelar este agendamento?</strong><div class="acoes"><a class="botao destrutivo confirmar" href="#agenda">Confirmar cancelamento</a><a class="botao " href="#agenda">Voltar</a></div></div></li>
+          <li class="agendamento falta"><span class="hora">11:30</span>
+            <div><strong>Ricardo Nunes</strong><span class="detalhe">Barba · (11) 93333-2020</span></div>
+            <span class="selo falta">Falta</span>
+            <div class="acoes"><a class="botao " href="#agenda">Desfazer falta</a></div></li>
+          <li class="agendamento "><span class="hora">14:00</span>
+            <div><strong>Daniel Oliveira (dependente de Carla Oliveira)</strong><span class="detalhe">Corte infantil · (11) 97654-3210</span></div>
+            <span class="selo agendado">Agendado</span>
+            <div class="acoes"><a class="botao principal" href="#agenda">Concluir</a><a class="botao destrutivo" href="#agenda">Registrar falta</a><a class="botao destrutivo" href="#cancelar">Cancelar</a></div></li>
+        </ul>
+      </div>
+      <nav class="barra-inferior" aria-label="Seções"><a href="#agenda" aria-current="page">Agenda</a><a href="#semana">Próximos 7 dias</a><a href="#dashboard">Dashboard</a></nav>
+    </section>
+    <section class="tela celular" id="semana" aria-label="Próximos 7 dias">
+      <header class="cabecalho">
+        <div><p class="legenda">Barbearia Navalha de Ouro · Lucas Martins</p><h1>Próximos 7 dias</h1></div><a class="botao pequeno" href="index.html#entrar">Sair</a>
+      </header>
+      <div class="conteudo">
+        <dl class="indicadores"><div class="indicador principal"><dt>Comissão a receber no mês atual</dt><dd>R$ 182,00</dd></div></dl>
+        <h2 class="subtitulo">segunda-feira, 07/12</h2>
+        <ul class="lista">
+          <li class="agendamento"><span class="hora">10:00</span>
+            <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · (11) 99876-1234</span></div></li>
+          <li class="agendamento"><span class="hora">14:00</span>
+            <div><strong>Daniel Oliveira (dependente de Carla Oliveira)</strong><span class="detalhe">Corte infantil · (11) 97654-3210</span></div></li>
+        </ul>
+        <h2 class="subtitulo">terça-feira, 08/12</h2>
+        <ul class="lista">
+          <li class="agendamento"><span class="hora">09:30</span>
+            <div><strong>Marcos Souza</strong><span class="detalhe">Barba · sem telefone</span></div></li>
+        </ul>
+        <h2 class="subtitulo">quarta-feira, 09/12</h2>
+        <p class="estado">Nenhum agendamento</p>
+        <h2 class="subtitulo">quinta-feira, 10/12</h2>
+        <ul class="lista">
+          <li class="agendamento"><span class="hora">16:00</span>
+            <div><strong>André Lima</strong><span class="detalhe">Corte · (11) 91234-5678</span></div></li>
+        </ul>
+        <h2 class="subtitulo">sexta-feira, 11/12</h2>
+        <p class="estado">Nenhum agendamento</p>
+        <h2 class="subtitulo">sábado, 12/12</h2>
+        <ul class="lista">
+          <li class="agendamento"><span class="hora">09:00</span>
+            <div><strong>Thiago Mendes</strong><span class="detalhe">Corte · (11) 95555-0101</span></div></li>
+        </ul>
+        <h2 class="subtitulo">domingo, 13/12</h2>
+        <p class="estado">Nenhum agendamento</p>
+      </div>
+      <nav class="barra-inferior" aria-label="Seções"><a href="#agenda">Agenda</a><a href="#semana" aria-current="page">Próximos 7 dias</a><a href="#dashboard">Dashboard</a></nav>
+    </section>
+    <section class="tela celular" id="dashboard" aria-label="Dashboard">
+      <header class="cabecalho">
+        <div><p class="legenda">Barbearia Navalha de Ouro · Lucas Martins</p><h1>Dashboard</h1></div><a class="botao pequeno" href="index.html#entrar">Sair</a>
+      </header>
+      <div class="conteudo">
+        <label class="campo">Período <select><option>Mês atual</option><option>Últimos 7 dias</option><option>Últimos 15 dias</option><option>Últimos 30 dias</option><option>Entre datas</option></select></label>
+        <p class="nota">De 01/12/2026 a 07/12/2026</p>
+        <dl class="indicadores">
+          <div class="indicador principal"><dt>Comissão total</dt><dd>R$ 182,00</dd></div>
+          <div class="indicador"><dt>Atendimentos</dt><dd>11</dd></div>
+          <div class="indicador"><dt>Valor dos serviços</dt><dd>R$ 520,00</dd></div>
+          <div class="indicador"><dt>Comissão dos avulsos</dt><dd>R$ 134,00</dd></div>
+          <div class="indicador"><dt>Comissão pelo plano</dt><dd>R$ 48,00</dd></div>
+        </dl>
+      </div>
+      <nav class="barra-inferior" aria-label="Seções"><a href="#agenda">Agenda</a><a href="#semana">Próximos 7 dias</a><a href="#dashboard" aria-current="page">Dashboard</a></nav>
+    </section>
+    <section class="tela celular" id="sem-atendimentos" aria-label="Dashboard">
+      <header class="cabecalho">
+        <div><p class="legenda">Barbearia Navalha de Ouro · Lucas Martins</p><h1>Dashboard</h1></div><a class="botao pequeno" href="index.html#entrar">Sair</a>
+      </header>
+      <div class="conteudo">
+        <label class="campo">Período <select><option>Mês atual</option><option>Últimos 7 dias</option><option>Últimos 15 dias</option><option>Últimos 30 dias</option><option>Entre datas</option></select></label>
+        <p class="nota">De 01/12/2026 a 07/12/2026</p>
+        <p class="estado">Nenhum atendimento concluído no período.</p>
+      </div>
+      <nav class="barra-inferior" aria-label="Seções"><a href="#agenda">Agenda</a><a href="#semana">Próximos 7 dias</a><a href="#dashboard" aria-current="page">Dashboard</a></nav>
+    </section>
+  </main>
+</body>
+</html>
