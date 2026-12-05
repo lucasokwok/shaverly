@@ -348,6 +348,17 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Valores:** brutos, sem calcular taxas. Perto dos cards com mensalidades, o lembrete: "Valor bruto. Taxas do Shaverly e do meio de pagamento não inclusas".
 - **Acesso:** somente o dono.
 
+## RD-026 — Sem preferência, destaque, barbeiros e fotos
+
+- **Status:** decidido por Lucas em 05/12/2026, por `/grill-me`. Complementa a RD-011. Da prioridade 6 entra só o agendamento sem preferência com destaque; segundo adapter de gateway, benefícios, WhatsApp e as telas dos gráficos ficam fora.
+- **Ordem:** sem preferência; destaque; barbeiros e escala; convite por e-mail; agenda de 7 dias do barbeiro; fotos. Cada item completo antes do próximo, cortando de trás para a frente.
+- **Sem preferência** ([issue #166](https://github.com/lucasokwok/shaverly/issues/166)): é a primeira opção de profissional, sem vir marcada. Contam no critério "menos atendimentos" somente os agendados e concluídos do mês do horário; falta e cancelado não. Ocupado o escolhido por outro pedido, tenta-se outro livre. O agendamento não fica marcado, e a confirmação diz quem foi atribuído.
+- **Destaque** (a construir): seção "Sem preferência" do dono, com o critério, "Priorizar o destaque" (começa desligado) e o destaque do mês atual e do próximo, cada um podendo ficar em "Nenhum".
+- **Barbeiros** (a construir): o dono cadastra nome e e-mail e define a escala semanal de cada um, inclusive dos atuais, com até dois turnos por dia; o novo vem com o horário padrão. Mudar a escala não cancela agendamentos. Folgas por data e férias ficam fora.
+- **Convite por e-mail** (a construir): o e-mail não pode ter sido usado na Shaverly. O acesso de barbeiro é dado somente quando a conta é criada com ele, pelo botão "Sou barbeiro convidado", com e-mail e senha, sem telefone. Enquanto pendente, o dono troca o e-mail ou cancela. **Risco aceito por Lucas:** sem verificação de e-mail, quem souber o endereço e criar a conta antes do barbeiro entra no lugar dele. O convite do Neon Auth (beta, exige verificação de e-mail) fica para avaliar depois.
+- **Agenda de 7 dias** (a construir): só os agendados do barbeiro, de hoje aos 6 dias seguintes, por dia. A comissão a receber é a dos concluídos, sem previsão.
+- **Fotos** (a construir): o dono envia, troca ou remove JPG, PNG ou WebP, reduzida a um quadrado pequeno e guardada no banco. Escolhe-se o profissional pela foto e o primeiro nome (completo se repetido; a inicial sem foto), no autoagendamento e no balcão, e o destaque do mês do dia escolhido recebe uma estrela, mesmo com a prioridade desligada.
+
 ## Pergunta de descoberta — Q-007
 
 **Na conta única do cliente, seus próprios agendamentos e históricos de atendimentos de diferentes barbearias deverão aparecer em uma visão consolidada ou separados por barbearia?**
