@@ -11,6 +11,7 @@ export function criarGatewayFalso(): GatewayDePagamento {
     },
     // Nada a cancelar: nao ha cobranca.
     async cancelarAssinatura() {},
+    async encerrarAssinatura() {},
     // A recusa simulada e a da cobranca seguinte, ainda nao paga.
     simularPagamento: (resultado, em) => {
       const inicio = resultado === "recusado" ? proximaCobranca(em) : em;
