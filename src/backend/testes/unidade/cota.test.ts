@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { mudancasPermitidas } from "../../nucleo/situacao.js";
-import { recusaDoPlano, usaOPlano, venceSemPagamento, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
+import { mudancasPermitidas, type Situacao } from "../../nucleo/situacao.js";
+import { pagamentoDoPlano, recusaDoPlano, usaOPlano, venceSemPagamento, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
 
 const fuso = "America/Sao_Paulo";
 const em = (instante: string) => new Date(`${instante}-03:00`);
@@ -149,5 +149,29 @@ describe("cancelamento por falta de pagamento (RF-086)", () => {
     };
     expect(mudancasPermitidas(cancelado, em("2027-01-06T08:30:00"))).toEqual([]);
     expect(mudancasPermitidas(cancelado, em("2027-01-07T08:30:00"))).toEqual([]);
+  });
+});
+
+describe("indicacao do nao pagamento (RF-086)", () => {
+  const emAtraso = { ...ativa, situacao: "em-atraso" as const, emAtrasoDesde: em("2027-01-04T09:00:00") };
+  const le = (inicio: string, situacao: Situacao = "agendado", assinatura: Parameters<typeof pagamentoDoPlano>[1] = emAtraso) =>
+    pagamentoDoPlano({ inicio: em(inicio), situacao }, assinatura, fuso);
+  const nada = { naoPago: false, pagarAte: null };
+
+  it("avisa o limite do agendamento ameacado", () => {
+    expect(le("2027-01-06T10:00:00")).toEqual({ naoPago: false, pagarAte: em("2027-01-06T08:00:00") });
+  });
+
+  it("marca como nao pago o que ja tinha comecado no aviso, qualquer que seja o resultado", () => {
+    for (const situacao of ["agendado", "concluido", "falta"] as const) {
+      expect(le("2027-01-04T08:30:00", situacao)).toEqual({ naoPago: true, pagarAte: null });
+    }
+  });
+
+  it("nada indica no cancelado, no ciclo pago, no avulso ou com o pagamento confirmado", () => {
+    expect(le("2027-01-04T08:30:00", "cancelado")).toEqual(nada);
+    expect(le("2027-01-03T10:00:00", "concluido")).toEqual(nada);
+    expect(le("2027-01-06T10:00:00", "agendado", null)).toEqual(nada);
+    expect(le("2027-01-04T08:30:00", "concluido", { ...emAtraso, situacao: "ativa" })).toEqual(nada);
   });
 });
