@@ -20,7 +20,7 @@ export function Autoagendamento() {
   const [escolhida, setEscolhida] = useState<Barbearia | null>(null);
   // Cada novo agendamento na mesma barbearia recomeca a escolha do zero.
   const [rodada, setRodada] = useState(0);
-  // Cada agendamento feito recarrega as listas do cliente.
+  // Cada agendamento feito, ou acao na assinatura, recarrega as listas do cliente.
   const [agendados, setAgendados] = useState(0);
   const [falha, setFalha] = useState("");
 
@@ -67,7 +67,11 @@ export function Autoagendamento() {
           aoAgendar={() => setAgendados((n) => n + 1)}
           aoRecomecar={() => setRodada((r) => r + 1)}
         />
-        <PlanosDaBarbearia key={escolhida.id} barbeariaId={escolhida.id} />
+        <PlanosDaBarbearia
+          key={escolhida.id}
+          barbeariaId={escolhida.id}
+          aoMudar={() => setAgendados((n) => n + 1)}
+        />
         <button type="button" onClick={() => setEscolhida(null)}>
           Voltar às barbearias
         </button>

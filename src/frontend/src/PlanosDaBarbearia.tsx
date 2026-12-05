@@ -13,7 +13,14 @@ import { ListaDePlanos } from "./ListaDePlanos.js";
 import { moeda, situacoesDaAssinatura } from "./textos.js";
 
 // Os planos da barbearia escolhida e a assinatura do cliente nela (RD-023).
-export function PlanosDaBarbearia({ barbeariaId }: { barbeariaId: string }) {
+export function PlanosDaBarbearia({
+  barbeariaId,
+  aoMudar,
+}: {
+  barbeariaId: string;
+  // Avisa que uma acao pode ter mudado os agendamentos do cliente.
+  aoMudar?: () => void;
+}) {
   const [dados, setDados] = useState<{ planos: Plano[]; assinatura: MinhaAssinatura | null }>();
   const [falha, setFalha] = useState("");
   // Cada acao recarrega os planos e a assinatura.
@@ -40,6 +47,7 @@ export function PlanosDaBarbearia({ barbeariaId }: { barbeariaId: string }) {
     setOcupado(false);
     // Mesmo recusado, o pedido indica que a tela pode estar desatualizada.
     setVersao((v) => v + 1);
+    aoMudar?.();
   }
 
   if (falha) return <p role="alert">{falha}</p>;
@@ -66,6 +74,7 @@ export function PlanosDaBarbearia({ barbeariaId }: { barbeariaId: string }) {
           {assinatura.situacao === "pendente" && (
             <Pagamento barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
           )}
+          <Cobranca barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
         </>
       )}
       {aviso && <p role="alert">{aviso}</p>}
@@ -86,18 +95,46 @@ export function PlanosDaBarbearia({ barbeariaId }: { barbeariaId: string }) {
   );
 }
 
+const eSimulado = ({ urlDePagamento }: MinhaAssinatura) =>
+  urlDePagamento?.startsWith("/pagamento-simulado/");
+
+// Depois da primeira, as cobrancas chegam sozinhas pelo gateway. No simulado, o cliente faz
+// esse papel, para demonstrar o nao pagamento (RF-086).
+function Cobranca({
+  barbeariaId,
+  assinatura,
+  botao,
+}: {
+  barbeariaId: string;
+  assinatura: MinhaAssinatura;
+  botao: (rotulo: string, acao: () => Promise<void>) => ReactNode;
+}) {
+  const { id, situacao } = assinatura;
+  if (!eSimulado(assinatura)) return null;
+  if (situacao === "ativa") {
+    return botao("Simular recusa da próxima cobrança", () =>
+      simularPagamento(barbeariaId, id, "recusado"),
+    );
+  }
+  if (situacao === "em-atraso") {
+    return botao("Simular pagamento", () => simularPagamento(barbeariaId, id, "confirmado"));
+  }
+  return null;
+}
+
 // O gateway falso e uma tela do proprio sistema, sem campos de cartao; um gateway real
 // tera a pagina dele.
 function Pagamento({
   barbeariaId,
-  assinatura: { id, urlDePagamento },
+  assinatura,
   botao,
 }: {
   barbeariaId: string;
   assinatura: MinhaAssinatura;
   botao: (rotulo: string, acao: () => Promise<void>, depois?: string) => ReactNode;
 }) {
-  const simulado = urlDePagamento?.startsWith("/pagamento-simulado/");
+  const { id, urlDePagamento } = assinatura;
+  const simulado = eSimulado(assinatura);
   const simular = (resultado: "confirmado" | "recusado") => () =>
     simularPagamento(barbeariaId, id, resultado);
 
