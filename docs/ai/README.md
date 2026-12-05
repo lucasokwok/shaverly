@@ -60,3 +60,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 03/12 | [Pausa do deploy](2026-12-03-pausa-do-deploy.md) | O deploy automático da `main` foi desligado até a versão final |
 | 04/12 | [Consumo das cotas ao agendar](2026-12-04-consumo-das-cotas.md) | Lucas rejeitou a recomendação sobre o ciclo ainda não pago e simplificou o desfazer |
 | 04/12 | [Desfazer um cancelamento sem saldo](2026-12-04-desfazer-sem-saldo.md) | A mesma conferência vale para sair de cancelado por qualquer caminho |
+| 04/12 | [Cancelamento por falta de pagamento](2026-12-04-cancelamento-por-falta-de-pagamento.md) | A equipe trocou o cancelamento imediato por um prazo e escolheu entre alternativas para o já realizado |

@@ -3,11 +3,16 @@ import type { Intervalo } from "./disponibilidade.js";
 export const SITUACOES = ["agendado", "concluido", "falta", "cancelado"] as const;
 export type Situacao = (typeof SITUACOES)[number];
 
+// Quem cancelou (RF-059). "falta-de-pagamento" e o cancelamento pelo sistema (RF-086).
+export const CANCELADO_POR = ["barbearia", "cliente", "falta-de-pagamento"] as const;
+export type CanceladoPor = (typeof CANCELADO_POR)[number];
+
 export type Registro = Intervalo & {
   situacao: Situacao;
   situacaoAlteradaEm: Date | null;
   // Quando o atendimento terminou, se concluido antes do fim.
   terminadoEm: Date | null;
+  canceladoPor?: CanceladoPor | null;
 };
 
 export type DecisaoDeSituacao =
@@ -23,6 +28,8 @@ export function situacaoAtual(
 }
 
 export function mudancasPermitidas(registro: Registro, agora: Date): Situacao[] {
+  // Ninguem desfaz o cancelamento por falta de pagamento (RF-086).
+  if (registro.canceladoPor === "falta-de-pagamento") return [];
   const atual = situacaoAtual(registro, agora);
   return SITUACOES.filter((nova) => {
     if (nova === atual) return false;

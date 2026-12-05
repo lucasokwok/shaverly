@@ -233,6 +233,7 @@ export function registrarRotasDeAgendamento(
         profissional: a.profissional,
         precoCentavos: a.precoCentavos,
         peloPlano: a.peloPlano,
+        canceladoPor: a.canceladoPor,
         dependente: a.responsavel === null ? null : a.atendido,
       })),
     };

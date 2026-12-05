@@ -42,11 +42,13 @@ async function cenario(resultado = "confirmado") {
   const { id } = (
     await cliente.inject({ method: "POST", url: `${base}/assinaturas`, payload: { planoId } })
   ).json();
-  await cliente.inject({
-    method: "POST",
-    url: `${base}/assinaturas/${id}/simulacao`,
-    payload: { resultado },
-  });
+  const simular = (resultado: string) =>
+    cliente.inject({
+      method: "POST",
+      url: `${base}/assinaturas/${id}/simulacao`,
+      payload: { resultado },
+    });
+  await simular(resultado);
 
   const pedido = (inicio: string, dependente = "", profissionalId = barbearia.rafael) => ({
     servicoId: barbearia.corte,
@@ -62,11 +64,19 @@ async function cenario(resultado = "confirmado") {
   };
   const doDia = async (data: string) =>
     (await equipe.inject({ method: "GET", url: "/api/agendamentos", query: { data } })).json()
-      .agendamentos as { id: string; peloPlano: boolean }[];
+      .agendamentos as {
+      id: string;
+      peloPlano: boolean;
+      situacao: string;
+      canceladoPor: string | null;
+      mudancas: string[];
+    }[];
 
   return {
     barbearia,
     pedido,
+    simular,
+    doDia,
     peloCliente: (...args: Parameters<typeof pedido>) =>
       criado(cliente.inject({ method: "POST", url: `${base}/agendamentos`, payload: pedido(...args) })),
     noBalcao: (inicio: string) =>
@@ -177,5 +187,84 @@ describe("consumo das cotas ao agendar (RF-084, RF-085)", () => {
     await peloCliente("2026-11-30T10:00");
 
     expect(await peloPlano("2026-11-30")).toEqual([false]);
+  });
+});
+
+describe("cancelamento por falta de pagamento (RF-086)", () => {
+  // Em 23/12, marca no ciclo pago (24/12) e no seguinte, a partir de 28/12 (segunda).
+  async function marcados() {
+    const c = await cenario();
+    c.avancarPara("2026-12-23T09:00");
+    await c.peloCliente("2026-12-24T10:00");
+    const doTitular = await c.peloCliente("2026-12-28T10:00");
+    await c.peloCliente("2026-12-29T10:00", "Bia");
+    const situacao = async (data: string) => (await c.doDia(data))[0]!.situacao;
+    return { ...c, doTitular, situacao };
+  }
+
+  it("cancela 2h antes, somente no ciclo nao pago, e nao deixa desfazer", async () => {
+    const { simular, avancarPara, doDia, situacao, alterar, meus, historico } = await marcados();
+    await simular("recusado");
+    avancarPara("2026-12-28T07:59");
+    expect(await situacao("2026-12-28")).toBe("agendado");
+
+    avancarPara("2026-12-28T08:00");
+    const [cancelado] = await doDia("2026-12-28");
+
+    expect(cancelado).toMatchObject({
+      situacao: "cancelado",
+      canceladoPor: "falta-de-pagamento",
+      mudancas: [],
+    });
+    expect((await alterar(cancelado!.id, "agendado")).statusCode).toBe(422);
+    expect(await situacao("2026-12-29")).toBe("agendado");
+    const doCliente = { canceladoPor: "falta-de-pagamento" };
+    expect((await meus()).historico).toContainEqual(expect.objectContaining(doCliente));
+    expect((await historico()).agendamentos).toContainEqual(expect.objectContaining(doCliente));
+
+    await simular("confirmado");
+    expect(await situacao("2026-12-28")).toBe("cancelado");
+  });
+
+  it("a confirmacao atrasada nao salva o que venceu sem ninguem consultar", async () => {
+    const { simular, avancarPara, situacao } = await marcados();
+    await simular("recusado");
+    avancarPara("2026-12-28T11:00");
+
+    await simular("confirmado");
+
+    expect(await situacao("2026-12-28")).toBe("cancelado");
+    expect(await situacao("2026-12-29")).toBe("agendado");
+  });
+
+  it("confirmado antes do limite, nada e cancelado", async () => {
+    const { simular, avancarPara, situacao } = await marcados();
+    await simular("recusado");
+    await simular("confirmado");
+    avancarPara("2026-12-28T09:00");
+
+    expect(await situacao("2026-12-28")).toBe("agendado");
+  });
+
+  it("com o aviso a menos de 2h cancela na hora e libera o horario", async () => {
+    const { simular, avancarPara, noBalcao, doDia, doTitular } = await marcados();
+    avancarPara("2026-12-28T09:00");
+
+    await simular("recusado");
+
+    const novo = await noBalcao("2026-12-28T10:00");
+    // Os dois comecam as 10:00, e a ordem entre eles nao e fixa.
+    const noDia = await doDia("2026-12-28");
+    expect(noDia.find((a) => a.id === doTitular)?.situacao).toBe("cancelado");
+    expect(noDia.find((a) => a.id === novo)?.situacao).toBe("agendado");
+  });
+
+  it("com o aviso depois do inicio, o atendimento fica", async () => {
+    const { simular, avancarPara, situacao } = await marcados();
+    avancarPara("2026-12-28T10:15");
+
+    await simular("recusado");
+
+    expect(await situacao("2026-12-28")).toBe("agendado");
   });
 });

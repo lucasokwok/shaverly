@@ -51,6 +51,38 @@ export function recusaDoPlano(
   return temSaldo(uso, limites, fuso, servicos, usos) ? null : recusa;
 }
 
+const ANTECEDENCIA_DO_PAGAMENTO = 2 * 60 * 60_000;
+
+type Inadimplente = {
+  situacao: SituacaoDaAssinatura;
+  cicloFim: Date | null;
+  // Quando o gateway avisou o nao pagamento.
+  emAtrasoDesde: Date | null;
+};
+
+// Se o agendamento pelo plano deve ser cancelado por falta de pagamento (RF-086): e do ciclo
+// nao pago, ainda nao tinha comecado no aviso e faltam 2h ou menos para o inicio.
+export function venceSemPagamento(
+  { inicio, situacao }: { inicio: Date; situacao: Situacao },
+  { situacao: daAssinatura, cicloFim, emAtrasoDesde }: Inadimplente,
+  fuso: string,
+  agora: Date,
+) {
+  if (daAssinatura !== "em-atraso" || !cicloFim || !emAtrasoDesde) return false;
+  const dia = diaNoFuso(fuso);
+  return (
+    situacao === "agendado" &&
+    dia(inicio) >= dia(cicloFim) &&
+    emAtrasoDesde < inicio &&
+    agora.getTime() >= inicio.getTime() - ANTECEDENCIA_DO_PAGAMENTO
+  );
+}
+
+function diaNoFuso(fuso: string) {
+  const formato = new Intl.DateTimeFormat("sv-SE", { timeZone: fuso });
+  return (instante: Date) => formato.format(instante);
+}
+
 // Cada par de limites seguidos e um ciclo, comparado por dia no fuso da barbearia.
 function temSaldo(
   novo: UsoDoPlano,
@@ -59,8 +91,7 @@ function temSaldo(
   servicos: ServicoDoPlano[],
   usos: UsoDoPlano[],
 ) {
-  const formato = new Intl.DateTimeFormat("sv-SE", { timeZone: fuso });
-  const dia = (instante: Date) => formato.format(instante);
+  const dia = diaNoFuso(fuso);
   const dias = limites.map(dia);
   const cicloDe = (instante: Date) => dias.filter((limite) => limite <= dia(instante)).length;
   const ciclo = cicloDe(novo.inicio);

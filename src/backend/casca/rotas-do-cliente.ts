@@ -52,6 +52,7 @@ export function registrarRotasDoCliente(
       if (!url.success || !(await repositorio.barbeariaExiste(url.data.barbeariaId))) {
         return reply.code(404).send({ erro: "barbearia-nao-encontrada" });
       }
+      await repositorio.cancelarSemPagamento(url.data.barbeariaId, relogio());
     });
 
     registrarRotasDeAssinatura(daBarbearia, { repositorio, gateway, relogio });
@@ -98,6 +99,7 @@ export function registrarRotasDoCliente(
         profissional: a.profissional,
         precoCentavos: a.precoCentavos,
         peloPlano: a.peloPlano,
+        canceladoPor: a.canceladoPor,
         dependente: a.responsavel === null ? null : a.atendido,
       });
       return {

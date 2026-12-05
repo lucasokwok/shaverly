@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { recusaDoPlano, usaOPlano, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
+import { mudancasPermitidas } from "../../nucleo/situacao.js";
+import { recusaDoPlano, usaOPlano, venceSemPagamento, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
 
 const fuso = "America/Sao_Paulo";
 const em = (instante: string) => new Date(`${instante}-03:00`);
@@ -105,5 +106,48 @@ describe("desfazer um cancelamento pelo plano (RF-084)", () => {
     expect(desfazer("2026-12-03T10:00:00", cheio("2026-11-20"))).toBe("sem-saldo-no-plano");
     expect(desfazer("2026-12-03T10:00:00", cheio("2026-12-05"))).toBeNull();
     expect(desfazer("2026-11-03T10:00:00")).toBe("sem-saldo-no-plano");
+  });
+});
+
+describe("cancelamento por falta de pagamento (RF-086)", () => {
+  // O ciclo seguinte, a partir de 04/01, nao foi pago; o aviso chegou em 04/01 as 09:00.
+  const emAtraso = { ...ativa, situacao: "em-atraso" as const, emAtrasoDesde: em("2027-01-04T09:00:00") };
+  const vence = (inicio: string, agora: string, assinatura = emAtraso, situacao = "agendado" as const) =>
+    venceSemPagamento({ inicio: em(inicio), situacao }, assinatura, fuso, em(agora));
+
+  it("vence 2h antes do inicio", () => {
+    expect(vence("2027-01-06T10:00:00", "2027-01-06T07:59:00")).toBe(false);
+    expect(vence("2027-01-06T10:00:00", "2027-01-06T08:00:00")).toBe(true);
+  });
+
+  it("vence na hora o que esta a menos de 2h no aviso, mesmo lido depois do inicio", () => {
+    expect(vence("2027-01-04T10:00:00", "2027-01-04T09:00:00")).toBe(true);
+    expect(vence("2027-01-04T10:00:00", "2027-01-04T15:00:00")).toBe(true);
+  });
+
+  it("mantem o que ja tinha comecado quando o aviso chegou", () => {
+    expect(vence("2027-01-04T08:30:00", "2027-01-05T09:00:00")).toBe(false);
+  });
+
+  it("mantem o ciclo pago", () => {
+    expect(vence("2027-01-03T17:00:00", "2027-01-08T09:00:00")).toBe(false);
+  });
+
+  it("mantem com a assinatura em dia", () => {
+    const emDia = { ...emAtraso, situacao: "ativa" as const };
+    expect(vence("2027-01-06T10:00:00", "2027-01-06T09:00:00", emDia as never)).toBe(false);
+  });
+
+  it("nao permite nenhuma mudanca depois", () => {
+    const cancelado = {
+      inicio: em("2027-01-06T10:00:00"),
+      fim: em("2027-01-06T10:45:00"),
+      situacao: "cancelado" as const,
+      situacaoAlteradaEm: em("2027-01-06T08:00:00"),
+      terminadoEm: null,
+      canceladoPor: "falta-de-pagamento" as const,
+    };
+    expect(mudancasPermitidas(cancelado, em("2027-01-06T08:30:00"))).toEqual([]);
+    expect(mudancasPermitidas(cancelado, em("2027-01-07T08:30:00"))).toEqual([]);
   });
 });

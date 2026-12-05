@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { alterarSituacao, buscarAgenda, explicar, type AgendaDeUmDia } from "./api.js";
-import { quando, rotuloDaMudanca, situacoes } from "./textos.js";
+import { quando, rotuloDaMudanca, situacaoLida } from "./textos.js";
 
 export function AgendaDoDia({ versao, aoAlterar }: { versao: number; aoAlterar: () => void }) {
   // Vazio ate a pessoa escolher: o servidor decide qual dia e hoje.
@@ -66,7 +66,7 @@ export function AgendaDoDia({ versao, aoAlterar }: { versao: number; aoAlterar: 
             {a.responsavel && ` (dependente de ${a.responsavel})`} · {a.servico} ·{" "}
             {a.peloPlano && "pelo plano · "}
             {a.profissional} ·{" "}
-            {a.canceladoPor === "cliente" ? "Cancelado pelo cliente" : situacoes[a.situacao]} ·{" "}
+            {a.canceladoPor === "cliente" ? "Cancelado pelo cliente" : situacaoLida(a)} ·{" "}
             {a.telefone ?? "sem telefone"}{" "}
             {aCancelar === a.id ? (
               <>
