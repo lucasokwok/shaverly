@@ -58,7 +58,7 @@ Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e
 ## 6. Complementos — o que couber, nesta ordem
 
 - [x] Tela de serviços com comissões e vínculo com profissionais, adiantada para a comissão (RD-024, [#153](https://github.com/lucasokwok/shaverly/pull/153))
-- [ ] Criar e editar serviços (RD-024)
+- [x] Criar e editar serviços (RD-024, [issue #160](https://github.com/lucasokwok/shaverly/issues/160))
 - [ ] Segundo adapter de gateway real
 - [ ] Agendamento sem preferência de profissional e destaque
 - [ ] Benefícios, como cortes grátis no mês (a definir)
