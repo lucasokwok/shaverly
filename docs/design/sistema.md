@@ -12,7 +12,7 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 | 2. Histórico e planos do dono | Consulta pelo telefone, histórico em cartões, planos em cartões e o formulário de novo plano | [#130](https://github.com/lucasokwok/shaverly/issues/130) |
 | 3. Área do cliente, parte 1 | Escolha da barbearia, agendar com o aviso do plano e meus agendamentos | [#135](https://github.com/lucasokwok/shaverly/issues/135) |
 | 4. Área do cliente, parte 2 | Planos, minha assinatura, saldo das cotas e pagamento simulado | [#137](https://github.com/lucasokwok/shaverly/issues/137) |
-| 5. Telas menores | Criar conta, completar cadastro, subconta, barbeiro e sistema indisponível | A criar |
+| 5. Telas menores | Criar conta, completar cadastro, subconta, barbeiro e sistema indisponível | [#138](https://github.com/lucasokwok/shaverly/issues/138) |
 | 6. Aplicação no app | O visual do protótipo nos componentes React | A criar, em 06/12 (decisão 21) |
 
 ## Decisões
@@ -42,5 +42,5 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 ## Como o protótipo funciona
 
 - [`estilo.css`](../../prototypes/sistema/estilo.css) importa os [tokens](tokens.css) e define as classes que o app vai reaproveitar: `painel`, `menu`, `cabecalho`, `campo`, `botao` (`principal`, `destrutivo`), `aviso`, `agendamento` e `selo`.
-- Cada tela é uma seção; a faixa do mostruário, fora do sistema, troca de tela pelo `#` da URL, sem JavaScript.
+- Cada tela é uma seção, e a faixa do mostruário, fora do sistema, troca de tela pelo `#` da URL, sem JavaScript. Ela tem quatro abas de perfil (Dono, Subconta, Barbeiro e Cliente): a aba do perfil da tela aberta fica marcada, e abaixo dela aparecem só as telas desse perfil. As telas de antes do login (Entrar, Sem banco e Criar conta) ficam à parte, à direita. Os menus de dentro das telas só levam a telas do mesmo perfil, como no app.
 - Os textos seguem os do app (`textos.ts` e componentes), para a aplicação ser direta.
