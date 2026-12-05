@@ -3,7 +3,7 @@
 - **Data:** 04/12/2026
 - **Integrante:** Lucas
 - **Agente:** Claude Code, com um subagente para ler a documentação do Asaas
-- **Issue / PR:** [#107](https://github.com/lucasokwok/shaverly/issues/107)
+- **Issue / PR:** [#107](https://github.com/lucasokwok/shaverly/issues/107), [PR #108](https://github.com/lucasokwok/shaverly/pull/108)
 
 ## Pedido
 
