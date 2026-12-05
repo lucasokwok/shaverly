@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AgendaDoDia } from "./AgendaDoDia.js";
 import { buscarCatalogo, type Catalogo, type Perfil } from "./api.js";
+import { Assinantes } from "./Assinantes.js";
 import { Historico } from "./Historico.js";
 import { NovoAgendamento } from "./NovoAgendamento.js";
 import { Planos } from "./Planos.js";
@@ -28,6 +29,7 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
       {doBalcao && <Historico />}
       {/* Somente o dono gere os planos (RF-078). O servidor tambem recusa. */}
       {perfil === "dono" && <Planos servicos={catalogo.servicos} />}
+      {perfil === "dono" && <Assinantes />}
     </>
   );
 }

@@ -61,6 +61,7 @@ function simularApi({
   vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
     if (url === "/api/catalogo") return Response.json(catalogo);
     if (url === "/api/planos") return Response.json({ planos: [] });
+    if (url === "/api/assinantes") return Response.json({ assinantes: [] });
     if (url.startsWith("/api/horarios")) {
       if (url.includes("data=2026-11-28")) return Response.json({ horarios: [] });
       // Depois de uma recusa, o horario das 14:30 deixa de estar livre.
@@ -507,6 +508,7 @@ describe("agenda do dia e historico", () => {
     vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
       if (url === "/api/catalogo") return Response.json(catalogo);
       if (url === "/api/planos") return Response.json({ planos: [] });
+      if (url === "/api/assinantes") return Response.json({ assinantes: [] });
       if (url.startsWith("/api/historico")) {
         return Response.json({
           cadastro: url.includes("11999990000") ? { nome: "Carlos" } : null,
