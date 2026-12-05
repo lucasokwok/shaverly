@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shaverly — Dono no computador</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="elementos.css">
+</head>
+<body>
+  <!-- Telas estáticas com dados fictícios. Só HTML e CSS; decisões 28, 30 e 33 de docs/design/sistema.md. -->
+  <nav class="mostruario" aria-label="Telas do dono">
+    <div class="linha"><strong>Dono no computador · dados fictícios</strong><a href="index.html">Telas clicáveis</a><a href="componentes.html">Elementos</a></div>
+    <div class="linha"><a href="#dashboard">Dashboard</a><a href="#dashboard-vazio">Dashboard vazio</a><a href="#planos">Planos e assinantes</a><a href="#sem-assinantes">Sem assinantes</a></div>
+  </nav>
+  <main>
+    <section class="tela inicial" id="dashboard" aria-label="Dashboard">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="index.html#agenda">Agenda</a>
+          <a href="index.html#historico">Histórico</a>
+          <a href="#dashboard" aria-current="page">Dashboard</a>
+          <a href="#dashboard">Barbeiros</a>
+          <a href="#dashboard">Serviços</a>
+          <a href="#planos">Planos</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Dashboard</h1></div>
+            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="barra consulta">
+              <label class="campo">Período <select><option>Mês atual</option><option>Últimos 7 dias</option><option>Últimos 15 dias</option><option>Últimos 30 dias</option><option>Entre datas</option></select></label>
+            </div>
+            <p class="nota">De 01/12/2026 a 07/12/2026</p>
+            <dl class="indicadores">
+              <div class="indicador principal"><dt>Comissão total</dt><dd>R$ 453,00</dd></div>
+              <div class="indicador"><dt>Atendimentos</dt><dd>32</dd></div>
+              <div class="indicador"><dt>Valor dos serviços</dt><dd>R$ 1.460,00</dd></div>
+              <div class="indicador"><dt>Comissão dos avulsos</dt><dd>R$ 340,00</dd></div>
+              <div class="indicador"><dt>Comissão pelo plano</dt><dd>R$ 113,00</dd></div>
+            </dl>
+            <div class="rolagem" tabindex="0" role="region" aria-label="Comissões por profissional">
+              <table class="tabela">
+                <thead><tr><th scope="col">Profissional</th><th scope="col">Atendimentos</th><th scope="col">Valor dos serviços</th><th scope="col">Comissão dos avulsos</th><th scope="col">Comissão pelo plano</th><th scope="col">Comissão total</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Rafael Alves</th><td>12</td><td>R$ 580,00</td><td>R$ 116,00</td><td>R$ 45,00</td><td>R$ 161,00</td></tr>
+                  <tr><th scope="row">Lucas Martins</th><td>11</td><td>R$ 520,00</td><td>R$ 134,00</td><td>R$ 48,00</td><td>R$ 182,00</td></tr>
+                  <tr><th scope="row">Bruno Costa</th><td>9</td><td>R$ 360,00</td><td>R$ 90,00</td><td>R$ 20,00</td><td>R$ 110,00</td></tr>
+                </tbody>
+                <tfoot><tr><th scope="row">Total</th><td>32</td><td>R$ 1.460,00</td><td>R$ 340,00</td><td>R$ 113,00</td><td>R$ 453,00</td></tr></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="dashboard-vazio" aria-label="Dashboard">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="index.html#agenda">Agenda</a>
+          <a href="index.html#historico">Histórico</a>
+          <a href="#dashboard" aria-current="page">Dashboard</a>
+          <a href="#dashboard-vazio">Barbeiros</a>
+          <a href="#dashboard-vazio">Serviços</a>
+          <a href="#planos">Planos</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Dashboard</h1></div>
+            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="barra consulta">
+              <label class="campo">Período <select><option>Mês atual</option><option>Últimos 7 dias</option><option>Últimos 15 dias</option><option>Últimos 30 dias</option><option>Entre datas</option></select></label>
+            </div>
+            <p class="nota">De 01/12/2026 a 07/12/2026</p>
+            <p class="estado">Nenhum atendimento concluído no período.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="planos" aria-label="Planos">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="index.html#agenda">Agenda</a>
+          <a href="index.html#historico">Histórico</a>
+          <a href="#dashboard">Dashboard</a>
+          <a href="#planos">Barbeiros</a>
+          <a href="#planos">Serviços</a>
+          <a href="#planos" aria-current="page">Planos</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Planos</h1></div>
+            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="barra"><span></span><a class="botao principal" href="index.html#planos">Novo plano</a></div>
+            <ul class="lista planos" aria-label="Planos da barbearia">
+              <li class="plano"><div class="topo"><strong>Corte mensal</strong><span>R$ 49,90 por mês</span></div>
+                <p>Dois cortes por mês, sem preocupação.</p><ul><li>Corte: 2 do titular, 0 dos dependentes</li></ul>
+                <div class="acoes"><button class="botao pequeno" type="button">Desativar</button></div></li>
+              <li class="plano"><div class="topo"><strong>Família</strong><span>R$ 129,90 por mês</span></div>
+                <p>Corte e barba para o titular e cortes para os filhos.</p><ul><li>Corte + barba: 2 do titular, 0 dos dependentes</li><li>Corte infantil: 0 do titular, 2 dos dependentes</li></ul>
+                <div class="acoes"><button class="botao pequeno" type="button">Desativar</button></div></li>
+              <li class="plano"><div class="topo"><strong>Barba sempre feita</strong><span>R$ 59,90 por mês</span></div>
+                <p><span class="selo cancelada">Desativado</span></p><p>Para quem apara a barba toda semana.</p><ul><li>Barba: 4 do titular, 0 dos dependentes</li></ul>
+                <div class="acoes"><button class="botao pequeno" type="button">Reativar</button></div></li>
+            </ul>
+            <h2 class="subtitulo">Assinantes</h2>
+            <div class="barra consulta">
+              <label class="campo">Ordenar por <select><option>Nome</option><option>Vencimento mais próximo</option><option>Situação</option><option>Plano</option></select></label>
+            </div>
+            <div class="rolagem" tabindex="0" role="region" aria-label="Assinantes">
+              <table class="tabela">
+                <thead><tr><th scope="col">Nome</th><th scope="col">Telefone</th><th scope="col">Plano</th><th scope="col">Preço por mês</th><th scope="col">Situação</th><th scope="col">Ciclo ou saldo até</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Ana Pereira</th><td>(11) 94444-1010</td><td>Corte mensal</td><td>R$ 49,90</td><td><span class="selo cancelada">Cancelada</span></td><td>saldo até 22/12/2026</td></tr>
+                  <tr><th scope="row">Carla Oliveira</th><td>(11) 97654-3210</td><td>Família</td><td>R$ 129,90</td><td><span class="selo ativa">Ativa</span></td><td>ciclo até 03/01/2027</td></tr>
+                  <tr><th scope="row">Felipe Rocha</th><td>(11) 99876-1234</td><td>Família</td><td>R$ 129,90</td><td><span class="selo em-atraso">Em atraso</span></td><td>ciclo até 12/12/2026</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="sem-assinantes" aria-label="Planos">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="index.html#agenda">Agenda</a>
+          <a href="index.html#historico">Histórico</a>
+          <a href="#dashboard">Dashboard</a>
+          <a href="#sem-assinantes">Barbeiros</a>
+          <a href="#sem-assinantes">Serviços</a>
+          <a href="#planos" aria-current="page">Planos</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Planos</h1></div>
+            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <h2 class="subtitulo">Assinantes</h2>
+            <p class="estado">Nenhum assinante.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

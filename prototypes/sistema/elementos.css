@@ -60,3 +60,6 @@
 .celular .agendamento .acoes, .celular .confirmacao, .celular .alerta-do-cartao { grid-column: 1 / -1; }
 .celular .agendamento .acoes .botao { flex: 1 1 8rem; min-height: 48px; font-size: .9375rem; }
 .celular .indicadores { grid-template-columns: 1fr; }
+
+/* Sem isto, uma tabela larga alarga a coluna do painel no celular. */
+.painel > * { min-width: 0; }
