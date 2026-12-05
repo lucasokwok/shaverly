@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AgendaDoDia } from "./AgendaDoDia.js";
 import { buscarCatalogo, type Catalogo, type Perfil } from "./api.js";
 import { Assinantes } from "./Assinantes.js";
+import { Dashboard } from "./Dashboard.js";
 import { Historico } from "./Historico.js";
 import { NovoAgendamento } from "./NovoAgendamento.js";
 import { Planos } from "./Planos.js";
@@ -30,9 +31,11 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
       )}
       <AgendaDoDia versao={versao} aoAlterar={atualizar} />
       {doBalcao && <Historico />}
-      {/* Somente o dono gere os planos (RF-078). O servidor tambem recusa. */}
+      {/* A subconta nao ve comissoes (RF-064). O servidor tambem recusa. */}
+      {perfil !== "subconta" && <Dashboard atualizacao={versao + versaoDoCatalogo} />}
       {/* Somente o dono (RD-024). O servidor tambem recusa. */}
       {perfil === "dono" && <Servicos aoMudar={() => setVersaoDoCatalogo((n) => n + 1)} />}
+      {/* Somente o dono gere os planos (RF-078). O servidor tambem recusa. */}
       {perfil === "dono" && <Planos servicos={catalogo.servicos} />}
       {perfil === "dono" && <Assinantes />}
     </>
