@@ -3,7 +3,7 @@
 - **Data:** 05/12/2026
 - **Integrante:** Lucas
 - **Agente:** Claude Code
-- **Issue / PR:** [issue #185](https://github.com/lucasokwok/shaverly/issues/185) / [PR #186](https://github.com/lucasokwok/shaverly/pull/186)
+- **Issue / PR:** [issue #185](https://github.com/lucasokwok/shaverly/issues/185) / [PR #186](https://github.com/lucasokwok/shaverly/pull/186) e [PR #189](https://github.com/lucasokwok/shaverly/pull/189)
 
 ## Pedido
 
@@ -26,6 +26,8 @@ O servidor não decodifica a imagem: confere o formato declarado, os primeiros b
 ## Como foi verificado
 
 Testes da regra e das rotas escritos antes do código e vistos falhar.
+
+Na segunda fatia, os testes da tela também falharam antes do código, e `npm run check` passou com o banco local: 557 testes no backend e 170 no frontend. No navegador, com banco e login locais, uma imagem de teste de 900×600 foi enviada, virou um JPEG de 256×256 só com o meio, e foi removida.
 
 ## Aula relacionada
 
