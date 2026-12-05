@@ -22,7 +22,7 @@
     </div>
     <p class="dica">Escolha um perfil para ver as telas dele, ou entre com dono@exemplo.com, subconta@exemplo.com, barbeiro@exemplo.com ou cliente@exemplo.com e qualquer senha. Recarregar a página volta os dados ao início.</p>
     <div class="grupo dono"><a href="#agenda">Agenda</a><a href="#historico">Histórico</a><a href="#planos">Planos</a></div>
-    <div class="grupo subconta"><a href="#subconta">Agenda</a><span class="obs">O histórico é o mesmo do dono.</span></div>
+    <div class="grupo subconta"><a href="#subconta">Agenda</a><a href="#historico-subconta">Histórico</a></div>
     <div class="grupo barbeiro"><a href="#barbeiro">Agenda</a><span class="obs">Sem menu: só os próprios atendimentos.</span></div>
     <div class="grupo cliente"><a href="#completar">Completar cadastro</a><a href="#barbearias">Escolha da barbearia</a><a href="#agendar">Agendar</a><a href="#meus">Meus agendamentos</a><a href="#planos-cliente">Planos</a><a href="#assinatura-pendente">Assinatura pendente</a><a href="#assinatura-ativa">Ativa</a><a href="#assinatura-em-atraso">Em atraso</a></div>
   </nav>
@@ -112,7 +112,7 @@
               <div class="grade">
                 <label class="campo">Serviço <select name="servico"></select></label>
                 <label class="campo">Profissional <select name="profissional"></select></label>
-                <label class="campo">Dia <select name="dia"></select></label>
+                <label class="campo">Dia <input type="date" name="dia"></label>
                 <label class="campo">Horário <select name="horario"></select></label>
               </div>
               <div class="aviso atencao" data-pergunta hidden>
@@ -144,7 +144,7 @@
             <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="#entrar">Sair</a></div>
           </header>
           <div class="conteudo">
-            <form class="barra consulta">
+            <form class="barra consulta" data-consulta>
               <label class="campo">Telefone do histórico <input type="tel" value="(11) 97654-3210"></label>
               <button class="botao principal">Consultar</button>
             </form>
@@ -233,10 +233,6 @@
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
           <a href="#agendar" aria-current="page">Agendar</a>
           <a href="#meus">Meus agendamentos</a>
-    <a href="#planos-cliente">Planos (cliente)</a>
-    <a href="#assinatura-pendente">Assinatura pendente</a>
-    <a href="#assinatura-ativa">Assinatura ativa</a>
-    <a href="#assinatura-em-atraso">Em atraso</a>
           <a href="#planos-cliente">Planos</a>
         </nav>
         <div>
@@ -497,7 +493,7 @@
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
           <a href="#subconta" aria-current="page">Agenda</a>
-          <a href="#historico">Histórico</a>
+          <a href="#historico-subconta">Histórico</a>
           <p class="rodape">Seu dia, organizado.</p>
         </nav>
         <div>
@@ -512,6 +508,30 @@
             </div>
             <p class="aviso sucesso" data-sucesso hidden></p>
             <ul class="lista" data-agenda="subconta"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela do-subconta" id="historico-subconta" aria-label="Histórico do cliente">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#subconta">Agenda</a>
+          <a href="#historico-subconta" aria-current="page">Histórico</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Histórico do cliente</h1></div>
+            <div class="pessoa"><span>Recepção · subconta</span><a class="botao pequeno" href="#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <form class="barra consulta" data-consulta>
+              <label class="campo">Telefone do histórico <input type="tel" value="(11) 97654-3210"></label>
+              <button class="botao principal">Consultar</button>
+            </form>
+            <h2 class="subtitulo"></h2>
+            <ul class="lista" data-historico hidden></ul>
           </div>
         </div>
       </div>

@@ -8,7 +8,6 @@ const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL
 const minutos = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 const hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 const dataCurta = (dia) => `${dia.slice(8)}/${dia.slice(5, 7)}`;
-const diaPorExtenso = (dia) => new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC", weekday: "long", day: "2-digit", month: "2-digit" }).format(new Date(`${dia}T00:00:00Z`));
 
 const servicos = { Corte: [30, 4000], Barba: [30, 3500], "Corte + barba": [60, 7000], "Corte infantil": [30, 3500] };
 const profissionais = ["Rafael Alves", "Bruno Costa", "Lucas Martins"];
@@ -94,7 +93,7 @@ function prepararFormulario(form) {
   const opcoes = (lista, rotulo = (x) => x) => `<option value="">Escolha</option>` + lista.map((x) => `<option value="${x}">${rotulo(x)}</option>`).join("");
   form.servico.innerHTML = opcoes(Object.keys(servicos), (s) => `${s} (${servicos[s][0]} min, ${moeda.format(servicos[s][1] / 100)})`);
   form.profissional.innerHTML = opcoes(profissionais);
-  form.dia.innerHTML = opcoes(dias, diaPorExtenso);
+  Object.assign(form.dia, { min: dias[0], max: dias.at(-1) });
   const atualizar = () => {
     const { servico, profissional, dia } = form;
     const telefone = form.telefone.value.trim();
@@ -107,7 +106,7 @@ function prepararFormulario(form) {
     if (assinante) $("[data-saldo]", form).innerHTML = `<p>Saldo do plano Família no ciclo até 03/01/2027:</p><ul>${assinante.cotas.map((c) => `<li>${c.servico}: ${c.quem}, ${c.restam} de ${c.total} restantes</li>`).join("")}</ul>`;
     const escolhido = form.horario.value;
     const livres = [];
-    if (servico.value && profissional.value && dia.value)
+    if (servico.value && profissional.value && dias.includes(dia.value))
       for (let m = minutos("09:00"); m + servicos[servico.value][0] <= minutos("18:00"); m += 30)
         if (!agendamentos.some((a) => ocupa(a) && a.dia === dia.value && a.profissional === profissional.value && m < fim(a) && minutos(a.hora) < m + servicos[servico.value][0])) livres.push(hhmm(m));
     form.horario.innerHTML = opcoes(livres);
@@ -130,6 +129,7 @@ function prepararFormulario(form) {
     const falha = !form.nome.value.trim() ? "Informe o nome completo."
       : telefone && ![10, 11].includes(digitos(telefone).length) ? "Informe o telefone com DDD, com 10 ou 11 dígitos."
       : form.paraDependente.checked && !form.dependente.value.trim() ? "Informe o nome do dependente."
+      : form.dia.value && !dias.includes(form.dia.value) ? "Agende de hoje até no máximo 7 dias depois."
       : !form.horario.value ? "Informe uma data e hora válidas."
       : !$("[data-pergunta]", form).hidden ? "O titular já tem uma reserva neste horário." : "";
     if (falha) return erro(form, falha);
@@ -162,14 +162,15 @@ for (const botao of $$("[data-abrir]")) botao.addEventListener("click", () => {
 });
 
 // ---- Histórico ----
-$("#historico form").addEventListener("submit", (evento) => {
+for (const form of $$("[data-consulta]")) form.addEventListener("submit", (evento) => {
   evento.preventDefault();
-  const telefone = digitos($("#historico input").value);
+  const tela = form.closest(".tela");
+  const telefone = digitos($("input", form).value);
   const itens = [...passado, ...agendamentos].filter((a) => a.telefone && digitos(a.telefone) === telefone)
     .sort((x, y) => `${y.dia}${y.hora}`.localeCompare(`${x.dia}${x.hora}`));
   const cliente = assinantes[telefone]?.nome ?? (itens[0]?.titular || itens[0]?.nome);
-  const titulo = $("#historico .subtitulo");
-  const lista = $("#historico [data-historico]");
+  const titulo = $(".subtitulo", tela);
+  const lista = $("[data-historico]", tela);
   titulo.textContent = cliente ? `Histórico de ${cliente}` : "Nenhum cadastro com este telefone.";
   lista.hidden = !cliente;
   lista.innerHTML = itens.map((a) => `<li class="agendamento ${a.situacao === "agendado" ? "" : a.situacao}"><span class="hora">${dataCurta(a.dia)}/${a.dia.slice(0, 4)} ${a.hora}</span>
@@ -198,6 +199,6 @@ formPlano.addEventListener("submit", (evento) => {
 });
 
 desenharAgendas();
-$("#historico form").requestSubmit();
 // Ao abrir o histórico, a consulta se refaz com os agendamentos feitos desde a última.
-addEventListener("hashchange", () => { if (location.hash === "#historico") $("#historico form").requestSubmit(); });
+for (const form of $$("[data-consulta]")) form.requestSubmit();
+addEventListener("hashchange", () => $(`${location.hash || "#entrar"} [data-consulta]`)?.requestSubmit());
