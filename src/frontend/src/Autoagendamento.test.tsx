@@ -408,6 +408,18 @@ describe("area do cliente", () => {
     expect(texto()).toContain("pelo plano · não pago · R$ 50,00 · Concluído");
   });
 
+  it("mostra o cancelamento pelo fim da assinatura (RF-087)", async () => {
+    const cancelado = { ...item, situacao: "cancelado", canceladoPor: "fim-da-assinatura" };
+    apiResponde({ meus: { proximos: [], historico: [cancelado] } });
+    render(<Autoagendamento />);
+
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+    await screen.findByRole("heading", { name: "Histórico" });
+
+    expect(texto()).toContain("Cancelado pelo fim da assinatura");
+  });
+
   it("avisa quando o cliente ainda nao tem agendamentos na barbearia", async () => {
     apiResponde();
     render(<Autoagendamento />);
