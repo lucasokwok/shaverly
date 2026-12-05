@@ -122,7 +122,7 @@ describe("autoagendamento", () => {
     ]);
 
     escolher("Serviço", "barba");
-    expect(opcoes("Profissional")).toEqual(["Escolha", "Marcos"]);
+    expect(opcoes("Profissional")).toEqual(["Escolha", "Sem preferência", "Marcos"]);
     escolher("Profissional", "marcos");
     escolher("Dia", "2026-12-01");
     await screen.findByRole("option", { name: "09:15" });
@@ -300,6 +300,30 @@ describe("autoagendamento", () => {
     clicar("Sim, cancelar");
 
     expect(await screen.findByText("Este agendamento está incluso no plano.")).toBeTruthy();
+  });
+
+  it("agenda sem preferencia e diz quem foi atribuido (RF-025)", async () => {
+    const pedidos = apiResponde({
+      agendar: () => Response.json({ id: "novo", profissional: "Marcos" }, { status: 201 }),
+    });
+    render(<Autoagendamento />);
+
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+    await screen.findByLabelText("Serviço");
+    escolher("Serviço", "barba");
+    expect((screen.getByLabelText("Profissional") as HTMLSelectElement).value).toBe("");
+    escolher("Profissional", "sem-preferencia");
+    escolher("Dia", "2026-12-01");
+    await screen.findByRole("option", { name: "09:15" });
+    escolher("Horário", "09:15");
+    const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
+    await waitFor(() => expect(botao.disabled).toBe(false));
+    fireEvent.click(botao);
+
+    expect(await screen.findByText("Agendamento confirmado.")).toBeTruthy();
+    expect(document.body.textContent!.replace(/\s+/g, " ")).toContain("Barba com Marcos, terça-feira");
+    expect(pedidos.enviados).toMatchObject([{ corpo: { profissionalId: "sem-preferencia" } }]);
   });
 
   it("mostra pelo plano no lugar do preco na confirmacao (RF-085)", async () => {

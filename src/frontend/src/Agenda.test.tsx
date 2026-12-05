@@ -55,6 +55,7 @@ function simularApi({
   previsao = null as string | null,
   peloPlano = false,
   saldo = null as object | null,
+  atribuido = undefined as string | undefined,
 } = {}) {
   const enviados: unknown[] = [];
   let consultas = 0;
@@ -62,6 +63,7 @@ function simularApi({
     if (url === "/api/catalogo") return Response.json(catalogo);
     if (url === "/api/planos") return Response.json({ planos: [] });
     if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+    if (url === "/api/sem-preferencia") return Response.json({ criterio: "aleatorio" });
     if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
     if (url.startsWith("/api/horarios")) {
       if (url.includes("data=2026-11-28")) return Response.json({ horarios: [] });
@@ -96,7 +98,7 @@ function simularApi({
     if (opcoes?.method === "POST") {
       if (recusa) return Response.json({ erro: recusa }, { status: 422 });
       enviados.push(JSON.parse(String(opcoes.body)));
-      return Response.json({ id: salvo.id, peloPlano }, { status: 201 });
+      return Response.json({ id: salvo.id, peloPlano, profissional: atribuido }, { status: 201 });
     }
     return Response.json({
       data: "2026-11-28",
@@ -139,6 +141,21 @@ afterEach(() => {
 
 describe("agendamento pela barbearia", () => {
   const aviso = () => document.body.textContent!.replace(/\s+/g, " ");
+
+  it("agenda sem preferencia no balcao e diz com quem ficou (RF-025)", async () => {
+    const enviados = simularApi({ cadastro: { nome: "Carlos" }, atribuido: "Rafael" });
+    await continuarCom("11999990000");
+    await screen.findByText("Cadastro encontrado: Carlos");
+    preencher("Serviço", servicoId);
+    preencher("Profissional", "sem-preferencia");
+    preencher("Dia", "2026-12-01");
+    await screen.findByRole("option", { name: "14:30" });
+    preencher("Horário", "14:30");
+    await agendarQuandoLiberado();
+
+    expect(await screen.findByText("Agendamento salvo com Rafael.")).toBeTruthy();
+    expect(enviados).toMatchObject([{ profissionalId: "sem-preferencia" }]);
+  });
 
   it("mostra o saldo do cliente escolhido (RF-085)", async () => {
     const buscas: string[] = [];
@@ -510,6 +527,7 @@ describe("agenda do dia e historico", () => {
       if (url === "/api/catalogo") return Response.json(catalogo);
       if (url === "/api/planos") return Response.json({ planos: [] });
       if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+      if (url === "/api/sem-preferencia") return Response.json({ criterio: "aleatorio" });
       if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
       if (url.startsWith("/api/historico")) {
         return Response.json({
