@@ -42,5 +42,5 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 ## Como o protótipo funciona
 
 - [`estilo.css`](../../prototypes/sistema/estilo.css) importa os [tokens](tokens.css) e define as classes que o app vai reaproveitar: `painel`, `menu`, `cabecalho`, `campo`, `botao` (`principal`, `destrutivo`), `aviso`, `agendamento` e `selo`.
-- Cada tela é uma seção; a faixa do mostruário, fora do sistema e agrupada por perfil (entrada, dono, subconta, barbeiro e cliente), troca de tela pelo `#` da URL, sem JavaScript. Os menus de dentro das telas só levam a telas do mesmo perfil, como no app.
+- Cada tela é uma seção, e a faixa do mostruário, fora do sistema, troca de tela pelo `#` da URL, sem JavaScript. Ela tem quatro abas de perfil (Dono, Subconta, Barbeiro e Cliente): a aba do perfil da tela aberta fica marcada, e abaixo dela aparecem só as telas desse perfil. As telas de antes do login (Entrar, Sem banco e Criar conta) ficam à parte, à direita. Os menus de dentro das telas só levam a telas do mesmo perfil, como no app.
 - Os textos seguem os do app (`textos.ts` e componentes), para a aplicação ser direta.

@@ -15,7 +15,7 @@ Criar conta, completar cadastro e a faixa de sistema indisponível no cartão da
 
 ## O que a equipe decidiu ou rejeitou
 
-João pediu para seguir. Não houve decisão nova: valem as decisões 2, 3, 9 e 14 de [`docs/design/sistema.md`](../design/sistema.md) e a RF-065.
+João pediu para seguir. Depois, pediu que o protótipo separasse melhor as telas de cada tipo de usuário, com quatro seleções: a faixa virou um seletor com as abas Dono, Subconta, Barbeiro e Cliente, que mostra só as telas do perfil escolhido. Não houve decisão nova: valem as decisões 2, 3, 9 e 14 de [`docs/design/sistema.md`](../design/sistema.md) e a RF-065.
 
 ## Erros ou limites da IA
 
@@ -23,7 +23,7 @@ Na fatia 1, a IA escreveu na tela Entrar "É cliente e ainda não tem conta?", q
 
 ## Como foi verificado
 
-Teste de cliques num Chrome controlado por script: os 16 links da faixa mostram a tela certa e a página fica no topo. Capturas no Chrome sem janela, em 1280px e 600px. Textos conferidos com `CriarConta.tsx`, `CompletarDados.tsx`, `Equipe.tsx`, `App.tsx` e `AgendaDoDia.tsx` da `main`. Nenhum arquivo de `src/` mudou.
+Teste de cliques num Chrome controlado por script: as quatro abas e os links de cada perfil mostram a tela certa, só o grupo daquele perfil e a aba marcada, sem rolar a página; as telas de antes do login mostram a dica de escolher um perfil. Capturas no Chrome sem janela, em 1280px e 600px. Textos conferidos com `CriarConta.tsx`, `CompletarDados.tsx`, `Equipe.tsx`, `App.tsx` e `AgendaDoDia.tsx` da `main`. Nenhum arquivo de `src/` mudou.
 
 ## Aula relacionada
 
