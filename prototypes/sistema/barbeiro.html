@@ -11,7 +11,7 @@
   <!-- Telas estáticas com dados fictícios. Só HTML e CSS; decisões 28, 29 e 32 de docs/design/sistema.md. -->
   <nav class="mostruario" aria-label="Telas do barbeiro">
     <div class="linha"><strong>Barbeiro no celular · dados fictícios</strong><a href="index.html">Telas clicáveis</a><a href="componentes.html">Elementos</a></div>
-    <div class="linha"><a href="#agenda">Agenda</a><a href="#cancelar">Cancelar</a><a href="#semana">Próximos 7 dias</a><a href="#dashboard">Dashboard</a><a href="#sem-atendimentos">Dashboard vazio</a></div>
+    <div class="linha"><a href="#convidado">Convidado</a><a href="#agenda">Agenda</a><a href="#cancelar">Cancelar</a><a href="#semana">Próximos 7 dias</a><a href="#dashboard">Dashboard</a><a href="#sem-atendimentos">Dashboard vazio</a></div>
   </nav>
   <main>
     <section class="tela celular inicial" id="agenda" aria-label="Agenda">
@@ -124,6 +124,18 @@
         <p class="estado">Nenhum atendimento concluído no período.</p>
       </div>
       <nav class="barra-inferior" aria-label="Seções"><a href="#agenda">Agenda</a><a href="#semana">Próximos 7 dias</a><a href="#dashboard" aria-current="page">Dashboard</a></nav>
+    </section>
+    <section class="tela entrada" id="convidado" aria-label="Sou barbeiro convidado">
+      <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+      <form class="cartao">
+        <h2>Sou barbeiro convidado</h2>
+        <label class="campo">E-mail <input type="email" autocomplete="username"></label>
+        <label class="campo">Senha <input type="password" autocomplete="new-password"></label>
+        <p class="nota">Use o e-mail que a barbearia registrou. A senha precisa de pelo menos 8 caracteres.</p>
+        <a class="botao principal" href="#agenda">Criar conta de barbeiro</a>
+        <a class="botao alternativa" href="index.html#entrar">Voltar ao login</a>
+      </form>
+      <p class="slogan">Seu negócio no ritmo certo.</p>
     </section>
   </main>
 </body>

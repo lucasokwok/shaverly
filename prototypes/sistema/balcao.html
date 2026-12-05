@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shaverly — Balcão no computador</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="elementos.css">
+</head>
+<body>
+  <!-- Telas estáticas com dados fictícios. Só HTML e CSS; decisões 28, 30 e 34 de docs/design/sistema.md. -->
+  <nav class="mostruario" aria-label="Telas do balcão">
+    <div class="linha"><strong>Balcão no computador · dados fictícios</strong><a href="index.html">Telas clicáveis</a><a href="componentes.html">Elementos</a></div>
+    <div class="linha"><a href="#agenda">Agenda</a><a href="#busca">Busca</a><a href="#busca-vazia">Sem resultado</a><a href="#cliente-novo">Cliente novo</a><a href="#detalhes">Detalhes</a><a href="#salvo">Salvo</a></div>
+  </nav>
+  <main>
+    <section class="tela inicial" id="agenda" aria-label="Agenda do balcão">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#agenda" aria-current="page">Agenda</a>
+          <a href="index.html#historico-subconta">Histórico</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agenda</h1></div>
+            <div class="pessoa"><span>Recepção · subconta</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="barra"><label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label><a class="botao principal" href="#busca">Novo agendamento</a></div>
+            <ul class="lista" aria-label="Agendamentos de 07/12">
+              <li class="agendamento concluido"><span class="hora">09:00</span>
+                <div><strong>André Lima</strong><span class="detalhe">Corte · Rafael Alves · (11) 91234-5678</span></div>
+                <span class="selo concluido">Concluído</span>
+                <div class="acoes"><button class="botao pequeno " type="button">Desfazer conclusão</button></div></li>
+              <li class="agendamento "><span class="hora">10:00</span>
+                <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · Lucas Martins · (11) 99876-1234</span></div>
+                <span class="selo agendado">Agendado</span>
+                <div class="acoes"><button class="botao pequeno principal" type="button">Concluir</button><button class="botao pequeno destrutivo" type="button">Registrar falta</button><button class="botao pequeno destrutivo" type="button">Cancelar</button></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="busca" aria-label="Agenda do balcão">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#agenda" aria-current="page">Agenda</a>
+          <a href="index.html#historico-subconta">Histórico</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agenda</h1></div>
+            <div class="pessoa"><span>Recepção · subconta</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="barra"><label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label><a class="botao principal" href="#busca">Novo agendamento</a></div>
+            <div class="formulario">
+              <h2>Novo agendamento</h2>
+              <div class="grade">
+                <label class="campo">Nome completo <input value="Fel"></label>
+                <label class="campo">Telefone (opcional) <input type="tel"></label>
+                <label class="campo">Login (e-mail) <input></label>
+              </div>
+              <ul class="lista" aria-label="Clientes encontrados">
+                <li><a class="barbearia" href="#detalhes">Felipe Rocha · (11) 99876-1234 · felipe@exemplo.com</a></li>
+                <li><a class="barbearia" href="#detalhes">Felipe Ramos · (11) 98888-4040</a></li>
+              </ul>
+              <div class="acoes"><a class="botao principal" href="#detalhes">Continuar</a><a class="botao" href="#agenda">Fechar</a></div>
+            </div>
+            <ul class="lista" aria-label="Agendamentos de 07/12">
+              <li class="agendamento concluido"><span class="hora">09:00</span>
+                <div><strong>André Lima</strong><span class="detalhe">Corte · Rafael Alves · (11) 91234-5678</span></div>
+                <span class="selo concluido">Concluído</span>
+                <div class="acoes"><button class="botao pequeno " type="button">Desfazer conclusão</button></div></li>
+              <li class="agendamento "><span class="hora">10:00</span>
+                <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · Lucas Martins · (11) 99876-1234</span></div>
+                <span class="selo agendado">Agendado</span>
+                <div class="acoes"><button class="botao pequeno principal" type="button">Concluir</button><button class="botao pequeno destrutivo" type="button">Registrar falta</button><button class="botao pequeno destrutivo" type="button">Cancelar</button></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="busca-vazia" aria-label="Agenda do balcão">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#agenda" aria-current="page">Agenda</a>
+          <a href="index.html#historico-subconta">Histórico</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agenda</h1></div>
+            <div class="pessoa"><span>Recepção · subconta</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="barra"><label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label><a class="botao principal" href="#busca">Novo agendamento</a></div>
+            <div class="formulario">
+              <h2>Novo agendamento</h2>
+              <div class="grade">
+                <label class="campo">Nome completo <input value="Gustavo Prado"></label>
+                <label class="campo">Telefone (opcional) <input type="tel"></label>
+                <label class="campo">Login (e-mail) <input></label>
+              </div>
+              <div class="estado">Nenhum cliente encontrado. <a class="botao pequeno" href="#cliente-novo">Cadastrar novo cliente</a></div>
+              <div class="acoes"><a class="botao principal" href="#detalhes">Continuar</a><a class="botao" href="#agenda">Fechar</a></div>
+            </div>
+            <ul class="lista" aria-label="Agendamentos de 07/12">
+              <li class="agendamento concluido"><span class="hora">09:00</span>
+                <div><strong>André Lima</strong><span class="detalhe">Corte · Rafael Alves · (11) 91234-5678</span></div>
+                <span class="selo concluido">Concluído</span>
+                <div class="acoes"><button class="botao pequeno " type="button">Desfazer conclusão</button></div></li>
+              <li class="agendamento "><span class="hora">10:00</span>
+                <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · Lucas Martins · (11) 99876-1234</span></div>
+                <span class="selo agendado">Agendado</span>
+                <div class="acoes"><button class="botao pequeno principal" type="button">Concluir</button><button class="botao pequeno destrutivo" type="button">Registrar falta</button><button class="botao pequeno destrutivo" type="button">Cancelar</button></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="cliente-novo" aria-label="Agenda do balcão">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#agenda" aria-current="page">Agenda</a>
+          <a href="index.html#historico-subconta">Histórico</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agenda</h1></div>
+            <div class="pessoa"><span>Recepção · subconta</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="barra"><label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label><a class="botao principal" href="#busca">Novo agendamento</a></div>
+            <div class="formulario">
+              <h2>Novo agendamento</h2>
+              <div class="grade">
+                <label class="campo">Nome do cliente <input value="Gustavo Prado"></label>
+                <label class="campo">Telefone do cliente <input type="tel"></label>
+              </div>
+              <div class="acoes"><a class="botao principal" href="#detalhes">Salvar cliente</a><a class="botao" href="#busca">Voltar à busca</a></div>
+            </div>
+            <ul class="lista" aria-label="Agendamentos de 07/12">
+              <li class="agendamento concluido"><span class="hora">09:00</span>
+                <div><strong>André Lima</strong><span class="detalhe">Corte · Rafael Alves · (11) 91234-5678</span></div>
+                <span class="selo concluido">Concluído</span>
+                <div class="acoes"><button class="botao pequeno " type="button">Desfazer conclusão</button></div></li>
+              <li class="agendamento "><span class="hora">10:00</span>
+                <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · Lucas Martins · (11) 99876-1234</span></div>
+                <span class="selo agendado">Agendado</span>
+                <div class="acoes"><button class="botao pequeno principal" type="button">Concluir</button><button class="botao pequeno destrutivo" type="button">Registrar falta</button><button class="botao pequeno destrutivo" type="button">Cancelar</button></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="detalhes" aria-label="Agenda do balcão">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#agenda" aria-current="page">Agenda</a>
+          <a href="index.html#historico-subconta">Histórico</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agenda</h1></div>
+            <div class="pessoa"><span>Recepção · subconta</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="barra"><label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label><a class="botao principal" href="#busca">Novo agendamento</a></div>
+            <div class="formulario">
+              <h2>Novo agendamento</h2>
+              <p class="nota">Telefone: (11) 99876-1234 <a class="botao pequeno" href="#busca">Alterar telefone</a></p>
+              <div class="saldo"><p>Saldo do plano Família no ciclo até 03/01/2027:</p><ul><li>Corte + barba: titular, 1 de 2 restantes</li></ul></div>
+              <p class="nota">Cadastro encontrado: Felipe Rocha</p>
+              <label class="marcar"><input type="checkbox"> É para um dependente</label>
+              <div class="grade">
+                <label class="campo">Serviço <select><option>Corte + barba (60 min, R$ 70,00)</option></select></label>
+                <label class="campo">Dia <select><option>segunda-feira, 07/12</option></select></label>
+              </div>
+              <fieldset class="escolhas"><legend>Profissional</legend>
+                <div class="opcoes">
+                  <label class="opcao"><input type="radio" name="profissional" checked><span class="avatar" aria-hidden="true">?</span>Sem preferência</label>
+                  <label class="opcao"><input type="radio" name="profissional"><span class="avatar" aria-hidden="true">R</span>Rafael<span class="destaque" role="img" aria-label="Destaque">★</span></label>
+                  <label class="opcao"><input type="radio" name="profissional"><span class="avatar" aria-hidden="true">L</span>Lucas</label>
+                </div>
+              </fieldset>
+              <fieldset class="escolhas"><legend>Horário</legend>
+                <div class="opcoes horarios">
+                  <label class="opcao"><input type="radio" name="horario">09:30</label>
+                  <label class="opcao"><input type="radio" name="horario">11:00</label>
+                  <label class="opcao"><input type="radio" name="horario" checked>14:00</label>
+                  <label class="opcao"><input type="radio" name="horario">14:30</label>
+                  <label class="opcao"><input type="radio" name="horario">16:00</label>
+                  <label class="opcao"><input type="radio" name="horario">17:00</label>
+                </div>
+              </fieldset>
+              <p class="aviso sucesso">Este agendamento está incluso no plano.</p>
+              <div class="acoes"><a class="botao principal" href="#salvo">Agendar</a><a class="botao" href="#agenda">Fechar</a></div>
+            </div>
+            <ul class="lista" aria-label="Agendamentos de 07/12">
+              <li class="agendamento concluido"><span class="hora">09:00</span>
+                <div><strong>André Lima</strong><span class="detalhe">Corte · Rafael Alves · (11) 91234-5678</span></div>
+                <span class="selo concluido">Concluído</span>
+                <div class="acoes"><button class="botao pequeno " type="button">Desfazer conclusão</button></div></li>
+              <li class="agendamento "><span class="hora">10:00</span>
+                <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · Lucas Martins · (11) 99876-1234</span></div>
+                <span class="selo agendado">Agendado</span>
+                <div class="acoes"><button class="botao pequeno principal" type="button">Concluir</button><button class="botao pequeno destrutivo" type="button">Registrar falta</button><button class="botao pequeno destrutivo" type="button">Cancelar</button></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="salvo" aria-label="Agenda do balcão">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="#agenda" aria-current="page">Agenda</a>
+          <a href="index.html#historico-subconta">Histórico</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agenda</h1></div>
+            <div class="pessoa"><span>Recepção · subconta</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="barra"><label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label><a class="botao principal" href="#busca">Novo agendamento</a></div>
+            <p class="aviso sucesso" role="status">Agendamento salvo pelo plano com Rafael Alves.</p>
+            <ul class="lista" aria-label="Agendamentos de 07/12">
+              <li class="agendamento concluido"><span class="hora">09:00</span>
+                <div><strong>André Lima</strong><span class="detalhe">Corte · Rafael Alves · (11) 91234-5678</span></div>
+                <span class="selo concluido">Concluído</span>
+                <div class="acoes"><button class="botao pequeno " type="button">Desfazer conclusão</button></div></li>
+              <li class="agendamento "><span class="hora">10:00</span>
+                <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · Lucas Martins · (11) 99876-1234</span></div>
+                <span class="selo agendado">Agendado</span>
+                <div class="acoes"><button class="botao pequeno principal" type="button">Concluir</button><button class="botao pequeno destrutivo" type="button">Registrar falta</button><button class="botao pequeno destrutivo" type="button">Cancelar</button></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
