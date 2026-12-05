@@ -7,17 +7,20 @@ export function usePrevisao(
   consulta: ConsultaDePrevisao | null,
   // O balcao consulta pelo telefone; o cliente, a propria assinatura. Deve ser estavel.
   buscar: (consulta: ConsultaDePrevisao) => Promise<Previsao>,
+  // Muda quando a assinatura ou os agendamentos mudam, e a resposta deixa de valer.
+  atualizacao = "",
 ) {
   const [resposta, setResposta] = useState<{ chave: string; previsao: Previsao } | null>(null);
   const [falha, setFalha] = useState("");
-  const chave = consulta ? JSON.stringify(consulta) : "";
+  const chave = consulta ? JSON.stringify([atualizacao, consulta]) : "";
 
   useEffect(() => {
     let atual = true;
     setResposta(null);
     setFalha("");
     if (chave) {
-      buscar(JSON.parse(chave) as ConsultaDePrevisao).then(
+      const [, pedido] = JSON.parse(chave) as [string, ConsultaDePrevisao];
+      buscar(pedido).then(
         (previsao) => atual && setResposta({ chave, previsao }),
         (erro) => {
           if (!atual) return;
@@ -47,7 +50,7 @@ export function AvisoDoPlano({
   paraDependente: boolean;
 }) {
   if (!previsao || !servico) return null;
-  if (previsao === "pelo-plano") return <p>Este agendamento sai pelo plano.</p>;
+  if (previsao === "pelo-plano") return <p>Este agendamento está incluso no plano.</p>;
   const motivos = {
     "sem-saldo": `não há saldo de ${servico.nome} neste ciclo`,
     "servico-nao-incluso": `${servico.nome} não está incluído no plano ${

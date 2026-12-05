@@ -34,7 +34,8 @@ function apiResponde({
   favoritaId = null as string | null,
   planos = [] as object[],
   // Como o agendamento sairia.
-  previsao = null as string | null,
+  previsao = null as string | null | (() => string),
+  assinatura = null as object | null,
 } = {}) {
   const pedidos: string[] = [];
   const enviados: unknown[] = [];
@@ -64,8 +65,10 @@ function apiResponde({
     }
     if (url === `/api/barbearias/${ALFA}/meus-agendamentos`) return Response.json(meus);
     if (url === `/api/barbearias/${ALFA}/planos`) return Response.json({ planos });
-    if (url === `/api/barbearias/${ALFA}/assinatura`) return Response.json({ assinatura: null });
-    if (url.startsWith(`/api/barbearias/${ALFA}/previsao`)) return Response.json({ previsao });
+    if (url === `/api/barbearias/${ALFA}/assinatura`) return Response.json({ assinatura });
+    if (url.startsWith(`/api/barbearias/${ALFA}/previsao`)) {
+      return Response.json({ previsao: typeof previsao === "function" ? previsao() : previsao });
+    }
     if (url === `/api/barbearias/${ALFA}/catalogo`) {
       return Response.json({ dias: ["2026-12-01", "2026-12-02"], servicos: catalogo });
     }
@@ -254,6 +257,51 @@ describe("autoagendamento", () => {
     await waitFor(() => expect(saldos()).toBe(3));
   });
 
+  it("refaz o aviso quando o pagamento muda, sem perder o horario (#133)", async () => {
+    let atual = "em-atraso";
+    const assinatura = {
+      id: "s1",
+      plano: "Familia",
+      precoCentavos: 12000,
+      situacao: "em-atraso",
+      urlDePagamento: "/pagamento-simulado/falso_1",
+      cicloFim: "2026-12-08T12:00:00.000Z",
+    };
+    apiResponde({ previsao: () => atual, assinatura });
+    render(<Autoagendamento />);
+
+    await escolherHorario();
+    atual = "pelo-plano";
+    fireEvent.click(await screen.findByRole("button", { name: "Simular pagamento" }));
+
+    expect(await screen.findByText("Este agendamento está incluso no plano.")).toBeTruthy();
+    expect(screen.getByLabelText<HTMLSelectElement>("Horário").value).toBe("09:15");
+  });
+
+  it("refaz o aviso depois de um cancelamento (#133)", async () => {
+    let atual = "sem-saldo";
+    const proximo = {
+      id: "a1",
+      inicio: "2026-12-01T13:00:00.000Z",
+      fuso: "America/Sao_Paulo",
+      situacao: "agendado",
+      servico: "Corte",
+      profissional: "Rafael",
+      precoCentavos: 5000,
+      dependente: null,
+      podeCancelar: true,
+    };
+    apiResponde({ previsao: () => atual, meus: { proximos: [proximo], historico: [] } });
+    render(<Autoagendamento />);
+
+    await escolherHorario();
+    atual = "pelo-plano";
+    fireEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
+    clicar("Sim, cancelar");
+
+    expect(await screen.findByText("Este agendamento está incluso no plano.")).toBeTruthy();
+  });
+
   it("mostra pelo plano no lugar do preco na confirmacao (RF-085)", async () => {
     apiResponde({
       previsao: "pelo-plano",
@@ -262,7 +310,7 @@ describe("autoagendamento", () => {
     render(<Autoagendamento />);
 
     await escolherHorario();
-    expect(await screen.findByText("Este agendamento sai pelo plano.")).toBeTruthy();
+    expect(await screen.findByText("Este agendamento está incluso no plano.")).toBeTruthy();
     const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
     await waitFor(() => expect(botao.disabled).toBe(false));
     fireEvent.click(botao);
