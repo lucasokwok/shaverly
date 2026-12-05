@@ -142,6 +142,7 @@ export const mensagens: Record<string, string> = {
   "fora-do-expediente": "O profissional não atende neste horário.",
   "horario-ocupado": "Este horário já está ocupado.",
   "mudanca-nao-permitida": "Esta mudança não é mais permitida.",
+  "sem-saldo-no-plano": "Não há saldo no plano para desfazer este cancelamento.",
   "agendamento-nao-encontrado": "Agendamento não encontrado.",
   "plano-nao-encontrado": "Plano não encontrado.",
   "assinatura-em-andamento": "Você já tem uma assinatura nesta barbearia.",
