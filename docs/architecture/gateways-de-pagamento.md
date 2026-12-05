@@ -1,6 +1,6 @@
 # Gateways de pagamento — pesquisa
 
-> Documento vivo. Atualizado em 04/12/2026.
+> Documento vivo. Atualizado em 05/12/2026.
 > Levantamento em documentação e buscas, com testes parciais nos sandboxes ([issue #26](https://github.com/lucasokwok/shaverly/issues/26)). No Asaas e na Stripe, a primeira cobrança com divisão do valor foi paga no ambiente de teste.
 
 ## Necessidade
@@ -14,7 +14,7 @@
 
 | Gateway | Assinatura automática com split | Situação | Pendências |
 |---|---|---|---|
-| **Asaas** | Documentada | Primeiro adapter real | Split e *webhook* de pagamento confirmado validados; falta liquidação, renovação, falha e cancelamento de assinatura ativa |
+| **Asaas** | Documentada | Primeiro adapter real | Split, *webhook* de pagamento confirmado e cancelamento de assinatura ativa validados; falta liquidação, renovação e falha |
 | **Stripe** | Documentada (`application_fee_percent`) | Segundo adapter real, se houver tempo | Comissão confirmada no teste; falta renovação, falha, cancelamento e *webhook* |
 | **Mercado Pago** | Não encontrada | Fora por ora | Há assinaturas e pagamentos automáticos, mas não encontramos split em nenhum |
 | **Pagar.me** | Não pesquisada | **A pesquisar futuramente** | Assinaturas, split, sandbox, checkout hospedado e requisitos de cadastro |
@@ -39,6 +39,7 @@
 | Asaas | 04/12: consultar pela API a assinatura paga em 29/11 | As cobranças e a assinatura trazem `checkoutSession`; o `nextDueDate` da assinatura já está uma cobrança à frente |
 | Asaas | 04/12: assinar pelo site publicado, pagar o checkout de R$ 80,00 com cartão de teste e receber o *webhook* | **Aprovado:** assinatura ativa no sistema, com ciclo até 04/01/2027; cobrança confirmada (líquido de R$ 77,92) e split de R$ 70,12 (90%) aguardando crédito |
 | Asaas | 05/12: listar assinaturas filtrando por `checkoutSession` | O filtro é ignorado: a listagem traz todas, inclusive com um checkout inexistente. Cada assinatura informa o seu `checkoutSession`, e o adapter procura por ele |
+| Asaas | 05/12: assinar pelo site publicado, pagar com cartão de teste e cancelar a assinatura ativa pela tela | **Aprovado:** assinatura excluída no Asaas, sem cobrança futura; a cobrança já paga continua confirmada, com split de R$ 70,12 aguardando crédito. A outra assinatura continuou ativa |
 | Stripe | Criar conta conectada brasileira pela API v1 | Recusado: a Stripe indica a API v2 |
 | Stripe | Criar conta conectada brasileira pela API v2, com a plataforma ou a Stripe responsável | Aceito nas duas configurações |
 | Stripe | Abrir checkout de assinatura com comissão de 10% (valor arbitrário) | Aceito antes do cadastro da conta ser concluído: cobrança direta nas duas configurações; com destino, apenas na configuração com a Stripe responsável (a outra foi recusada por falta da permissão de transferência) |
@@ -51,7 +52,7 @@
 |---|---|---|---|
 | Cobrança na conta do Shaverly | R$ 2,08 | R$ 70,12 | R$ 7,80 (restante calculado) |
 
-O percentual incide sobre o valor líquido, então a taxa é repartida na mesma proporção. O split ficou em `AWAITING_CREDIT` e os saldos das duas contas em zero: **o crédito não foi observado**. A cobrança na conta da barbearia com repasse ao Shaverly não foi testada. Também não foram testados renovação, falha de pagamento, cancelamento, reembolso, *webhooks*, o cadastro e a aprovação da subconta nem o ambiente de produção.
+O percentual incide sobre o valor líquido, então a taxa é repartida na mesma proporção. O split ficou em `AWAITING_CREDIT` e os saldos das duas contas em zero: **o crédito não foi observado**. A cobrança na conta da barbearia com repasse ao Shaverly não foi testada. Até 29/11, não tinham sido testados renovação, falha de pagamento, cancelamento, reembolso, *webhooks*, o cadastro e a aprovação da subconta nem o ambiente de produção.
 
 A [documentação de subcontas](https://docs.asaas.com/docs/criacao-de-subcontas) informa limites em produção durante um período de avaliação regulatória, e a aprovação simulada vale apenas no sandbox.
 
