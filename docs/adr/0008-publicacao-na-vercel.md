@@ -17,6 +17,10 @@ O [ADR 0003](0003-postgresql-vercel-neon-docker.md) escolheu Vercel e Neon, e a 
 - **Projeto único na Vercel:** dois projetos dariam duas origens, e o login depende da mesma origem.
 - **Migrações e contas** rodam do computador de quem publica, contra a produção (`npm run db:preparar` e `npm run contas:criar`), não no deploy.
 
+## Alteração de 04/12/2026 ([issue #109](https://github.com/lucasokwok/shaverly/issues/109))
+
+Para validar o *webhook*, vão para a Vercel, somente em *Production*, `GATEWAY_DE_PAGAMENTO`, `URL_DO_SITE`, `ASAAS_WEBHOOK_TOKEN` e `ASAAS_API_KEY`, esta **somente do sandbox**: o sistema recusa outra chave. Chaves de produção continuam fora.
+
 ## Alternativas
 
 - **Função `api/[...rota].js`, sem reescrita:** testada no primeiro deploy. Atendeu `/api/saude`, mas rotas com mais de um nível, como `/api/auth/*`, responderam 404 da Vercel.
