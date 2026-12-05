@@ -17,3 +17,5 @@ Os elementos usados nas telas estão em <http://127.0.0.1:8000/prototypes/sistem
 As telas do cliente desenhadas para o celular, também só em HTML e CSS, estão em `cliente.html`.
 
 As telas do barbeiro no celular, só em HTML e CSS, estão em `barbeiro.html`.
+
+O Dashboard, os Planos e os Assinantes do dono no computador estão em `dono.html`.
