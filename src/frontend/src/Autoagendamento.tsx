@@ -25,6 +25,7 @@ export function Autoagendamento() {
   const [rodada, setRodada] = useState(0);
   // Cada agendamento feito, ou acao na assinatura, recarrega as listas do cliente.
   const [agendados, setAgendados] = useState(0);
+  const [cancelados, setCancelados] = useState(0);
   const [falha, setFalha] = useState("");
 
   const [favoritaId, setFavoritaId] = useState<string | null>(null);
@@ -62,7 +63,11 @@ export function Autoagendamento() {
           {favoritaId === escolhida.id ? "Remover favorita" : "Marcar como favorita"}
         </button>
         {falha && <p role="alert">{falha}</p>}
-        <MeusAgendamentos key={`listas ${escolhida.id} ${agendados}`} barbeariaId={escolhida.id} />
+        <MeusAgendamentos
+          key={`listas ${escolhida.id} ${agendados}`}
+          barbeariaId={escolhida.id}
+          aoCancelar={() => setCancelados((n) => n + 1)}
+        />
         <h4>Novo agendamento</h4>
         <EscolhaNaBarbearia
           key={`escolha ${escolhida.id} ${rodada}`}
@@ -73,6 +78,7 @@ export function Autoagendamento() {
         <PlanosDaBarbearia
           key={escolhida.id}
           barbeariaId={escolhida.id}
+          atualizacao={`${agendados} ${cancelados}`}
           aoMudar={() => setAgendados((n) => n + 1)}
         />
         <button type="button" onClick={() => setEscolhida(null)}>

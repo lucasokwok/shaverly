@@ -54,6 +54,7 @@ function simularApi({
   // Como o agendamento sairia, e como saiu.
   previsao = null as string | null,
   peloPlano = false,
+  saldo = null as object | null,
 } = {}) {
   const enviados: unknown[] = [];
   let consultas = 0;
@@ -66,6 +67,10 @@ function simularApi({
       return Response.json({ horarios: consultas++ ? ["15:15"] : ["14:30", "15:15"] });
     }
     if (url.startsWith("/api/conflito")) return Response.json(conflito);
+    if (url.startsWith("/api/saldo")) {
+      buscas.push(url);
+      return Response.json({ saldo });
+    }
     if (url.startsWith("/api/previsao")) {
       buscas.push(url);
       return Response.json({ previsao });
@@ -132,6 +137,17 @@ afterEach(() => {
 
 describe("agendamento pela barbearia", () => {
   const aviso = () => document.body.textContent!.replace(/\s+/g, " ");
+
+  it("mostra o saldo do cliente escolhido (RF-085)", async () => {
+    const buscas: string[] = [];
+    const saldo = { plano: "Família", emAtraso: true };
+    simularApi({ cadastro: { nome: "Carlos" }, saldo, buscas });
+    await continuarCom("11999990000");
+
+    expect(await screen.findByText("Pagamento em atraso: novos agendamentos saem avulsos."))
+      .toBeTruthy();
+    expect(buscas).toContain("/api/saldo?telefone=11999990000");
+  });
 
   it("avisa no balcao que sai avulso, com o preco e o motivo (RF-085)", async () => {
     const buscas: string[] = [];

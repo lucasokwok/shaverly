@@ -88,6 +88,10 @@ async function cenario(resultado = "confirmado") {
     },
     daEquipe: (url: string) => equipe.inject({ method: "GET", url }),
     telefone,
+    saldos: async () => [
+      (await cliente.inject({ method: "GET", url: `${base}/saldo` })).json(),
+      (await equipe.inject({ method: "GET", url: "/api/saldo", query: { telefone } })).json(),
+    ],
     agendar: async (inicio: string) =>
       (await cliente.inject({ method: "POST", url: `${base}/agendamentos`, payload: pedido(inicio) })).json(),
     simular,
@@ -347,5 +351,37 @@ describe("aviso antes de confirmar (RF-085)", () => {
 
     expect((await agendar("2026-11-30T10:00")).peloPlano).toBe(true);
     expect((await agendar("2026-12-01T10:00")).peloPlano).toBe(false);
+  });
+});
+
+describe("saldo das cotas (RF-085)", () => {
+  it("mostra ao cliente e ao balcao o que resta, com os nomes", async () => {
+    const { saldos, peloCliente, simular } = await cenario();
+    await peloCliente("2026-11-30T10:00");
+
+    const esperado = {
+      saldo: {
+        plano: "Familia",
+        emAtraso: false,
+        ate: "2026-12-28T12:00:00.000Z",
+        servicos: [
+          { servico: "Corte", titular: { restantes: 0, total: 1 }, dependentes: { restantes: 1, total: 1 } },
+        ],
+      },
+    };
+    expect(await saldos()).toEqual([esperado, esperado]);
+
+    await simular("recusado");
+    const atrasado = { saldo: { plano: "Familia", emAtraso: true } };
+    expect(await saldos()).toEqual([atrasado, atrasado]);
+  });
+
+  it("nao mostra o saldo de um cliente de outra barbearia", async () => {
+    const ana = await cenario();
+    const outra = await cenario();
+
+    const resposta = await outra.daEquipe(`/api/saldo?telefone=${ana.telefone}`);
+
+    expect(resposta.json()).toEqual({ saldo: null });
   });
 });

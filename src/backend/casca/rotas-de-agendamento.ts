@@ -185,6 +185,18 @@ export function registrarRotasDeAgendamento(
     return { recusa, reserva: { ...doTitular, titular: undefined, fuso } };
   });
 
+  // O saldo do cliente escolhido no balcao (RF-085).
+  app.get("/api/saldo", { config: { acao: "agendar" } }, async (request, reply) => {
+    const consulta = consultaDeCadastro.safeParse(request.query);
+    if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
+
+    const telefone = lerTelefone(consulta.data.telefone);
+    if (telefone.tipo !== "valido") return reply.code(422).send({ erro: "telefone-invalido" });
+
+    const { barbeariaId } = request.acesso;
+    return { saldo: await repositorio.saldoDoPlano(barbeariaId, telefone.telefone) };
+  });
+
   app.get("/api/previsao", { config: { acao: "agendar" } }, async (request, reply) => {
     const consulta = consultaDePrevisao.extend(consultaDeCadastro.shape).safeParse(request.query);
     if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });

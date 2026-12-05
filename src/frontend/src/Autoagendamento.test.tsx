@@ -228,6 +228,32 @@ describe("autoagendamento", () => {
     );
   });
 
+  it("atualiza o saldo depois de agendar e de cancelar (RF-085)", async () => {
+    const item = {
+      id: "a1",
+      inicio: "2026-12-01T13:00:00.000Z",
+      fuso: "America/Sao_Paulo",
+      situacao: "agendado",
+      servico: "Corte",
+      profissional: "Rafael",
+      precoCentavos: 5000,
+      dependente: null,
+      podeCancelar: true,
+    };
+    const pedidos = apiResponde({ meus: { proximos: [item], historico: [] } });
+    const saldos = () => pedidos.filter((url) => url.endsWith("/saldo")).length;
+    render(<Autoagendamento />);
+
+    await escolherHorario();
+    await waitFor(() => expect(saldos()).toBe(1));
+    clicar("Agendar");
+    await waitFor(() => expect(saldos()).toBe(2));
+    fireEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
+    clicar("Sim, cancelar");
+
+    await waitFor(() => expect(saldos()).toBe(3));
+  });
+
   it("mostra pelo plano no lugar do preco na confirmacao (RF-085)", async () => {
     apiResponde({
       previsao: "pelo-plano",
