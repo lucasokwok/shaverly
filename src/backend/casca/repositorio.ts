@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, gt, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
 import type { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
-import { recusaDoPlano, usaOPlano, type UsoDoPlano } from "../nucleo/cota.js";
+import { preverUso, recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
@@ -69,17 +69,19 @@ const registro = {
   situacao: agendamentos.situacao,
   situacaoAlteradaEm: agendamentos.situacaoAlteradaEm,
   terminadoEm: agendamentos.terminadoEm,
+  canceladoPor: agendamentos.canceladoPor,
 };
 
 type Linha = {
   agendamento: typeof agendamentos.$inferSelect;
   cadastro: typeof fichasDeClientes.$inferSelect | null;
+  assinatura: typeof assinaturas.$inferSelect | null;
   servico: string;
   profissional: string;
   fuso: string;
 };
 
-function paraLeitura({ agendamento: a, cadastro, servico, profissional, fuso }: Linha) {
+function paraLeitura({ agendamento: a, cadastro, assinatura, servico, profissional, fuso }: Linha) {
   return {
     id: a.id,
     inicio: a.inicio,
@@ -96,6 +98,7 @@ function paraLeitura({ agendamento: a, cadastro, servico, profissional, fuso }: 
     responsavel: a.nomeDoAtendido && cadastro ? cadastro.nome : null,
     telefone: cadastro?.telefone ?? null,
     peloPlano: a.assinaturaId !== null,
+    ...pagamentoDoPlano(a, assinatura, fuso),
   };
 }
 
@@ -180,6 +183,9 @@ async function fatosDoPlano(tx: Transacao, barbeariaId: string, condicao: SQL) {
   return { id: assinatura.id, fatos };
 }
 
+const emAndamentoDaFicha = (fichaId: string) =>
+  and(eq(assinaturas.fichaId, fichaId), ne(assinaturas.situacao, "cancelada"))!;
+
 // A assinatura pela qual o agendamento novo sai, ou null se for avulso.
 async function assinaturaUsada(
   tx: Transacao,
@@ -187,9 +193,52 @@ async function assinaturaUsada(
   fichaId: string,
   novo: UsoDoPlano,
 ) {
-  const emAndamento = and(eq(assinaturas.fichaId, fichaId), ne(assinaturas.situacao, "cancelada"));
-  const plano = await fatosDoPlano(tx, barbeariaId, emAndamento!);
+  const plano = await fatosDoPlano(tx, barbeariaId, emAndamentoDaFicha(fichaId));
   return plano && usaOPlano(novo, plano.fatos) ? plano.id : null;
+}
+
+// Cancela o que venceu sem pagamento nas assinaturas em atraso (RF-086). Sem tarefa
+// agendada, e chamado antes de cada consulta ou alteracao da agenda.
+async function cancelarVencidos(tx: Transacao, barbeariaId: string, agora: Date, id?: string) {
+  const emAtraso = await tx
+    .select()
+    .from(assinaturas)
+    .where(
+      and(
+        eq(assinaturas.barbeariaId, barbeariaId),
+        eq(assinaturas.situacao, "em-atraso"),
+        id ? eq(assinaturas.id, id) : undefined,
+      ),
+    )
+    .for("no key update");
+  if (emAtraso.length === 0) return;
+  const [barbearia] = await tx
+    .select({ fuso: barbearias.fuso })
+    .from(barbearias)
+    .where(eq(barbearias.id, barbeariaId));
+  for (const assinatura of emAtraso) {
+    const marcados = await tx
+      .select({ id: agendamentos.id, inicio: agendamentos.inicio, situacao: agendamentos.situacao })
+      .from(agendamentos)
+      .where(
+        and(
+          eq(agendamentos.barbeariaId, barbeariaId),
+          eq(agendamentos.assinaturaId, assinatura.id),
+          eq(agendamentos.situacao, "agendado"),
+        ),
+      );
+    const vencidos = marcados.filter((m) => venceSemPagamento(m, assinatura, barbearia!.fuso, agora));
+    if (vencidos.length === 0) continue;
+    await tx
+      .update(agendamentos)
+      .set({ situacao: "cancelado", canceladoPor: "falta-de-pagamento", situacaoAlteradaEm: agora })
+      .where(
+        and(
+          eq(agendamentos.barbeariaId, barbeariaId),
+          inArray(agendamentos.id, vencidos.map((v) => v.id)),
+        ),
+      );
+  }
 }
 
 export type Liberacao = Acesso & { contaId: string; email: string };
@@ -203,6 +252,7 @@ export function criarRepositorio({ db }: Banco) {
       .select({
         agendamento: agendamentos,
         cadastro: fichasDeClientes,
+        assinatura: assinaturas,
         servico: servicos.nome,
         profissional: profissionais.nome,
         fuso: barbearias.fuso,
@@ -212,6 +262,13 @@ export function criarRepositorio({ db }: Banco) {
       .innerJoin(servicos, eq(servicos.id, agendamentos.servicoId))
       .innerJoin(profissionais, eq(profissionais.id, agendamentos.profissionalId))
       .leftJoin(fichasDeClientes, eq(fichasDeClientes.id, agendamentos.fichaId))
+      .leftJoin(
+        assinaturas,
+        and(
+          eq(assinaturas.barbeariaId, agendamentos.barbeariaId),
+          eq(assinaturas.id, agendamentos.assinaturaId),
+        ),
+      )
       .where(condicao)
       .orderBy(...ordem);
   }
@@ -561,6 +618,10 @@ export function criarRepositorio({ db }: Banco) {
       return linha ?? null;
     },
 
+    async cancelarSemPagamento(barbeariaId: string, agora: Date) {
+      await db.transaction((tx) => cancelarVencidos(tx, barbeariaId, agora));
+    },
+
     // A decisao e tomada com a assinatura relida sob a trava.
     async mudarAssinatura(
       barbeariaId: string,
@@ -568,12 +629,19 @@ export function criarRepositorio({ db }: Banco) {
       decidir: (
         atual: Parameters<typeof aplicarPagamento>[0],
       ) => ReturnType<typeof aplicarPagamento> | ReturnType<typeof aoEncerrarCobranca>,
+      agora: Date,
     ) {
       const esta = and(eq(assinaturas.barbeariaId, barbeariaId), eq(assinaturas.id, id));
       await db.transaction(async (tx) => {
         const [atual] = await tx.select().from(assinaturas).where(esta).for("update");
         const mudanca = atual && decidir(atual);
-        if (mudanca) await tx.update(assinaturas).set(mudanca).where(esta);
+        if (!mudanca) return;
+        // O que venceu antes deste aviso nao e salvo por uma confirmacao atrasada.
+        await cancelarVencidos(tx, barbeariaId, agora, id);
+        const atraso = mudanca.situacao === "em-atraso" ? { emAtrasoDesde: agora } : {};
+        await tx.update(assinaturas).set({ ...mudanca, ...atraso }).where(esta);
+        // Com o aviso em cima da hora, o cancelamento e imediato.
+        await cancelarVencidos(tx, barbeariaId, agora, id);
       });
     },
 
@@ -680,12 +748,30 @@ export function criarRepositorio({ db }: Banco) {
           .insert(agendamentos)
           .values({ barbeariaId, fichaId, assinaturaId, ...ids, ...agendamento })
           .returning({ id: agendamentos.id });
-        return { ok: true as const, id: salvo!.id };
+        return { ok: true as const, id: salvo!.id, peloPlano: assinaturaId !== null };
       });
 
       return gravacao.catch((erro: unknown) => {
         if (violouExclusao(erro)) return { ok: false as const, erro: "horario-ocupado" as const };
         throw erro;
+      });
+    },
+
+    // Como sairia um agendamento do cadastro do telefone. Nada e gravado.
+    async previsaoDoPlano(barbeariaId: string, telefone: string, novo: UsoDoPlano) {
+      return db.transaction(async (tx) => {
+        const [ficha] = await tx
+          .select({ id: fichasDeClientes.id })
+          .from(fichasDeClientes)
+          .where(
+            and(
+              eq(fichasDeClientes.barbeariaId, barbeariaId),
+              eq(fichasDeClientes.telefone, telefone),
+            ),
+          );
+        if (!ficha) return null;
+        const plano = await fatosDoPlano(tx, barbeariaId, emAndamentoDaFicha(ficha.id));
+        return plano && preverUso(novo, plano.fatos);
       });
     },
 
@@ -719,7 +805,7 @@ export function criarRepositorio({ db }: Banco) {
 
         await travarProfissional(tx, barbeariaId, alvo.profissionalId);
         if (alvo.fichaId) await travarCadastro(tx, barbeariaId, alvo.fichaId);
-        const [atual] = await tx.select(registro).from(agendamentos).where(doAgendamento);
+        const [atual] = await tx.select(registro).from(agendamentos).where(doAgendamento).for("update");
         const decisao = decidir(atual!);
         if (!decisao.ok) return decisao.erro;
 

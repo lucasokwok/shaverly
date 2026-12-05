@@ -20,14 +20,30 @@ type Fatos = {
   usos: UsoDoPlano[];
 };
 
-// Decide se o agendamento novo sai pelo plano ou avulso (RF-084, RF-085).
-export function usaOPlano(novo: UsoDoPlano, { fuso, assinatura, usos }: Fatos): boolean {
-  if (assinatura?.situacao !== "ativa") return false;
+export type MotivoDoAvulso =
+  | "em-atraso"
+  | "servico-nao-incluso"
+  | "data-fora-do-ciclo"
+  | "sem-saldo";
+
+// Como o agendamento novo vai sair, para o aviso antes de confirmar (RF-085). null para quem
+// nao tem assinatura ativa ou em atraso, que nao recebe aviso.
+export function preverUso(
+  novo: UsoDoPlano,
+  { fuso, assinatura, usos }: Fatos,
+): "pelo-plano" | MotivoDoAvulso | null {
+  if (assinatura?.situacao === "em-atraso") return "em-atraso";
+  if (assinatura?.situacao !== "ativa") return null;
   const { cicloInicio, cicloFim, servicos } = assinatura;
-  if (!cicloInicio || !cicloFim) return false;
+  if (!cicloInicio || !cicloFim) return null;
   // O ciclo seguinte ao pago ja vale, presumindo o pagamento (RD-023).
   const limites = [cicloInicio, cicloFim, proximaCobranca(cicloFim)];
-  return temSaldo(novo, limites, fuso, servicos, usos);
+  return semSaldoPor(novo, limites, fuso, servicos, usos) ?? "pelo-plano";
+}
+
+// Decide se o agendamento novo sai pelo plano ou avulso (RF-084, RF-085).
+export function usaOPlano(novo: UsoDoPlano, fatos: Fatos): boolean {
+  return preverUso(novo, fatos) === "pelo-plano";
 }
 
 // Sair de cancelado retoma o uso de um agendamento pelo plano, e exige saldo no ciclo
@@ -48,29 +64,77 @@ export function recusaDoPlano(
     situacao === "ativa"
       ? [cobrancaAnterior(cicloInicio), cicloInicio, cicloFim, proximaCobranca(cicloFim)]
       : [cicloInicio, cicloFim];
-  return temSaldo(uso, limites, fuso, servicos, usos) ? null : recusa;
+  return semSaldoPor(uso, limites, fuso, servicos, usos) ? recusa : null;
 }
 
-// Cada par de limites seguidos e um ciclo, comparado por dia no fuso da barbearia.
-function temSaldo(
+const ANTECEDENCIA_DO_PAGAMENTO = 2 * 60 * 60_000;
+
+type Marcado = { inicio: Date; situacao: Situacao };
+
+type Inadimplente = {
+  situacao: SituacaoDaAssinatura;
+  cicloFim: Date | null;
+  // Quando o gateway avisou o nao pagamento.
+  emAtrasoDesde: Date | null;
+};
+
+// Se o agendamento pelo plano deve ser cancelado por falta de pagamento (RF-086): e do ciclo
+// nao pago, ainda nao tinha comecado no aviso e faltam 2h ou menos para o inicio.
+export function venceSemPagamento(
+  agendamento: Marcado,
+  assinatura: Inadimplente,
+  fuso: string,
+  agora: Date,
+) {
+  const { pagarAte } = pagamentoDoPlano(agendamento, assinatura, fuso);
+  return pagarAte !== null && agora >= pagarAte;
+}
+
+// O que mostrar num agendamento pelo plano do ciclo nao pago (RF-086): "naoPago" no que ja
+// tinha comecado no aviso, e "pagarAte" no ainda ameacado. A assinatura e null no avulso.
+export function pagamentoDoPlano(
+  { inicio, situacao }: Marcado,
+  assinatura: Inadimplente | null,
+  fuso: string,
+) {
+  const nada = { naoPago: false, pagarAte: null };
+  if (assinatura?.situacao !== "em-atraso" || situacao === "cancelado") return nada;
+  const { cicloFim, emAtrasoDesde } = assinatura;
+  if (!cicloFim || !emAtrasoDesde) return nada;
+  const dia = diaNoFuso(fuso);
+  if (dia(inicio) < dia(cicloFim)) return nada;
+  if (inicio <= emAtrasoDesde) return { naoPago: true, pagarAte: null };
+  if (situacao !== "agendado") return nada;
+  return { naoPago: false, pagarAte: new Date(inicio.getTime() - ANTECEDENCIA_DO_PAGAMENTO) };
+}
+
+function diaNoFuso(fuso: string) {
+  const formato = new Intl.DateTimeFormat("sv-SE", { timeZone: fuso });
+  return (instante: Date) => formato.format(instante);
+}
+
+// Por que nao ha cota para o uso, ou null se houver. Cada par de limites seguidos e um
+// ciclo, comparado por dia no fuso da barbearia.
+function semSaldoPor(
   novo: UsoDoPlano,
   limites: Date[],
   fuso: string,
   servicos: ServicoDoPlano[],
   usos: UsoDoPlano[],
-) {
-  const formato = new Intl.DateTimeFormat("sv-SE", { timeZone: fuso });
-  const dia = (instante: Date) => formato.format(instante);
+): MotivoDoAvulso | null {
+  const doServico = servicos.find((s) => s.servicoId === novo.servicoId);
+  const cota = (novo.titular ? doServico?.cotaTitular : doServico?.cotaDependentes) ?? 0;
+  if (cota === 0) return "servico-nao-incluso";
+
+  const dia = diaNoFuso(fuso);
   const dias = limites.map(dia);
   const cicloDe = (instante: Date) => dias.filter((limite) => limite <= dia(instante)).length;
   const ciclo = cicloDe(novo.inicio);
   // Antes do primeiro limite, ou a partir do ultimo.
-  if (ciclo === 0 || ciclo === dias.length) return false;
+  if (ciclo === 0 || ciclo === dias.length) return "data-fora-do-ciclo";
 
-  const doServico = servicos.find((s) => s.servicoId === novo.servicoId);
-  const cota = (novo.titular ? doServico?.cotaTitular : doServico?.cotaDependentes) ?? 0;
   const gastos = usos.filter(
     (u) => u.servicoId === novo.servicoId && u.titular === novo.titular && cicloDe(u.inicio) === ciclo,
   );
-  return gastos.length < cota;
+  return gastos.length < cota ? null : "sem-saldo";
 }

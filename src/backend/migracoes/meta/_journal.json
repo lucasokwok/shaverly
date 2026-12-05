@@ -141,6 +141,13 @@
       "when": 1796436990502,
       "tag": "0019_consumo_das_cotas",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796438966896,
+      "tag": "0020_falta_de_pagamento",
+      "breakpoints": true
     }
   ]
 }

@@ -49,6 +49,12 @@ const consultaDeConflito = z.object({
   inicio: z.string().max(30),
 });
 
+export const consultaDePrevisao = z.object({
+  servicoId: z.uuid(),
+  inicio: z.string().max(30),
+  paraDependente: z.enum(["true", "false"]),
+});
+
 const consultaDaAgenda = z.object({ data: z.iso.date().optional() });
 const agendamentoNaUrl = z.object({ id: z.uuid() });
 const pedidoDeSituacao = z.object({ situacao: z.enum(SITUACOES) });
@@ -77,6 +83,20 @@ export async function consultarHorarios(
       ...(await repositorio.agendaDoProfissional(barbeariaId, profissionalId, agora)),
     }),
   };
+}
+
+// Se o agendamento sairia pelo plano ou avulso, e por que, antes de confirmar (RF-085).
+export async function consultarPrevisao(
+  repositorio: Repositorio,
+  barbeariaId: string,
+  telefone: string,
+  { servicoId, paraDependente, ...consulta }: z.infer<typeof consultaDePrevisao>,
+) {
+  const { fuso } = await repositorio.configuracao(barbeariaId);
+  const inicio = instanteNoFuso(consulta.inicio, fuso);
+  if (!inicio) return { erro: "inicio-invalido" as const };
+  const novo = { servicoId, inicio, titular: paraDependente === "false" };
+  return { previsao: await repositorio.previsaoDoPlano(barbeariaId, telefone, novo) };
 }
 
 export function registrarRotasDeAgendamento(
@@ -165,6 +185,19 @@ export function registrarRotasDeAgendamento(
     return { recusa, reserva: { ...doTitular, titular: undefined, fuso } };
   });
 
+  app.get("/api/previsao", { config: { acao: "agendar" } }, async (request, reply) => {
+    const consulta = consultaDePrevisao.extend(consultaDeCadastro.shape).safeParse(request.query);
+    if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
+
+    const telefone = lerTelefone(consulta.data.telefone);
+    if (telefone.tipo !== "valido") return reply.code(422).send({ erro: "telefone-invalido" });
+
+    const { barbeariaId } = request.acesso;
+    const resultado = await consultarPrevisao(repositorio, barbeariaId, telefone.telefone, consulta.data);
+    if ("erro" in resultado) return reply.code(422).send(resultado);
+    return resultado;
+  });
+
   app.get("/api/agendamentos", { config: { acao: "ver-agenda" } }, async (request, reply) => {
     const consulta = consultaDaAgenda.safeParse(request.query);
     if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
@@ -184,6 +217,8 @@ export function registrarRotasDeAgendamento(
         // Os momentos das alteracoes ficam no servidor.
         situacaoAlteradaEm: undefined,
         terminadoEm: undefined,
+        // O limite do pagamento e aviso para o cliente.
+        pagarAte: undefined,
         situacao: situacaoAtual(a, agora),
         mudancas: mudancasPermitidas(a, agora),
       })),
@@ -233,6 +268,8 @@ export function registrarRotasDeAgendamento(
         profissional: a.profissional,
         precoCentavos: a.precoCentavos,
         peloPlano: a.peloPlano,
+        naoPago: a.naoPago,
+        canceladoPor: a.canceladoPor,
         dependente: a.responsavel === null ? null : a.atendido,
       })),
     };
@@ -244,7 +281,7 @@ export function registrarRotasDeAgendamento(
 
     const gravado = await agendar(repositorio, request.acesso.barbeariaId, entrada.data, relogio());
     if (!gravado.ok) return reply.code(422).send({ erro: gravado.erro });
-    return reply.code(201).send({ id: gravado.id });
+    return reply.code(201).send({ id: gravado.id, peloPlano: gravado.peloPlano });
   });
 }
 

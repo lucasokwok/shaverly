@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { recusaDoPlano, usaOPlano, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
+import { mudancasPermitidas, type Situacao } from "../../nucleo/situacao.js";
+import { pagamentoDoPlano, preverUso, recusaDoPlano, usaOPlano, venceSemPagamento, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
 
 const fuso = "America/Sao_Paulo";
 const em = (instante: string) => new Date(`${instante}-03:00`);
@@ -105,5 +106,96 @@ describe("desfazer um cancelamento pelo plano (RF-084)", () => {
     expect(desfazer("2026-12-03T10:00:00", cheio("2026-11-20"))).toBe("sem-saldo-no-plano");
     expect(desfazer("2026-12-03T10:00:00", cheio("2026-12-05"))).toBeNull();
     expect(desfazer("2026-11-03T10:00:00")).toBe("sem-saldo-no-plano");
+  });
+});
+
+describe("cancelamento por falta de pagamento (RF-086)", () => {
+  // O ciclo seguinte, a partir de 04/01, nao foi pago; o aviso chegou em 04/01 as 09:00.
+  const emAtraso = { ...ativa, situacao: "em-atraso" as const, emAtrasoDesde: em("2027-01-04T09:00:00") };
+  const vence = (inicio: string, agora: string, assinatura = emAtraso, situacao = "agendado" as const) =>
+    venceSemPagamento({ inicio: em(inicio), situacao }, assinatura, fuso, em(agora));
+
+  it("vence 2h antes do inicio", () => {
+    expect(vence("2027-01-06T10:00:00", "2027-01-06T07:59:00")).toBe(false);
+    expect(vence("2027-01-06T10:00:00", "2027-01-06T08:00:00")).toBe(true);
+  });
+
+  it("vence na hora o que esta a menos de 2h no aviso, mesmo lido depois do inicio", () => {
+    expect(vence("2027-01-04T10:00:00", "2027-01-04T09:00:00")).toBe(true);
+    expect(vence("2027-01-04T10:00:00", "2027-01-04T15:00:00")).toBe(true);
+  });
+
+  it("mantem o que ja tinha comecado quando o aviso chegou", () => {
+    expect(vence("2027-01-04T08:30:00", "2027-01-05T09:00:00")).toBe(false);
+  });
+
+  it("mantem o ciclo pago", () => {
+    expect(vence("2027-01-03T17:00:00", "2027-01-08T09:00:00")).toBe(false);
+  });
+
+  it("mantem com a assinatura em dia", () => {
+    const emDia = { ...emAtraso, situacao: "ativa" as const };
+    expect(vence("2027-01-06T10:00:00", "2027-01-06T09:00:00", emDia as never)).toBe(false);
+  });
+
+  it("nao permite nenhuma mudanca depois", () => {
+    const cancelado = {
+      inicio: em("2027-01-06T10:00:00"),
+      fim: em("2027-01-06T10:45:00"),
+      situacao: "cancelado" as const,
+      situacaoAlteradaEm: em("2027-01-06T08:00:00"),
+      terminadoEm: null,
+      canceladoPor: "falta-de-pagamento" as const,
+    };
+    expect(mudancasPermitidas(cancelado, em("2027-01-06T08:30:00"))).toEqual([]);
+    expect(mudancasPermitidas(cancelado, em("2027-01-07T08:30:00"))).toEqual([]);
+  });
+});
+
+describe("indicacao do nao pagamento (RF-086)", () => {
+  const emAtraso = { ...ativa, situacao: "em-atraso" as const, emAtrasoDesde: em("2027-01-04T09:00:00") };
+  const le = (inicio: string, situacao: Situacao = "agendado", assinatura: Parameters<typeof pagamentoDoPlano>[1] = emAtraso) =>
+    pagamentoDoPlano({ inicio: em(inicio), situacao }, assinatura, fuso);
+  const nada = { naoPago: false, pagarAte: null };
+
+  it("avisa o limite do agendamento ameacado", () => {
+    expect(le("2027-01-06T10:00:00")).toEqual({ naoPago: false, pagarAte: em("2027-01-06T08:00:00") });
+  });
+
+  it("marca como nao pago o que ja tinha comecado no aviso, qualquer que seja o resultado", () => {
+    for (const situacao of ["agendado", "concluido", "falta"] as const) {
+      expect(le("2027-01-04T08:30:00", situacao)).toEqual({ naoPago: true, pagarAte: null });
+    }
+  });
+
+  it("nada indica no cancelado, no ciclo pago, no avulso ou com o pagamento confirmado", () => {
+    expect(le("2027-01-04T08:30:00", "cancelado")).toEqual(nada);
+    expect(le("2027-01-03T10:00:00", "concluido")).toEqual(nada);
+    expect(le("2027-01-06T10:00:00", "agendado", null)).toEqual(nada);
+    expect(le("2027-01-04T08:30:00", "concluido", { ...emAtraso, situacao: "ativa" })).toEqual(nada);
+  });
+});
+
+describe("aviso antes de confirmar (RF-085)", () => {
+  const preve = (quando: string, { titular = true, servicoId = "corte", usos = [] as UsoDoPlano[], assinatura = ativa as AssinaturaDaFicha | null } = {}) =>
+    preverUso(uso(quando, titular, servicoId), { fuso, assinatura, usos });
+
+  it("diz que sai pelo plano enquanto ha saldo", () => {
+    expect(preve("2026-12-10T10:00:00")).toBe("pelo-plano");
+  });
+
+  it("explica por que sai avulso", () => {
+    const usos = [uso("2026-12-05T10:00:00", false)];
+    expect(preve("2026-12-10T10:00:00", { titular: false, usos })).toBe("sem-saldo");
+    expect(preve("2026-12-10T10:00:00", { servicoId: "barba" })).toBe("servico-nao-incluso");
+    expect(preve("2027-02-10T10:00:00")).toBe("data-fora-do-ciclo");
+    expect(preve("2026-12-10T10:00:00", { assinatura: { ...ativa, situacao: "em-atraso" } }))
+      .toBe("em-atraso");
+  });
+
+  it("nao avisa quem nao tem assinatura ativa ou em atraso", () => {
+    expect(preve("2026-12-10T10:00:00", { assinatura: null })).toBeNull();
+    expect(preve("2026-12-10T10:00:00", { assinatura: { ...ativa, situacao: "pendente" } })).toBeNull();
+    expect(preve("2026-12-10T10:00:00", { assinatura: { ...ativa, situacao: "cancelada" } })).toBeNull();
   });
 });

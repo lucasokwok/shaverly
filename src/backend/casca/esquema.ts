@@ -14,7 +14,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { SITUACOES_DA_ASSINATURA } from "../nucleo/assinatura.js";
 import { PERFIS } from "../nucleo/permissao.js";
-import { SITUACOES } from "../nucleo/situacao.js";
+import { CANCELADO_POR, SITUACOES } from "../nucleo/situacao.js";
 
 // As chaves estrangeiras compostas com barbearia_id impedem, no proprio banco,
 // ligar registros de barbearias diferentes (RD-005).
@@ -182,7 +182,7 @@ export const agendamentos = pgTable(
     // Momento da ultima alteracao feita pela barbearia.
     situacaoAlteradaEm: timestamp("situacao_alterada_em", { withTimezone: true }),
     // Quem cancelou, quando cancelado (RF-059). Uma tabela de situacoes fica para depois (#72).
-    canceladoPor: text("cancelado_por", { enum: ["barbearia", "cliente"] }),
+    canceladoPor: text("cancelado_por", { enum: CANCELADO_POR }),
     // Quando o atendimento terminou, se concluido antes do fim.
     terminadoEm: timestamp("terminado_em", { withTimezone: true }),
   },
@@ -215,7 +215,7 @@ export const agendamentos = pgTable(
     check("agendamentos_fim_depois_do_inicio", sql`${t.fim} > ${t.inicio}`),
     check(
       "agendamentos_cancelado_por_valido",
-      sql`${t.canceladoPor} in ('barbearia', 'cliente')`,
+      sql`${t.canceladoPor} in ('barbearia', 'cliente', 'falta-de-pagamento')`,
     ),
     check(
       "agendamentos_cancelado_por_so_no_cancelado",
@@ -301,6 +301,8 @@ export const assinaturas = pgTable(
     // Do ultimo pagamento confirmado ate a proxima cobranca (RF-083).
     cicloInicio: timestamp("ciclo_inicio", { withTimezone: true }),
     cicloFim: timestamp("ciclo_fim", { withTimezone: true }),
+    // Quando passou a em atraso pela ultima vez (RF-086).
+    emAtrasoDesde: timestamp("em_atraso_desde", { withTimezone: true }),
   },
   (t) => [
     unique("assinaturas_da_barbearia").on(t.barbeariaId, t.id),

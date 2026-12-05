@@ -42,11 +42,13 @@ async function cenario(resultado = "confirmado") {
   const { id } = (
     await cliente.inject({ method: "POST", url: `${base}/assinaturas`, payload: { planoId } })
   ).json();
-  await cliente.inject({
-    method: "POST",
-    url: `${base}/assinaturas/${id}/simulacao`,
-    payload: { resultado },
-  });
+  const simular = (resultado: string) =>
+    cliente.inject({
+      method: "POST",
+      url: `${base}/assinaturas/${id}/simulacao`,
+      payload: { resultado },
+    });
+  await simular(resultado);
 
   const pedido = (inicio: string, dependente = "", profissionalId = barbearia.rafael) => ({
     servicoId: barbearia.corte,
@@ -62,11 +64,34 @@ async function cenario(resultado = "confirmado") {
   };
   const doDia = async (data: string) =>
     (await equipe.inject({ method: "GET", url: "/api/agendamentos", query: { data } })).json()
-      .agendamentos as { id: string; peloPlano: boolean }[];
+      .agendamentos as {
+      id: string;
+      peloPlano: boolean;
+      naoPago: boolean;
+      situacao: string;
+      canceladoPor: string | null;
+      mudancas: string[];
+    }[];
 
   return {
     barbearia,
     pedido,
+    prever: async (inicio: string, dependente = false) => {
+      const query = { servicoId: barbearia.corte, inicio, paraDependente: String(dependente) };
+      const doCliente = await cliente.inject({ method: "GET", url: `${base}/previsao`, query });
+      const noBalcao = await equipe.inject({
+        method: "GET",
+        url: "/api/previsao",
+        query: { ...query, telefone },
+      });
+      return [doCliente.json(), noBalcao.json()];
+    },
+    daEquipe: (url: string) => equipe.inject({ method: "GET", url }),
+    telefone,
+    agendar: async (inicio: string) =>
+      (await cliente.inject({ method: "POST", url: `${base}/agendamentos`, payload: pedido(inicio) })).json(),
+    simular,
+    doDia,
     peloCliente: (...args: Parameters<typeof pedido>) =>
       criado(cliente.inject({ method: "POST", url: `${base}/agendamentos`, payload: pedido(...args) })),
     noBalcao: (inicio: string) =>
@@ -177,5 +202,150 @@ describe("consumo das cotas ao agendar (RF-084, RF-085)", () => {
     await peloCliente("2026-11-30T10:00");
 
     expect(await peloPlano("2026-11-30")).toEqual([false]);
+  });
+});
+
+describe("cancelamento por falta de pagamento (RF-086)", () => {
+  // Em 23/12, marca no ciclo pago (24/12) e no seguinte, a partir de 28/12 (segunda).
+  async function marcados() {
+    const c = await cenario();
+    c.avancarPara("2026-12-23T09:00");
+    await c.peloCliente("2026-12-24T10:00");
+    const doTitular = await c.peloCliente("2026-12-28T10:00");
+    await c.peloCliente("2026-12-29T10:00", "Bia");
+    const situacao = async (data: string) => (await c.doDia(data))[0]!.situacao;
+    return { ...c, doTitular, situacao };
+  }
+
+  it("cancela 2h antes, somente no ciclo nao pago, e nao deixa desfazer", async () => {
+    const { simular, avancarPara, doDia, situacao, alterar, meus, historico } = await marcados();
+    await simular("recusado");
+    avancarPara("2026-12-28T07:59");
+    expect(await situacao("2026-12-28")).toBe("agendado");
+
+    avancarPara("2026-12-28T08:00");
+    const [cancelado] = await doDia("2026-12-28");
+
+    expect(cancelado).toMatchObject({
+      situacao: "cancelado",
+      canceladoPor: "falta-de-pagamento",
+      mudancas: [],
+    });
+    expect((await alterar(cancelado!.id, "agendado")).statusCode).toBe(422);
+    expect(await situacao("2026-12-29")).toBe("agendado");
+    const doCliente = { canceladoPor: "falta-de-pagamento" };
+    expect((await meus()).historico).toContainEqual(expect.objectContaining(doCliente));
+    expect((await historico()).agendamentos).toContainEqual(expect.objectContaining(doCliente));
+
+    await simular("confirmado");
+    expect(await situacao("2026-12-28")).toBe("cancelado");
+  });
+
+  it("a confirmacao atrasada nao salva o que venceu sem ninguem consultar", async () => {
+    const { simular, avancarPara, situacao } = await marcados();
+    await simular("recusado");
+    avancarPara("2026-12-28T11:00");
+
+    await simular("confirmado");
+
+    expect(await situacao("2026-12-28")).toBe("cancelado");
+    expect(await situacao("2026-12-29")).toBe("agendado");
+  });
+
+  it("confirmado antes do limite, nada e cancelado", async () => {
+    const { simular, avancarPara, situacao } = await marcados();
+    await simular("recusado");
+    await simular("confirmado");
+    avancarPara("2026-12-28T09:00");
+
+    expect(await situacao("2026-12-28")).toBe("agendado");
+  });
+
+  it("com o aviso a menos de 2h cancela na hora e libera o horario", async () => {
+    const { simular, avancarPara, noBalcao, doDia, doTitular } = await marcados();
+    avancarPara("2026-12-28T09:00");
+
+    await simular("recusado");
+
+    const novo = await noBalcao("2026-12-28T10:00");
+    // Os dois comecam as 10:00, e a ordem entre eles nao e fixa.
+    const noDia = await doDia("2026-12-28");
+    expect(noDia.find((a) => a.id === doTitular)?.situacao).toBe("cancelado");
+    expect(noDia.find((a) => a.id === novo)?.situacao).toBe("agendado");
+  });
+
+  it("com o aviso depois do inicio, o atendimento fica", async () => {
+    const { simular, avancarPara, situacao } = await marcados();
+    avancarPara("2026-12-28T10:15");
+
+    await simular("recusado");
+
+    expect(await situacao("2026-12-28")).toBe("agendado");
+  });
+});
+
+describe("indicacao do nao pagamento (RF-086)", () => {
+  it("avisa o cliente do limite, e o aviso some com o pagamento", async () => {
+    const { peloCliente, simular, avancarPara, meus, doDia } = await cenario();
+    avancarPara("2026-12-23T09:00");
+    await peloCliente("2026-12-28T10:00");
+    await simular("recusado");
+
+    expect((await meus()).proximos).toMatchObject([
+      { naoPago: false, pagarAte: "2026-12-28T11:00:00.000Z" },
+    ]);
+    // O limite e so do cliente.
+    expect((await doDia("2026-12-28"))[0]).not.toHaveProperty("pagarAte");
+
+    await simular("confirmado");
+    expect((await meus()).proximos).toMatchObject([{ pagarAte: null }]);
+  });
+
+  it("marca como nao pago o que ja tinha comecado, ate o pagamento chegar", async () => {
+    const { peloCliente, simular, avancarPara, meus, doDia, historico } = await cenario();
+    avancarPara("2026-12-23T09:00");
+    await peloCliente("2026-12-28T10:00");
+    avancarPara("2026-12-28T11:00");
+    await simular("recusado");
+    const naoPago = { peloPlano: true, naoPago: true };
+
+    expect(await doDia("2026-12-28")).toMatchObject([naoPago]);
+    expect((await historico()).agendamentos).toMatchObject([naoPago]);
+    expect((await meus()).historico).toMatchObject([naoPago]);
+
+    await simular("confirmado");
+    expect((await historico()).agendamentos).toMatchObject([{ peloPlano: true, naoPago: false }]);
+  });
+});
+
+describe("aviso antes de confirmar (RF-085)", () => {
+  it("preve para o cliente e para o balcao o que sera gravado", async () => {
+    const { prever, peloCliente, simular } = await cenario();
+    const preve = (previsao: string) => [{ previsao }, { previsao }];
+    expect(await prever("2026-11-30T10:00")).toEqual(preve("pelo-plano"));
+
+    await peloCliente("2026-11-30T10:00");
+
+    expect(await prever("2026-12-01T10:00")).toEqual(preve("sem-saldo"));
+    expect(await prever("2026-12-01T10:00", true)).toEqual(preve("pelo-plano"));
+    await simular("recusado");
+    expect(await prever("2026-12-01T10:00", true)).toEqual(preve("em-atraso"));
+  });
+
+  it("nao enxerga a assinatura de outra barbearia", async () => {
+    const ana = await cenario();
+    const outra = await cenario();
+    const query = `servicoId=${ana.barbearia.corte}&inicio=2026-11-30T10:00&paraDependente=false`;
+
+    const resposta = await outra.daEquipe(`/api/previsao?${query}&telefone=${ana.telefone}`);
+
+    expect(resposta.json()).toEqual({ previsao: null });
+  });
+
+  it("a resposta do agendamento diz se saiu pelo plano", async () => {
+    const { agendar } = await cenario();
+
+    expect((await agendar("2026-11-30T10:00")).peloPlano).toBe(true);
+    expect((await agendar("2026-12-01T10:00")).peloPlano).toBe(false);
   });
 });

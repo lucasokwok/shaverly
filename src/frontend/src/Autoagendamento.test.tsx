@@ -33,6 +33,8 @@ function apiResponde({
   cancelar = () => new Response(null, { status: 204 }),
   favoritaId = null as string | null,
   planos = [] as object[],
+  // Como o agendamento sairia.
+  previsao = null as string | null,
 } = {}) {
   const pedidos: string[] = [];
   const enviados: unknown[] = [];
@@ -63,6 +65,7 @@ function apiResponde({
     if (url === `/api/barbearias/${ALFA}/meus-agendamentos`) return Response.json(meus);
     if (url === `/api/barbearias/${ALFA}/planos`) return Response.json({ planos });
     if (url === `/api/barbearias/${ALFA}/assinatura`) return Response.json({ assinatura: null });
+    if (url.startsWith(`/api/barbearias/${ALFA}/previsao`)) return Response.json({ previsao });
     if (url === `/api/barbearias/${ALFA}/catalogo`) {
       return Response.json({ dias: ["2026-12-01", "2026-12-02"], servicos: catalogo });
     }
@@ -81,6 +84,9 @@ async function escolherHorario() {
   escolher("Dia", "2026-12-01");
   await screen.findByRole("option", { name: "09:15" });
   escolher("Horário", "09:15");
+  // O botao espera o aviso sobre o plano.
+  const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
+  await waitFor(() => expect(botao.disabled).toBe(false));
 }
 
 const escolher = (rotulo: string, valor: string) =>
@@ -181,7 +187,9 @@ describe("autoagendamento", () => {
     await escolherHorario();
     fireEvent.click(screen.getByLabelText("É para um dependente"));
     escolher("Nome do dependente", "Pedro");
-    clicar("Agendar");
+    const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
+    await waitFor(() => expect(botao.disabled).toBe(false));
+    fireEvent.click(botao);
 
     expect(await screen.findByText("Agendamento confirmado.")).toBeTruthy();
     expect(screen.getByText("Para o dependente Pedro.")).toBeTruthy();
@@ -197,6 +205,45 @@ describe("autoagendamento", () => {
         },
       },
     ]);
+  });
+
+  it.each([
+    ["servico-nao-incluso", "Barba não está incluído no plano para dependentes"],
+    ["data-fora-do-ciclo", "a data está fora do ciclo do plano"],
+    ["em-atraso", "o pagamento da assinatura está em atraso"],
+  ])("avisa antes de confirmar o avulso: %s (RF-085)", async (previsao, motivo) => {
+    const pedidos = apiResponde({ previsao });
+    render(<Autoagendamento />);
+
+    await escolherHorario();
+    fireEvent.click(screen.getByLabelText("É para um dependente"));
+
+    await waitFor(() =>
+      expect(document.body.textContent!.replace(/\s+/g, " ")).toContain(
+        `Este agendamento será avulso (R$ 35,00): ${motivo}.`,
+      ),
+    );
+    expect(pedidos).toContain(
+      `/api/barbearias/${ALFA}/previsao?servicoId=barba&inicio=2026-12-01T09%3A15&paraDependente=true`,
+    );
+  });
+
+  it("mostra pelo plano no lugar do preco na confirmacao (RF-085)", async () => {
+    apiResponde({
+      previsao: "pelo-plano",
+      agendar: () => Response.json({ id: "novo", peloPlano: true }, { status: 201 }),
+    });
+    render(<Autoagendamento />);
+
+    await escolherHorario();
+    expect(await screen.findByText("Este agendamento sai pelo plano.")).toBeTruthy();
+    const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
+    await waitFor(() => expect(botao.disabled).toBe(false));
+    fireEvent.click(botao);
+
+    expect(await screen.findByText("Agendamento confirmado.")).toBeTruthy();
+    const confirmacao = document.body.textContent!.replace(/\s+/g, " ");
+    expect(confirmacao).toContain("às 09:15. pelo plano");
   });
 
   it("avisa quando o cliente ja tem agendamento no horario e continua na escolha", async () => {
@@ -257,6 +304,34 @@ describe("area do cliente", () => {
     await screen.findByRole("heading", { name: "Próximos agendamentos" });
 
     expect(texto()).toContain("Corte com Rafael · pelo plano · Agendado");
+  });
+
+  it("mostra o cancelamento por falta de pagamento (RF-086)", async () => {
+    const cancelado = { ...item, situacao: "cancelado", canceladoPor: "falta-de-pagamento" };
+    apiResponde({ meus: { proximos: [], historico: [cancelado] } });
+    render(<Autoagendamento />);
+
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+    await screen.findByRole("heading", { name: "Histórico" });
+
+    expect(texto()).toContain("Cancelado por falta de pagamento");
+  });
+
+  it("avisa o limite do agendamento ameacado e marca o nao pago (RF-086)", async () => {
+    const ameacado = { ...item, peloPlano: true, pagarAte: "2026-12-01T11:00:00.000Z" };
+    const semPagar = { ...item, id: "a0", peloPlano: true, naoPago: true, situacao: "concluido" };
+    apiResponde({ meus: { proximos: [ameacado], historico: [semPagar] } });
+    render(<Autoagendamento />);
+
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+    await screen.findByRole("heading", { name: "Próximos agendamentos" });
+
+    expect(texto()).toContain(
+      "Pagamento não confirmado: será cancelado se não for confirmado até 01/12/2026, 08:00.",
+    );
+    expect(texto()).toContain("pelo plano · não pago · R$ 50,00 · Concluído");
   });
 
   it("avisa quando o cliente ainda nao tem agendamentos na barbearia", async () => {

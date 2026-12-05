@@ -29,7 +29,9 @@ function apiResponde(inicial: typeof pendente | null = null, recusa = "") {
       return Response.json({ id: "a1" }, { status: 201 });
     }
     if (url.endsWith("/abandono")) assinatura = null;
-    else if (String(opcoes.body).includes("confirmado")) {
+    else if (String(opcoes.body).includes("recusado") && assinatura?.situacao === "ativa") {
+      assinatura = { ...assinatura, situacao: "em-atraso" };
+    } else if (String(opcoes.body).includes("confirmado")) {
       assinatura = { ...pendente, situacao: "ativa", cicloFim: "2027-01-04T15:00:00.000Z" };
     }
     return new Response(null, { status: 204 });
@@ -86,6 +88,34 @@ describe("assinatura pela tela (RD-023)", () => {
 
     expect(await screen.findByRole("button", { name: "Assinar" })).toBeTruthy();
     expect(botao("Desistir")).toBeNull();
+  });
+
+  const ativa = { ...pendente, situacao: "ativa", cicloFim: "2027-01-04T15:00:00.000Z" };
+
+  it("simula a recusa da proxima cobranca e depois o pagamento (RF-086)", async () => {
+    const enviados = apiResponde(ativa);
+    const aoMudar = vi.fn();
+    render(<PlanosDaBarbearia barbeariaId="b1" aoMudar={aoMudar} />);
+
+    await clicar("Simular recusa da próxima cobrança");
+    await clicar("Simular pagamento");
+
+    expect(await screen.findByRole("button", { name: "Simular recusa da próxima cobrança" }))
+      .toBeTruthy();
+    expect(aoMudar).toHaveBeenCalledTimes(2);
+    expect(enviados).toEqual([
+      '/assinaturas/a1/simulacao {"resultado":"recusado"}',
+      '/assinaturas/a1/simulacao {"resultado":"confirmado"}',
+    ]);
+  });
+
+  it("nao oferece simulacao com um gateway real", async () => {
+    apiResponde({ ...ativa, urlDePagamento: "https://asaas.example/c" });
+    abrir();
+
+    await screen.findByRole("heading", { name: "Minha assinatura" });
+
+    expect(screen.queryByRole("button", { name: /Simular/ })).toBeNull();
   });
 
   it("explica quando o pagamento esta indisponivel", async () => {

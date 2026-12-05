@@ -21,6 +21,11 @@ const semDados = z.object({ perfil: z.literal("sem-dados") });
 
 const situacao = z.enum(["agendado", "concluido", "falta", "cancelado"]);
 
+const canceladoPor = z
+  .enum(["barbearia", "cliente", "falta-de-pagamento"])
+  .nullable()
+  .default(null);
+
 const atendimento = z.object({
   id: z.string(),
   inicio: z.string(),
@@ -28,9 +33,13 @@ const atendimento = z.object({
   precoCentavos: z.number(),
   // Saiu pelo plano da assinatura, e nao avulso (RF-085).
   peloPlano: z.boolean().default(false),
+  // Pelo plano, de um ciclo que nao foi pago (RF-086).
+  naoPago: z.boolean().default(false),
   servico: z.string(),
   profissional: z.string(),
   situacao,
+  // Quem cancelou, quando cancelado (RF-059).
+  canceladoPor,
 });
 
 const agenda = z.object({
@@ -40,8 +49,6 @@ const agenda = z.object({
       atendido: z.string(),
       responsavel: z.string().nullable(),
       telefone: z.string().nullable(),
-      // Quem cancelou, quando cancelado (RF-059).
-      canceladoPor: z.enum(["barbearia", "cliente"]).nullable().default(null),
       // As situacoes para as quais o servidor aceita mudar agora.
       mudancas: z.array(situacao),
     }),
@@ -308,6 +315,33 @@ export async function buscarConflito(consulta: {
   return conflito.parse(await corpo(await pedir(`/api/conflito?${query}`)));
 }
 
+const previsao = z.object({
+  previsao: z
+    .enum(["pelo-plano", "sem-saldo", "servico-nao-incluso", "data-fora-do-ciclo", "em-atraso"])
+    .nullable()
+    .default(null),
+});
+// null para quem nao recebe aviso (RF-085).
+export type Previsao = z.infer<typeof previsao>["previsao"];
+export type ConsultaDePrevisao = {
+  telefone?: string;
+  servicoId: string;
+  inicio: string;
+  paraDependente: boolean;
+};
+
+async function lerPrevisao(url: string, { paraDependente, ...consulta }: ConsultaDePrevisao) {
+  const query = new URLSearchParams({ ...consulta, paraDependente: String(paraDependente) });
+  return previsao.parse(await corpo(await pedir(`${url}?${query}`))).previsao;
+}
+export const buscarPrevisao = (consulta: ConsultaDePrevisao) =>
+  lerPrevisao("/api/previsao", consulta);
+export const buscarPrevisaoDoCliente = (barbeariaId: string, consulta: ConsultaDePrevisao) =>
+  lerPrevisao(`/api/barbearias/${barbeariaId}/previsao`, consulta);
+
+// O que foi de fato gravado.
+const gravado = z.object({ peloPlano: z.boolean().default(false) });
+
 const itemDoCliente = z.object({
   id: z.string(),
   inicio: z.string(),
@@ -317,10 +351,18 @@ const itemDoCliente = z.object({
   profissional: z.string(),
   precoCentavos: z.number(),
   peloPlano: z.boolean().default(false),
+  naoPago: z.boolean().default(false),
+  canceladoPor,
   dependente: z.string().nullable(),
 });
 const meusAgendamentos = z.object({
-  proximos: z.array(itemDoCliente.extend({ podeCancelar: z.boolean() })),
+  proximos: z.array(
+    itemDoCliente.extend({
+      podeCancelar: z.boolean(),
+      // Ate quando o pagamento precisa ser confirmado para o agendamento nao cair (RF-086).
+      pagarAte: z.string().nullable().default(null),
+    }),
+  ),
   historico: z.array(itemDoCliente),
 });
 export type AgendamentoDoCliente = z.infer<typeof itemDoCliente>;
@@ -350,23 +392,21 @@ export async function agendarComoCliente(
     nomeDoDependente?: string;
   },
 ) {
-  await corpo(
-    await pedir(`/api/barbearias/${barbeariaId}/agendamentos`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(pedido),
-    }),
-  );
+  const resposta = await pedir(`/api/barbearias/${barbeariaId}/agendamentos`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(pedido),
+  });
+  return gravado.parse(await corpo(resposta));
 }
 
 export async function enviarAgendamento(pedido: PedidoDeAgendamento) {
-  await corpo(
-    await pedir("/api/agendamentos", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(pedido),
-    }),
-  );
+  const resposta = await pedir("/api/agendamentos", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(pedido),
+  });
+  return gravado.parse(await corpo(resposta));
 }
 
 // Planos da barbearia do dono, do menor para o maior preco (RF-078).

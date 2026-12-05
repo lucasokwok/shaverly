@@ -7,7 +7,9 @@ import { registrarRotasDeAssinatura } from "./rotas-de-assinatura.js";
 import {
   agendar,
   consultarHorarios,
+  consultarPrevisao,
   consultaDeHorarios,
+  consultaDePrevisao,
   type DependenciasDeAgendamento,
 } from "./rotas-de-agendamento.js";
 
@@ -52,6 +54,7 @@ export function registrarRotasDoCliente(
       if (!url.success || !(await repositorio.barbeariaExiste(url.data.barbeariaId))) {
         return reply.code(404).send({ erro: "barbearia-nao-encontrada" });
       }
+      await repositorio.cancelarSemPagamento(url.data.barbeariaId, relogio());
     });
 
     registrarRotasDeAssinatura(daBarbearia, { repositorio, gateway, relogio });
@@ -80,6 +83,18 @@ export function registrarRotasDoCliente(
       return resultado;
     });
 
+    // O aviso antes de confirmar, sobre a assinatura do proprio cliente (RF-085).
+    daBarbearia.get("/api/barbearias/:barbeariaId/previsao", async (request, reply) => {
+      const consulta = consultaDePrevisao.safeParse(request.query);
+      if (!consulta.success) return reply.code(400).send({ erro: "entrada-invalida" });
+
+      const { barbeariaId } = barbeariaNaUrl.parse(request.params);
+      const { telefone } = request.cliente;
+      const resultado = await consultarPrevisao(repositorio, barbeariaId, telefone, consulta.data);
+      if ("erro" in resultado) return reply.code(422).send(resultado);
+      return resultado;
+    });
+
     // Proximos e historico do cliente nesta barbearia, pelo telefone da conta (RF-053; #72).
     daBarbearia.get("/api/barbearias/:barbeariaId/meus-agendamentos", async (request) => {
       const { barbeariaId } = barbeariaNaUrl.parse(request.params);
@@ -98,6 +113,9 @@ export function registrarRotasDoCliente(
         profissional: a.profissional,
         precoCentavos: a.precoCentavos,
         peloPlano: a.peloPlano,
+        naoPago: a.naoPago,
+        pagarAte: a.pagarAte,
+        canceladoPor: a.canceladoPor,
         dependente: a.responsavel === null ? null : a.atendido,
       });
       return {
@@ -150,7 +168,7 @@ export function registrarRotasDoCliente(
         return reply.code(422).send({ erro: "cliente-ocupado" });
       }
       if (!gravado.ok) return reply.code(422).send({ erro: gravado.erro });
-      return reply.code(201).send({ id: gravado.id });
+      return reply.code(201).send({ id: gravado.id, peloPlano: gravado.peloPlano });
     });
   });
 }
