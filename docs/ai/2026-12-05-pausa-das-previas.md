@@ -3,7 +3,7 @@
 - **Data:** 05/12/2026
 - **Integrante:** Lucas
 - **Agente:** Claude Code
-- **Issue / PR:** [issue #187](https://github.com/lucasokwok/shaverly/issues/187) / PR a preencher
+- **Issue / PR:** [issue #187](https://github.com/lucasokwok/shaverly/issues/187) / [PR #188](https://github.com/lucasokwok/shaverly/pull/188)
 
 ## Pedido
 
