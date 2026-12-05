@@ -106,3 +106,71 @@ describe("convite pelo dono (RD-026)", () => {
     expect((await convidar(novoEmail(), barbearia.rafael, comSessao(app, token))).statusCode).toBe(403);
   });
 });
+
+describe("aceite do convite (RD-026)", () => {
+  it("cria a conta no login com a origem do pedido e libera o acesso de barbeiro", async () => {
+    const { convidar, aceitar, barbeiro, entrar, barbearia } = await cenario();
+    const email = novoEmail();
+    await convidar(email);
+
+    const resposta = await aceitar(email.toUpperCase());
+
+    expect(resposta.statusCode).toBe(201);
+    const pedido = login.pedidos.at(-1)!;
+    expect(pedido.caminho).toBe("/banco/auth/sign-up/email");
+    expect(pedido.cabecalhos.origin).toBe(ORIGEM);
+    expect(JSON.parse(pedido.corpo)).toEqual({ email, password: "senha-bem-longa", name: "Rafael" });
+    const sessao = await (await entrar(email)).inject({ method: "GET", url: "/api/sessao" });
+    expect(sessao.json()).toEqual({ perfil: "barbeiro", profissionalId: barbearia.rafael });
+    expect(await barbeiro()).toMatchObject({ temAcesso: true, convite: null });
+    expect((await convidar(novoEmail())).json()).toEqual({ erro: "barbeiro-com-acesso" });
+  });
+
+  it("nao da acesso a conta que ja existia no login", async () => {
+    const { convidar, aceitar, barbeiro, entrar } = await cenario();
+    expect((await convidar(antigo)).statusCode).toBe(204);
+
+    const resposta = await aceitar(antigo);
+
+    expect(resposta.json()).toEqual({ erro: "convite-nao-aceito" });
+    expect(await barbeiro()).toMatchObject({ temAcesso: false, convite: antigo });
+    const sessao = await (await entrar(antigo)).inject({ method: "GET", url: "/api/sessao" });
+    expect(sessao.json()).toEqual({ perfil: "sem-dados" });
+  });
+
+  it("sem convite nao cria conta, e a senha curta e recusada", async () => {
+    const { convidar, aceitar } = await cenario();
+    const antes = login.pedidos.length;
+    const email = novoEmail();
+
+    expect((await aceitar(email)).json()).toEqual({ erro: "convite-nao-aceito" });
+    await convidar(email);
+    expect((await aceitar(email, "curta")).statusCode).toBe(400);
+
+    expect(login.pedidos.length).toBe(antes);
+  });
+
+  it("o e-mail convidado nao vira cliente, nem pelo cadastro do login", async () => {
+    const { convidar } = await cenario();
+    const email = novoEmail();
+    await convidar(email);
+    const antes = login.pedidos.length;
+
+    const noLogin = await app.inject({
+      method: "POST",
+      url: "/api/auth/sign-up/email",
+      headers: { "content-type": "application/json" },
+      payload: JSON.stringify({ email: email.toUpperCase(), password: "senha-bem-longa", name: "X" }),
+    });
+    const conta = comSessao(app, await assinar(randomUUID(), { email }));
+    const comoCliente = await conta.inject({
+      method: "POST",
+      url: "/api/clientes",
+      payload: { nome: "Ana", telefone: `119${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}` },
+    });
+
+    expect(noLogin.statusCode).toBe(422);
+    expect(login.pedidos.length).toBe(antes);
+    expect(comoCliente.json()).toEqual({ erro: "ja-cadastrado" });
+  });
+});

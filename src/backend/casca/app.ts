@@ -12,6 +12,7 @@ import { registrarRotasDeServicos } from "./rotas-de-servicos.js";
 import { registrarRotasDeDesempenho } from "./rotas-de-desempenho.js";
 import { registrarRotasDoFinanceiro } from "./rotas-do-financeiro.js";
 import { registrarRotasDeBarbeiros } from "./rotas-de-barbeiros.js";
+import { registrarAceiteDeConvite } from "./rotas-de-convites.js";
 import {
   registrarRotasDeAgendamento,
   type DependenciasDeAgendamento,
@@ -37,7 +38,10 @@ export function criarApp({
     return reply.code(saude.status === "ok" ? 200 : 503).send(saude);
   });
 
-  registrarRepasseDoLogin(app, urlDoLogin);
+  registrarRepasseDoLogin(app, urlDoLogin, async (email) =>
+    Boolean(await repositorio.conviteDoEmail(email)),
+  );
+  registrarAceiteDeConvite(app, { repositorio, urlDoLogin });
   registrarConferenciaDeConta(app, { repositorio });
   registrarAvisosDoGateway(app, { repositorio, gateway, relogio });
 

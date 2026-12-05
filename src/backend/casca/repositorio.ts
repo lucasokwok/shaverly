@@ -1045,6 +1045,32 @@ export function criarRepositorio({ db }: Banco) {
         );
     },
 
+    // O convite pendente do e-mail (em minusculas), com o nome do barbeiro.
+    async conviteDoEmail(email: string) {
+      const [linha] = await db
+        .select({ nome: profissionais.nome })
+        .from(convitesDeBarbeiros)
+        .innerJoin(profissionais, eq(profissionais.id, convitesDeBarbeiros.profissionalId))
+        .where(eq(convitesDeBarbeiros.email, email));
+      return linha ?? null;
+    },
+
+    // Consome o convite e libera a conta nova. false se ele foi cancelado ou trocado.
+    async aceitarConvite(email: string, contaId: string) {
+      return db.transaction(async (tx) => {
+        const [convite] = await tx
+          .delete(convitesDeBarbeiros)
+          .where(eq(convitesDeBarbeiros.email, email))
+          .returning();
+        if (!convite) return false;
+        const { barbeariaId, profissionalId } = convite;
+        await tx
+          .insert(acessosDaEquipe)
+          .values({ contaId, email, barbeariaId, profissionalId, perfil: "barbeiro" });
+        return true;
+      });
+    },
+
     // Cria (id null) ou edita um barbeiro e troca a escala. A decisao e tomada com a
     // barbearia travada, para pedidos simultaneos nao repetirem o nome. Os agendamentos
     // ja marcados nao mudam.
