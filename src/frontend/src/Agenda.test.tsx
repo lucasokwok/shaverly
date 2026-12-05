@@ -61,6 +61,8 @@ function simularApi({
   vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
     if (url === "/api/catalogo") return Response.json(catalogo);
     if (url === "/api/planos") return Response.json({ planos: [] });
+    if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+    if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
     if (url.startsWith("/api/horarios")) {
       if (url.includes("data=2026-11-28")) return Response.json({ horarios: [] });
       // Depois de uma recusa, o horario das 14:30 deixa de estar livre.
@@ -507,6 +509,8 @@ describe("agenda do dia e historico", () => {
     vi.stubGlobal("fetch", async (url: string, opcoes?: RequestInit) => {
       if (url === "/api/catalogo") return Response.json(catalogo);
       if (url === "/api/planos") return Response.json({ planos: [] });
+      if (url === "/api/assinantes") return Response.json({ assinantes: [] });
+      if (url === "/api/servicos") return Response.json({ servicos: [], profissionais: [] });
       if (url.startsWith("/api/historico")) {
         return Response.json({
           cadastro: url.includes("11999990000") ? { nome: "Carlos" } : null,
@@ -680,5 +684,27 @@ describe("agenda do dia e historico", () => {
     clicar("Consultar");
 
     expect(await screen.findByText("Nenhum cadastro com este telefone.")).toBeTruthy();
+  });
+});
+
+describe("servico sem barbeiro (RD-024)", () => {
+  it("nao e oferecido no balcao", async () => {
+    const sem = { id: "s9", nome: "Sobrancelha", duracaoMinutos: 15, precoCentavos: 2000, profissionais: [] };
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url === "/api/catalogo") {
+        return Response.json({ ...catalogo, servicos: [...catalogo.servicos, sem] });
+      }
+      if (url === "/api/planos") return Response.json({ planos: [] });
+      return Response.json({ data: "2026-11-28", agendamentos: [], cadastro: null, assinantes: [] });
+    });
+    render(<Agenda perfil="subconta" />);
+    await screen.findByText("Nenhum agendamento neste dia.");
+    preencher("Nome completo", "Jo");
+    clicar("Continuar");
+
+    const servico = (await screen.findByLabelText("Serviço")) as HTMLSelectElement;
+
+    await vi.waitFor(() => expect(servico.options.length).toBeGreaterThan(1));
+    expect(Array.from(servico.options).map((o) => o.text).join()).not.toContain("Sobrancelha");
   });
 });

@@ -291,7 +291,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 
 ## RD-023 — Planos com serviços inclusos, assinatura e dependente no autoagendamento
 
-- **Status:** decidido por Lucas em 04/12/2026, por `/grill-me`. Planos e assinatura foram construídos; faltam concluir o consumo das cotas, o cancelamento da assinatura ativa, a desativação de planos e a lista de assinantes.
+- **Status:** decidido por Lucas em 04/12/2026, por `/grill-me`. Construído por inteiro em 05/12/2026 ([prioridades](prioridades.md)).
 - **Resolve a RD-007:** define benefícios, taxa, atraso, cancelamento e reembolso.
 - **RF-078:** só o dono cria planos, em tela: nome, preço mensal, descrição e os serviços cadastrados inclusos. O plano não é editado, apenas desativado: não aceita novas assinaturas, e as existentes continuam com o mesmo preço.
 - **Complemento à RF-078 (Lucas, 04/12/2026, [issue #95](https://github.com/lucasokwok/shaverly/issues/95)):** o plano exige nome, preço maior que zero e ao menos um serviço com quantidade maior que zero; a descrição é opcional. Um plano desativado pode ser reativado. Os planos são listados do menor para o maior preço.
@@ -322,11 +322,31 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **RF-087:** o cliente cancela quando quiser, com confirmação. As cobranças param, a situação vira cancelada na hora, e o saldo vale até o fim do ciclo já pago. Não há reembolso pelo sistema.
   - **Complemento à RF-087 (Lucas, 05/12/2026, [issue #139](https://github.com/lucasokwok/shaverly/issues/139)):** só o cliente cancela a própria assinatura, ativa ou em atraso. A confirmação lista antes os agendamentos que serão cancelados: os pelo plano a partir do fim do ciclo pago que ainda não começaram. Eles ficam como "Cancelado pelo fim da assinatura", e ninguém desfaz. Até o fim do ciclo pago, novos agendamentos dentro dele saem pelo plano, "Minha assinatura" mostra "Cancelada · saldo até" a data, e o cliente não assina outra na mesma barbearia. Cancelando em atraso, o que já aconteceu sem pagamento continua "pelo plano · não pago".
 - **RF-088:** o dono vê os assinantes, com nome, plano e situação. Subconta e barbeiro não veem.
+  - **Complemento (Lucas, 05/12/2026, [issue #147](https://github.com/lucasokwok/shaverly/issues/147)):** entram as assinaturas ativas, em atraso e canceladas com o ciclo pago em curso, com nome, telefone, plano, preço que o assinante paga, situação e data do ciclo, só para consulta e sem totais. Fica em "Assinantes", abaixo de "Planos", ordenada por nome (padrão), vencimento mais próximo (a data da linha, com os já vencidos no topo), situação (em atraso, ativa, cancelada) ou plano (menor preço pago primeiro). Empates seguem o nome.
 - **RF-060 (dependente no autoagendamento, [issue #93](https://github.com/lucasokwok/shaverly/issues/93)):** o cliente marca "É para um dependente" e informa o nome, com as regras da RD-016. Não há lista salva de dependentes.
 - **Ordem (revista por Lucas em 04/12/2026, [issue #97](https://github.com/lucasokwok/shaverly/issues/97)):** dependente no autoagendamento, plano na tela do dono, plano visto pelo cliente, assinatura com adapter falso, adapter Asaas com *webhook*, consumo das cotas e, por último, desativar e reativar planos e a lista de assinantes.
 - **Corte, na falta de tempo:** de trás para a frente nessa ordem.
 - **Risco:** o controle de benefícios aumenta o escopo a um dia do fim das funcionalidades; o adapter real e o *webhook* podem ficar de fora.
 - **Não definido:** reajuste de preço e troca de plano.
+
+## RD-024 — Serviços do dono, comissão por serviço e dashboard
+
+- **Status:** decidido por Lucas em 05/12/2026, por `/grill-me`. **Altera a RD-008** (tela de serviços e vínculo) e traz a tela dos complementos para junto da comissão.
+- **Ordem das fatias:** serviços com comissões e barbeiros ([issue #151](https://github.com/lucasokwok/shaverly/issues/151)); dashboard em tabela; criar e editar serviços, que é a primeira a cair se faltar tempo.
+- **Serviços:** só o dono. Cada serviço tem uma porcentagem para o atendimento avulso e outra para o "pelo plano", inteiras de 0 a 100, começando em 0, sobre o preço gravado no agendamento. O dono marca quais profissionais já cadastrados o realizam. Sem nenhum, o serviço não aparece para agendar, e continua disponível para planos; desmarcar não cancela agendamentos. Excluir ou desativar serviço e cadastrar profissional ficam fora.
+- **Criar e editar:** nome obrigatório e sem repetir na barbearia, duração de 1 a 480 minutos e preço maior que zero. Agendamentos já marcados mantêm preço e término ([issue #160](https://github.com/lucasokwok/shaverly/issues/160)). O nome é comparado sem diferenciar maiúsculas, minúsculas e espaços nas pontas; renomear vale também para os atendimentos passados e os planos. O serviço novo nasce com comissões em 0 e sem barbeiro. Nome, duração e preço são salvos no mesmo "Salvar" das comissões e dos barbeiros, e uma recusa não grava nada.
+- **Comissão:** ganha quem realiza o serviço. Contam só os concluídos, inclusive os presumidos. O "pelo plano · não pago" também gera comissão, pela porcentagem do plano: a barbearia assume o prejuízo (Lucas, 05/12/2026, [issue #154](https://github.com/lucasokwok/shaverly/issues/154); altera a decisão anterior, de não gerar até o pagamento). Mudar uma porcentagem recalcula os períodos passados.
+- **Dashboard:** o dono vê todos os profissionais e o total; o barbeiro, somente os próprios números; a subconta não vê. Mostra o mês atual inteiro por padrão, ou os últimos 7, 15 ou 30 dias contando hoje, ou entre duas datas incluídas, no fuso da barbearia. Uma linha por profissional com atendimentos no período: atendimentos, valor dos serviços, comissão dos avulsos, comissão pelo plano e total, com linha de total ([issue #154](https://github.com/lucasokwok/shaverly/issues/154)). Cada atendimento é arredondado ao centavo.
+- **Gráficos:** o dashboard deve ter, numa entrega seguinte; o conteúdo será decidido com a tabela pronta.
+
+## RD-025 — Financeiro da barbearia: recebidos, a receber, atraso e comissões
+
+- **Status:** decidido por Lucas em 05/12/2026, por `/grill-me`. **Somente o backend** agora; as telas e o gráfico de barras ficam para depois. Complementa a RD-024.
+- **Pagamentos:** cada mensalidade confirmada pelo gateway fica gravada, uma por ciclo. As assinaturas que já existiam ganham o pagamento do último ciclo pago; as renovações anteriores não foram guardadas ([issue #163](https://github.com/lucasokwok/shaverly/issues/163)).
+- **Cards:** recebido via plano (mensalidades confirmadas, pelo dia em que começa o ciclo); recebido via avulso (preços dos avulsos concluídos, presumidos pagos no balcão); a receber (a próxima cobrança de cada assinatura ativa, uma só e sem pendentes, e os avulsos marcados ainda não concluídos, separados); mensalidades em atraso (a cobrança não paga de cada assinatura em atraso, qualquer que seja o período); comissão a pagar (todos os concluídos, sem controle do que já foi quitado); e a comissão por barbeiro, para o gráfico de barras. O "pelo plano · não pago" não entra nos recebidos e gera comissão.
+- **Períodos:** mês atual (padrão), ano atual ou um escolhido, últimos 7, 15 ou 30 dias, ou entre duas datas de até 366 dias, no fuso da barbearia.
+- **Valores:** brutos, sem calcular taxas. Perto dos cards com mensalidades, o lembrete: "Valor bruto. Taxas do Shaverly e do meio de pagamento não inclusas".
+- **Acesso:** somente o dono.
 
 ## Pergunta de descoberta — Q-007
 

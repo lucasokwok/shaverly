@@ -277,7 +277,8 @@ function Detalhes({
           }}
         >
           <option value="">Escolha</option>
-          {servicos.map((s) => (
+          {/* O servico que ninguem realiza nao e oferecido (RD-024). */}
+          {servicos.filter((s) => s.profissionais.length > 0).map((s) => (
             <option key={s.id} value={s.id}>
               {s.nome} ({s.duracaoMinutos} min, {moeda.format(s.precoCentavos / 100)})
             </option>

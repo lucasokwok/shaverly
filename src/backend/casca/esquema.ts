@@ -49,9 +49,16 @@ export const servicos = pgTable(
     nome: text("nome").notNull(),
     duracaoMinutos: integer("duracao_minutos").notNull(),
     precoCentavos: integer("preco_centavos").notNull(),
+    // Porcentagens do barbeiro no atendimento avulso e no pelo plano (RD-024).
+    comissaoAvulso: integer("comissao_avulso").notNull().default(0),
+    comissaoPlano: integer("comissao_plano").notNull().default(0),
   },
   (t) => [
     unique("servicos_da_barbearia").on(t.barbeariaId, t.id),
+    // O nome nao se repete na barbearia, tambem em pedidos simultaneos (RD-024).
+    uniqueIndex("servicos_nome_unico").on(t.barbeariaId, sql`lower(btrim(${t.nome}))`),
+    check("servicos_comissao_avulso_valida", sql`${t.comissaoAvulso} between 0 and 100`),
+    check("servicos_comissao_plano_valida", sql`${t.comissaoPlano} between 0 and 100`),
     check("servicos_duracao_positiva", sql`${t.duracaoMinutos} > 0`),
     check("servicos_preco_nao_negativo", sql`${t.precoCentavos} >= 0`),
   ],
@@ -326,5 +333,26 @@ export const assinaturas = pgTable(
       "assinaturas_situacao_valida",
       sql`${t.situacao} in ('pendente', 'ativa', 'em-atraso', 'cancelada')`,
     ),
+  ],
+);
+
+// As mensalidades confirmadas pelo gateway, uma por ciclo pago (RD-025).
+export const pagamentosDeAssinaturas = pgTable(
+  "pagamentos_de_assinaturas",
+  {
+    id: id(),
+    barbeariaId: daBarbearia(),
+    assinaturaId: uuid("assinatura_id").notNull(),
+    valorCentavos: integer("valor_centavos").notNull(),
+    cicloInicio: timestamp("ciclo_inicio", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    unique("pagamentos_um_por_ciclo").on(t.assinaturaId, t.cicloInicio),
+    foreignKey({
+      name: "pagamentos_assinatura",
+      columns: [t.barbeariaId, t.assinaturaId],
+      foreignColumns: [assinaturas.barbeariaId, assinaturas.id],
+    }),
+    check("pagamentos_valor_positivo", sql`${t.valorCentavos} > 0`),
   ],
 );

@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { AgendaDoDia } from "./AgendaDoDia.js";
 import { buscarCatalogo, type Catalogo, type Perfil } from "./api.js";
+import { Assinantes } from "./Assinantes.js";
+import { Dashboard } from "./Dashboard.js";
 import { Historico } from "./Historico.js";
 import { NovoAgendamento } from "./NovoAgendamento.js";
 import { Planos } from "./Planos.js";
+import { Servicos } from "./Servicos.js";
 
 export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
   // O barbeiro nao agenda nem consulta o historico (RD-018). O servidor tambem recusa.
@@ -13,10 +16,12 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
   // Cresce a cada gravacao, para a agenda e os horarios livres serem consultados de novo.
   const [versao, setVersao] = useState(0);
   const atualizar = useCallback(() => setVersao((n) => n + 1), []);
+  // Cresce quando o dono muda um servico.
+  const [versaoDoCatalogo, setVersaoDoCatalogo] = useState(0);
 
   useEffect(() => {
     if (doBalcao) buscarCatalogo().then(setCatalogo, () => setFalhou(true));
-  }, [doBalcao]);
+  }, [doBalcao, versaoDoCatalogo]);
 
   return (
     <>
@@ -24,10 +29,15 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
       {doBalcao && (
         <NovoAgendamento catalogo={catalogo} versao={versao} aoSalvar={atualizar} />
       )}
-      <AgendaDoDia versao={versao} aoAlterar={atualizar} />
+      <AgendaDoDia versao={versao + versaoDoCatalogo} aoAlterar={atualizar} />
       {doBalcao && <Historico />}
+      {/* A subconta nao ve comissoes (RF-064). O servidor tambem recusa. */}
+      {perfil !== "subconta" && <Dashboard atualizacao={versao + versaoDoCatalogo} />}
+      {/* Somente o dono (RD-024). O servidor tambem recusa. */}
+      {perfil === "dono" && <Servicos aoMudar={() => setVersaoDoCatalogo((n) => n + 1)} />}
       {/* Somente o dono gere os planos (RF-078). O servidor tambem recusa. */}
       {perfil === "dono" && <Planos servicos={catalogo.servicos} />}
+      {perfil === "dono" && <Assinantes />}
     </>
   );
 }

@@ -1,7 +1,8 @@
-import { and, asc, desc, eq, gt, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
 import {
   decidirCancelamento,
+  eAssinante,
   vigente,
   type aoEncerrarCobranca,
   type aplicarPagamento,
@@ -10,8 +11,10 @@ import {
 import { caiComOCancelamento, preverUso, saldoDoCiclo, recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
+import type { ConfiguracaoDoServico, DadosDoServico } from "../nucleo/servico.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
 import {
+  situacaoAtual,
   intervaloOcupado,
   type DecisaoDeSituacao,
   type Registro,
@@ -20,6 +23,7 @@ import type { Banco } from "./banco.js";
 import {
   agendamentos,
   assinaturas,
+  pagamentosDeAssinaturas,
   barbearias,
   fichasDeClientes,
   contasDeClientes,
@@ -544,6 +548,81 @@ export function criarRepositorio({ db }: Banco) {
       return [...porId.values()];
     },
 
+    // Os servicos com as comissoes e quem os realiza, e os profissionais que se pode marcar.
+    async servicosDaBarbearia(barbeariaId: string) {
+      const daBarbearia = await db
+        .select({ id: profissionais.id, nome: profissionais.nome })
+        .from(profissionais)
+        .where(eq(profissionais.barbeariaId, barbeariaId))
+        .orderBy(asc(profissionais.nome), asc(profissionais.id));
+      const linhas = await db
+        .select({
+          id: servicos.id,
+          nome: servicos.nome,
+          duracaoMinutos: servicos.duracaoMinutos,
+          precoCentavos: servicos.precoCentavos,
+          comissaoAvulso: servicos.comissaoAvulso,
+          comissaoPlano: servicos.comissaoPlano,
+        })
+        .from(servicos)
+        .where(eq(servicos.barbeariaId, barbeariaId))
+        .orderBy(asc(servicos.nome), asc(servicos.id));
+      const feitos = await db.select().from(vinculos).where(eq(vinculos.barbeariaId, barbeariaId));
+      return {
+        profissionais: daBarbearia,
+        servicos: linhas.map((s) => ({
+          ...s,
+          profissionais: daBarbearia
+            .filter((p) => feitos.some((v) => v.servicoId === s.id && v.profissionalId === p.id))
+            .map((p) => p.id),
+        })),
+      };
+    },
+
+    // null se outro pedido gravou o mesmo nome depois da decisao.
+    async criarServico(barbeariaId: string, dados: DadosDoServico) {
+      try {
+        const [criado] = await db
+          .insert(servicos)
+          .values({ barbeariaId, ...dados })
+          .returning({ id: servicos.id });
+        return criado!.id;
+      } catch (erro) {
+        if (violouUnicidade(erro)) return null;
+        throw erro;
+      }
+    },
+
+    // false se a barbearia nao tiver o servico. Os agendamentos ja feitos mantem o preco e
+    // o termino.
+    async configurarServico(
+      barbeariaId: string,
+      id: string,
+      { profissionais: quemFaz, ...mudancas }: ConfiguracaoDoServico & Partial<DadosDoServico>,
+    ) {
+      const gravacao = db.transaction(async (tx) => {
+        const alterados = await tx
+          .update(servicos)
+          .set(mudancas)
+          .where(and(eq(servicos.barbeariaId, barbeariaId), eq(servicos.id, id)))
+          .returning({ id: servicos.id });
+        if (alterados.length === 0) return false;
+        await tx
+          .delete(vinculos)
+          .where(and(eq(vinculos.barbeariaId, barbeariaId), eq(vinculos.servicoId, id)));
+        if (quemFaz.length > 0) {
+          await tx
+            .insert(vinculos)
+            .values(quemFaz.map((profissionalId) => ({ barbeariaId, profissionalId, servicoId: id })));
+        }
+        return true;
+      });
+      return gravacao.catch((erro: unknown) => {
+        if (violouUnicidade(erro)) return "nome-repetido" as const;
+        throw erro;
+      });
+    },
+
     async criarPlano(barbeariaId: string, { servicos: inclusos, ...plano }: PedidoDePlano) {
       return db.transaction(async (tx) => {
         const [criado] = await tx
@@ -728,6 +807,18 @@ export function criarRepositorio({ db }: Banco) {
         await cancelarVencidos(tx, barbeariaId, agora, id);
         const atraso = mudanca.situacao === "em-atraso" ? { emAtrasoDesde: agora } : {};
         await tx.update(assinaturas).set({ ...mudanca, ...atraso }).where(esta);
+        // A confirmacao traz o ciclo que foi pago (RD-025).
+        if ("cicloInicio" in mudanca && mudanca.cicloInicio) {
+          await tx
+            .insert(pagamentosDeAssinaturas)
+            .values({
+              barbeariaId,
+              assinaturaId: id,
+              valorCentavos: atual.precoCentavos,
+              cicloInicio: mudanca.cicloInicio,
+            })
+            .onConflictDoNothing();
+        }
         // Com o aviso em cima da hora, o cancelamento e imediato.
         await cancelarVencidos(tx, barbeariaId, agora, id);
       });
@@ -788,6 +879,28 @@ export function criarRepositorio({ db }: Banco) {
         }));
         return { ...linha!, aoCancelar };
       });
+    },
+
+    // Quem assina os planos da barbearia, com o preco que cada um paga (RF-088).
+    async assinantes(barbeariaId: string, agora: Date) {
+      const linhas = await db
+        .select({
+          id: assinaturas.id,
+          nome: fichasDeClientes.nome,
+          telefone: fichasDeClientes.telefone,
+          plano: planos.nome,
+          precoCentavos: assinaturas.precoCentavos,
+          situacao: assinaturas.situacao,
+          cicloFim: assinaturas.cicloFim,
+          fuso: barbearias.fuso,
+        })
+        .from(assinaturas)
+        .innerJoin(barbearias, eq(barbearias.id, assinaturas.barbeariaId))
+        .innerJoin(fichasDeClientes, eq(fichasDeClientes.id, assinaturas.fichaId))
+        .innerJoin(planos, eq(planos.id, assinaturas.planoId))
+        .where(eq(assinaturas.barbeariaId, barbeariaId))
+        .orderBy(asc(fichasDeClientes.nome), asc(assinaturas.id));
+      return linhas.flatMap(({ fuso, ...a }) => (eAssinante(a, { fuso, agora }) ? [a] : []));
     },
 
     // As cobrancas param no gateway antes de gravar; se ele recusar, nada muda (RF-087).
@@ -1015,6 +1128,80 @@ export function criarRepositorio({ db }: Banco) {
         [asc(agendamentos.inicio), asc(agendamentos.id)],
       );
       return linhas.map(paraLeitura);
+    },
+
+    // Os atendimentos concluidos entre dois dias, no fuso da barbearia, com as
+    // porcentagens atuais do servico (RD-024).
+    async atendimentos(
+      barbeariaId: string,
+      de: string,
+      ate: string,
+      agora: Date,
+      profissionalId?: string,
+    ) {
+      const dia = sql`(${agendamentos.inicio} at time zone ${barbearias.fuso})::date`;
+      const linhas = await db
+        .select({
+          agendamento: agendamentos,
+          profissional: profissionais.nome,
+          comissaoAvulso: servicos.comissaoAvulso,
+          comissaoPlano: servicos.comissaoPlano,
+        })
+        .from(agendamentos)
+        .innerJoin(barbearias, eq(barbearias.id, agendamentos.barbeariaId))
+        .innerJoin(servicos, eq(servicos.id, agendamentos.servicoId))
+        .innerJoin(profissionais, eq(profissionais.id, agendamentos.profissionalId))
+        .where(
+          and(
+            eq(agendamentos.barbeariaId, barbeariaId),
+            sql`${dia} between ${de}::date and ${ate}::date`,
+            profissionalId ? eq(agendamentos.profissionalId, profissionalId) : undefined,
+          ),
+        );
+      return linhas
+        .filter(({ agendamento }) => situacaoAtual(agendamento, agora) === "concluido")
+        .map(({ agendamento: a, ...resto }) => ({
+          ...resto,
+          profissionalId: a.profissionalId,
+          precoCentavos: a.precoCentavos,
+          peloPlano: a.assinaturaId !== null,
+        }));
+    },
+
+    // O que o financeiro soma alem dos concluidos: pagamentos, assinaturas e os avulsos
+    // do periodo ainda por concluir (RD-025).
+    async dadosDoFinanceiro(barbeariaId: string, de: string, ate: string, agora: Date) {
+      const pagamentos = await db
+        .select({
+          valorCentavos: pagamentosDeAssinaturas.valorCentavos,
+          cicloInicio: pagamentosDeAssinaturas.cicloInicio,
+        })
+        .from(pagamentosDeAssinaturas)
+        .where(eq(pagamentosDeAssinaturas.barbeariaId, barbeariaId));
+      const todas = await db
+        .select({
+          situacao: assinaturas.situacao,
+          precoCentavos: assinaturas.precoCentavos,
+          cicloFim: assinaturas.cicloFim,
+        })
+        .from(assinaturas)
+        .where(eq(assinaturas.barbeariaId, barbeariaId));
+      const dia = sql`(${agendamentos.inicio} at time zone ${barbearias.fuso})::date`;
+      const marcados = await db
+        .select({ agendamento: agendamentos })
+        .from(agendamentos)
+        .innerJoin(barbearias, eq(barbearias.id, agendamentos.barbeariaId))
+        .where(
+          and(
+            eq(agendamentos.barbeariaId, barbeariaId),
+            isNull(agendamentos.assinaturaId),
+            sql`${dia} between ${de}::date and ${ate}::date`,
+          ),
+        );
+      const avulsosMarcados = marcados
+        .filter(({ agendamento }) => situacaoAtual(agendamento, agora) === "agendado")
+        .map(({ agendamento }) => agendamento.precoCentavos);
+      return { pagamentos, assinaturas: todas, avulsosMarcados };
     },
 
     // O que ja tem resultado: alterado pela barbearia ou terminado (RD-015).

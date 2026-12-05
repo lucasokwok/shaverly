@@ -71,4 +71,10 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Desativar e reativar planos](2026-12-05-desativar-planos.md) | A equipe pediu para ver como seria a reativação antes de decidir |
 | 05/12 | [Protótipo da área do cliente, parte 1](2026-12-05-prototipo-cliente.md) | Os textos do app corrigiram uma decisão de design |
 | 05/12 | [Protótipo da área do cliente, parte 2](2026-12-05-prototipo-assinatura.md) | Os quatro estados da assinatura, cada um numa tela |
+| 05/12 | [Lista de assinantes](2026-12-05-lista-de-assinantes.md) | A equipe pediu ordenações à escolha do dono no lugar de uma ordem fixa |
+| 05/12 | [Comissão por serviço](2026-12-05-comissoes-por-servico.md) | A equipe trocou a comissão por profissional pela comissão por serviço, com duas porcentagens |
+| 05/12 | [Dashboard de comissões](2026-12-05-dashboard.md) | O navegador mostrou uma ordem errada de opções que os testes não conferiam |
+| 05/12 | [Registro da prioridade 4](2026-12-05-registro-da-prioridade-4.md) | O cancelamento no Asaas foi feito à mão pela pessoa e conferido pela IA só em leitura |
+| 05/12 | [Criar e editar serviços](2026-12-05-criar-e-editar-servicos.md) | A conferência do planejamento achou quatro pontos ainda abertos antes do código |
+| 05/12 | [Financeiro da barbearia](2026-12-05-financeiro.md) | O sistema não guardava os pagamentos, e a equipe pediu o backend antes das telas |
 | 05/12 | [Protótipo das telas menores e dos perfis](2026-12-05-prototipo-telas-menores.md) | O teste do João achou a navegação que as capturas não mostravam |

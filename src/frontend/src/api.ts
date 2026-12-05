@@ -153,6 +153,8 @@ export const mensagens: Record<string, string> = {
   "telefone-invalido":
     "Informe o telefone com DDD, com 10 ou 11 dígitos.",
   "nome-obrigatorio": "Informe o nome.",
+  "nome-repetido": "Já existe um serviço com este nome.",
+  "duracao-invalida": "A duração deve ser de 1 a 480 minutos.",
   "nome-do-dependente-obrigatorio": "Informe o nome do dependente.",
   "servico-nao-encontrado": "Serviço não encontrado.",
   "profissional-nao-realiza-servico": "Este profissional não faz o serviço escolhido.",
@@ -165,6 +167,9 @@ export const mensagens: Record<string, string> = {
   "sem-saldo-no-plano": "Não há saldo no plano para desfazer este cancelamento.",
   "agendamento-nao-encontrado": "Agendamento não encontrado.",
   "plano-nao-encontrado": "Plano não encontrado.",
+  "comissao-invalida": "A comissão deve ser um número inteiro de 0 a 100.",
+  "profissional-nao-encontrado": "Profissional não encontrado.",
+  "periodo-invalido": "A data final não pode ser anterior à inicial.",
   "plano-desativado": "Este plano não aceita novas assinaturas.",
   "assinatura-em-andamento": "Você já tem uma assinatura nesta barbearia.",
   "assinatura-nao-encontrada": "Assinatura não encontrada.",
@@ -460,6 +465,95 @@ export async function mudarVendaDoPlano(id: string, acao: "desativacao" | "reati
   // O sucesso nao tem corpo.
   if (!resposta.ok) await corpo(resposta);
 }
+
+const listaDeAssinantes = z.object({
+  assinantes: z.array(
+    z.object({
+      id: z.string(),
+      nome: z.string(),
+      telefone: z.string(),
+      plano: z.string(),
+      precoCentavos: z.number(),
+      situacao: z.enum(["pendente", "ativa", "em-atraso", "cancelada"]),
+      cicloFim: z.string(),
+    }),
+  ),
+});
+export type Assinante = z.infer<typeof listaDeAssinantes>["assinantes"][number];
+
+// Quem assina os planos da barbearia do dono (RF-088).
+export const buscarAssinantes = async () =>
+  listaDeAssinantes.parse(await corpo(await pedir("/api/assinantes"))).assinantes;
+
+const servicosDoDono = z.object({
+  profissionais: z.array(z.object({ id: z.string(), nome: z.string() })),
+  servicos: z.array(
+    z.object({
+      id: z.string(),
+      nome: z.string(),
+      duracaoMinutos: z.number(),
+      precoCentavos: z.number(),
+      comissaoAvulso: z.number(),
+      comissaoPlano: z.number(),
+      profissionais: z.array(z.string()),
+    }),
+  ),
+});
+export type ServicosDoDono = z.infer<typeof servicosDoDono>;
+export type ServicoDoDono = ServicosDoDono["servicos"][number];
+
+// As comissoes e quem realiza cada servico (RD-024).
+export const buscarServicos = async () =>
+  servicosDoDono.parse(await corpo(await pedir("/api/servicos")));
+
+export type DadosDoServico = { nome: string; duracaoMinutos: number; precoCentavos: number };
+
+export async function criarServico(dados: DadosDoServico) {
+  await corpo(
+    await pedir("/api/servicos", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(dados),
+    }),
+  );
+}
+
+export async function configurarServico(
+  id: string,
+  configuracao: {
+    comissaoAvulso: number;
+    comissaoPlano: number;
+    profissionais: string[];
+    dados: DadosDoServico;
+  },
+) {
+  const resposta = await pedir(`/api/servicos/${id}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(configuracao),
+  });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
+
+const soma = z.object({
+  atendimentos: z.number(),
+  valorCentavos: z.number(),
+  comissaoAvulsoCentavos: z.number(),
+  comissaoPlanoCentavos: z.number(),
+  comissaoCentavos: z.number(),
+});
+const desempenho = z.object({
+  de: z.string(),
+  ate: z.string(),
+  linhas: z.array(soma.extend({ profissional: z.string() })),
+  total: soma,
+});
+export type Desempenho = z.infer<typeof desempenho>;
+
+// Atendimentos e comissoes do periodo, como "periodo=mes" (RD-024).
+export const buscarDesempenho = async (consulta: string) =>
+  desempenho.parse(await corpo(await pedir(`/api/desempenho?${consulta}`)));
 
 export async function criarPlano(pedido: PedidoDePlano) {
   await corpo(
