@@ -2,15 +2,25 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SemPreferencia } from "./SemPreferencia.js";
 
+const regra = {
+  criterio: "menos-atendimentos",
+  priorizarDestaque: false,
+  profissionais: [
+    { id: "marcos", nome: "Marcos" },
+    { id: "rafael", nome: "Rafael" },
+  ],
+  destaqueId: "rafael",
+};
+
 // A rede e a fronteira do frontend, por isso apenas o fetch e substituido.
 function apiResponde() {
-  let criterio = "menos-atendimentos";
+  let atual: object = regra;
   const enviados: unknown[] = [];
   vi.stubGlobal("fetch", async (_url: string, opcoes?: RequestInit) => {
-    if (opcoes?.method !== "PUT") return Response.json({ criterio });
-    const corpo = JSON.parse(String(opcoes.body)) as { criterio: string };
+    if (opcoes?.method !== "PUT") return Response.json(atual);
+    const corpo = JSON.parse(String(opcoes.body)) as object;
     enviados.push(corpo);
-    criterio = corpo.criterio;
+    atual = { ...atual, ...corpo };
     return new Response(null, { status: 204 });
   });
   return enviados;
@@ -35,6 +45,35 @@ describe("criterio do sem preferencia (RF-028)", () => {
 
     expect(await screen.findByText("Salvo.")).toBeTruthy();
     expect(marcado("Aleatoriamente")).toBe(true);
-    expect(enviados).toEqual([{ criterio: "aleatorio" }]);
+    expect(enviados).toMatchObject([{ criterio: "aleatorio" }]);
+  });
+
+  it("o destaque vale ao ser escolhido na lista, sem salvar o resto (RD-026)", async () => {
+    const enviados = apiResponde();
+    render(<SemPreferencia />);
+    const lista = (await screen.findByLabelText("Destaque")) as HTMLSelectElement;
+    expect(lista.value).toBe("rafael");
+    expect(Array.from(lista.options).map((o) => o.text)).toEqual(["Nenhum", "Marcos", "Rafael"]);
+    fireEvent.click(screen.getByLabelText("Aleatoriamente"));
+
+    fireEvent.change(lista, { target: { value: "marcos" } });
+    expect(await screen.findByText("Destaque salvo.")).toBeTruthy();
+    fireEvent.change(lista, { target: { value: "" } });
+    await vi.waitFor(() => expect(enviados).toHaveLength(2));
+
+    expect(enviados).toEqual([{ destaqueId: "marcos" }, { destaqueId: null }]);
+  });
+
+  it("liga a prioridade junto do criterio", async () => {
+    const enviados = apiResponde();
+    render(<SemPreferencia />);
+    await screen.findByLabelText("Destaque");
+    expect(marcado("Priorizar o destaque")).toBe(false);
+
+    fireEvent.click(screen.getByLabelText("Priorizar o destaque"));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(await screen.findByText("Salvo.")).toBeTruthy();
+    expect(enviados).toEqual([{ criterio: "menos-atendimentos", priorizarDestaque: true }]);
   });
 });
