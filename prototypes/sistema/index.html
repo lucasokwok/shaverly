@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <!-- Protótipo estático: nomes, horários e valores fictícios. Nada aqui grava dados. -->
+  <!-- Protótipo: nomes, horários e valores fictícios. Os cliques mudam só a memória da página; recarregar volta ao início. -->
   <nav class="mostruario" aria-label="Telas do protótipo">
     <div class="linha">
       <strong>Protótipo das telas · dados fictícios</strong>
@@ -20,7 +20,7 @@
       </div>
       <div class="antes"><span>Antes do login</span><a href="#entrar">Entrar</a><a href="#indisponivel">Sem banco</a><a href="#criar-conta">Criar conta</a></div>
     </div>
-    <p class="dica">Escolha um perfil para ver as telas dele.</p>
+    <p class="dica">Escolha um perfil para ver as telas dele, ou entre com dono@exemplo.com, subconta@exemplo.com, barbeiro@exemplo.com ou cliente@exemplo.com e qualquer senha. Recarregar a página volta os dados ao início.</p>
     <div class="grupo dono"><a href="#agenda">Agenda</a><a href="#historico">Histórico</a><a href="#planos">Planos</a></div>
     <div class="grupo subconta"><a href="#subconta">Agenda</a><span class="obs">O histórico é o mesmo do dono.</span></div>
     <div class="grupo barbeiro"><a href="#barbeiro">Agenda</a><span class="obs">Sem menu: só os próprios atendimentos.</span></div>
@@ -34,7 +34,8 @@
         <h2 id="titulo-entrar">Entrar</h2>
         <label class="campo">E-mail <input type="email" autocomplete="username" placeholder="voce@exemplo.com"></label>
         <label class="campo">Senha <input type="password" autocomplete="current-password"></label>
-        <a class="botao principal" href="#agenda">Entrar</a>
+        <p class="aviso erro" data-erro hidden>E-mail ou senha inválidos, ou conta sem acesso.</p>
+        <button class="botao principal">Entrar</button>
         <a class="botao alternativa" href="#criar-conta">Criar conta de cliente</a>
       </form>
       <p class="slogan">Seu negócio no ritmo certo.</p>
@@ -92,76 +93,38 @@
             <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agenda</h1></div>
             <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="#entrar">Sair</a></div>
           </header>
-          <div class="conteudo">
+          <div class="conteudo" data-com-novo>
             <div class="barra">
-              <label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label>
-              <a class="botao principal" href="#agenda">Novo agendamento</a>
+              <label class="campo">Dia da agenda <input type="date" value="2026-12-07" data-dia></label>
+              <button class="botao principal" type="button" data-abrir>Novo agendamento</button>
             </div>
 
-            <form class="formulario" aria-labelledby="titulo-novo">
-              <h2 id="titulo-novo">Novo agendamento</h2>
+            <form class="formulario" aria-label="Novo agendamento" data-novo hidden novalidate>
+              <h2>Novo agendamento</h2>
               <div class="grade">
-                <label class="campo">Nome completo <input value="Pedro Santos"></label>
-                <label class="campo">Telefone (opcional) <input value="(11) 98765-4321"></label>
-                <label class="campo">Serviço <select><option>Corte + barba · R$ 70,00</option></select></label>
-                <label class="campo">Profissional <select><option>Lucas Martins</option></select></label>
-                <label class="campo">Dia <select><option>segunda-feira, 07/12</option></select></label>
-                <label class="campo">Horário <select><option>14:00</option></select></label>
+                <label class="campo">Nome completo <input name="nome" autocomplete="off"></label>
+                <label class="campo">Telefone (opcional) <input name="telefone" type="tel" autocomplete="off"></label>
               </div>
-              <div class="saldo">
-                <p>Saldo do plano Família no ciclo até 03/01/2027:</p>
-                <ul><li>Corte + barba: titular, 1 de 2 restantes</li><li>Corte infantil: dependentes, 2 de 2 restantes</li></ul>
+              <p class="nota" data-sem-telefone>Sem telefone, este agendamento não entrará no histórico do cliente.</p>
+              <div class="saldo" data-saldo hidden></div>
+              <label class="marcar" data-marcar hidden><input type="checkbox" name="paraDependente"> É para um dependente</label>
+              <label class="campo" data-campo-dependente hidden>Nome do dependente <input name="dependente" autocomplete="off"></label>
+              <div class="grade">
+                <label class="campo">Serviço <select name="servico"></select></label>
+                <label class="campo">Profissional <select name="profissional"></select></label>
+                <label class="campo">Dia <select name="dia"></select></label>
+                <label class="campo">Horário <select name="horario"></select></label>
               </div>
-              <label class="marcar"><input type="checkbox"> É para um dependente</label>
-              <div class="aviso atencao">
-                <p><strong>Pedro Santos já tem Corte com Rafael Alves das 14:00 às 14:30. Esta reserva é para um dependente?</strong></p>
-                <div class="acoes"><button class="botao pequeno" type="button">Sim, é para um dependente</button><button class="botao pequeno" type="button">Não</button></div>
+              <div class="aviso atencao" data-pergunta hidden>
+                <p><strong></strong></p>
+                <div class="acoes"><button class="botao pequeno" type="button" data-sim>Sim, é para um dependente</button><button class="botao pequeno" type="button" data-nao>Não</button></div>
               </div>
-              <div class="acoes"><a class="botao principal" href="#agenda">Agendar</a><a class="botao" href="#agenda">Fechar</a></div>
+              <p class="aviso erro" data-erro role="alert" hidden></p>
+              <div class="acoes"><button class="botao principal">Agendar</button><button class="botao" type="button" data-fechar>Fechar</button></div>
             </form>
+            <p class="aviso sucesso" data-sucesso hidden></p>
 
-            <ul class="lista" aria-label="Agendamentos de 07/12">
-              <li class="agendamento concluido">
-                <span class="hora">09:00</span>
-                <div><strong>André Lima</strong><span class="detalhe">Corte · Rafael Alves · (11) 91234-5678</span></div>
-                <span class="selo concluido">Concluído</span>
-                <div class="acoes"><button class="botao pequeno" type="button">Desfazer conclusão</button></div>
-              </li>
-              <li class="agendamento falta">
-                <span class="hora">09:30</span>
-                <div><strong>Marcos Souza</strong><span class="detalhe">Barba · Bruno Costa · sem telefone</span></div>
-                <span class="selo falta">Falta</span>
-                <div class="acoes"><button class="botao pequeno" type="button">Desfazer falta</button></div>
-              </li>
-              <li class="agendamento">
-                <span class="hora">10:00</span>
-                <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · Lucas Martins · (11) 99876-1234</span></div>
-                <span class="selo agendado">Agendado</span>
-                <div class="acoes">
-                  <button class="botao pequeno principal" type="button">Concluir</button>
-                  <button class="botao pequeno destrutivo" type="button">Registrar falta</button>
-                  <button class="botao pequeno destrutivo" type="button">Cancelar</button>
-                </div>
-              </li>
-              <li class="agendamento">
-                <span class="hora">11:00</span>
-                <div><strong>Daniel Oliveira (dependente de Carla Oliveira)</strong><span class="detalhe">Corte infantil · Rafael Alves · (11) 97654-3210</span></div>
-                <span class="selo agendado">Agendado</span>
-                <div class="confirmacao" role="group" aria-label="Confirmar cancelamento">
-                  <strong>Cancelar este agendamento?</strong>
-                  <div class="acoes">
-                    <button class="botao pequeno destrutivo confirmar" type="button">Confirmar cancelamento</button>
-                    <button class="botao pequeno" type="button">Voltar</button>
-                  </div>
-                </div>
-              </li>
-              <li class="agendamento cancelado">
-                <span class="hora">15:00</span>
-                <div><strong>Thiago Mendes</strong><span class="detalhe">Corte · Bruno Costa · (11) 95555-0101</span></div>
-                <span class="selo cancelado">Cancelado pelo cliente</span>
-                <div class="acoes"><button class="botao pequeno" type="button">Desfazer cancelamento</button></div>
-              </li>
-            </ul>
+            <ul class="lista" data-agenda="dono"></ul>
           </div>
         </div>
       </div>
@@ -183,31 +146,10 @@
           <div class="conteudo">
             <form class="barra consulta">
               <label class="campo">Telefone do histórico <input type="tel" value="(11) 97654-3210"></label>
-              <button class="botao principal" type="button">Consultar</button>
+              <button class="botao principal">Consultar</button>
             </form>
-            <h2 class="subtitulo">Histórico de Carla Oliveira</h2>
-            <ul class="lista" aria-label="Histórico de Carla Oliveira">
-              <li class="agendamento">
-                <span class="hora">07/12/2026 11:00</span>
-                <div><strong>Corte infantil · dependente Daniel Oliveira</strong><span class="detalhe">Rafael Alves · <span class="etiqueta">pelo plano</span></span></div>
-                <span class="selo agendado">Agendado</span>
-              </li>
-              <li class="agendamento cancelado">
-                <span class="hora">02/12/2026 16:30</span>
-                <div><strong>Corte + barba</strong><span class="detalhe">Lucas Martins · pelo plano · não pago · R$ 70,00</span></div>
-                <span class="selo cancelado">Cancelado por falta de pagamento</span>
-              </li>
-              <li class="agendamento concluido">
-                <span class="hora">18/11/2026 10:00</span>
-                <div><strong>Corte + barba</strong><span class="detalhe">Lucas Martins · <span class="etiqueta">pelo plano</span></span></div>
-                <span class="selo concluido">Concluído</span>
-              </li>
-              <li class="agendamento falta">
-                <span class="hora">04/11/2026 09:30</span>
-                <div><strong>Barba</strong><span class="detalhe">Bruno Costa · R$ 35,00</span></div>
-                <span class="selo falta">Falta</span>
-              </li>
-            </ul>
+            <h2 class="subtitulo"></h2>
+            <ul class="lista" data-historico hidden></ul>
           </div>
         </div>
       </div>
@@ -230,23 +172,24 @@
           <div class="conteudo">
             <div class="barra">
               <span></span>
-              <a class="botao principal" href="#planos">Novo plano</a>
+              <button class="botao principal" type="button" data-abrir-plano>Novo plano</button>
             </div>
-            <form class="formulario" aria-labelledby="titulo-novo-plano">
-              <h2 id="titulo-novo-plano">Novo plano</h2>
+            <form class="formulario" aria-label="Novo plano" data-plano hidden novalidate>
+              <h2>Novo plano</h2>
               <div class="grade">
-                <label class="campo">Nome do plano <input value="Barba sempre feita"></label>
-                <label class="campo">Preço por mês (R$) <input type="number" value="59.90"></label>
+                <label class="campo">Nome do plano <input name="nome" autocomplete="off"></label>
+                <label class="campo">Preço por mês (R$) <input name="preco" type="number" step="0.01"></label>
               </div>
-              <label class="campo">Descrição (opcional) <textarea rows="2">Para quem apara a barba toda semana.</textarea></label>
+              <label class="campo">Descrição (opcional) <textarea name="descricao" rows="2"></textarea></label>
               <fieldset class="cotas">
                 <legend>Quantidade por mês em cada serviço</legend>
-                <label class="campo">Corte: titular <input type="number" placeholder="0"></label>
-                <label class="campo">Corte: dependentes <input type="number" placeholder="0"></label>
-                <label class="campo">Barba: titular <input type="number" value="4"></label>
-                <label class="campo">Barba: dependentes <input type="number" placeholder="0"></label>
+                <label class="campo">Corte: titular <input type="number" min="0" placeholder="0" data-cota="Corte|titular"></label>
+                <label class="campo">Corte: dependentes <input type="number" min="0" placeholder="0" data-cota="Corte|dependentes"></label>
+                <label class="campo">Barba: titular <input type="number" min="0" placeholder="0" data-cota="Barba|titular"></label>
+                <label class="campo">Barba: dependentes <input type="number" min="0" placeholder="0" data-cota="Barba|dependentes"></label>
               </fieldset>
-              <div class="acoes"><button class="botao principal" type="button">Criar plano</button><a class="botao" href="#planos">Fechar</a></div>
+              <p class="aviso erro" data-erro role="alert" hidden></p>
+              <div class="acoes"><button class="botao principal">Criar plano</button><button class="botao" type="button" data-fechar>Fechar</button></div>
             </form>
             <ul class="lista planos" aria-label="Planos da barbearia">
               <li class="plano">
@@ -562,25 +505,13 @@
             <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agenda</h1></div>
             <div class="pessoa"><span>Recepção · subconta</span><a class="botao pequeno" href="#entrar">Sair</a></div>
           </header>
-          <div class="conteudo">
+          <div class="conteudo" data-com-novo>
             <div class="barra">
-              <label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label>
-              <a class="botao principal" href="#subconta">Novo agendamento</a>
+              <label class="campo">Dia da agenda <input type="date" value="2026-12-07" data-dia></label>
+              <button class="botao principal" type="button" data-abrir>Novo agendamento</button>
             </div>
-            <ul class="lista" aria-label="Agendamentos de 07/12">
-              <li class="agendamento concluido">
-                <span class="hora">09:00</span>
-                <div><strong>André Lima</strong><span class="detalhe">Corte · Rafael Alves · (11) 91234-5678</span></div>
-                <span class="selo concluido">Concluído</span>
-                <div class="acoes"><button class="botao pequeno" type="button">Desfazer conclusão</button></div>
-              </li>
-              <li class="agendamento">
-                <span class="hora">10:00</span>
-                <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · Lucas Martins · (11) 99876-1234</span></div>
-                <span class="selo agendado">Agendado</span>
-                <div class="acoes"><button class="botao pequeno principal" type="button">Concluir</button><button class="botao pequeno destrutivo" type="button">Registrar falta</button><button class="botao pequeno destrutivo" type="button">Cancelar</button></div>
-              </li>
-            </ul>
+            <p class="aviso sucesso" data-sucesso hidden></p>
+            <ul class="lista" data-agenda="subconta"></ul>
           </div>
         </div>
       </div>
@@ -594,26 +525,14 @@
           </header>
           <div class="conteudo">
             <div class="barra">
-              <label class="campo">Dia da agenda <input type="date" value="2026-12-07"></label>
+              <label class="campo">Dia da agenda <input type="date" value="2026-12-07" data-dia></label>
             </div>
-            <ul class="lista" aria-label="Meus atendimentos de 07/12">
-              <li class="agendamento">
-                <span class="hora">10:00</span>
-                <div><strong>Felipe Rocha</strong><span class="detalhe">Corte + barba · <span class="etiqueta">pelo plano</span> · Lucas Martins · (11) 99876-1234</span></div>
-                <span class="selo agendado">Agendado</span>
-                <div class="acoes"><button class="botao pequeno principal" type="button">Concluir</button><button class="botao pequeno destrutivo" type="button">Registrar falta</button><button class="botao pequeno destrutivo" type="button">Cancelar</button></div>
-              </li>
-              <li class="agendamento falta">
-                <span class="hora">11:30</span>
-                <div><strong>Ricardo Nunes</strong><span class="detalhe">Barba · Lucas Martins · (11) 93333-2020</span></div>
-                <span class="selo falta">Falta</span>
-                <div class="acoes"><button class="botao pequeno" type="button">Desfazer falta</button></div>
-              </li>
-            </ul>
+            <ul class="lista" data-agenda="barbeiro"></ul>
           </div>
         </div>
       </div>
     </section>
   </main>
+  <script src="interacao.js"></script>
 </body>
 </html>

@@ -163,3 +163,4 @@ body:has(.do-dono:target, .do-subconta:target, .do-barbeiro:target, .do-cliente:
   .agendamento .acoes, .confirmacao, .alerta-do-cartao { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { .botao { transition: none; } }
+[hidden] { display: none !important; }
