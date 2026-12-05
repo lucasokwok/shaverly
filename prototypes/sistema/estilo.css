@@ -1,0 +1,106 @@
+/* Protótipo das telas do sistema (issue #119). Decisões em docs/design/sistema.md. */
+@import "../../docs/design/tokens.css";
+
+@font-face { font-family: "Paytone One"; src: url("../landing-page/fonts/paytone-one-regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: Inter; src: url("../landing-page/fonts/inter-variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+
+:root { color-scheme: light; --texto: Inter, system-ui, sans-serif; --titulo: "Paytone One", Inter, sans-serif; --logo-filtro: brightness(.22) sepia(1) hue-rotate(32deg) saturate(1.5); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--linen); color: var(--olive-dark); font: 1rem/1.6 var(--texto); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2 { font-family: var(--titulo); font-weight: 400; letter-spacing: -.02em; line-height: 1.15; }
+:focus-visible { outline: 3px solid var(--olive-light); outline-offset: 2px; }
+.logo { display: block; height: auto; filter: var(--logo-filtro); }
+
+/* Mostruário: navegação entre as telas fictícias, fora do sistema. */
+.mostruario { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: .75rem 1.5rem; background: var(--olive-dark); color: var(--linen); font-size: .8125rem; }
+.mostruario a { color: var(--linen); }
+.mostruario strong { margin-right: auto; }
+.tela { min-height: calc(100vh - 3rem); }
+.tela:not(:target):not(.inicial), .tela.inicial:has(~ .tela:target) { display: none; }
+
+/* Telas de entrada: logo, slogan e o formulário num cartão estreito. */
+.entrada { display: grid; place-content: center; gap: 1.5rem; padding: 3rem 1.25rem; text-align: center; }
+.entrada .logo { width: min(320px, 80vw); margin-inline: auto; }
+.slogan { font-family: var(--titulo); font-size: 1.125rem; }
+.cartao { width: min(400px, 100%); padding: 2rem; background: var(--white); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; text-align: left; }
+.cartao h2 { font-size: 1.5rem; margin-bottom: 1.25rem; }
+.cartao .botao { width: 100%; }
+.alternativa { margin-top: 1rem; font-size: .875rem; text-align: center; color: var(--ink-muted); }
+.alternativa a { color: var(--olive-action); font-weight: 600; }
+
+/* Painel: menu lateral, cabeçalho e uma seção por vez. */
+.painel { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: calc(100vh - 3rem); background: var(--white); color: var(--ink); }
+.menu { display: flex; flex-direction: column; gap: .35rem; padding: 1.75rem 1rem; border-right: 1px solid var(--line); }
+.menu .logo { width: 120px; margin: 0 .5rem 2rem; }
+.menu a { padding: .65rem .8rem; border-radius: 6px; color: var(--ink); font-size: .9375rem; text-decoration: none; }
+.menu a:hover { background: var(--surface-appointment); }
+.menu a[aria-current="page"] { background: var(--olive-action); color: var(--linen); font-weight: 600; }
+.menu .rodape { margin-top: auto; padding: 0 .8rem; font-size: .75rem; color: var(--ink-muted); }
+.cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem 2rem; border-bottom: 1px solid var(--line); }
+.legenda { font-size: .8125rem; color: var(--ink-muted); }
+.cabecalho h1 { font-size: 1.5rem; }
+.pessoa { display: flex; align-items: center; gap: .75rem; font-size: .875rem; }
+.conteudo { padding: 1.5rem 2rem 3rem; }
+.barra { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.barra .campo { margin-bottom: 0; }
+
+/* Formulários e botões. */
+.campo { display: grid; gap: .3rem; margin-bottom: 1rem; font-size: .875rem; font-weight: 500; }
+.campo input, .campo select { min-height: 44px; padding: .55rem .75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--white); color: var(--ink); font: 400 1rem var(--texto); width: 100%; min-width: 0; }
+.marcar { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; font-size: .9375rem; }
+.marcar input { width: 1.1rem; height: 1.1rem; accent-color: var(--olive-action); }
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 1rem; }
+.formulario { margin-bottom: 1.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-appointment); }
+.formulario h2 { font: 600 1.0625rem var(--texto); margin-bottom: 1rem; }
+.acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.formulario .acoes { margin-top: 1rem; }
+.botao { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .6rem 1.2rem; border: 1px solid var(--olive-light); border-radius: 9px; background: transparent; color: var(--olive-dark); font: 600 .9375rem var(--texto); text-decoration: none; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.botao:hover { background: var(--olive-mid); border-color: var(--olive-mid); color: var(--linen); }
+.botao.principal { background: var(--olive-action); border-color: var(--olive-action); color: var(--linen); }
+.botao.principal:hover { background: var(--olive-dark); }
+.botao.destrutivo { border-color: var(--critical-solid); color: var(--critical-text); }
+.botao.destrutivo:hover, .botao.destrutivo.confirmar { background: var(--critical-solid); border-color: var(--critical-solid); color: var(--white); }
+.botao.pequeno { min-height: 36px; padding: .35rem .85rem; font-size: .8125rem; }
+
+/* Avisos perto do que os causou. */
+.aviso { padding: .7rem 1rem; border-radius: 8px; font-size: .9375rem; }
+.aviso.erro { background: var(--critical-soft); color: var(--critical-text); }
+.aviso.atencao { background: var(--warning-soft); color: var(--warning-text); }
+.aviso .acoes { margin-top: .6rem; }
+.aviso.sucesso { background: var(--success-soft); color: var(--success-text); }
+
+/* Agendamentos: cartão com faixa à esquerda e selo de situação. */
+.lista { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.agendamento { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: .25rem 1rem; align-items: start; padding: .9rem 1rem; border-radius: 8px; background: var(--surface-appointment); border-left: 4px solid var(--olive-action); font-variant-numeric: tabular-nums; }
+.agendamento .hora { font-weight: 600; }
+.agendamento strong { display: block; font-weight: 600; }
+.agendamento .detalhe { font-size: .875rem; color: var(--ink-muted); }
+.agendamento .acoes { grid-column: 2 / -1; margin-top: .5rem; }
+.agendamento.concluido { border-left-color: var(--success-solid); }
+.agendamento.falta { border-left-color: var(--serious-solid); }
+.agendamento.cancelado { border-left-color: var(--critical-solid); }
+.confirmacao { grid-column: 2 / -1; display: grid; gap: .6rem; margin-top: .5rem; padding: .8rem 1rem; border-radius: 8px; background: var(--white); border: 1px solid var(--border); }
+.selo { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.selo.agendado, .selo.cancelada { background: var(--neutral-soft); color: var(--neutral-text); }
+.selo.concluido, .selo.ativa { background: var(--success-soft); color: var(--success-text); }
+.selo.falta { background: var(--serious-soft); color: var(--serious-text); }
+.selo.cancelado { background: var(--critical-soft); color: var(--critical-text); }
+.selo.pendente { background: var(--info-soft); color: var(--info-text); }
+.selo.em-atraso { background: var(--warning-soft); color: var(--warning-text); }
+.etiqueta { color: var(--olive-action); font-weight: 600; }
+
+/* Celular: o menu vira uma faixa no topo. */
+@media (max-width: 760px) {
+  .painel { grid-template-columns: 1fr; }
+  .menu { flex-direction: row; align-items: center; overflow-x: auto; padding: .75rem; border-right: 0; border-bottom: 1px solid var(--line); }
+  .menu .logo { width: 90px; margin: 0 .5rem 0 0; flex-shrink: 0; }
+  .menu a { white-space: nowrap; }
+  .menu .rodape { display: none; }
+  .cabecalho, .conteudo { padding-inline: 1rem; }
+  .cabecalho { flex-wrap: wrap; }
+  .agendamento { grid-template-columns: 1fr auto; }
+  .agendamento .hora { grid-column: 1 / -1; }
+  .agendamento .acoes, .confirmacao { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .botao { transition: none; } }
