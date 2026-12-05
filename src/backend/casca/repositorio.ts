@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gt, inArray, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
+import { equipeParaEscolha } from "../nucleo/escolha.js";
 import type { decidirConvite } from "../nucleo/convite.js";
 import type { lerBarbeiro } from "../nucleo/barbeiro.js";
 import {
@@ -561,6 +562,20 @@ export function criarRepositorio({ db }: Banco) {
         porId.set(id, item);
       }
       return [...porId.values()];
+    },
+
+    // Os barbeiros da barbearia, com a foto, e quem e o destaque (RD-026).
+    async equipe(barbeariaId: string) {
+      const barbeiros = await db
+        .select({ id: profissionais.id, nome: profissionais.nome, foto: profissionais.foto })
+        .from(profissionais)
+        .where(eq(profissionais.barbeariaId, barbeariaId))
+        .orderBy(asc(profissionais.nome), asc(profissionais.id));
+      const [barbearia] = await db
+        .select({ destaqueId: barbearias.destaqueId })
+        .from(barbearias)
+        .where(eq(barbearias.id, barbeariaId));
+      return equipeParaEscolha(barbeiros, barbearia?.destaqueId ?? null);
     },
 
     // Os servicos com as comissoes e quem os realiza, e os profissionais que se pode marcar.

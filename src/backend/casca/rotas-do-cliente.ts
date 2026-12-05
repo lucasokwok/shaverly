@@ -67,6 +67,7 @@ export function registrarRotasDoCliente(
         dias: diasAgendaveis(relogio(), fuso),
         // O servico que ninguem realiza nao e oferecido (RD-024).
         servicos: (await repositorio.catalogo(barbeariaId)).filter((s) => s.profissionais.length > 0),
+        equipe: await repositorio.equipe(barbeariaId),
       };
     });
 
