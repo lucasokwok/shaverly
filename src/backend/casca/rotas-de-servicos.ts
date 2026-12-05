@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { CRITERIOS } from "../nucleo/sem-preferencia.js";
 import { lerConfiguracaoDoServico, lerServico } from "../nucleo/servico.js";
 import type { Repositorio } from "./repositorio.js";
 
@@ -24,6 +25,18 @@ export function registrarRotasDeServicos(
   { repositorio }: { repositorio: Repositorio },
 ) {
   const doDono = { config: { acao: "gerir-servicos" as const } };
+
+  // Como escolher o profissional de quem marca sem preferencia (RF-028).
+  app.get("/api/sem-preferencia", doDono, async (request) => ({
+    criterio: await repositorio.criterioSemPreferencia(request.acesso.barbeariaId),
+  }));
+
+  app.put("/api/sem-preferencia", doDono, async (request, reply) => {
+    const entrada = z.object({ criterio: z.enum(CRITERIOS) }).safeParse(request.body);
+    if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
+    await repositorio.definirCriterioSemPreferencia(request.acesso.barbeariaId, entrada.data.criterio);
+    return reply.code(204).send();
+  });
 
   app.get("/api/servicos", doDono, async (request) =>
     repositorio.servicosDaBarbearia(request.acesso.barbeariaId),
