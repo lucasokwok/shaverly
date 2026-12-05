@@ -11,7 +11,7 @@
   <!-- Telas estáticas com dados fictícios. Só HTML e CSS; decisões 28, 30 e 33 de docs/design/sistema.md. -->
   <nav class="mostruario" aria-label="Telas do dono">
     <div class="linha"><strong>Dono no computador · dados fictícios</strong><a href="index.html">Telas clicáveis</a><a href="componentes.html">Elementos</a></div>
-    <div class="linha"><a href="#dashboard">Dashboard</a><a href="#dashboard-vazio">Dashboard vazio</a><a href="#planos">Planos e assinantes</a><a href="#sem-assinantes">Sem assinantes</a></div>
+    <div class="linha"><a href="#dashboard">Dashboard</a><a href="#dashboard-vazio">Dashboard vazio</a><a href="#barbeiros">Barbeiros</a><a href="#servicos">Serviços</a><a href="#planos">Planos e assinantes</a><a href="#sem-assinantes">Sem assinantes</a></div>
   </nav>
   <main>
     <section class="tela inicial" id="dashboard" aria-label="Dashboard">
@@ -21,8 +21,8 @@
           <a href="index.html#agenda">Agenda</a>
           <a href="index.html#historico">Histórico</a>
           <a href="#dashboard" aria-current="page">Dashboard</a>
-          <a href="#dashboard">Barbeiros</a>
-          <a href="#dashboard">Serviços</a>
+          <a href="#barbeiros">Barbeiros</a>
+          <a href="#servicos">Serviços</a>
           <a href="#planos">Planos</a>
           <p class="rodape">Seu dia, organizado.</p>
         </nav>
@@ -65,8 +65,8 @@
           <a href="index.html#agenda">Agenda</a>
           <a href="index.html#historico">Histórico</a>
           <a href="#dashboard" aria-current="page">Dashboard</a>
-          <a href="#dashboard-vazio">Barbeiros</a>
-          <a href="#dashboard-vazio">Serviços</a>
+          <a href="#barbeiros">Barbeiros</a>
+          <a href="#servicos">Serviços</a>
           <a href="#planos">Planos</a>
           <p class="rodape">Seu dia, organizado.</p>
         </nav>
@@ -92,8 +92,8 @@
           <a href="index.html#agenda">Agenda</a>
           <a href="index.html#historico">Histórico</a>
           <a href="#dashboard">Dashboard</a>
-          <a href="#planos">Barbeiros</a>
-          <a href="#planos">Serviços</a>
+          <a href="#barbeiros">Barbeiros</a>
+          <a href="#servicos">Serviços</a>
           <a href="#planos" aria-current="page">Planos</a>
           <p class="rodape">Seu dia, organizado.</p>
         </nav>
@@ -140,8 +140,8 @@
           <a href="index.html#agenda">Agenda</a>
           <a href="index.html#historico">Histórico</a>
           <a href="#dashboard">Dashboard</a>
-          <a href="#sem-assinantes">Barbeiros</a>
-          <a href="#sem-assinantes">Serviços</a>
+          <a href="#barbeiros">Barbeiros</a>
+          <a href="#servicos">Serviços</a>
           <a href="#planos" aria-current="page">Planos</a>
           <p class="rodape">Seu dia, organizado.</p>
         </nav>
@@ -153,6 +153,153 @@
           <div class="conteudo">
             <h2 class="subtitulo">Assinantes</h2>
             <p class="estado">Nenhum assinante.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="barbeiros" aria-label="Barbeiros">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="index.html#agenda">Agenda</a>
+          <a href="index.html#historico">Histórico</a>
+          <a href="#dashboard">Dashboard</a>
+          <a href="#barbeiros" aria-current="page">Barbeiros</a>
+          <a href="#servicos">Serviços</a>
+          <a href="#planos">Planos</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Barbeiros</h1></div>
+            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="quadros">
+            <form class="formulario" aria-label="Rafael Alves">
+              <h2>Rafael Alves</h2>
+              <label class="campo">Nome <input value="Rafael Alves"></label>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Segunda</label><span class="turnos"><input type="time" value="09:00" aria-label="Segunda: início do 1º turno"> às <input type="time" value="12:00" aria-label="Segunda: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Segunda: início do 2º turno"> às <input type="time" value="18:00" aria-label="Segunda: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Terça</label><span class="turnos"><input type="time" value="09:00" aria-label="Terça: início do 1º turno"> às <input type="time" value="12:00" aria-label="Terça: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Terça: início do 2º turno"> às <input type="time" value="18:00" aria-label="Terça: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Quarta</label><span class="turnos"><input type="time" value="09:00" aria-label="Quarta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Quarta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Quarta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Quarta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Quinta</label><span class="turnos"><input type="time" value="09:00" aria-label="Quinta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Quinta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Quinta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Quinta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Sexta</label><span class="turnos"><input type="time" value="09:00" aria-label="Sexta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Sexta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Sexta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Sexta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox"> Sábado</label></div>
+                <div class="dia"><label class="marcar"><input type="checkbox"> Domingo</label></div>
+              <div class="acoes"><button class="botao principal" type="button">Salvar</button></div>
+                <div class="foto"><span class="avatar" aria-hidden="true">R</span><label class="campo">Foto <input type="file" accept="image/*"></label></div>
+                <label class="campo">E-mail do convite <input type="email"></label><div class="acoes"><button class="botao pequeno " type="button">Convidar</button></div>
+            </form>
+            <form class="formulario" aria-label="Lucas Martins">
+              <h2>Lucas Martins</h2>
+              <label class="campo">Nome <input value="Lucas Martins"></label>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Segunda</label><span class="turnos"><input type="time" value="09:00" aria-label="Segunda: início do 1º turno"> às <input type="time" value="12:00" aria-label="Segunda: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Segunda: início do 2º turno"> às <input type="time" value="18:00" aria-label="Segunda: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Terça</label><span class="turnos"><input type="time" value="09:00" aria-label="Terça: início do 1º turno"> às <input type="time" value="12:00" aria-label="Terça: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Terça: início do 2º turno"> às <input type="time" value="18:00" aria-label="Terça: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Quarta</label><span class="turnos"><input type="time" value="09:00" aria-label="Quarta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Quarta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Quarta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Quarta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Quinta</label><span class="turnos"><input type="time" value="09:00" aria-label="Quinta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Quinta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Quinta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Quinta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Sexta</label><span class="turnos"><input type="time" value="09:00" aria-label="Sexta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Sexta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Sexta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Sexta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox"> Sábado</label></div>
+                <div class="dia"><label class="marcar"><input type="checkbox"> Domingo</label></div>
+              <div class="acoes"><button class="botao principal" type="button">Salvar</button></div>
+                <div class="foto"><span class="avatar" aria-hidden="true">L</span><label class="campo">Foto <input type="file" accept="image/*"></label><button class="botao pequeno " type="button">Remover foto</button></div>
+                <p>Já tem acesso ao sistema.</p>
+            </form>
+            <form class="formulario" aria-label="Bruno Costa">
+              <h2>Bruno Costa</h2>
+              <label class="campo">Nome <input value="Bruno Costa"></label>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Segunda</label><span class="turnos"><input type="time" value="09:00" aria-label="Segunda: início do 1º turno"> às <input type="time" value="12:00" aria-label="Segunda: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Segunda: início do 2º turno"> às <input type="time" value="18:00" aria-label="Segunda: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Terça</label><span class="turnos"><input type="time" value="09:00" aria-label="Terça: início do 1º turno"> às <input type="time" value="12:00" aria-label="Terça: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Terça: início do 2º turno"> às <input type="time" value="18:00" aria-label="Terça: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Quarta</label><span class="turnos"><input type="time" value="09:00" aria-label="Quarta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Quarta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Quarta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Quarta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Quinta</label><span class="turnos"><input type="time" value="09:00" aria-label="Quinta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Quinta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Quinta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Quinta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Sexta</label><span class="turnos"><input type="time" value="09:00" aria-label="Sexta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Sexta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Sexta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Sexta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox"> Sábado</label></div>
+                <div class="dia"><label class="marcar"><input type="checkbox"> Domingo</label></div>
+              <div class="acoes"><button class="botao principal" type="button">Salvar</button></div>
+                <div class="foto"><span class="avatar" aria-hidden="true">B</span><label class="campo">Foto <input type="file" accept="image/*"></label><button class="botao pequeno " type="button">Remover foto</button></div>
+                <p>Convite pendente: bruno@exemplo.com</p><label class="campo">E-mail do convite <input type="email"></label><div class="acoes"><button class="botao pequeno " type="button">Trocar e-mail</button><button class="botao pequeno destrutivo" type="button">Cancelar convite</button></div>
+            </form>
+            <form class="formulario" aria-label="Novo barbeiro">
+              <h2>Novo barbeiro</h2>
+              <label class="campo">Nome <input value=""></label>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Segunda</label><span class="turnos"><input type="time" value="09:00" aria-label="Segunda: início do 1º turno"> às <input type="time" value="12:00" aria-label="Segunda: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Segunda: início do 2º turno"> às <input type="time" value="18:00" aria-label="Segunda: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Terça</label><span class="turnos"><input type="time" value="09:00" aria-label="Terça: início do 1º turno"> às <input type="time" value="12:00" aria-label="Terça: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Terça: início do 2º turno"> às <input type="time" value="18:00" aria-label="Terça: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Quarta</label><span class="turnos"><input type="time" value="09:00" aria-label="Quarta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Quarta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Quarta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Quarta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Quinta</label><span class="turnos"><input type="time" value="09:00" aria-label="Quinta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Quinta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Quinta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Quinta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox" checked> Sexta</label><span class="turnos"><input type="time" value="09:00" aria-label="Sexta: início do 1º turno"> às <input type="time" value="12:00" aria-label="Sexta: fim do 1º turno"> e <input type="time" value="13:00" aria-label="Sexta: início do 2º turno"> às <input type="time" value="18:00" aria-label="Sexta: fim do 2º turno"></span></div>
+                <div class="dia"><label class="marcar"><input type="checkbox"> Sábado</label></div>
+                <div class="dia"><label class="marcar"><input type="checkbox"> Domingo</label></div>
+              <div class="acoes"><button class="botao principal" type="button">Cadastrar barbeiro</button></div>
+            </form>
+            </div>
+            <h2 class="subtitulo">Sem preferência</h2>
+            <form class="formulario" aria-label="Sem preferência">
+              <label class="campo">Destaque <select><option>Nenhum</option><option selected>Rafael Alves</option></select></label>
+              <fieldset class="cotas"><legend>Quando o cliente não escolhe o profissional, marcar com</legend>
+                <label class="marcar"><input type="radio" name="criterio" checked> Quem tem menos atendimentos no mês</label>
+                <label class="marcar"><input type="radio" name="criterio"> Aleatoriamente</label>
+                <label class="marcar"><input type="checkbox" checked> Priorizar o destaque</label>
+              </fieldset>
+              <div class="acoes"><button class="botao principal" type="button">Salvar</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="servicos" aria-label="Serviços">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="index.html#agenda">Agenda</a>
+          <a href="index.html#historico">Histórico</a>
+          <a href="#dashboard">Dashboard</a>
+          <a href="#barbeiros">Barbeiros</a>
+          <a href="#servicos" aria-current="page">Serviços</a>
+          <a href="#planos">Planos</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Serviços</h1></div>
+            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+          </header>
+          <div class="conteudo">
+            <div class="rolagem" tabindex="0" role="region" aria-label="Serviços">
+              <table class="tabela">
+                <thead><tr><th scope="col">Nome</th><th scope="col">Duração</th><th scope="col">Preço</th><th scope="col">Avulso (%)</th><th scope="col">Pelo plano (%)</th><th scope="col">Quem realiza</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Corte</th><td>30 min</td><td>R$ 40,00</td><td>40</td><td>30</td><td>Rafael, Bruno, Lucas</td></tr>
+                  <tr><th scope="row">Barba</th><td>30 min</td><td>R$ 35,00</td><td>40</td><td>30</td><td>Bruno, Lucas</td></tr>
+                  <tr><th scope="row">Corte + barba</th><td>60 min</td><td>R$ 70,00</td><td>45</td><td>30</td><td>Rafael, Lucas</td></tr>
+                  <tr><th scope="row">Sobrancelha</th><td>15 min</td><td>R$ 20,00</td><td>0</td><td>0</td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <form class="formulario espaco" aria-label="Sobrancelha">
+              <h2>Sobrancelha · 15 min · R$ 20,00</h2>
+              <div class="grade">
+                <label class="campo">Nome <input value="Sobrancelha"></label>
+                <label class="campo">Duração (min) <input type="number" value="15"></label>
+                <label class="campo">Preço (R$) <input type="number" value="20.00"></label>
+              </div>
+              <fieldset class="cotas"><legend>Comissão</legend>
+                <label class="campo">Avulso (%) <input type="number" value="0"></label>
+                <label class="campo">Pelo plano (%) <input type="number" value="0"></label>
+              </fieldset>
+              <fieldset class="cotas"><legend>Quem realiza:</legend>
+                <label class="marcar"><input type="checkbox"> Rafael Alves</label><label class="marcar"><input type="checkbox"> Bruno Costa</label><label class="marcar"><input type="checkbox"> Lucas Martins</label>
+              </fieldset>
+              <p class="aviso atencao">Sem barbeiro, este serviço não aparece para agendar.</p>
+              <div class="acoes"><button class="botao principal" type="button">Salvar</button></div>
+            </form>
+            <form class="formulario" aria-label="Novo serviço">
+              <h2>Novo serviço</h2>
+              <div class="grade">
+                <label class="campo">Nome <input value=""></label>
+                <label class="campo">Duração (min) <input type="number" value=""></label>
+                <label class="campo">Preço (R$) <input type="number" value=""></label>
+              </div>
+              <div class="acoes"><button class="botao principal" type="button">Criar serviço</button></div>
+            </form>
           </div>
         </div>
       </div>
