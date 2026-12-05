@@ -1,10 +1,17 @@
-import type { Situacao } from "./api.js";
+import type { MinhaAssinatura, Situacao } from "./api.js";
 
 export const situacoes: Record<Situacao, string> = {
   agendado: "Agendado",
   concluido: "Concluído",
   falta: "Falta",
   cancelado: "Cancelado",
+};
+
+export const situacoesDaAssinatura: Record<MinhaAssinatura["situacao"], string> = {
+  pendente: "Pendente",
+  ativa: "Ativa",
+  "em-atraso": "Em atraso",
+  cancelada: "Cancelada",
 };
 
 // O botao que desfaz cada situacao, levando de volta a agendado.

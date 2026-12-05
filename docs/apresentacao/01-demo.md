@@ -24,6 +24,7 @@
 | Como cliente, agendar para si e para um dependente no mesmo horário | O dependente fica na ficha do titular (RF-048, RF-060) | uma conta de cliente | #93 |
 | Como dono, criar um plano com cotas para o titular e os dependentes | Só o dono cria; a lista sai do menor para o maior preço (RF-078, RF-079) | `npm run contas:criar` | #97 |
 | Como cliente, ver os planos na barbearia escolhida | Só os planos daquela barbearia (RD-023) | um plano criado pelo dono | #99 |
+| Como cliente, assinar um plano, recusar e depois aprovar o pagamento simulado | Só o evento do gateway ativa; nenhum cartão passa pelo sistema (RF-082) | um plano criado pelo dono; `GATEWAY_DE_PAGAMENTO=falso` | #105 |
 
 O login exige internet.
 

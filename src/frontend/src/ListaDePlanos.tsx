@@ -1,8 +1,16 @@
+import type { ReactNode } from "react";
 import type { Plano } from "./api.js";
 import { moeda } from "./textos.js";
 
 // Os planos como o dono e o cliente os veem (RF-078, RF-079).
-export function ListaDePlanos({ planos }: { planos: Plano[] }) {
+export function ListaDePlanos({
+  planos,
+  acao,
+}: {
+  planos: Plano[];
+  // O que se pode fazer com cada plano, quando houver.
+  acao?: (plano: Plano) => ReactNode;
+}) {
   return (
     <ul>
       {planos.map((p) => (
@@ -16,6 +24,7 @@ export function ListaDePlanos({ planos }: { planos: Plano[] }) {
               </li>
             ))}
           </ul>
+          {acao?.(p)}
         </li>
       ))}
     </ul>
