@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
 import type { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura } from "../nucleo/assinatura.js";
-import { recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
+import { preverUso, recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
@@ -183,6 +183,9 @@ async function fatosDoPlano(tx: Transacao, barbeariaId: string, condicao: SQL) {
   return { id: assinatura.id, fatos };
 }
 
+const emAndamentoDaFicha = (fichaId: string) =>
+  and(eq(assinaturas.fichaId, fichaId), ne(assinaturas.situacao, "cancelada"))!;
+
 // A assinatura pela qual o agendamento novo sai, ou null se for avulso.
 async function assinaturaUsada(
   tx: Transacao,
@@ -190,8 +193,7 @@ async function assinaturaUsada(
   fichaId: string,
   novo: UsoDoPlano,
 ) {
-  const emAndamento = and(eq(assinaturas.fichaId, fichaId), ne(assinaturas.situacao, "cancelada"));
-  const plano = await fatosDoPlano(tx, barbeariaId, emAndamento!);
+  const plano = await fatosDoPlano(tx, barbeariaId, emAndamentoDaFicha(fichaId));
   return plano && usaOPlano(novo, plano.fatos) ? plano.id : null;
 }
 
@@ -746,12 +748,30 @@ export function criarRepositorio({ db }: Banco) {
           .insert(agendamentos)
           .values({ barbeariaId, fichaId, assinaturaId, ...ids, ...agendamento })
           .returning({ id: agendamentos.id });
-        return { ok: true as const, id: salvo!.id };
+        return { ok: true as const, id: salvo!.id, peloPlano: assinaturaId !== null };
       });
 
       return gravacao.catch((erro: unknown) => {
         if (violouExclusao(erro)) return { ok: false as const, erro: "horario-ocupado" as const };
         throw erro;
+      });
+    },
+
+    // Como sairia um agendamento do cadastro do telefone. Nada e gravado.
+    async previsaoDoPlano(barbeariaId: string, telefone: string, novo: UsoDoPlano) {
+      return db.transaction(async (tx) => {
+        const [ficha] = await tx
+          .select({ id: fichasDeClientes.id })
+          .from(fichasDeClientes)
+          .where(
+            and(
+              eq(fichasDeClientes.barbeariaId, barbeariaId),
+              eq(fichasDeClientes.telefone, telefone),
+            ),
+          );
+        if (!ficha) return null;
+        const plano = await fatosDoPlano(tx, barbeariaId, emAndamentoDaFicha(ficha.id));
+        return plano && preverUso(novo, plano.fatos);
       });
     },
 

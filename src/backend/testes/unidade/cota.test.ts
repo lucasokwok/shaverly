@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mudancasPermitidas, type Situacao } from "../../nucleo/situacao.js";
-import { pagamentoDoPlano, recusaDoPlano, usaOPlano, venceSemPagamento, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
+import { pagamentoDoPlano, preverUso, recusaDoPlano, usaOPlano, venceSemPagamento, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
 
 const fuso = "America/Sao_Paulo";
 const em = (instante: string) => new Date(`${instante}-03:00`);
@@ -173,5 +173,29 @@ describe("indicacao do nao pagamento (RF-086)", () => {
     expect(le("2027-01-03T10:00:00", "concluido")).toEqual(nada);
     expect(le("2027-01-06T10:00:00", "agendado", null)).toEqual(nada);
     expect(le("2027-01-04T08:30:00", "concluido", { ...emAtraso, situacao: "ativa" })).toEqual(nada);
+  });
+});
+
+describe("aviso antes de confirmar (RF-085)", () => {
+  const preve = (quando: string, { titular = true, servicoId = "corte", usos = [] as UsoDoPlano[], assinatura = ativa as AssinaturaDaFicha | null } = {}) =>
+    preverUso(uso(quando, titular, servicoId), { fuso, assinatura, usos });
+
+  it("diz que sai pelo plano enquanto ha saldo", () => {
+    expect(preve("2026-12-10T10:00:00")).toBe("pelo-plano");
+  });
+
+  it("explica por que sai avulso", () => {
+    const usos = [uso("2026-12-05T10:00:00", false)];
+    expect(preve("2026-12-10T10:00:00", { titular: false, usos })).toBe("sem-saldo");
+    expect(preve("2026-12-10T10:00:00", { servicoId: "barba" })).toBe("servico-nao-incluso");
+    expect(preve("2027-02-10T10:00:00")).toBe("data-fora-do-ciclo");
+    expect(preve("2026-12-10T10:00:00", { assinatura: { ...ativa, situacao: "em-atraso" } }))
+      .toBe("em-atraso");
+  });
+
+  it("nao avisa quem nao tem assinatura ativa ou em atraso", () => {
+    expect(preve("2026-12-10T10:00:00", { assinatura: null })).toBeNull();
+    expect(preve("2026-12-10T10:00:00", { assinatura: { ...ativa, situacao: "pendente" } })).toBeNull();
+    expect(preve("2026-12-10T10:00:00", { assinatura: { ...ativa, situacao: "cancelada" } })).toBeNull();
   });
 });
