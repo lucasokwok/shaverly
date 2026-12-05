@@ -291,7 +291,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 
 ## RD-023 — Planos com serviços inclusos, assinatura e dependente no autoagendamento
 
-- **Status:** decidido por Lucas em 04/12/2026, por `/grill-me`. A construção começa pelos planos; a assinatura ainda não foi construída.
+- **Status:** decidido por Lucas em 04/12/2026, por `/grill-me`. Planos e assinatura foram construídos; faltam o consumo das cotas, o cancelamento da assinatura ativa, a desativação de planos e a lista de assinantes.
 - **Resolve a RD-007:** define benefícios, taxa, atraso, cancelamento e reembolso.
 - **RF-078:** só o dono cria planos, em tela: nome, preço mensal, descrição e os serviços cadastrados inclusos. O plano não é editado, apenas desativado: não aceita novas assinaturas, e as existentes continuam com o mesmo preço.
 - **Complemento à RF-078 (Lucas, 04/12/2026, [issue #95](https://github.com/lucasokwok/shaverly/issues/95)):** o plano exige nome, preço maior que zero e ao menos um serviço com quantidade maior que zero; a descrição é opcional. Um plano desativado pode ser reativado. Os planos são listados do menor para o maior preço.

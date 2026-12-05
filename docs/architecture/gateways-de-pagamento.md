@@ -1,6 +1,6 @@
 # Gateways de pagamento — pesquisa
 
-> Documento vivo. Atualizado em 29/11/2026.
+> Documento vivo. Atualizado em 04/12/2026.
 > Levantamento em documentação e buscas, com testes parciais nos sandboxes ([issue #26](https://github.com/lucasokwok/shaverly/issues/26)). No Asaas e na Stripe, a primeira cobrança com divisão do valor foi paga no ambiente de teste.
 
 ## Necessidade
@@ -14,12 +14,12 @@
 
 | Gateway | Assinatura automática com split | Situação | Pendências |
 |---|---|---|---|
-| **Asaas** | Documentada | Primeiro adapter real | Split no checkout hospedado confirmado no teste; falta liquidação, renovação, falha, cancelamento e *webhook* |
+| **Asaas** | Documentada | Primeiro adapter real | Split e *webhook* de pagamento confirmado validados; falta liquidação, renovação, falha e cancelamento de assinatura ativa |
 | **Stripe** | Documentada (`application_fee_percent`) | Segundo adapter real, se houver tempo | Comissão confirmada no teste; falta renovação, falha, cancelamento e *webhook* |
 | **Mercado Pago** | Não encontrada | Fora por ora | Há assinaturas e pagamentos automáticos, mas não encontramos split em nenhum |
 | **Pagar.me** | Não pesquisada | **A pesquisar futuramente** | Assinaturas, split, sandbox, checkout hospedado e requisitos de cadastro |
 
-## Testes nos sandboxes (28 e 29/11/2026)
+## Testes nos sandboxes (28/11 a 04/12/2026)
 
 | Gateway | Teste | Resultado |
 |---|---|---|
@@ -37,6 +37,7 @@
 | Asaas | 04/12: criar checkout de assinatura com split pelo campo `splits` e `percentageValue`, e cancelá-lo, inclusive pelo adapter do sistema | Aceito; cancelar de novo é recusado (400, `invalid_action`) |
 | Asaas | 04/12: criar checkout com retorno para `localhost` | Recusado (400): `successUrl` e `cancelUrl` inválidos |
 | Asaas | 04/12: consultar pela API a assinatura paga em 29/11 | As cobranças e a assinatura trazem `checkoutSession`; o `nextDueDate` da assinatura já está uma cobrança à frente |
+| Asaas | 04/12: assinar pelo site publicado, pagar o checkout de R$ 80,00 com cartão de teste e receber o *webhook* | **Aprovado:** assinatura ativa no sistema, com ciclo até 04/01/2027; cobrança confirmada (líquido de R$ 77,92) e split de R$ 70,12 (90%) aguardando crédito |
 | Stripe | Criar conta conectada brasileira pela API v1 | Recusado: a Stripe indica a API v2 |
 | Stripe | Criar conta conectada brasileira pela API v2, com a plataforma ou a Stripe responsável | Aceito nas duas configurações |
 | Stripe | Abrir checkout de assinatura com comissão de 10% (valor arbitrário) | Aceito antes do cadastro da conta ser concluído: cobrança direta nas duas configurações; com destino, apenas na configuração com a Stripe responsável (a outra foi recusada por falta da permissão de transferência) |

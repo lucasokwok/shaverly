@@ -25,9 +25,18 @@
 | Como dono, criar um plano com cotas para o titular e os dependentes | Só o dono cria; a lista sai do menor para o maior preço (RF-078, RF-079) | `npm run contas:criar` | #97 |
 | Como cliente, ver os planos na barbearia escolhida | Só os planos daquela barbearia (RD-023) | um plano criado pelo dono | #99 |
 | Como cliente, assinar um plano, recusar e depois aprovar o pagamento simulado | Só o evento do gateway ativa; nenhum cartão passa pelo sistema (RF-082) | um plano criado pelo dono; `GATEWAY_DE_PAGAMENTO=falso` | #105 |
+| No site publicado, assinar um plano, pagar na página do Asaas e ver a assinatura ativa | Só o aviso do gateway ativa; o cartão fica no Asaas; 90% do líquido vai para a barbearia (RF-081, RF-082) | um plano criado pelo dono; uma conta de cliente sem assinatura; cartão de teste | #110, #111 |
 
 O login exige internet.
 
 ## Plano B
 
 O que mostrar se a internet, a hospedagem ou um sandbox falhar.
+
+| Falha | O que mostrar |
+|---|---|
+| Sandbox do Asaas ou *webhook* | O sistema local com `GATEWAY_DE_PAGAMENTO=falso` (exige internet para o login) e o [resultado do teste de 04/12](../architecture/gateways-de-pagamento.md) |
+| Hospedagem | O sistema local (`npm run db:up`, `npm run db:preparar`, `npm run dev`), que ainda exige internet para o login |
+| Internet | `npm run check` com o banco local, que usa um login de teste, e o código |
+
+O pagamento na página do Asaas tem reCAPTCHA: é feito à mão.

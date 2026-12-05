@@ -46,7 +46,7 @@ Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e
 - [x] Planos com serviços inclusos: o dono cria e o cliente vê (RF-078 e RF-079, PRs [#96](https://github.com/lucasokwok/shaverly/pull/96) e [#98](https://github.com/lucasokwok/shaverly/pull/98), [issue #99](https://github.com/lucasokwok/shaverly/issues/99))
 - [x] Assinatura com o gateway falso, da tela ao banco: pendente, ativa e em atraso (PRs [#102](https://github.com/lucasokwok/shaverly/pull/102) e [#104](https://github.com/lucasokwok/shaverly/pull/104), [issue #105](https://github.com/lucasokwok/shaverly/issues/105))
 - [ ] Consumo das cotas; cancelamento da assinatura ativa; desativar planos e lista de assinantes (RD-023)
-- [ ] Adapter falso e um adapter de gateway real, com *webhook*
+- [x] Adapter falso e adapter Asaas, com *webhook*, validado no site publicado com o sandbox (PRs [#108](https://github.com/lucasokwok/shaverly/pull/108) e [#110](https://github.com/lucasokwok/shaverly/pull/110), [issue #111](https://github.com/lucasokwok/shaverly/issues/111))
 
 ## 5. Desempenho — o barbeiro acompanha os resultados
 

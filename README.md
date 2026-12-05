@@ -53,7 +53,7 @@ O sistema roda na Vercel, com a tela e a API no mesmo endereço, e no Neon ([ADR
 
 1. No projeto do Neon que já tem o Auth (o mesmo do [login local](#login-local)), cadastre o endereço publicado em **Auth → Configuration → Domains**, com `https://` e sem barra final.
 2. Na Vercel, crie **um único projeto**, importando o repositório com o diretório raiz e o *Framework Preset* "Other". O `vercel.json` separa a tela e a API, que precisam da mesma origem.
-3. Em *Environment Variables*, cadastre `NEON_AUTH_URL` (a mesma do `.env`) e `DATABASE_URL` (a conexão com *pool* do Postgres desse projeto, e não a do Docker). Não cadastre as `SENHA_*`.
+3. Em *Environment Variables*, cadastre `NEON_AUTH_URL` (a mesma do `.env`) e `DATABASE_URL` (a conexão com *pool* do Postgres desse projeto, e não a do Docker). Não cadastre as `SENHA_*`. Para assinaturas pelo sandbox do Asaas, cadastre só em *Production* `GATEWAY_DE_PAGAMENTO=asaas`, `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN` e `URL_DO_SITE`, e cadastre no Asaas o *webhook* para `/api/gateway/eventos`, com o mesmo token e os eventos de cobrança e de checkout vencido ou cancelado.
 4. Do seu computador, com `DATABASE_URL` exportada no terminal com a conexão **direta** do Neon (ela vale mais que o `.env`), rode `npm run db:preparar` e `npm run contas:criar`. As contas do Auth já existem, e o comando só grava as liberações no banco da produção.
 
 ## Integrantes
