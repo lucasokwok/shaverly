@@ -10,6 +10,7 @@ import { registrarRotasDoCliente } from "./rotas-do-cliente.js";
 import { registrarRotasDePlanos } from "./rotas-de-planos.js";
 import { registrarRotasDeServicos } from "./rotas-de-servicos.js";
 import { registrarRotasDeDesempenho } from "./rotas-de-desempenho.js";
+import { registrarRotasDoFinanceiro } from "./rotas-do-financeiro.js";
 import {
   registrarRotasDeAgendamento,
   type DependenciasDeAgendamento,
@@ -61,6 +62,7 @@ export function criarApp({
     registrarRotasDePlanos(equipe, { repositorio, relogio });
     registrarRotasDeServicos(equipe, { repositorio });
     registrarRotasDeDesempenho(equipe, { repositorio, relogio });
+    registrarRotasDoFinanceiro(equipe, { repositorio, relogio });
   });
 
   return app;

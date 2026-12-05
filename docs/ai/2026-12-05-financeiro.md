@@ -23,7 +23,7 @@ A primeira proposta de gráficos era maior do que a necessidade. Renovações an
 
 ## Como foi verificado
 
-Antes de gravar os pagamentos, os 2 testes novos falharam. `npm run check` passou com o banco local.
+Antes de gravar os pagamentos, os 2 testes novos falharam; antes da API, 3 de integração e o arquivo da regra, que não carregava. `npm run check` passou com o banco local. A entrega foi dividida em dois PRs, o da gravação dos pagamentos e o da API.
 
 ## Aula relacionada
 

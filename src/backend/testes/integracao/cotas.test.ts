@@ -602,3 +602,63 @@ describe("pagamentos das mensalidades (RD-025)", () => {
     expect(await pagos(barbearia.id)).toEqual([]);
   });
 });
+
+describe("API do financeiro (RD-025)", () => {
+  const ver = async (conta: ReturnType<typeof comSessao>, query = "") =>
+    (await conta.inject({ method: "GET", url: `/api/financeiro${query}` })).json();
+
+  it("soma o mes atual por padrao, e o que falta receber", async () => {
+    const { barbearia, equipe, peloCliente, avancarPara, simular } = await cenario();
+    await repositorio.configurarServico(barbearia.id, barbearia.corte, {
+      comissaoAvulso: 40,
+      comissaoPlano: 20,
+      profissionais: [barbearia.rafael],
+    });
+    // Um pelo plano e um avulso, ambos em dezembro, e um avulso ainda por vir.
+    await peloCliente("2026-11-30T10:00");
+    await peloCliente("2026-12-01T10:00");
+    avancarPara("2026-12-01T12:00");
+    await peloCliente("2026-12-02T10:00");
+
+    expect(await ver(equipe)).toMatchObject({
+      de: "2026-12-01",
+      ate: "2026-12-31",
+      recebido: { planoCentavos: 0, avulsoCentavos: 5000 },
+      // A mensalidade de 28/12 e o avulso de 02/12.
+      aReceber: { mensalidadesCentavos: 15000, avulsosCentavos: 5000, totalCentavos: 20000 },
+      comissaoCentavos: 2000,
+      comissaoPorBarbeiro: [{ profissional: "Rafael", comissaoCentavos: 2000 }],
+    });
+    expect(await ver(equipe, "?periodo=ano")).toMatchObject({
+      recebido: { planoCentavos: 15000 },
+      comissaoCentavos: 3000,
+    });
+
+    await simular("recusado");
+    expect(await ver(equipe, "?periodo=entre&de=2025-01-01&ate=2025-01-31")).toMatchObject({
+      emAtraso: { assinaturas: 1, totalCentavos: 15000 },
+      recebido: { planoCentavos: 0 },
+    });
+  });
+
+  it("recusa o periodo longo e a entrada malformada", async () => {
+    const { equipe } = await cenario();
+
+    expect(await ver(equipe, "?periodo=entre&de=2025-01-01&ate=2026-12-31")).toEqual({ erro: "periodo-longo" });
+    expect(await ver(equipe, "?periodo=ano&ano=abc")).toEqual({ erro: "entrada-invalida" });
+  });
+
+  it("somente o dono, e so da propria barbearia", async () => {
+    const { barbearia, app } = await cenario();
+    for (const [perfil, profissionalId] of [["subconta", null], ["barbeiro", barbearia.rafael]] as const) {
+      const { token } = await liberarConta(repositorio, barbearia.id, perfil, profissionalId);
+      expect(await ver(comSessao(app, token))).toEqual({ erro: "acao-nao-permitida" });
+    }
+    const outra = await criarBarbeariaDeTeste(banco);
+    const dono = comSessao(app, (await liberarConta(repositorio, outra.id)).token);
+    expect(await ver(dono, "?periodo=ano")).toMatchObject({
+      recebido: { planoCentavos: 0, avulsoCentavos: 0 },
+      emAtraso: { assinaturas: 0 },
+    });
+  });
+});
