@@ -39,8 +39,11 @@ export function registrarRotasDeAssinatura(
     if (!entrada.success) return reply.code(400).send({ erro: "entrada-invalida" });
 
     const evento = simular(entrada.data.resultado, relogio());
-    await repositorio.mudarAssinatura(alvo.barbeariaId, alvo.id, (atual) =>
-      aplicarPagamento(atual, evento),
+    await repositorio.mudarAssinatura(
+      alvo.barbeariaId,
+      alvo.id,
+      (atual) => aplicarPagamento(atual, evento),
+      relogio(),
     );
     return reply.code(204).send();
   });
@@ -108,7 +111,7 @@ export function registrarRotasDeAssinatura(
 // Os avisos do gateway. Rota publica: quem autentica a origem e o adapter (RF-018).
 export function registrarAvisosDoGateway(
   app: FastifyInstance,
-  { repositorio, gateway }: Pick<Dependencias, "repositorio" | "gateway">,
+  { repositorio, gateway, relogio }: Dependencias,
 ) {
   app.post("/api/gateway/eventos", async (request, reply) => {
     if (!gateway?.interpretarEvento) return reply.code(404).send({ erro: "sem-avisos" });
@@ -119,10 +122,14 @@ export function registrarAvisosDoGateway(
     if (aviso.tipo !== "ignorado") {
       const alvo = await repositorio.assinaturaDaReferencia(aviso.referencia);
       if (alvo) {
-        await repositorio.mudarAssinatura(alvo.barbeariaId, alvo.id, (atual) =>
-          aviso.tipo === "encerrada"
-            ? aoEncerrarCobranca(atual)
-            : aplicarPagamento(atual, aviso.evento),
+        await repositorio.mudarAssinatura(
+          alvo.barbeariaId,
+          alvo.id,
+          (atual) =>
+            aviso.tipo === "encerrada"
+              ? aoEncerrarCobranca(atual)
+              : aplicarPagamento(atual, aviso.evento),
+          relogio(),
         );
       }
     }

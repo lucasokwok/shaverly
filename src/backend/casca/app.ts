@@ -35,7 +35,7 @@ export function criarApp({
 
   registrarRepasseDoLogin(app, urlDoLogin);
   registrarConferenciaDeConta(app, { repositorio });
-  registrarAvisosDoGateway(app, { repositorio, gateway });
+  registrarAvisosDoGateway(app, { repositorio, gateway, relogio });
 
   // Rotas de qualquer conta logada.
   app.register(async (conta) => {
@@ -52,6 +52,9 @@ export function criarApp({
   // Rotas da equipe: exigem sessao valida e liberacao de acesso.
   app.register(async (equipe) => {
     exigirAcesso(equipe, { repositorio, verificarToken });
+    equipe.addHook("preHandler", (request) =>
+      repositorio.cancelarSemPagamento(request.acesso.barbeariaId, relogio()),
+    );
     registrarRotasDeAgendamento(equipe, { repositorio, relogio });
     registrarRotasDePlanos(equipe, { repositorio });
   });
