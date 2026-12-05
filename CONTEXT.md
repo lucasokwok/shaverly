@@ -9,6 +9,7 @@ O Shaverly é uma plataforma de gestão de agendamentos, clientes e profissionai
 - **Gateway de pagamento:** provedor externo que guarda o cartão, cobra e divide o valor.
 - **Ciclo:** período de uma assinatura entre um pagamento confirmado e a próxima cobrança (RD-023).
 - **Cota:** quantas vezes por ciclo um serviço do plano pode ser usado, pelo titular ou pelos dependentes.
+- **Pelo plano:** agendamento que consome uma cota da assinatura. O que não consome é **avulso**.
 - **Split:** divisão de cada cobrança entre a barbearia e o Shaverly.
 
 - **Cliente:** pessoa para quem são registrados agendamentos e atendimentos. No autoagendamento, o telefone é obrigatório; no agendamento pela barbearia é opcional, e o nome basta não estar vazio (RD-009).
