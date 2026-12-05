@@ -112,6 +112,18 @@ h1, h2 { font-family: var(--titulo); font-weight: 400; letter-spacing: -.02em; l
 .formulario .aviso { margin-bottom: 0; }
 .alerta-do-cartao { grid-column: 2 / -1; margin-top: .5rem; font-size: .875rem; }
 
+/* Assinatura e saldo do plano. */
+.assinatura { display: grid; gap: 1rem; margin-bottom: 1.5rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; }
+.assinatura > p .selo { margin-left: .5rem; vertical-align: middle; }
+.simulado { padding: 1rem; border: 1px dashed var(--olive-light); border-radius: 8px; background: var(--surface-appointment); }
+.simulado h3 { font-size: .9375rem; font-weight: 600; margin-bottom: .25rem; }
+.simulado p { margin-bottom: .75rem; font-size: .875rem; color: var(--ink-muted); }
+.saldo { margin-bottom: 1rem; padding: .8rem 1rem; border-radius: 8px; background: var(--white); border: 1px solid var(--line); font-size: .875rem; }
+.assinatura .saldo { margin-bottom: 0; }
+.saldo p { font-weight: 600; margin-bottom: .25rem; }
+.saldo ul { margin: 0; padding-left: 1.1rem; font-variant-numeric: tabular-nums; }
+.plano .acoes { margin-top: 1rem; }
+
 /* Celular: o menu vira uma faixa no topo. */
 @media (max-width: 760px) {
   .painel { grid-template-columns: 1fr; align-content: start; }
