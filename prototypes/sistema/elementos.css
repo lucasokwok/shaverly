@@ -1,0 +1,44 @@
+/* Elementos das telas por tipo de usuário (decisões 28 a 33 de docs/design/sistema.md). Só CSS. */
+@import "estilo.css";
+
+/* Escolha por botão: profissional (com foto) e horário. O radio fica invisível, mas recebe o foco. */
+.escolhas { margin: 0 0 1rem; padding: 0; border: 0; }
+.escolhas legend { margin-bottom: .5rem; padding: 0; font-size: .875rem; font-weight: 500; }
+.opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; }
+.opcoes.horarios { grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); }
+.opcao { position: relative; display: grid; justify-items: center; align-content: center; gap: .4rem; min-height: 44px; padding: .6rem; border: 1px solid var(--border); border-radius: 12px; background: var(--white); color: var(--ink); font-size: .875rem; font-weight: 600; text-align: center; cursor: pointer; font-variant-numeric: tabular-nums; }
+.opcao input { position: absolute; opacity: 0; pointer-events: none; }
+.opcao:hover { border-color: var(--olive-light); }
+.opcao:has(input:checked) { border-color: var(--olive-action); box-shadow: 0 0 0 2px var(--olive-action); background: var(--surface-appointment); }
+.opcao:has(input:focus-visible) { outline: 3px solid var(--olive-light); outline-offset: 3px; }
+.avatar { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--surface-avatar); color: var(--olive-dark); font: 1.5rem var(--titulo); object-fit: cover; }
+.destaque { position: absolute; top: .4rem; right: .6rem; color: var(--olive-action); }
+
+/* Tabela: rola dentro da própria caixa quando não cabe. */
+.rolagem { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+.tabela { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.tabela th, .tabela td { padding: .7rem .9rem; border-bottom: 1px solid var(--line); text-align: right; }
+.tabela th:first-child, .tabela td:first-child { text-align: left; }
+.tabela thead th { background: var(--surface-appointment); color: var(--ink-muted); font-size: .8125rem; font-weight: 600; }
+.tabela tfoot th, .tabela tfoot td { border-bottom: 0; font-weight: 600; }
+
+/* Indicadores: um número por caixa. */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; }
+.indicador { padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: 12px; }
+.indicador dt { font-size: .8125rem; color: var(--ink-muted); }
+.indicador dd { margin: 0; font: 1.5rem var(--titulo); font-variant-numeric: tabular-nums; }
+.indicador.principal { background: var(--olive-action); border-color: var(--olive-action); color: var(--linen); }
+.indicador.principal dt { color: var(--linen); }
+
+/* Barra inferior: a navegação do cliente e do barbeiro no celular. */
+.barra-inferior { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--line); background: var(--white); }
+.barra-inferior a { display: grid; place-content: center; min-height: 56px; padding: .4rem; border-top: 3px solid transparent; color: var(--ink-muted); font-size: .8125rem; line-height: 1.25; text-align: center; text-decoration: none; }
+.barra-inferior a[aria-current="page"] { border-top-color: var(--olive-action); color: var(--olive-action); font-weight: 600; }
+
+/* Campos inválidos, botão desabilitado e estados de uma lista. */
+.campo input[aria-invalid="true"] { border-color: var(--critical-solid); }
+.campo .erro-do-campo { color: var(--critical-text); font-weight: 400; }
+.botao:disabled { background: var(--neutral-soft); border-color: var(--neutral-soft); color: var(--neutral-text); cursor: default; }
+.estado { padding: 2rem 1rem; border: 1px dashed var(--border); border-radius: 12px; color: var(--ink-muted); text-align: center; }
+.estado .botao { margin-top: .75rem; }
+.grade .campo { align-content: start; }
