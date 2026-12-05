@@ -29,7 +29,7 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
       {doBalcao && (
         <NovoAgendamento catalogo={catalogo} versao={versao} aoSalvar={atualizar} />
       )}
-      <AgendaDoDia versao={versao} aoAlterar={atualizar} />
+      <AgendaDoDia versao={versao + versaoDoCatalogo} aoAlterar={atualizar} />
       {doBalcao && <Historico />}
       {/* A subconta nao ve comissoes (RF-064). O servidor tambem recusa. */}
       {perfil !== "subconta" && <Dashboard atualizacao={versao + versaoDoCatalogo} />}
