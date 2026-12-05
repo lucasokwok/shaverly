@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { Agenda } from "./Agenda.js";
-import { buscarPerfil, conferirConta, criarCliente, explicar, mensagens, type Perfil } from "./api.js";
+import {
+  aceitarConvite,
+  buscarPerfil,
+  conferirConta,
+  criarCliente,
+  explicar,
+  mensagens,
+  type Perfil,
+} from "./api.js";
 import { Autoagendamento } from "./Autoagendamento.js";
 import { CompletarDados } from "./CompletarDados.js";
+import { ConviteDeBarbeiro } from "./ConviteDeBarbeiro.js";
 import { CriarConta, type DadosDaConta } from "./CriarConta.js";
 import { Login } from "./Login.js";
 import { conectar, type PerdaDeAcesso } from "./pedido.js";
@@ -15,6 +24,7 @@ type Estado =
   | { tela: "conferindo" }
   | { tela: "login"; aviso: string }
   | { tela: "criar-conta"; aviso: string }
+  | { tela: "convite"; aviso: string }
   | { tela: "cliente"; nome: string }
   | { tela: "completar"; aviso: string }
   | { tela: "indisponivel" }
@@ -92,6 +102,18 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
     }
   }
 
+  // Cria a conta do barbeiro convidado e entra (RD-026).
+  async function aceitar(email: string, senha: string) {
+    setEstado({ tela: "convite", aviso: "" });
+    try {
+      await aceitarConvite(email, senha);
+      if (await sessao.entrar(email, senha)) await conferir();
+      else setEstado({ tela: "login", aviso: "Conta criada. Entre com o e-mail e a senha." });
+    } catch (erro) {
+      setEstado({ tela: "convite", aviso: explicar(erro) });
+    }
+  }
+
   // Grava nome e telefone da conta que ficou sem eles (RF-072).
   async function completar(dados: { nome: string; telefone: string }) {
     setEstado({ tela: "completar", aviso: "" });
@@ -128,6 +150,15 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
           aviso={estado.aviso}
           aoEntrar={entrar}
           aoCriarConta={() => setEstado({ tela: "criar-conta", aviso: "" })}
+          aoSerConvidado={() => setEstado({ tela: "convite", aviso: "" })}
+        />
+      );
+    case "convite":
+      return (
+        <ConviteDeBarbeiro
+          aviso={estado.aviso}
+          aoAceitar={aceitar}
+          aoVoltar={() => setEstado({ tela: "login", aviso: "" })}
         />
       );
     case "criar-conta":

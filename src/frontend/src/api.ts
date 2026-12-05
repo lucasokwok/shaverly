@@ -173,6 +173,11 @@ export const mensagens: Record<string, string> = {
   "barbeiro-repetido": "Já existe um barbeiro com este nome.",
   "escala-invalida":
     "Confira os horários: o fim vem depois do início, e o segundo turno depois do primeiro.",
+  "convite-nao-aceito": "Não foi possível aceitar o convite. Confira o e-mail com a barbearia.",
+  "email-ja-usado": "Este e-mail já foi usado na Shaverly.",
+  "barbeiro-com-acesso": "Este barbeiro já tem acesso.",
+  "email-invalido": "Informe um e-mail válido.",
+  "login-indisponivel": "Não foi possível criar a conta. Tente de novo.",
   "plano-desativado": "Este plano não aceita novas assinaturas.",
   "assinatura-em-andamento": "Você já tem uma assinatura nesta barbearia.",
   "assinatura-nao-encontrada": "Assinatura não encontrada.",
@@ -591,7 +596,16 @@ const escala = z.array(
   z.object({ dia: z.number(), turnos: z.array(z.object({ inicio: z.string(), fim: z.string() })) }),
 );
 const barbeiros = z.object({
-  barbeiros: z.array(z.object({ id: z.string(), nome: z.string(), escala })),
+  barbeiros: z.array(
+    z.object({
+      id: z.string(),
+      nome: z.string(),
+      escala,
+      temAcesso: z.boolean().default(false),
+      // O e-mail do convite pendente.
+      convite: z.string().nullable().default(null),
+    }),
+  ),
   escalaPadrao: escala,
 });
 export type Escala = z.infer<typeof escala>;
@@ -610,6 +624,34 @@ export async function salvarBarbeiro(id: string | null, dados: { nome: string; e
   });
   // A edicao nao tem corpo.
   if (!resposta.ok) await corpo(resposta);
+}
+
+// O e-mail com que o barbeiro vai criar a conta (RD-026).
+export async function convidarBarbeiro(id: string, email: string) {
+  const resposta = await pedir(`/api/barbeiros/${id}/convite`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
+
+export async function cancelarConvite(id: string) {
+  const resposta = await pedir(`/api/barbeiros/${id}/convite`, { method: "DELETE" });
+  if (!resposta.ok) await corpo(resposta);
+}
+
+// Rota aberta: o convidado ainda nao tem conta.
+export async function aceitarConvite(email: string, senha: string) {
+  const resposta = await fetch("/api/convites/aceite", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, senha }),
+  }).catch(() => {
+    throw new Recusa("Não foi possível criar a conta. Tente de novo.");
+  });
+  await corpo(resposta);
 }
 
 export async function criarPlano(pedido: PedidoDePlano) {
