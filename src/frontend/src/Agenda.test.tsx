@@ -51,6 +51,9 @@ function simularApi({
   // O que a busca no balcao encontra, e os enderecos consultados.
   fichas = [] as object[],
   buscas = [] as string[],
+  // Como o agendamento sairia, e como saiu.
+  previsao = null as string | null,
+  peloPlano = false,
 } = {}) {
   const enviados: unknown[] = [];
   let consultas = 0;
@@ -63,6 +66,10 @@ function simularApi({
       return Response.json({ horarios: consultas++ ? ["15:15"] : ["14:30", "15:15"] });
     }
     if (url.startsWith("/api/conflito")) return Response.json(conflito);
+    if (url.startsWith("/api/previsao")) {
+      buscas.push(url);
+      return Response.json({ previsao });
+    }
     if (url === "/api/fichas" && opcoes?.method === "POST") {
       const pedido = JSON.parse(String(opcoes.body)) as { nome: string; telefone: string };
       if (pedido.telefone === "11900000000") {
@@ -82,7 +89,7 @@ function simularApi({
     if (opcoes?.method === "POST") {
       if (recusa) return Response.json({ erro: recusa }, { status: 422 });
       enviados.push(JSON.parse(String(opcoes.body)));
-      return Response.json({ id: salvo.id }, { status: 201 });
+      return Response.json({ id: salvo.id, peloPlano }, { status: 201 });
     }
     return Response.json({
       data: "2026-11-28",
@@ -124,6 +131,38 @@ afterEach(() => {
 });
 
 describe("agendamento pela barbearia", () => {
+  const aviso = () => document.body.textContent!.replace(/\s+/g, " ");
+
+  it("avisa no balcao que sai avulso, com o preco e o motivo (RF-085)", async () => {
+    const buscas: string[] = [];
+    simularApi({ cadastro: { nome: "Carlos" }, previsao: "sem-saldo", buscas });
+    await continuarCom("11999990000");
+    await screen.findByText("Cadastro encontrado: Carlos");
+    await preencherHorario();
+
+    await vi.waitFor(() =>
+      expect(aviso()).toContain(
+        "Este agendamento será avulso (R$ 50,00): não há saldo de Corte neste ciclo.",
+      ),
+    );
+    expect(buscas).toContain(
+      `/api/previsao?telefone=11999990000&servicoId=${servicoId}` +
+        "&inicio=2026-12-01T14%3A30&paraDependente=false",
+    );
+  });
+
+  it("avisa que sai pelo plano e confirma o que foi gravado (RF-085)", async () => {
+    simularApi({ cadastro: { nome: "Carlos" }, previsao: "pelo-plano", peloPlano: true });
+    await continuarCom("11999990000");
+    await screen.findByText("Cadastro encontrado: Carlos");
+    await preencherHorario();
+    expect(await screen.findByText("Este agendamento sai pelo plano.")).toBeTruthy();
+
+    await agendarQuandoLiberado();
+
+    expect(await screen.findByText("Agendamento salvo pelo plano.")).toBeTruthy();
+  });
+
   it("mostra o nome cadastrado e agenda para um dependente", async () => {
     const enviados = simularApi({ cadastro: { nome: "Carlos" } });
     await continuarCom("11999990000");

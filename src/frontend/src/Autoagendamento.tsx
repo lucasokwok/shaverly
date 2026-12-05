@@ -4,11 +4,14 @@ import {
   buscarBarbearias,
   buscarCatalogoDaBarbearia,
   buscarHorariosDaBarbearia,
+  buscarPrevisaoDoCliente,
   definirFavorita,
   explicar,
   type Barbearia,
   type Catalogo,
+  type ConsultaDePrevisao,
 } from "./api.js";
+import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 import { MeusAgendamentos } from "./MeusAgendamentos.js";
 import { PlanosDaBarbearia } from "./PlanosDaBarbearia.js";
@@ -115,11 +118,21 @@ function EscolhaNaBarbearia({
   const [nomeDoDependente, setNomeDoDependente] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [recusa, setRecusa] = useState("");
-  const [confirmado, setConfirmado] = useState(false);
+  // O que foi gravado, depois de confirmado.
+  const [confirmado, setConfirmado] = useState<{ peloPlano: boolean } | null>(null);
   const buscar = useCallback(
     (consulta: { servicoId: string; profissionalId: string; data: string }) =>
       buscarHorariosDaBarbearia(barbeariaId, consulta),
     [barbeariaId],
+  );
+
+  const prever = useCallback(
+    (consulta: ConsultaDePrevisao) => buscarPrevisaoDoCliente(barbeariaId, consulta),
+    [barbeariaId],
+  );
+  const plano = usePrevisao(
+    horario ? { servicoId, inicio: `${data}T${horario}`, paraDependente } : null,
+    prever,
   );
 
   useEffect(() => {
@@ -141,8 +154,8 @@ function EscolhaNaBarbearia({
     try {
       const inicio = `${data}T${horario}`;
       const dependente = paraDependente ? { paraDependente, nomeDoDependente } : {};
-      await agendarComoCliente(barbeariaId, { servicoId, profissionalId, inicio, ...dependente });
-      setConfirmado(true);
+      const pedido = { servicoId, profissionalId, inicio, ...dependente };
+      setConfirmado(await agendarComoCliente(barbeariaId, pedido));
       aoAgendar();
     } catch (erro) {
       setRecusa(explicar(erro));
@@ -158,7 +171,7 @@ function EscolhaNaBarbearia({
         {paraDependente && <p>Para o dependente {nomeDoDependente.trim()}.</p>}
         <p>
           {barbearia.nome}: {servico.nome} com {profissional}, {diaPorExtenso(data)}, às {horario}.{" "}
-          {moeda.format(servico.precoCentavos / 100)}
+          {confirmado.peloPlano ? "pelo plano" : moeda.format(servico.precoCentavos / 100)}
         </p>
         <button type="button" onClick={aoRecomecar}>
           Fazer outro agendamento nesta barbearia
@@ -244,8 +257,9 @@ function EscolhaNaBarbearia({
         aoEscolher={setHorario}
         buscar={buscar}
       />
-      <button disabled={enviando}>Agendar</button>
-      {recusa && <p role="alert">{recusa}</p>}
+      <AvisoDoPlano previsao={plano.previsao} servico={servico} paraDependente={paraDependente} />
+      <button disabled={enviando || plano.pendente}>Agendar</button>
+      {(recusa || plano.falha) && <p role="alert">{recusa || plano.falha}</p>}
     </form>
   );
 }

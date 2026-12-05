@@ -315,6 +315,33 @@ export async function buscarConflito(consulta: {
   return conflito.parse(await corpo(await pedir(`/api/conflito?${query}`)));
 }
 
+const previsao = z.object({
+  previsao: z
+    .enum(["pelo-plano", "sem-saldo", "servico-nao-incluso", "data-fora-do-ciclo", "em-atraso"])
+    .nullable()
+    .default(null),
+});
+// null para quem nao recebe aviso (RF-085).
+export type Previsao = z.infer<typeof previsao>["previsao"];
+export type ConsultaDePrevisao = {
+  telefone?: string;
+  servicoId: string;
+  inicio: string;
+  paraDependente: boolean;
+};
+
+async function lerPrevisao(url: string, { paraDependente, ...consulta }: ConsultaDePrevisao) {
+  const query = new URLSearchParams({ ...consulta, paraDependente: String(paraDependente) });
+  return previsao.parse(await corpo(await pedir(`${url}?${query}`))).previsao;
+}
+export const buscarPrevisao = (consulta: ConsultaDePrevisao) =>
+  lerPrevisao("/api/previsao", consulta);
+export const buscarPrevisaoDoCliente = (barbeariaId: string, consulta: ConsultaDePrevisao) =>
+  lerPrevisao(`/api/barbearias/${barbeariaId}/previsao`, consulta);
+
+// O que foi de fato gravado.
+const gravado = z.object({ peloPlano: z.boolean().default(false) });
+
 const itemDoCliente = z.object({
   id: z.string(),
   inicio: z.string(),
@@ -365,23 +392,21 @@ export async function agendarComoCliente(
     nomeDoDependente?: string;
   },
 ) {
-  await corpo(
-    await pedir(`/api/barbearias/${barbeariaId}/agendamentos`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(pedido),
-    }),
-  );
+  const resposta = await pedir(`/api/barbearias/${barbeariaId}/agendamentos`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(pedido),
+  });
+  return gravado.parse(await corpo(resposta));
 }
 
 export async function enviarAgendamento(pedido: PedidoDeAgendamento) {
-  await corpo(
-    await pedir("/api/agendamentos", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(pedido),
-    }),
-  );
+  const resposta = await pedir("/api/agendamentos", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(pedido),
+  });
+  return gravado.parse(await corpo(resposta));
 }
 
 // Planos da barbearia do dono, do menor para o maior preco (RF-078).
