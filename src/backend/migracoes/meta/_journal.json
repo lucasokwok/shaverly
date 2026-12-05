@@ -162,6 +162,13 @@
       "when": 1796485896615,
       "tag": "0022_plano_desativado",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796488597997,
+      "tag": "0023_comissoes_dos_servicos",
+      "breakpoints": true
     }
   ]
 }

@@ -329,6 +329,16 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Risco:** o controle de benefícios aumenta o escopo a um dia do fim das funcionalidades; o adapter real e o *webhook* podem ficar de fora.
 - **Não definido:** reajuste de preço e troca de plano.
 
+## RD-024 — Serviços do dono, comissão por serviço e dashboard
+
+- **Status:** decidido por Lucas em 05/12/2026, por `/grill-me`. **Altera a RD-008** (tela de serviços e vínculo) e traz a tela dos complementos para junto da comissão.
+- **Ordem das fatias:** serviços com comissões e barbeiros ([issue #151](https://github.com/lucasokwok/shaverly/issues/151)); dashboard em tabela; criar e editar serviços, que é a primeira a cair se faltar tempo.
+- **Serviços:** só o dono. Cada serviço tem uma porcentagem para o atendimento avulso e outra para o "pelo plano", inteiras de 0 a 100, começando em 0, sobre o preço gravado no agendamento. O dono marca quais profissionais já cadastrados o realizam. Sem nenhum, o serviço não aparece para agendar, e continua disponível para planos; desmarcar não cancela agendamentos. Excluir ou desativar serviço e cadastrar profissional ficam fora.
+- **Criar e editar:** nome obrigatório e sem repetir na barbearia, duração de 1 a 480 minutos e preço maior que zero. Agendamentos já marcados mantêm preço e término. A construir.
+- **Comissão:** ganha quem realiza o serviço. Contam só os concluídos, inclusive os presumidos; "pelo plano · não pago" não gera comissão até o pagamento. Mudar uma porcentagem recalcula os períodos passados.
+- **Dashboard:** o dono vê todos os profissionais e o total; o barbeiro, somente os próprios números; a subconta não vê. Mostra o mês atual inteiro por padrão, ou os últimos 7, 15 ou 30 dias contando hoje, ou entre duas datas incluídas, no fuso da barbearia. Uma linha por profissional com atendimentos no período: atendimentos, valor dos serviços, comissão dos avulsos, comissão pelo plano e total, com linha de total. A construir.
+- **Gráficos:** o dashboard deve ter, numa entrega seguinte; o conteúdo será decidido com a tabela pronta.
+
 ## Pergunta de descoberta — Q-007
 
 **Na conta única do cliente, seus próprios agendamentos e históricos de atendimentos de diferentes barbearias deverão aparecer em uma visão consolidada ou separados por barbearia?**
