@@ -339,6 +339,15 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Dashboard:** o dono vê todos os profissionais e o total; o barbeiro, somente os próprios números; a subconta não vê. Mostra o mês atual inteiro por padrão, ou os últimos 7, 15 ou 30 dias contando hoje, ou entre duas datas incluídas, no fuso da barbearia. Uma linha por profissional com atendimentos no período: atendimentos, valor dos serviços, comissão dos avulsos, comissão pelo plano e total, com linha de total ([issue #154](https://github.com/lucasokwok/shaverly/issues/154)). Cada atendimento é arredondado ao centavo.
 - **Gráficos:** o dashboard deve ter, numa entrega seguinte; o conteúdo será decidido com a tabela pronta.
 
+## RD-025 — Financeiro da barbearia: recebidos, a receber, atraso e comissões
+
+- **Status:** decidido por Lucas em 05/12/2026, por `/grill-me`. **Somente o backend** agora; as telas e o gráfico de barras ficam para depois. Complementa a RD-024.
+- **Pagamentos:** cada mensalidade confirmada pelo gateway fica gravada, uma por ciclo. As assinaturas que já existiam ganham o pagamento do último ciclo pago; as renovações anteriores não foram guardadas ([issue #163](https://github.com/lucasokwok/shaverly/issues/163)).
+- **Cards:** recebido via plano (mensalidades confirmadas, pelo dia em que começa o ciclo); recebido via avulso (preços dos avulsos concluídos, presumidos pagos no balcão); a receber (a próxima cobrança de cada assinatura ativa, uma só e sem pendentes, e os avulsos marcados ainda não concluídos, separados); mensalidades em atraso (a cobrança não paga de cada assinatura em atraso, qualquer que seja o período); comissão a pagar (todos os concluídos, sem controle do que já foi quitado); e a comissão por barbeiro, para o gráfico de barras. O "pelo plano · não pago" não entra nos recebidos e gera comissão.
+- **Períodos:** mês atual (padrão), ano atual ou um escolhido, últimos 7, 15 ou 30 dias, ou entre duas datas de até 366 dias, no fuso da barbearia.
+- **Valores:** brutos, sem calcular taxas. Perto dos cards com mensalidades, o lembrete: "Valor bruto. Taxas do Shaverly e do meio de pagamento não inclusas".
+- **Acesso:** somente o dono.
+
 ## Pergunta de descoberta — Q-007
 
 **Na conta única do cliente, seus próprios agendamentos e históricos de atendimentos de diferentes barbearias deverão aparecer em uma visão consolidada ou separados por barbearia?**

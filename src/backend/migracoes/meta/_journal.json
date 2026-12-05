@@ -176,6 +176,13 @@
       "when": 1796493249704,
       "tag": "0024_nome_unico_do_servico",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796495923656,
+      "tag": "0025_pagamentos_das_assinaturas",
+      "breakpoints": true
     }
   ]
 }

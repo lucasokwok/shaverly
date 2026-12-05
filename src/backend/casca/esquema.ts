@@ -335,3 +335,24 @@ export const assinaturas = pgTable(
     ),
   ],
 );
+
+// As mensalidades confirmadas pelo gateway, uma por ciclo pago (RD-025).
+export const pagamentosDeAssinaturas = pgTable(
+  "pagamentos_de_assinaturas",
+  {
+    id: id(),
+    barbeariaId: daBarbearia(),
+    assinaturaId: uuid("assinatura_id").notNull(),
+    valorCentavos: integer("valor_centavos").notNull(),
+    cicloInicio: timestamp("ciclo_inicio", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    unique("pagamentos_um_por_ciclo").on(t.assinaturaId, t.cicloInicio),
+    foreignKey({
+      name: "pagamentos_assinatura",
+      columns: [t.barbeariaId, t.assinaturaId],
+      foreignColumns: [assinaturas.barbeariaId, assinaturas.id],
+    }),
+    check("pagamentos_valor_positivo", sql`${t.valorCentavos} > 0`),
+  ],
+);

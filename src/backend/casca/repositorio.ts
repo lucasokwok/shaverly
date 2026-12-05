@@ -23,6 +23,7 @@ import type { Banco } from "./banco.js";
 import {
   agendamentos,
   assinaturas,
+  pagamentosDeAssinaturas,
   barbearias,
   fichasDeClientes,
   contasDeClientes,
@@ -806,6 +807,18 @@ export function criarRepositorio({ db }: Banco) {
         await cancelarVencidos(tx, barbeariaId, agora, id);
         const atraso = mudanca.situacao === "em-atraso" ? { emAtrasoDesde: agora } : {};
         await tx.update(assinaturas).set({ ...mudanca, ...atraso }).where(esta);
+        // A confirmacao traz o ciclo que foi pago (RD-025).
+        if ("cicloInicio" in mudanca && mudanca.cicloInicio) {
+          await tx
+            .insert(pagamentosDeAssinaturas)
+            .values({
+              barbeariaId,
+              assinaturaId: id,
+              valorCentavos: atual.precoCentavos,
+              cicloInicio: mudanca.cicloInicio,
+            })
+            .onConflictDoNothing();
+        }
         // Com o aviso em cima da hora, o cancelamento e imediato.
         await cancelarVencidos(tx, barbeariaId, agora, id);
       });
