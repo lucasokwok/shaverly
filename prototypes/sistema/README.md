@@ -15,3 +15,5 @@ Abra <http://127.0.0.1:8000/prototypes/sistema/>. A faixa escura no topo troca d
 Os elementos usados nas telas estão em <http://127.0.0.1:8000/prototypes/sistema/componentes.html>, só em HTML e CSS.
 
 As telas do cliente desenhadas para o celular, também só em HTML e CSS, estão em `cliente.html`.
+
+As telas do barbeiro no celular, só em HTML e CSS, estão em `barbeiro.html`.

@@ -89,3 +89,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Protótipo interativo do cliente](2026-12-05-prototipo-interativo-cliente.md) | A edição de agendamento ficou fora, como no app (decisão 27) |
 | 05/12 | [Direcionamentos das telas e elementos](2026-12-05-direcionamentos-e-elementos.md) | A conferência antes do plano achou o protótipo interativo pronto em branches sem PR |
 | 05/12 | [Telas do cliente no celular](2026-12-05-cliente-no-celular.md) | O cliente ganhou barra fixa embaixo e a escolha por botões, só com HTML e CSS |
+| 05/12 | [Telas do barbeiro no celular](2026-12-05-barbeiro-no-celular.md) | O dashboard do barbeiro trocou a tabela de seis colunas por indicadores empilhados |
