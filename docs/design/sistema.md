@@ -9,8 +9,9 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 | Fatia | Conteúdo | Issue |
 |---|---|---|
 | 1. Protótipo da equipe | Entrar e agenda do dono: menu, cabeçalho, novo agendamento, cartões e selos | [#119](https://github.com/lucasokwok/shaverly/issues/119) |
-| 2. Protótipo do restante | Histórico, planos, assinatura e área do cliente | A criar |
-| 3. Aplicação no app | O visual do protótipo nos componentes React | A criar, com as funcionalidades estáveis |
+| 2. Histórico e planos do dono | Consulta pelo telefone, histórico em cartões, planos em cartões e o formulário de novo plano | [#130](https://github.com/lucasokwok/shaverly/issues/130) |
+| 3. Área do cliente | Escolha da barbearia, agendar, meus agendamentos, planos e assinatura | A criar |
+| 4. Aplicação no app | O visual do protótipo nos componentes React | A criar, com as funcionalidades estáveis |
 
 ## Decisões
 
