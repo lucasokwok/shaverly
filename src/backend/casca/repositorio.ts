@@ -11,6 +11,7 @@ import {
 import { caiComOCancelamento, preverUso, saldoDoCiclo, recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
+import type { ConfiguracaoDoServico } from "../nucleo/servico.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
 import {
   intervaloOcupado,
@@ -543,6 +544,62 @@ export function criarRepositorio({ db }: Banco) {
         porId.set(id, item);
       }
       return [...porId.values()];
+    },
+
+    // Os servicos com as comissoes e quem os realiza, e os profissionais que se pode marcar.
+    async servicosDaBarbearia(barbeariaId: string) {
+      const daBarbearia = await db
+        .select({ id: profissionais.id, nome: profissionais.nome })
+        .from(profissionais)
+        .where(eq(profissionais.barbeariaId, barbeariaId))
+        .orderBy(asc(profissionais.nome), asc(profissionais.id));
+      const linhas = await db
+        .select({
+          id: servicos.id,
+          nome: servicos.nome,
+          duracaoMinutos: servicos.duracaoMinutos,
+          precoCentavos: servicos.precoCentavos,
+          comissaoAvulso: servicos.comissaoAvulso,
+          comissaoPlano: servicos.comissaoPlano,
+        })
+        .from(servicos)
+        .where(eq(servicos.barbeariaId, barbeariaId))
+        .orderBy(asc(servicos.nome), asc(servicos.id));
+      const feitos = await db.select().from(vinculos).where(eq(vinculos.barbeariaId, barbeariaId));
+      return {
+        profissionais: daBarbearia,
+        servicos: linhas.map((s) => ({
+          ...s,
+          profissionais: daBarbearia
+            .filter((p) => feitos.some((v) => v.servicoId === s.id && v.profissionalId === p.id))
+            .map((p) => p.id),
+        })),
+      };
+    },
+
+    // false se a barbearia nao tiver o servico. Os agendamentos ja feitos nao mudam.
+    async configurarServico(
+      barbeariaId: string,
+      id: string,
+      { profissionais: quemFaz, ...comissoes }: ConfiguracaoDoServico,
+    ) {
+      return db.transaction(async (tx) => {
+        const alterados = await tx
+          .update(servicos)
+          .set(comissoes)
+          .where(and(eq(servicos.barbeariaId, barbeariaId), eq(servicos.id, id)))
+          .returning({ id: servicos.id });
+        if (alterados.length === 0) return false;
+        await tx
+          .delete(vinculos)
+          .where(and(eq(vinculos.barbeariaId, barbeariaId), eq(vinculos.servicoId, id)));
+        if (quemFaz.length > 0) {
+          await tx
+            .insert(vinculos)
+            .values(quemFaz.map((profissionalId) => ({ barbeariaId, profissionalId, servicoId: id })));
+        }
+        return true;
+      });
     },
 
     async criarPlano(barbeariaId: string, { servicos: inclusos, ...plano }: PedidoDePlano) {

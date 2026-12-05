@@ -49,9 +49,14 @@ export const servicos = pgTable(
     nome: text("nome").notNull(),
     duracaoMinutos: integer("duracao_minutos").notNull(),
     precoCentavos: integer("preco_centavos").notNull(),
+    // Porcentagens do barbeiro no atendimento avulso e no pelo plano (RD-024).
+    comissaoAvulso: integer("comissao_avulso").notNull().default(0),
+    comissaoPlano: integer("comissao_plano").notNull().default(0),
   },
   (t) => [
     unique("servicos_da_barbearia").on(t.barbeariaId, t.id),
+    check("servicos_comissao_avulso_valida", sql`${t.comissaoAvulso} between 0 and 100`),
+    check("servicos_comissao_plano_valida", sql`${t.comissaoPlano} between 0 and 100`),
     check("servicos_duracao_positiva", sql`${t.duracaoMinutos} > 0`),
     check("servicos_preco_nao_negativo", sql`${t.precoCentavos} >= 0`),
   ],

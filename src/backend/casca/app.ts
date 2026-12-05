@@ -8,6 +8,7 @@ import { registrarRepasseDoLogin } from "./repasse.js";
 import { registrarConferenciaDeConta, registrarRotasDaConta } from "./rotas-da-conta.js";
 import { registrarRotasDoCliente } from "./rotas-do-cliente.js";
 import { registrarRotasDePlanos } from "./rotas-de-planos.js";
+import { registrarRotasDeServicos } from "./rotas-de-servicos.js";
 import {
   registrarRotasDeAgendamento,
   type DependenciasDeAgendamento,
@@ -57,6 +58,7 @@ export function criarApp({
     );
     registrarRotasDeAgendamento(equipe, { repositorio, relogio });
     registrarRotasDePlanos(equipe, { repositorio, relogio });
+    registrarRotasDeServicos(equipe, { repositorio });
   });
 
   return app;
