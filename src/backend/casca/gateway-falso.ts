@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { GatewayDePagamento } from "../nucleo/gateway-de-pagamento.js";
-import { proximaCobranca } from "./proxima-cobranca.js";
+import { proximaCobranca } from "../nucleo/proxima-cobranca.js";
 
 // Nao cobra ninguem nem recebe cartao: o pagamento e simulado numa tela do sistema (RD-023).
 export function criarGatewayFalso(): GatewayDePagamento {

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { buscarHistorico, explicar, type HistoricoDoCliente } from "./api.js";
-import { moeda, quando, situacoes } from "./textos.js";
+import { quando, situacoes, valor } from "./textos.js";
 
 export function Historico() {
   const [telefone, setTelefone] = useState("");
@@ -50,7 +50,7 @@ export function Historico() {
               <li key={a.id}>
                 {quando(a)}
                 {a.dependente && ` · dependente ${a.dependente}`} · {a.servico} ·{" "}
-                {a.profissional} · {moeda.format(a.precoCentavos / 100)} · {situacoes[a.situacao]}
+                {a.profissional} · {valor(a)} · {situacoes[a.situacao]}
               </li>
             ))}
           </ul>

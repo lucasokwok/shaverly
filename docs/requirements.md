@@ -291,7 +291,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 
 ## RD-023 — Planos com serviços inclusos, assinatura e dependente no autoagendamento
 
-- **Status:** decidido por Lucas em 04/12/2026, por `/grill-me`. Planos e assinatura foram construídos; faltam o consumo das cotas, o cancelamento da assinatura ativa, a desativação de planos e a lista de assinantes.
+- **Status:** decidido por Lucas em 04/12/2026, por `/grill-me`. Planos e assinatura foram construídos; faltam concluir o consumo das cotas, o cancelamento da assinatura ativa, a desativação de planos e a lista de assinantes.
 - **Resolve a RD-007:** define benefícios, taxa, atraso, cancelamento e reembolso.
 - **RF-078:** só o dono cria planos, em tela: nome, preço mensal, descrição e os serviços cadastrados inclusos. O plano não é editado, apenas desativado: não aceita novas assinaturas, e as existentes continuam com o mesmo preço.
 - **Complemento à RF-078 (Lucas, 04/12/2026, [issue #95](https://github.com/lucasokwok/shaverly/issues/95)):** o plano exige nome, preço maior que zero e ao menos um serviço com quantidade maior que zero; a descrição é opcional. Um plano desativado pode ser reativado. Os planos são listados do menor para o maior preço.
@@ -306,6 +306,12 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **RF-083:** o ciclo vai do pagamento confirmado até a próxima cobrança informada pelo gateway (28 a 31 dias). Substitui os 30 dias fixos, considerados antes na mesma conversa. O saldo não acumula, e vale o ciclo da data do atendimento.
 - **RF-084:** o uso é descontado ao agendar, no balcão ou pelo cliente. Cancelar devolve, falta consome, e desfazer um cancelamento ou uma falta recalcula. Agendamentos anteriores à assinatura não entram.
 - **RF-085:** o benefício é aplicado automaticamente, e o agendamento aparece como "pelo plano". Sem saldo, ou com serviço fora do plano, agenda-se como avulso, com aviso antes de confirmar.
+- **Complemento à RF-083 a RF-086 (Lucas, 04/12/2026, [issue #113](https://github.com/lucasokwok/shaverly/issues/113)):**
+  - O ciclo é comparado por dia, no fuso da barbearia, do início até a véspera da próxima cobrança.
+  - Com a assinatura ativa, um atendimento do ciclo seguinte já conta na cota dele, presumindo o pagamento.
+  - Um agendamento avulso nunca vira "pelo plano", nem quando um uso é liberado. No "pelo plano", o texto aparece no lugar do preço, que continua gravado.
+  - Quando a assinatura passa de ativa para em atraso (cobrança recusada ou vencida), os agendamentos pelo plano a partir do fim do último ciclo pago são cancelados por "falta de pagamento". Ninguém desfaz esse cancelamento, e nada volta com um pagamento posterior. Os avulsos e os do ciclo pago continuam. **Altera a RF-086.** A construir.
+  - A equipe (dono, subconta e barbeiro) continua podendo desfazer um cancelamento comum. Se o agendamento era pelo plano e a cota já foi toda usada, o desfazer é recusado. Em atraso, também é recusado para data fora do ciclo pago. A construir.
 - **RF-086:** sem carência: em atraso não gera novos benefícios até o pagamento ser confirmado. Os agendamentos já marcados pelo plano continuam.
 - **RF-087:** o cliente cancela quando quiser, com confirmação. As cobranças param, a situação vira cancelada na hora, e o saldo vale até o fim do ciclo já pago. Não há reembolso pelo sistema.
 - **RF-088:** o dono vê os assinantes, com nome, plano e situação. Subconta e barbeiro não veem.

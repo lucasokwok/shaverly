@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import type { AvisoDoGateway, GatewayDePagamento } from "../nucleo/gateway-de-pagamento.js";
-import { proximaCobranca } from "./proxima-cobranca.js";
+import { proximaCobranca } from "../nucleo/proxima-cobranca.js";
 
 // Somente o ambiente de teste: nada aqui cobra de verdade.
 export const SANDBOX_DO_ASAAS = "https://api-sandbox.asaas.com/v3";
