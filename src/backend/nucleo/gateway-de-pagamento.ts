@@ -17,6 +17,8 @@ export type GatewayDePagamento = {
     carteira: string | null;
   }): Promise<{ referencia: string; urlDePagamento: string }>;
   cancelarAssinatura(referencia: string): Promise<void>;
+  // Para a cobranca mensal de uma assinatura que ja foi paga (RF-087).
+  encerrarAssinatura(referencia: string): Promise<void>;
   // So um gateway que envia avisos tem. Confere a origem antes de ler.
   interpretarEvento?(
     cabecalhos: Record<string, string | string[] | undefined>,

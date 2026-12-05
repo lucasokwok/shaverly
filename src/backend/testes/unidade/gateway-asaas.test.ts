@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 import { criarGatewayAsaas } from "../../casca/gateway-asaas.js";
 import { testarContratoDoGateway } from "./contrato-do-gateway.js";
 
-type Enviado = { url: string; chave: string | null; corpo: Record<string, unknown> };
+type Enviado = { metodo: string; url: string; chave: string | null; corpo: Record<string, unknown> };
 
 const SENHA = "senha-do-webhook-de-teste-com-32-letras";
 
 // A rede e a fronteira: o Asaas e substituido, com as respostas vistas no sandbox.
 function criar(resposta?: () => Response) {
   const enviados: Enviado[] = [];
+  const checkouts: string[] = [];
   const gateway = criarGatewayAsaas({
     chave: "chave-de-teste",
     urlDaApi: "https://asaas.teste/v3",
@@ -20,12 +21,19 @@ function criar(resposta?: () => Response) {
     relogio: () => new Date("2026-12-05T02:00:00Z"),
     buscar: async (url, opcoes) => {
       enviados.push({
+        metodo: opcoes?.method ?? "GET",
         url: String(url),
         chave: new Headers(opcoes?.headers).get("access_token"),
-        corpo: JSON.parse(String(opcoes?.body)) as Record<string, unknown>,
+        corpo: JSON.parse(String(opcoes?.body ?? "{}")) as Record<string, unknown>,
       });
       if (resposta) return resposta();
+      if (opcoes?.method === "DELETE") return Response.json({ deleted: true });
+      if (opcoes?.method === "GET") {
+        const data = checkouts.map((c) => ({ id: `sub_${c}`, checkoutSession: c }));
+        return Response.json({ hasMore: false, data });
+      }
       const id = randomUUID();
+      checkouts.push(id);
       return Response.json({ id, link: `https://asaas.teste/checkout/${id}` });
     },
   });
@@ -60,6 +68,34 @@ describe("gateway Asaas (RF-016, RF-017, RF-081)", () => {
     await gateway.cancelarAssinatura("c1");
 
     expect(enviados[0]!.url).toBe("https://asaas.teste/v3/checkouts/c1/cancel");
+  });
+
+  // O filtro por checkout e ignorado pelo Asaas: a listagem traz as de todos.
+  const pagina = (hasMore: boolean, ...data: object[]) => Response.json({ hasMore, data });
+  const assinatura = (id: string, checkoutSession: string | null) => ({ id, checkoutSession });
+
+  it("encerra somente a assinatura nascida do checkout, procurando nas paginas", async () => {
+    const respostas = [
+      pagina(true, assinatura("sub_outra", "c9"), assinatura("sub_manual", null)),
+      pagina(false, assinatura("sub_certa", "c1")),
+      Response.json({ deleted: true }),
+    ];
+    const { gateway, enviados } = criar(() => respostas.shift()!);
+
+    await gateway.encerrarAssinatura("c1");
+
+    expect(enviados.map((e) => `${e.metodo} ${e.url.replace("https://asaas.teste/v3", "")}`)).toEqual([
+      "GET /subscriptions?limit=100&offset=0",
+      "GET /subscriptions?limit=100&offset=100",
+      "DELETE /subscriptions/sub_certa",
+    ]);
+  });
+
+  it("falha sem excluir nada quando nao acha a assinatura", async () => {
+    const { gateway, enviados } = criar(() => pagina(false, assinatura("sub_outra", "c9")));
+
+    await expect(gateway.encerrarAssinatura("c1")).rejects.toThrow("nao encontrada");
+    expect(enviados.map((e) => e.metodo)).toEqual(["GET"]);
   });
 
   it("recusa a barbearia sem carteira, sem chamar o Asaas", async () => {
