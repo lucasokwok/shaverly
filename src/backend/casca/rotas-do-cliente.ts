@@ -99,6 +99,8 @@ export function registrarRotasDoCliente(
         profissional: a.profissional,
         precoCentavos: a.precoCentavos,
         peloPlano: a.peloPlano,
+        naoPago: a.naoPago,
+        pagarAte: a.pagarAte,
         canceladoPor: a.canceladoPor,
         dependente: a.responsavel === null ? null : a.atendido,
       });

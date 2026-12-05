@@ -184,6 +184,8 @@ export function registrarRotasDeAgendamento(
         // Os momentos das alteracoes ficam no servidor.
         situacaoAlteradaEm: undefined,
         terminadoEm: undefined,
+        // O limite do pagamento e aviso para o cliente.
+        pagarAte: undefined,
         situacao: situacaoAtual(a, agora),
         mudancas: mudancasPermitidas(a, agora),
       })),
@@ -233,6 +235,7 @@ export function registrarRotasDeAgendamento(
         profissional: a.profissional,
         precoCentavos: a.precoCentavos,
         peloPlano: a.peloPlano,
+        naoPago: a.naoPago,
         canceladoPor: a.canceladoPor,
         dependente: a.responsavel === null ? null : a.atendido,
       })),

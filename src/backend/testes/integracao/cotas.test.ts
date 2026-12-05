@@ -67,6 +67,7 @@ async function cenario(resultado = "confirmado") {
       .agendamentos as {
       id: string;
       peloPlano: boolean;
+      naoPago: boolean;
       situacao: string;
       canceladoPor: string | null;
       mudancas: string[];
@@ -266,5 +267,39 @@ describe("cancelamento por falta de pagamento (RF-086)", () => {
     await simular("recusado");
 
     expect(await situacao("2026-12-28")).toBe("agendado");
+  });
+});
+
+describe("indicacao do nao pagamento (RF-086)", () => {
+  it("avisa o cliente do limite, e o aviso some com o pagamento", async () => {
+    const { peloCliente, simular, avancarPara, meus, doDia } = await cenario();
+    avancarPara("2026-12-23T09:00");
+    await peloCliente("2026-12-28T10:00");
+    await simular("recusado");
+
+    expect((await meus()).proximos).toMatchObject([
+      { naoPago: false, pagarAte: "2026-12-28T11:00:00.000Z" },
+    ]);
+    // O limite e so do cliente.
+    expect((await doDia("2026-12-28"))[0]).not.toHaveProperty("pagarAte");
+
+    await simular("confirmado");
+    expect((await meus()).proximos).toMatchObject([{ pagarAte: null }]);
+  });
+
+  it("marca como nao pago o que ja tinha comecado, ate o pagamento chegar", async () => {
+    const { peloCliente, simular, avancarPara, meus, doDia, historico } = await cenario();
+    avancarPara("2026-12-23T09:00");
+    await peloCliente("2026-12-28T10:00");
+    avancarPara("2026-12-28T11:00");
+    await simular("recusado");
+    const naoPago = { peloPlano: true, naoPago: true };
+
+    expect(await doDia("2026-12-28")).toMatchObject([naoPago]);
+    expect((await historico()).agendamentos).toMatchObject([naoPago]);
+    expect((await meus()).historico).toMatchObject([naoPago]);
+
+    await simular("confirmado");
+    expect((await historico()).agendamentos).toMatchObject([{ peloPlano: true, naoPago: false }]);
   });
 });
