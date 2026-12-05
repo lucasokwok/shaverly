@@ -22,6 +22,12 @@ describe("planos (RF-078)", () => {
   });
 });
 
+describe("agenda de 7 dias (RD-026)", () => {
+  it("somente o barbeiro ve", () => {
+    expect(PERFIS.filter((perfil) => permite(perfil, "ver-agenda-da-semana"))).toEqual(["barbeiro"]);
+  });
+});
+
 describe("profissionalDoRecorte", () => {
   const barbeariaId = "barbearia";
 
