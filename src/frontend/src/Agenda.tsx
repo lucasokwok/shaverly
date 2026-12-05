@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AgendaDoDia } from "./AgendaDoDia.js";
 import { buscarCatalogo, type Catalogo, type Perfil } from "./api.js";
 import { Assinantes } from "./Assinantes.js";
+import { Barbeiros } from "./Barbeiros.js";
 import { Dashboard } from "./Dashboard.js";
 import { Historico } from "./Historico.js";
 import { NovoAgendamento } from "./NovoAgendamento.js";
@@ -19,6 +20,12 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
   const atualizar = useCallback(() => setVersao((n) => n + 1), []);
   // Cresce quando o dono muda um servico.
   const [versaoDoCatalogo, setVersaoDoCatalogo] = useState(0);
+  // Cresce quando o dono muda um barbeiro: as listas que os mostram recomecam.
+  const [versaoDaEquipe, setVersaoDaEquipe] = useState(0);
+  const mudouAEquipe = () => {
+    setVersaoDaEquipe((n) => n + 1);
+    setVersaoDoCatalogo((n) => n + 1);
+  };
 
   useEffect(() => {
     if (doBalcao) buscarCatalogo().then(setCatalogo, () => setFalhou(true));
@@ -34,9 +41,12 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
       {doBalcao && <Historico />}
       {/* A subconta nao ve comissoes (RF-064). O servidor tambem recusa. */}
       {perfil !== "subconta" && <Dashboard atualizacao={versao + versaoDoCatalogo} />}
-      {/* Somente o dono (RD-024). O servidor tambem recusa. */}
-      {perfil === "dono" && <Servicos aoMudar={() => setVersaoDoCatalogo((n) => n + 1)} />}
-      {perfil === "dono" && <SemPreferencia />}
+      {/* Somente o dono (RD-024, RD-026). O servidor tambem recusa. */}
+      {perfil === "dono" && <Barbeiros aoMudar={mudouAEquipe} />}
+      {perfil === "dono" && (
+        <Servicos key={`servicos ${versaoDaEquipe}`} aoMudar={() => setVersaoDoCatalogo((n) => n + 1)} />
+      )}
+      {perfil === "dono" && <SemPreferencia key={`sem preferencia ${versaoDaEquipe}`} />}
       {/* Somente o dono gere os planos (RF-078). O servidor tambem recusa. */}
       {perfil === "dono" && <Planos servicos={catalogo.servicos} />}
       {perfil === "dono" && <Assinantes />}

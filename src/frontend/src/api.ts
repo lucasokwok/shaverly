@@ -170,6 +170,9 @@ export const mensagens: Record<string, string> = {
   "comissao-invalida": "A comissão deve ser um número inteiro de 0 a 100.",
   "profissional-nao-encontrado": "Profissional não encontrado.",
   "periodo-invalido": "A data final não pode ser anterior à inicial.",
+  "barbeiro-repetido": "Já existe um barbeiro com este nome.",
+  "escala-invalida":
+    "Confira os horários: o fim vem depois do início, e o segundo turno depois do primeiro.",
   "plano-desativado": "Este plano não aceita novas assinaturas.",
   "assinatura-em-andamento": "Você já tem uma assinatura nesta barbearia.",
   "assinatura-nao-encontrada": "Assinatura não encontrada.",
@@ -581,6 +584,31 @@ export async function definirSemPreferencia(
     body: JSON.stringify(mudancas),
   });
   // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
+
+const escala = z.array(
+  z.object({ dia: z.number(), turnos: z.array(z.object({ inicio: z.string(), fim: z.string() })) }),
+);
+const barbeiros = z.object({
+  barbeiros: z.array(z.object({ id: z.string(), nome: z.string(), escala })),
+  escalaPadrao: escala,
+});
+export type Escala = z.infer<typeof escala>;
+export type Barbeiro = z.infer<typeof barbeiros>["barbeiros"][number];
+
+// Os barbeiros e a escala de cada um (RD-026).
+export const buscarBarbeiros = async () =>
+  barbeiros.parse(await corpo(await pedir("/api/barbeiros")));
+
+// Sem id, cadastra um barbeiro novo.
+export async function salvarBarbeiro(id: string | null, dados: { nome: string; escala: Escala }) {
+  const resposta = await pedir(id ? `/api/barbeiros/${id}` : "/api/barbeiros", {
+    method: id ? "PUT" : "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(dados),
+  });
+  // A edicao nao tem corpo.
   if (!resposta.ok) await corpo(resposta);
 }
 
