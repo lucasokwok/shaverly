@@ -12,10 +12,11 @@ const dataCurta = (dia) => `${dia.slice(8)}/${dia.slice(5, 7)}`;
 const servicos = { Corte: [30, 4000], Barba: [30, 3500], "Corte + barba": [60, 7000], "Corte infantil": [30, 3500] };
 const profissionais = ["Rafael Alves", "Bruno Costa", "Lucas Martins"];
 const dias = Array.from({ length: 8 }, (_, i) => `2026-12-${String(7 + i).padStart(2, "0")}`);
+const NAVALHA = "Barbearia Navalha de Ouro";
 const perfis = { "dono@exemplo.com": "agenda", "subconta@exemplo.com": "subconta", "barbeiro@exemplo.com": "barbeiro", "cliente@exemplo.com": "barbearias" };
 
 const ag = (id, hora, nome, telefone, servico, profissional, situacao, extra = {}) =>
-  ({ id, dia: "2026-12-07", hora, nome, telefone, servico, profissional, situacao, ...extra });
+  ({ id, barbearia: NAVALHA, dia: "2026-12-07", hora, nome, telefone, servico, profissional, situacao, ...extra });
 const agendamentos = [
   ag(1, "09:00", "André Lima", "(11) 91234-5678", "Corte", "Rafael Alves", "concluido"),
   ag(2, "09:30", "Marcos Souza", "", "Barba", "Bruno Costa", "falta"),
@@ -31,7 +32,18 @@ const passado = [
   { dia: "2026-11-04", hora: "09:30", telefone: "(11) 97654-3210", servico: "Barba", profissional: "Bruno Costa", situacao: "falta" },
 ];
 const cotas = (titular, dependentes) => [{ servico: "Corte + barba", quem: "titular", restam: titular, total: 2 }, { servico: "Corte infantil", quem: "dependentes", restam: dependentes, total: 2 }];
-const assinantes = { "11976543210": { nome: "Carla Oliveira", cotas: cotas(1, 1) }, "11998761234": { nome: "Felipe Rocha", cotas: cotas(1, 2) } };
+const familia = { plano: "Família", preco: 12990, situacao: "ativa" };
+// As assinaturas na Navalha de Ouro, pelo telefone do titular; a área do cliente muda a da Carla.
+const assinantes = { "11976543210": { nome: "Carla Oliveira", ...familia, cotas: cotas(1, 1) }, "11998761234": { nome: "Felipe Rocha", ...familia, cotas: cotas(1, 2) } };
+const planos = [
+  { nome: "Corte mensal", preco: 4990, descricao: "Dois cortes por mês, sem preocupação.", cotas: [["Corte", 2, 0]] },
+  { nome: "Família", preco: 12990, descricao: "Corte e barba para o titular e cortes para os filhos.", cotas: [["Corte + barba", 2, 0], ["Corte infantil", 0, 2]] },
+];
+const cartaoDePlano = (p, acao = "") => `<li class="plano"><div class="topo"><strong>${esc(p.nome)}</strong><span>${moeda.format(p.preco / 100)} por mês</span></div>
+  ${p.descricao ? `<p>${esc(p.descricao)}</p>` : ""}<ul>${p.cotas.map(([s, t, d]) => `<li>${s}: ${t} do titular, ${d} dos dependentes</li>`).join("")}</ul>${acao}</li>`;
+const saldo = (a) => `<p>Saldo do plano ${esc(a.plano)} no ciclo até 03/01/2027:</p><ul>${a.cotas.map((c) => `<li>${c.servico}: ${c.quem}, ${c.restam} de ${c.total} restantes</li>`).join("")}</ul>`;
+// O plano só paga com a assinatura ativa, ou cancelada até o fim do ciclo já pago.
+const cobrePeloPlano = (a) => a && ["ativa", "cancelada"].includes(a.situacao);
 const situacoes = { agendado: "Agendado", concluido: "Concluído", falta: "Falta", cancelado: "Cancelado" };
 const desfazer = { concluido: "Desfazer conclusão", falta: "Desfazer falta", cancelado: "Desfazer cancelamento" };
 let proximoId = 7;
@@ -67,7 +79,7 @@ function cartao(a) {
 function desenharAgendas() {
   for (const lista of $$("[data-agenda]")) {
     const dia = $("[data-dia]", lista.closest(".conteudo")).value;
-    const doDia = agendamentos.filter((a) => a.dia === dia && (lista.dataset.agenda !== "barbeiro" || a.profissional === "Lucas Martins"))
+    const doDia = agendamentos.filter((a) => a.barbearia === NAVALHA && a.dia === dia && (lista.dataset.agenda !== "barbeiro" || a.profissional === "Lucas Martins"))
       .sort((x, y) => minutos(x.hora) - minutos(y.hora));
     lista.setAttribute("aria-label", `Agendamentos de ${dataCurta(dia)}`);
     lista.innerHTML = doDia.length ? doDia.map(cartao).join("") : `<li class="nota">Nenhum agendamento neste dia.</li>`;
@@ -97,18 +109,18 @@ function prepararFormulario(form) {
   const atualizar = () => {
     const { servico, profissional, dia } = form;
     const telefone = form.telefone.value.trim();
-    const assinante = assinantes[digitos(telefone)];
+    const assinante = assinantes[digitos(telefone)]?.situacao === "pendente" ? null : assinantes[digitos(telefone)];
     $("[data-sem-telefone]", form).hidden = Boolean(telefone);
     $("[data-marcar]", form).hidden = !telefone;
     if (!telefone) form.paraDependente.checked = false;
     $("[data-campo-dependente]", form).hidden = !form.paraDependente.checked;
     $("[data-saldo]", form).hidden = !assinante;
-    if (assinante) $("[data-saldo]", form).innerHTML = `<p>Saldo do plano Família no ciclo até 03/01/2027:</p><ul>${assinante.cotas.map((c) => `<li>${c.servico}: ${c.quem}, ${c.restam} de ${c.total} restantes</li>`).join("")}</ul>`;
+    if (assinante) $("[data-saldo]", form).innerHTML = saldo(assinante);
     const escolhido = form.horario.value;
     const livres = [];
     if (servico.value && profissional.value && dias.includes(dia.value))
       for (let m = minutos("09:00"); m + servicos[servico.value][0] <= minutos("18:00"); m += 30)
-        if (!agendamentos.some((a) => ocupa(a) && a.dia === dia.value && a.profissional === profissional.value && m < fim(a) && minutos(a.hora) < m + servicos[servico.value][0])) livres.push(hhmm(m));
+        if (!agendamentos.some((a) => ocupa(a) && a.barbearia === NAVALHA && a.dia === dia.value && a.profissional === profissional.value && m < fim(a) && minutos(a.hora) < m + servicos[servico.value][0])) livres.push(hhmm(m));
     form.horario.innerHTML = opcoes(livres);
     if (livres.includes(escolhido)) form.horario.value = escolhido;
     // O mesmo telefone com outra reserva no horário: pergunta se é para um dependente (RD-016).
@@ -134,9 +146,10 @@ function prepararFormulario(form) {
       : !$("[data-pergunta]", form).hidden ? "O titular já tem uma reserva neste horário." : "";
     if (falha) return erro(form, falha);
     const quem = form.paraDependente.checked ? "dependentes" : "titular";
-    const cota = assinantes[digitos(telefone)]?.cotas.find((c) => c.servico === form.servico.value && c.quem === quem && c.restam > 0);
+    const assinante = assinantes[digitos(telefone)];
+    const cota = cobrePeloPlano(assinante) && assinante.cotas.find((c) => c.servico === form.servico.value && c.quem === quem && c.restam > 0);
     if (cota) cota.restam -= 1;
-    agendamentos.push({ id: proximoId++, dia: form.dia.value, hora: form.horario.value, telefone, servico: form.servico.value, profissional: form.profissional.value, situacao: "agendado", peloPlano: Boolean(cota),
+    agendamentos.push({ id: proximoId++, barbearia: NAVALHA, dia: form.dia.value, hora: form.horario.value, telefone, servico: form.servico.value, profissional: form.profissional.value, situacao: "agendado", peloPlano: Boolean(cota),
       ...(form.paraDependente.checked ? { nome: form.dependente.value.trim(), titular: form.nome.value.trim() } : { nome: form.nome.value.trim() }) });
     const conteudo = form.closest(".conteudo");
     $("[data-dia]", conteudo).value = form.dia.value;
@@ -166,7 +179,7 @@ for (const form of $$("[data-consulta]")) form.addEventListener("submit", (event
   evento.preventDefault();
   const tela = form.closest(".tela");
   const telefone = digitos($("input", form).value);
-  const itens = [...passado, ...agendamentos].filter((a) => a.telefone && digitos(a.telefone) === telefone)
+  const itens = [...passado, ...agendamentos].filter((a) => (a.barbearia ?? NAVALHA) === NAVALHA && a.telefone && digitos(a.telefone) === telefone)
     .sort((x, y) => `${y.dia}${y.hora}`.localeCompare(`${x.dia}${x.hora}`));
   const cliente = assinantes[telefone]?.nome ?? (itens[0]?.titular || itens[0]?.nome);
   const titulo = $(".subtitulo", tela);
@@ -193,10 +206,12 @@ formPlano.addEventListener("submit", (evento) => {
   const incluidos = Object.entries(porServico).filter(([, q]) => q.titular + q.dependentes > 0);
   const falha = !formPlano.nome.value.trim() ? "Informe o nome." : !(preco > 0) ? "Informe um preço maior que zero." : !incluidos.length ? "Inclua ao menos um serviço no plano." : "";
   if (falha) return erro(formPlano, falha);
-  $("#planos .lista.planos").insertAdjacentHTML("beforeend", `<li class="plano"><div class="topo"><strong>${esc(formPlano.nome.value.trim())}</strong><span>${moeda.format(preco)} por mês</span></div>
-    ${formPlano.descricao.value.trim() ? `<p>${esc(formPlano.descricao.value.trim())}</p>` : ""}<ul>${incluidos.map(([s, q]) => `<li>${s}: ${q.titular} do titular, ${q.dependentes} dos dependentes</li>`).join("")}</ul></li>`);
+  planos.push({ nome: formPlano.nome.value.trim(), preco: Math.round(preco * 100), descricao: formPlano.descricao.value.trim(), cotas: incluidos.map(([s, q]) => [s, q.titular, q.dependentes]) });
   formPlano.hidden = true;
+  desenharPlanos();
 });
+const desenharPlanos = () => { $("#planos [data-planos]").innerHTML = planos.map((p) => cartaoDePlano(p)).join(""); };
+desenharPlanos();
 
 desenharAgendas();
 // Ao abrir o histórico, a consulta se refaz com os agendamentos feitos desde a última.
