@@ -461,6 +461,25 @@ export async function mudarVendaDoPlano(id: string, acao: "desativacao" | "reati
   if (!resposta.ok) await corpo(resposta);
 }
 
+const listaDeAssinantes = z.object({
+  assinantes: z.array(
+    z.object({
+      id: z.string(),
+      nome: z.string(),
+      telefone: z.string(),
+      plano: z.string(),
+      precoCentavos: z.number(),
+      situacao: z.enum(["pendente", "ativa", "em-atraso", "cancelada"]),
+      cicloFim: z.string(),
+    }),
+  ),
+});
+export type Assinante = z.infer<typeof listaDeAssinantes>["assinantes"][number];
+
+// Quem assina os planos da barbearia do dono (RF-088).
+export const buscarAssinantes = async () =>
+  listaDeAssinantes.parse(await corpo(await pedir("/api/assinantes"))).assinantes;
+
 export async function criarPlano(pedido: PedidoDePlano) {
   await corpo(
     await pedir("/api/planos", {
