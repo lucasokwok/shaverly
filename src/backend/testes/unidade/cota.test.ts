@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mudancasPermitidas, type Situacao } from "../../nucleo/situacao.js";
-import { pagamentoDoPlano, preverUso, recusaDoPlano, usaOPlano, venceSemPagamento, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
+import { pagamentoDoPlano, preverUso, saldoDoCiclo, recusaDoPlano, usaOPlano, venceSemPagamento, type AssinaturaDaFicha, type UsoDoPlano } from "../../nucleo/cota.js";
 
 const fuso = "America/Sao_Paulo";
 const em = (instante: string) => new Date(`${instante}-03:00`);
@@ -197,5 +197,37 @@ describe("aviso antes de confirmar (RF-085)", () => {
     expect(preve("2026-12-10T10:00:00", { assinatura: null })).toBeNull();
     expect(preve("2026-12-10T10:00:00", { assinatura: { ...ativa, situacao: "pendente" } })).toBeNull();
     expect(preve("2026-12-10T10:00:00", { assinatura: { ...ativa, situacao: "cancelada" } })).toBeNull();
+  });
+});
+
+describe("saldo do ciclo pago (RF-085)", () => {
+  const saldo = (usos: UsoDoPlano[] = [], assinatura: AssinaturaDaFicha | null = ativa) =>
+    saldoDoCiclo({ fuso, assinatura, usos });
+
+  it("desconta somente os usos do ciclo pago, separando titular e dependentes", () => {
+    const usos = [
+      uso("2026-12-05T10:00:00"),
+      uso("2026-12-06T10:00:00", false),
+      // O ciclo seguinte, a partir de 04/01, nao entra.
+      uso("2027-01-04T10:00:00"),
+    ];
+    expect(saldo(usos)).toEqual({
+      emAtraso: false,
+      ate: ativa.cicloFim,
+      servicos: [
+        { servicoId: "corte", titular: { restantes: 1, total: 2 }, dependentes: { restantes: 0, total: 1 } },
+      ],
+    });
+  });
+
+  it("omite quem o servico nao inclui", () => {
+    const soTitular = { ...ativa, servicos: [{ servicoId: "corte", cotaTitular: 1, cotaDependentes: 0 }] };
+    expect(saldo([], soTitular)).toMatchObject({ servicos: [{ dependentes: null }] });
+  });
+
+  it("em atraso nao mostra quantidades, e sem assinatura ativa nao ha saldo", () => {
+    expect(saldo([], { ...ativa, situacao: "em-atraso" })).toEqual({ emAtraso: true });
+    expect(saldo([], { ...ativa, situacao: "pendente" })).toBeNull();
+    expect(saldo([], null)).toBeNull();
   });
 });
