@@ -77,3 +77,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Registro da prioridade 4](2026-12-05-registro-da-prioridade-4.md) | O cancelamento no Asaas foi feito à mão pela pessoa e conferido pela IA só em leitura |
 | 05/12 | [Criar e editar serviços](2026-12-05-criar-e-editar-servicos.md) | A conferência do planejamento achou quatro pontos ainda abertos antes do código |
 | 05/12 | [Financeiro da barbearia](2026-12-05-financeiro.md) | O sistema não guardava os pagamentos, e a equipe pediu o backend antes das telas |
+| 05/12 | [Agendamento sem preferência](2026-12-05-sem-preferencia.md) | A pessoa preferiu não criar issues antecipadas ao ser lembrada da regra do projeto |

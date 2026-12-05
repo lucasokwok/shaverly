@@ -1,0 +1,2 @@
+ALTER TABLE "barbearias" ADD COLUMN "criterio_sem_preferencia" text DEFAULT 'menos-atendimentos' NOT NULL;--> statement-breakpoint
+ALTER TABLE "barbearias" ADD CONSTRAINT "barbearias_criterio_valido" CHECK ("barbearias"."criterio_sem_preferencia" in ('menos-atendimentos', 'aleatorio'));
