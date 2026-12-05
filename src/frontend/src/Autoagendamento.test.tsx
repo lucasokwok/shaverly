@@ -83,7 +83,7 @@ async function escolherHorario() {
   clicar("Alfa");
   await screen.findByLabelText("Serviço");
   escolher("Serviço", "barba");
-  escolher("Profissional", "marcos");
+  escolherProfissional("marcos");
   escolher("Dia", "2026-12-01");
   await screen.findByRole("option", { name: "09:15" });
   escolher("Horário", "09:15");
@@ -94,6 +94,10 @@ async function escolherHorario() {
 
 const escolher = (rotulo: string, valor: string) =>
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } });
+const profissionais = () =>
+  Array.from(document.querySelectorAll<HTMLInputElement>("input[name=profissional]"));
+const escolherProfissional = (id: string) =>
+  fireEvent.click(profissionais().find((o) => o.value === id)!);
 const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { name: nome }));
 const opcoes = (rotulo: string) =>
   // O formato de moeda usa espaco fixo depois do "R$"; \s tambem o reconhece.
@@ -122,8 +126,8 @@ describe("autoagendamento", () => {
     ]);
 
     escolher("Serviço", "barba");
-    expect(opcoes("Profissional")).toEqual(["Escolha", "Sem preferência", "Marcos"]);
-    escolher("Profissional", "marcos");
+    expect(profissionais().map((o) => o.value)).toEqual(["sem-preferencia", "marcos"]);
+    escolherProfissional("marcos");
     escolher("Dia", "2026-12-01");
     await screen.findByRole("option", { name: "09:15" });
     escolher("Horário", "09:15");
@@ -141,7 +145,7 @@ describe("autoagendamento", () => {
     clicar("Alfa");
     await screen.findByLabelText("Serviço");
     escolher("Serviço", "corte");
-    escolher("Profissional", "rafael");
+    escolherProfissional("rafael");
     escolher("Dia", "2026-12-02");
 
     expect(await screen.findByText("Nenhum horário livre neste dia.")).toBeTruthy();
@@ -312,8 +316,8 @@ describe("autoagendamento", () => {
     clicar("Alfa");
     await screen.findByLabelText("Serviço");
     escolher("Serviço", "barba");
-    expect((screen.getByLabelText("Profissional") as HTMLSelectElement).value).toBe("");
-    escolher("Profissional", "sem-preferencia");
+    expect(profissionais().some((o) => o.checked)).toBe(false);
+    escolherProfissional("sem-preferencia");
     escolher("Dia", "2026-12-01");
     await screen.findByRole("option", { name: "09:15" });
     escolher("Horário", "09:15");

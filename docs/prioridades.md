@@ -61,7 +61,7 @@ Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e
 - [x] Criar e editar serviços (RD-024, [issue #160](https://github.com/lucasokwok/shaverly/issues/160))
 - [x] Agendamento sem preferência de profissional e destaque (RD-026, issues [#166](https://github.com/lucasokwok/shaverly/issues/166) e [#170](https://github.com/lucasokwok/shaverly/issues/170))
 - [x] Agenda dos próximos 7 dias do barbeiro, com a comissão do mês (RD-026, [issue #183](https://github.com/lucasokwok/shaverly/issues/183))
-- [ ] Fotos dos barbeiros (RD-026)
+- [x] Fotos dos barbeiros e escolha do profissional pela foto (RD-026, [issue #185](https://github.com/lucasokwok/shaverly/issues/185))
 - Cortados por Lucas em 05/12/2026, por falta de tempo: segundo adapter de gateway real, benefícios (regras nunca definidas) e integração com WhatsApp
 
 ## Replanejamento

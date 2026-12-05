@@ -14,7 +14,7 @@ import { Servicos } from "./Servicos.js";
 export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
   // O barbeiro nao agenda nem consulta o historico (RD-018). O servidor tambem recusa.
   const doBalcao = perfil !== "barbeiro";
-  const [catalogo, setCatalogo] = useState<Catalogo>({ dias: [], servicos: [] });
+  const [catalogo, setCatalogo] = useState<Catalogo>({ dias: [], servicos: [], equipe: [] });
   const [falhou, setFalhou] = useState(false);
   // Cresce a cada gravacao, para a agenda e os horarios livres serem consultados de novo.
   const [versao, setVersao] = useState(0);
@@ -48,7 +48,13 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
       {perfil === "dono" && (
         <Servicos key={`servicos ${versaoDaEquipe}`} aoMudar={() => setVersaoDoCatalogo((n) => n + 1)} />
       )}
-      {perfil === "dono" && <SemPreferencia key={`sem preferencia ${versaoDaEquipe}`} />}
+      {perfil === "dono" && (
+        // O destaque novo aparece na escolha do balcao.
+        <SemPreferencia
+          key={`sem preferencia ${versaoDaEquipe}`}
+          aoMudar={() => setVersaoDoCatalogo((n) => n + 1)}
+        />
+      )}
       {/* Somente o dono gere os planos (RF-078). O servidor tambem recusa. */}
       {perfil === "dono" && <Planos servicos={catalogo.servicos} />}
       {perfil === "dono" && <Assinantes />}

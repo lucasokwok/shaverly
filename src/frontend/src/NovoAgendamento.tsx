@@ -11,9 +11,10 @@ import {
 } from "./api.js";
 import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
 import { NovoCliente, ResultadosDaBusca } from "./BuscaDeCliente.js";
+import { EscolhaDeProfissional } from "./EscolhaDeProfissional.js";
 import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
 import { SaldoBuscado } from "./SaldoDoPlano.js";
-import { diaPorExtenso, hora, moeda, SEM_PREFERENCIA } from "./textos.js";
+import { diaPorExtenso, hora, moeda } from "./textos.js";
 import { useConflito } from "./useConflito.js";
 
 type Cliente = { telefone: string; nomeDoCadastro: string | null };
@@ -156,7 +157,7 @@ export function NovoAgendamento({
 
 function Detalhes({
   cliente,
-  catalogo: { servicos, dias },
+  catalogo: { servicos, dias, equipe },
   consultas,
   ocupado,
   aoVoltar,
@@ -286,23 +287,12 @@ function Detalhes({
           ))}
         </select>
       </p>
-      <p>
-        <label htmlFor="profissional">Profissional</label>{" "}
-        <select
-          id="profissional"
-          required
-          value={profissionalId}
-          onChange={(e) => setProfissionalId(e.target.value)}
-        >
-          <option value="">Escolha</option>
-          {profissionais.length > 0 && <option value={SEM_PREFERENCIA}>Sem preferência</option>}
-          {profissionais.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.nome}
-            </option>
-          ))}
-        </select>
-      </p>
+      <EscolhaDeProfissional
+        profissionais={profissionais}
+        equipe={equipe}
+        escolhido={profissionalId}
+        aoEscolher={setProfissionalId}
+      />
       <p>
         <label htmlFor="dia">Dia</label>{" "}
         <select id="dia" required value={data} onChange={(e) => setData(e.target.value)}>

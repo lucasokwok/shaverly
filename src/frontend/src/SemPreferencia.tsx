@@ -12,7 +12,7 @@ const criterios: [Regra["criterio"], string][] = [
 ];
 
 // Como o sistema escolhe o profissional de quem marca sem preferencia (RF-026, RF-028).
-export function SemPreferencia() {
+export function SemPreferencia({ aoMudar }: { aoMudar?: () => void }) {
   const [regra, setRegra] = useState<Regra | null>(null);
   const [aviso, setAviso] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -32,6 +32,7 @@ export function SemPreferencia() {
     try {
       await definirSemPreferencia(mudancas);
       setAviso(feito);
+      aoMudar?.();
     } catch (erro) {
       setAviso(explicar(erro));
     }

@@ -34,6 +34,17 @@ afterEach(() => {
 });
 
 describe("criterio do sem preferencia (RF-028)", () => {
+  it("avisa depois de gravar o destaque, para a escolha mostrar a estrela (RD-026)", async () => {
+    apiResponde();
+    const aoMudar = vi.fn();
+    render(<SemPreferencia aoMudar={aoMudar} />);
+
+    fireEvent.change(await screen.findByLabelText("Destaque"), { target: { value: "marcos" } });
+
+    expect(await screen.findByText("Destaque salvo.")).toBeTruthy();
+    expect(aoMudar).toHaveBeenCalledTimes(1);
+  });
+
   it("mostra o criterio atual e grava a troca", async () => {
     const enviados = apiResponde();
     render(<SemPreferencia />);

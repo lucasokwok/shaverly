@@ -125,6 +125,7 @@ export function registrarRotasDeAgendamento(
     return {
       dias: diasAgendaveis(relogio(), fuso),
       servicos: await repositorio.catalogo(barbeariaId),
+      equipe: await repositorio.equipe(barbeariaId),
     };
   });
 
