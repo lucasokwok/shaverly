@@ -259,6 +259,18 @@ describe("area do cliente", () => {
     expect(texto()).toContain("Corte com Rafael · pelo plano · Agendado");
   });
 
+  it("mostra o cancelamento por falta de pagamento (RF-086)", async () => {
+    const cancelado = { ...item, situacao: "cancelado", canceladoPor: "falta-de-pagamento" };
+    apiResponde({ meus: { proximos: [], historico: [cancelado] } });
+    render(<Autoagendamento />);
+
+    await screen.findByRole("button", { name: "Alfa" });
+    clicar("Alfa");
+    await screen.findByRole("heading", { name: "Histórico" });
+
+    expect(texto()).toContain("Cancelado por falta de pagamento");
+  });
+
   it("avisa quando o cliente ainda nao tem agendamentos na barbearia", async () => {
     apiResponde();
     render(<Autoagendamento />);

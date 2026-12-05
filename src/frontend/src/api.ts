@@ -21,6 +21,11 @@ const semDados = z.object({ perfil: z.literal("sem-dados") });
 
 const situacao = z.enum(["agendado", "concluido", "falta", "cancelado"]);
 
+const canceladoPor = z
+  .enum(["barbearia", "cliente", "falta-de-pagamento"])
+  .nullable()
+  .default(null);
+
 const atendimento = z.object({
   id: z.string(),
   inicio: z.string(),
@@ -31,6 +36,8 @@ const atendimento = z.object({
   servico: z.string(),
   profissional: z.string(),
   situacao,
+  // Quem cancelou, quando cancelado (RF-059).
+  canceladoPor,
 });
 
 const agenda = z.object({
@@ -40,8 +47,6 @@ const agenda = z.object({
       atendido: z.string(),
       responsavel: z.string().nullable(),
       telefone: z.string().nullable(),
-      // Quem cancelou, quando cancelado (RF-059).
-      canceladoPor: z.enum(["barbearia", "cliente"]).nullable().default(null),
       // As situacoes para as quais o servidor aceita mudar agora.
       mudancas: z.array(situacao),
     }),
@@ -317,6 +322,7 @@ const itemDoCliente = z.object({
   profissional: z.string(),
   precoCentavos: z.number(),
   peloPlano: z.boolean().default(false),
+  canceladoPor,
   dependente: z.string().nullable(),
 });
 const meusAgendamentos = z.object({

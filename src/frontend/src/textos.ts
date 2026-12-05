@@ -1,4 +1,4 @@
-import type { MinhaAssinatura, Situacao } from "./api.js";
+import type { AgendamentoDoCliente, MinhaAssinatura, Situacao } from "./api.js";
 
 export const situacoes: Record<Situacao, string> = {
   agendado: "Agendado",
@@ -60,3 +60,6 @@ export function hora(instante: string, fuso: string) {
 // No agendamento pelo plano, o preco nao aparece (RF-085).
 export const valor = (a: { precoCentavos: number; peloPlano: boolean }) =>
   a.peloPlano ? "pelo plano" : moeda.format(a.precoCentavos / 100);
+
+export const situacaoLida = (a: Pick<AgendamentoDoCliente, "situacao" | "canceladoPor">) =>
+  a.canceladoPor === "falta-de-pagamento" ? "Cancelado por falta de pagamento" : situacoes[a.situacao];
