@@ -66,3 +66,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Saldo das cotas na tela](2026-12-05-saldo-das-cotas.md) | Os testes da API foram escritos junto com o código e conferidos depois, fora da ordem do TDD |
 | 05/12 | [Protótipo das telas do sistema](2026-12-05-prototipo-das-telas.md) | O front não tinha CSS; João decidiu 16 pontos visuais e separou o visual num protótipo |
 | 05/12 | [Aviso e saldo desatualizados na tela](2026-12-05-aviso-desatualizado.md) | A conferência no navegador mostrou o defeito que os testes não cobriam |
+| 05/12 | [Protótipo do histórico e dos planos](2026-12-05-prototipo-historico-e-planos.md) | Fatias empilhadas para caber no limite de tamanho |
