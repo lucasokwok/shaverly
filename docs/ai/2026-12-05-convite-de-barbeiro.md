@@ -3,7 +3,7 @@
 - **Data:** 05/12/2026
 - **Integrante:** Lucas
 - **Agente:** Claude Code (Claude Sonnet 5.5)
-- **Issue / PR:** [#178](https://github.com/lucasokwok/shaverly/issues/178)
+- **Issue / PR:** [#178](https://github.com/lucasokwok/shaverly/issues/178), PRs [#179](https://github.com/lucasokwok/shaverly/pull/179) (regra), [#180](https://github.com/lucasokwok/shaverly/pull/180) (API), [#181](https://github.com/lucasokwok/shaverly/pull/181) (aceite) e [#182](https://github.com/lucasokwok/shaverly/pull/182) (telas)
 
 ## Pedido
 
