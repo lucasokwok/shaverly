@@ -11,7 +11,7 @@ import {
 import { caiComOCancelamento, preverUso, saldoDoCiclo, recusaDoPlano, usaOPlano, pagamentoDoPlano, venceSemPagamento, type UsoDoPlano } from "../nucleo/cota.js";
 import type { Acesso } from "../nucleo/permissao.js";
 import type { PedidoDePlano } from "../nucleo/plano.js";
-import type { ConfiguracaoDoServico } from "../nucleo/servico.js";
+import type { ConfiguracaoDoServico, DadosDoServico } from "../nucleo/servico.js";
 import { recusaDaMudanca, recusaDoCadastro } from "../nucleo/reservas.js";
 import {
   situacaoAtual,
@@ -578,16 +578,31 @@ export function criarRepositorio({ db }: Banco) {
       };
     },
 
-    // false se a barbearia nao tiver o servico. Os agendamentos ja feitos nao mudam.
+    // null se outro pedido gravou o mesmo nome depois da decisao.
+    async criarServico(barbeariaId: string, dados: DadosDoServico) {
+      try {
+        const [criado] = await db
+          .insert(servicos)
+          .values({ barbeariaId, ...dados })
+          .returning({ id: servicos.id });
+        return criado!.id;
+      } catch (erro) {
+        if (violouUnicidade(erro)) return null;
+        throw erro;
+      }
+    },
+
+    // false se a barbearia nao tiver o servico. Os agendamentos ja feitos mantem o preco e
+    // o termino.
     async configurarServico(
       barbeariaId: string,
       id: string,
-      { profissionais: quemFaz, ...comissoes }: ConfiguracaoDoServico,
+      { profissionais: quemFaz, ...mudancas }: ConfiguracaoDoServico & Partial<DadosDoServico>,
     ) {
-      return db.transaction(async (tx) => {
+      const gravacao = db.transaction(async (tx) => {
         const alterados = await tx
           .update(servicos)
-          .set(comissoes)
+          .set(mudancas)
           .where(and(eq(servicos.barbeariaId, barbeariaId), eq(servicos.id, id)))
           .returning({ id: servicos.id });
         if (alterados.length === 0) return false;
@@ -600,6 +615,10 @@ export function criarRepositorio({ db }: Banco) {
             .values(quemFaz.map((profissionalId) => ({ barbeariaId, profissionalId, servicoId: id })));
         }
         return true;
+      });
+      return gravacao.catch((erro: unknown) => {
+        if (violouUnicidade(erro)) return "nome-repetido" as const;
+        throw erro;
       });
     },
 

@@ -169,6 +169,13 @@
       "when": 1796488597997,
       "tag": "0023_comissoes_dos_servicos",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796493249704,
+      "tag": "0024_nome_unico_do_servico",
+      "breakpoints": true
     }
   ]
 }
