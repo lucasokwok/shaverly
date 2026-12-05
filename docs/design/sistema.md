@@ -1,6 +1,6 @@
 # Shaverly — Identidade visual nas telas do sistema
 
-> Decidido pelo João em 05/12/2026, por `/grill-me` (Q1 a Q21), a partir do painel de demonstração do [protótipo da landing page](../../prototypes/landing-page/index.html). Aplica a [paleta](colors.md), as [cores operacionais](operational-colors.md) e a [tipografia](typography.md) ao sistema.
+> Decidido pelo João em 05/12/2026, por `/grill-me` (Q1 a Q25) e no teste do protótipo, a partir do painel de demonstração do [protótipo da landing page](../../prototypes/landing-page/index.html). Aplica a [paleta](colors.md), as [cores operacionais](operational-colors.md) e a [tipografia](typography.md) ao sistema.
 
 ## Entregas
 
@@ -14,12 +14,14 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 | 4. Área do cliente, parte 2 | Planos, minha assinatura, saldo das cotas e pagamento simulado | [#137](https://github.com/lucasokwok/shaverly/issues/137) |
 | 5. Telas menores | Criar conta, completar cadastro, subconta, barbeiro e sistema indisponível | [#138](https://github.com/lucasokwok/shaverly/issues/138) |
 | 6. Aplicação no app | O visual do protótipo nos componentes React | A criar, em 06/12 (decisão 21) |
+| 7. Interação da equipe | Entrar por perfil, novo agendamento, situações, histórico e novo plano funcionando com dados fictícios | [#149](https://github.com/lucasokwok/shaverly/issues/149) |
+| 8. Interação do cliente | Escolha da barbearia, agendar, cancelar e os estados da assinatura | A criar (decisão 25) |
 
 ## Decisões
 
 1. **Escopo:** o sistema adota o painel do protótipo. A animação 3D do bigode e a landing page seguem pausadas.
 2. **Telas de entrada** (login, criar conta, completar dados): fundo Linho, logo oficial centralizada, formulário num cartão branco estreito e o slogan "Seu negócio no ritmo certo." em Paytone One.
-3. **Menu da equipe:** lateral, branco, com a logo; o item atual em Oliva Ação com texto Linho. Dono: Agenda · Histórico · Planos. Subconta: Agenda · Histórico. Barbeiro: só a Agenda, sem menu lateral.
+3. **Menu da equipe:** lateral, branco, com a logo; o item atual em Oliva Ação com texto Linho. Dono: Agenda · Histórico · Planos. Subconta: Agenda · Histórico, com o histórico na moldura da subconta. Barbeiro: só a Agenda, sem menu lateral.
 4. **Novo agendamento:** um botão no cabeçalho da Agenda abre o formulário acima da lista; ao salvar, fecha e a lista se atualiza.
 5. **Cabeçalho:** nome da pessoa e botão Sair (secundário) à direita; para a equipe, o nome da barbearia como legenda.
 6. **Área do cliente:** a mesma moldura. Primeiro, a escolha da barbearia em cartões; depois o menu Agendar · Meus agendamentos · Planos (este só se houver planos), com "Voltar às barbearias" e o botão da favorita, como no app.
@@ -38,9 +40,14 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 19. **Avisos do plano ao agendar:** "sai pelo plano" em `success-soft`; "será avulso" e "pagamento em atraso" em `warning-soft`.
 20. **Barbearia favorita:** na escolha, a favorita se distingue só pela faixa Oliva Ação no topo do cartão, sem texto novo.
 21. **Aplicação no app:** em 06/12, depois do congelamento das funcionalidades, como estabilização, combinada com o Lucas.
+22. **Protótipo interativo:** os botões funcionam com dados fictícios: novo agendamento, concluir, falta, cancelar com confirmação e desfazer, histórico e novo plano na equipe; escolha da barbearia, agendar, cancelar e os estados da assinatura no cliente; criar conta e completar cadastro na entrada.
+23. **Entrar no protótipo:** `dono@`, `subconta@`, `barbeiro@` e `cliente@exemplo.com`, com qualquer senha, levam à tela do perfil. Os e-mails aparecem só na faixa do mostruário, fora do sistema; outro e-mail mostra o erro do app.
+24. **Dados do protótipo:** ficam só na memória da página; recarregar volta ao início, como uma demonstração que recomeça.
+25. **Prioridade:** o protótipo interativo vem em dois PRs (equipe e cliente) antes da fatia 6, desde que ela continue em 06/12; se o tempo apertar, a fatia 6 vem primeiro.
+26. **Dia do novo agendamento:** escolhido num calendário, como o "Dia da agenda", em vez de uma lista de dias; fora dos próximos 7 dias, aparece a mensagem do app (João, ao testar o protótipo).
 
 ## Como o protótipo funciona
 
 - [`estilo.css`](../../prototypes/sistema/estilo.css) importa os [tokens](tokens.css) e define as classes que o app vai reaproveitar: `painel`, `menu`, `cabecalho`, `campo`, `botao` (`principal`, `destrutivo`), `aviso`, `agendamento` e `selo`.
-- Cada tela é uma seção, e a faixa do mostruário, fora do sistema, troca de tela pelo `#` da URL, sem JavaScript. Ela tem quatro abas de perfil (Dono, Subconta, Barbeiro e Cliente): a aba do perfil da tela aberta fica marcada, e abaixo dela aparecem só as telas desse perfil. As telas de antes do login (Entrar, Sem banco e Criar conta) ficam à parte, à direita. Os menus de dentro das telas só levam a telas do mesmo perfil, como no app.
+- Cada tela é uma seção, e a faixa do mostruário, fora do sistema, troca de tela pelo `#` da URL, sem JavaScript. Os cliques nas telas ficam em [`interacao.js`](../../prototypes/sistema/interacao.js), que guarda os dados fictícios na memória e desenha as agendas, o histórico e os planos. Ela tem quatro abas de perfil (Dono, Subconta, Barbeiro e Cliente): a aba do perfil da tela aberta fica marcada, e abaixo dela aparecem só as telas desse perfil. As telas de antes do login (Entrar, Sem banco e Criar conta) ficam à parte, à direita. Os menus de dentro das telas só levam a telas do mesmo perfil, como no app.
 - Os textos seguem os do app (`textos.ts` e componentes), para a aplicação ser direta.
