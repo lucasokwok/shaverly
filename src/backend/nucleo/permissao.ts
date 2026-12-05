@@ -11,6 +11,7 @@ export type Acesso = { barbeariaId: string } & (
 export type Acao =
   | "agendar"
   | "ver-agenda"
+  | "ver-agenda-da-semana"
   | "alterar-situacao"
   | "consultar-historico"
   | "gerir-planos"
@@ -32,7 +33,7 @@ const permissoes: Record<Perfil, Acao[]> = {
   dono: [...doBalcao, "gerir-planos", "ver-assinantes", "gerir-servicos", "ver-desempenho", "ver-financeiro", "gerir-barbeiros"],
   subconta: doBalcao,
   // O barbeiro ve somente o proprio desempenho (RD-024).
-  barbeiro: ["ver-agenda", "alterar-situacao", "ver-desempenho"],
+  barbeiro: ["ver-agenda", "ver-agenda-da-semana", "alterar-situacao", "ver-desempenho"],
 };
 
 export function permite(perfil: Perfil, acao: Acao) {

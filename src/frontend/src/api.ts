@@ -55,6 +55,23 @@ const agenda = z.object({
   ),
 });
 
+const agendaDaSemana = z.object({
+  dias: z.array(
+    z.object({
+      data: z.string(),
+      agendamentos: z.array(
+        atendimento
+          .pick({ id: true, inicio: true, fuso: true, servico: true, peloPlano: true, naoPago: true })
+          .extend({
+            atendido: z.string(),
+            responsavel: z.string().nullable(),
+            telefone: z.string().nullable(),
+          }),
+      ),
+    }),
+  ),
+});
+
 const historico = z.object({
   cadastro: z.object({ nome: z.string() }).nullable(),
   agendamentos: z.array(atendimento.extend({ dependente: z.string().nullable() })),
@@ -129,6 +146,7 @@ export type Catalogo = z.infer<typeof catalogo>;
 export type Servico = Catalogo["servicos"][number];
 export type Situacao = z.infer<typeof situacao>;
 export type AgendaDeUmDia = z.infer<typeof agenda>;
+export type AgendaDaSemana = z.infer<typeof agendaDaSemana>;
 export type HistoricoDoCliente = z.infer<typeof historico>;
 
 export type Conflito = z.infer<typeof conflito>;
@@ -290,6 +308,10 @@ export async function buscarAgenda(data: string) {
   const query = data ? `?${new URLSearchParams({ data })}` : "";
   return agenda.parse(await corpo(await pedir(`/api/agendamentos${query}`)));
 }
+
+// Os proximos 7 dias do barbeiro, somente com os agendados (RD-026).
+export const buscarAgendaDaSemana = async () =>
+  agendaDaSemana.parse(await corpo(await pedir("/api/agenda-da-semana")));
 
 export async function alterarSituacao(id: string, nova: string) {
   const resposta = await pedir(`/api/agendamentos/${id}/situacao`, {

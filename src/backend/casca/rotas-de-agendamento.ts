@@ -15,6 +15,7 @@ import { atendimentosNoMes, ordemDeAtribuicao, SEM_PREFERENCIA } from "../nucleo
 import { profissionalDoRecorte } from "../nucleo/permissao.js";
 import { recusaDoCadastro, reservaDoTitular } from "../nucleo/reservas.js";
 import { lerTelefone } from "../nucleo/telefone.js";
+import { aindaAgendados, diasDaSemana } from "../nucleo/semana.js";
 import type { Repositorio } from "./repositorio.js";
 
 export type DependenciasDeAgendamento = {
@@ -257,6 +258,35 @@ export function registrarRotasDeAgendamento(
         mudancas: mudancasPermitidas(a, agora),
       })),
     };
+  });
+
+  // Os proximos 7 dias do barbeiro, somente com os agendados (RD-026).
+  const daSemana = { config: { acao: "ver-agenda-da-semana" as const } };
+  app.get("/api/agenda-da-semana", daSemana, async (request) => {
+    const { barbeariaId } = request.acesso;
+    const agora = relogio();
+    const { fuso } = await repositorio.configuracao(barbeariaId);
+    const recorte = profissionalDoRecorte(request.acesso);
+    const dias = await Promise.all(
+      diasDaSemana(agora, fuso).map(async (data) => ({
+        data,
+        agendamentos: aindaAgendados(
+          await repositorio.doDia(barbeariaId, data, recorte),
+          agora,
+        ).map((a) => ({
+          id: a.id,
+          inicio: a.inicio,
+          fuso: a.fuso,
+          servico: a.servico,
+          atendido: a.atendido,
+          responsavel: a.responsavel,
+          telefone: a.telefone,
+          peloPlano: a.peloPlano,
+          naoPago: a.naoPago,
+        })),
+      })),
+    );
+    return { dias };
   });
 
   const aoAlterar = { config: { acao: "alterar-situacao" as const } };
