@@ -42,3 +42,19 @@
 .estado { padding: 2rem 1rem; border: 1px dashed var(--border); border-radius: 12px; color: var(--ink-muted); text-align: center; }
 .estado .botao { margin-top: .75rem; }
 .grade .campo { align-content: start; }
+
+/* Telas de celular: topo, uma coluna e a barra fixa embaixo. No computador, a coluna fica centrada. */
+.celular { display: flex; flex-direction: column; background: var(--white); color: var(--ink); }
+.celular .cabecalho, .celular .conteudo, .celular .barra-inferior { width: min(40rem, 100%); margin-inline: auto; }
+.celular .cabecalho { flex-wrap: wrap; padding: 1rem; }
+.celular .cabecalho .logo { width: 90px; }
+.celular .cabecalho .acoes { width: 100%; }
+.celular .conteudo { flex: 1; padding: 1rem 1rem 2rem; }
+.celular .barra-inferior { position: sticky; bottom: 0; }
+.celular .formulario { padding: 1rem; }
+.celular .formulario .principal { width: 100%; }
+.celular .opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.celular .opcoes.horarios { grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); }
+.celular .agendamento { grid-template-columns: 1fr auto; }
+.celular .agendamento .hora { grid-column: 1 / -1; }
+.celular .agendamento .acoes, .celular .confirmacao, .celular .alerta-do-cartao { grid-column: 1 / -1; }
