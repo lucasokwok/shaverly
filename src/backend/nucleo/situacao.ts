@@ -3,8 +3,8 @@ import type { Intervalo } from "./disponibilidade.js";
 export const SITUACOES = ["agendado", "concluido", "falta", "cancelado"] as const;
 export type Situacao = (typeof SITUACOES)[number];
 
-// Quem cancelou (RF-059). "falta-de-pagamento" e o cancelamento pelo sistema (RF-086).
-export const CANCELADO_POR = ["barbearia", "cliente", "falta-de-pagamento"] as const;
+// Quem cancelou (RF-059). Os dois ultimos sao cancelamentos pelo sistema (RF-086, RF-087).
+export const CANCELADO_POR = ["barbearia", "cliente", "falta-de-pagamento", "fim-da-assinatura"] as const;
 export type CanceladoPor = (typeof CANCELADO_POR)[number];
 
 export type Registro = Intervalo & {
@@ -28,8 +28,9 @@ export function situacaoAtual(
 }
 
 export function mudancasPermitidas(registro: Registro, agora: Date): Situacao[] {
-  // Ninguem desfaz o cancelamento por falta de pagamento (RF-086).
-  if (registro.canceladoPor === "falta-de-pagamento") return [];
+  // Ninguem desfaz um cancelamento pelo sistema (RF-086, RF-087).
+  const { canceladoPor } = registro;
+  if (canceladoPor === "falta-de-pagamento" || canceladoPor === "fim-da-assinatura") return [];
   const atual = situacaoAtual(registro, agora);
   return SITUACOES.filter((nova) => {
     if (nova === atual) return false;

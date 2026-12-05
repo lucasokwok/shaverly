@@ -148,6 +148,13 @@
       "when": 1796438966896,
       "tag": "0020_falta_de_pagamento",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796484720932,
+      "tag": "0021_fim_da_assinatura",
+      "breakpoints": true
     }
   ]
 }
