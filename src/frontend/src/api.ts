@@ -189,6 +189,8 @@ export const mensagens: Record<string, string> = {
   "profissional-nao-encontrado": "Profissional não encontrado.",
   "periodo-invalido": "A data final não pode ser anterior à inicial.",
   "barbeiro-repetido": "Já existe um barbeiro com este nome.",
+  "foto-invalida": "Envie uma foto JPG, PNG ou WebP.",
+  "foto-grande": "A foto ficou grande demais.",
   "escala-invalida":
     "Confira os horários: o fim vem depois do início, e o segundo turno depois do primeiro.",
   "convite-nao-aceito": "Não foi possível aceitar o convite. Confira o e-mail com a barbearia.",
@@ -626,6 +628,8 @@ const barbeiros = z.object({
       temAcesso: z.boolean().default(false),
       // O e-mail do convite pendente.
       convite: z.string().nullable().default(null),
+      // Endereco "data:" com a imagem ja reduzida.
+      foto: z.string().nullable().default(null),
     }),
   ),
   escalaPadrao: escala,
@@ -661,6 +665,21 @@ export async function convidarBarbeiro(id: string, email: string) {
 
 export async function cancelarConvite(id: string) {
   const resposta = await pedir(`/api/barbeiros/${id}/convite`, { method: "DELETE" });
+  if (!resposta.ok) await corpo(resposta);
+}
+
+// A foto ja reduzida do barbeiro (RD-026).
+export async function salvarFoto(id: string, foto: string) {
+  const resposta = await pedir(`/api/barbeiros/${id}/foto`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ foto }),
+  });
+  if (!resposta.ok) await corpo(resposta);
+}
+
+export async function removerFoto(id: string) {
+  const resposta = await pedir(`/api/barbeiros/${id}/foto`, { method: "DELETE" });
   if (!resposta.ok) await corpo(resposta);
 }
 
