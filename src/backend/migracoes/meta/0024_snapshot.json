@@ -1,0 +1,1282 @@
+{
+  "id": "f84770ff-3337-4090-b81b-11a7c60702ae",
+  "prevId": "4405f26c-212d-4c33-afe6-91783f9eac83",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.acessos_da_equipe": {
+      "name": "acessos_da_equipe",
+      "schema": "",
+      "columns": {
+        "conta_id": {
+          "name": "conta_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "barbearia_id": {
+          "name": "barbearia_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "perfil": {
+          "name": "perfil",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "profissional_id": {
+          "name": "profissional_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "acessos_da_equipe_barbearia_id_barbearias_id_fk": {
+          "name": "acessos_da_equipe_barbearia_id_barbearias_id_fk",
+          "tableFrom": "acessos_da_equipe",
+          "tableTo": "barbearias",
+          "columnsFrom": [
+            "barbearia_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "acessos_equipe_profissional": {
+          "name": "acessos_equipe_profissional",
+          "tableFrom": "acessos_da_equipe",
+          "tableTo": "profissionais",
+          "columnsFrom": [
+            "barbearia_id",
+            "profissional_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "acessos_equipe_email_unico": {
+          "name": "acessos_equipe_email_unico",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "acessos_equipe_perfil_valido": {
+          "name": "acessos_equipe_perfil_valido",
+          "value": "\"acessos_da_equipe\".\"perfil\" in ('dono', 'subconta', 'barbeiro')"
+        },
+        "acessos_equipe_barbeiro_com_profissional": {
+          "name": "acessos_equipe_barbeiro_com_profissional",
+          "value": "\"acessos_da_equipe\".\"perfil\" <> 'barbeiro' or \"acessos_da_equipe\".\"profissional_id\" is not null"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.agendamentos": {
+      "name": "agendamentos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "barbearia_id": {
+          "name": "barbearia_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ficha_id": {
+          "name": "ficha_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nome_do_atendido": {
+          "name": "nome_do_atendido",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "assinatura_id": {
+          "name": "assinatura_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "profissional_id": {
+          "name": "profissional_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "servico_id": {
+          "name": "servico_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "inicio": {
+          "name": "inicio",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fim": {
+          "name": "fim",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "preco_centavos": {
+          "name": "preco_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "situacao": {
+          "name": "situacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'agendado'"
+        },
+        "situacao_alterada_em": {
+          "name": "situacao_alterada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelado_por": {
+          "name": "cancelado_por",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terminado_em": {
+          "name": "terminado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "agendamentos_agenda": {
+          "name": "agendamentos_agenda",
+          "columns": [
+            {
+              "expression": "barbearia_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "inicio",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "agendamentos_da_ficha": {
+          "name": "agendamentos_da_ficha",
+          "columns": [
+            {
+              "expression": "barbearia_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ficha_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "agendamentos_barbearia_id_barbearias_id_fk": {
+          "name": "agendamentos_barbearia_id_barbearias_id_fk",
+          "tableFrom": "agendamentos",
+          "tableTo": "barbearias",
+          "columnsFrom": [
+            "barbearia_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "agendamentos_ficha": {
+          "name": "agendamentos_ficha",
+          "tableFrom": "agendamentos",
+          "tableTo": "fichas_de_clientes",
+          "columnsFrom": [
+            "barbearia_id",
+            "ficha_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "agendamentos_assinatura": {
+          "name": "agendamentos_assinatura",
+          "tableFrom": "agendamentos",
+          "tableTo": "assinaturas",
+          "columnsFrom": [
+            "barbearia_id",
+            "assinatura_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "agendamentos_profissional": {
+          "name": "agendamentos_profissional",
+          "tableFrom": "agendamentos",
+          "tableTo": "profissionais",
+          "columnsFrom": [
+            "barbearia_id",
+            "profissional_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "agendamentos_servico": {
+          "name": "agendamentos_servico",
+          "tableFrom": "agendamentos",
+          "tableTo": "servicos",
+          "columnsFrom": [
+            "barbearia_id",
+            "servico_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "agendamentos_atendido_identificado": {
+          "name": "agendamentos_atendido_identificado",
+          "value": "\"agendamentos\".\"ficha_id\" is not null or \"agendamentos\".\"nome_do_atendido\" is not null"
+        },
+        "agendamentos_fim_depois_do_inicio": {
+          "name": "agendamentos_fim_depois_do_inicio",
+          "value": "\"agendamentos\".\"fim\" > \"agendamentos\".\"inicio\""
+        },
+        "agendamentos_cancelado_por_valido": {
+          "name": "agendamentos_cancelado_por_valido",
+          "value": "\"agendamentos\".\"cancelado_por\" in ('barbearia', 'cliente', 'falta-de-pagamento', 'fim-da-assinatura')"
+        },
+        "agendamentos_cancelado_por_so_no_cancelado": {
+          "name": "agendamentos_cancelado_por_so_no_cancelado",
+          "value": "\"agendamentos\".\"cancelado_por\" is null or \"agendamentos\".\"situacao\" = 'cancelado'"
+        },
+        "agendamentos_situacao_valida": {
+          "name": "agendamentos_situacao_valida",
+          "value": "\"agendamentos\".\"situacao\" in ('agendado', 'concluido', 'falta', 'cancelado')"
+        },
+        "agendamentos_conclusao_a_partir_do_inicio": {
+          "name": "agendamentos_conclusao_a_partir_do_inicio",
+          "value": "\"agendamentos\".\"situacao\" <> 'concluido' or (\"agendamentos\".\"situacao_alterada_em\" is not null and \"agendamentos\".\"situacao_alterada_em\" >= \"agendamentos\".\"inicio\")"
+        },
+        "agendamentos_termino_dentro_do_horario": {
+          "name": "agendamentos_termino_dentro_do_horario",
+          "value": "\"agendamentos\".\"terminado_em\" is null or (\"agendamentos\".\"terminado_em\" >= \"agendamentos\".\"inicio\" and \"agendamentos\".\"terminado_em\" < \"agendamentos\".\"fim\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.assinaturas": {
+      "name": "assinaturas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "barbearia_id": {
+          "name": "barbearia_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ficha_id": {
+          "name": "ficha_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plano_id": {
+          "name": "plano_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "preco_centavos": {
+          "name": "preco_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "situacao": {
+          "name": "situacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pendente'"
+        },
+        "referencia_no_gateway": {
+          "name": "referencia_no_gateway",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url_de_pagamento": {
+          "name": "url_de_pagamento",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ciclo_inicio": {
+          "name": "ciclo_inicio",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ciclo_fim": {
+          "name": "ciclo_fim",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "em_atraso_desde": {
+          "name": "em_atraso_desde",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "assinaturas_uma_em_andamento": {
+          "name": "assinaturas_uma_em_andamento",
+          "columns": [
+            {
+              "expression": "barbearia_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ficha_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"assinaturas\".\"situacao\" <> 'cancelada'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "assinaturas_barbearia_id_barbearias_id_fk": {
+          "name": "assinaturas_barbearia_id_barbearias_id_fk",
+          "tableFrom": "assinaturas",
+          "tableTo": "barbearias",
+          "columnsFrom": [
+            "barbearia_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "assinaturas_ficha": {
+          "name": "assinaturas_ficha",
+          "tableFrom": "assinaturas",
+          "tableTo": "fichas_de_clientes",
+          "columnsFrom": [
+            "barbearia_id",
+            "ficha_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "assinaturas_plano": {
+          "name": "assinaturas_plano",
+          "tableFrom": "assinaturas",
+          "tableTo": "planos",
+          "columnsFrom": [
+            "barbearia_id",
+            "plano_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "assinaturas_referencia_unica": {
+          "name": "assinaturas_referencia_unica",
+          "nullsNotDistinct": false,
+          "columns": [
+            "referencia_no_gateway"
+          ]
+        },
+        "assinaturas_da_barbearia": {
+          "name": "assinaturas_da_barbearia",
+          "nullsNotDistinct": false,
+          "columns": [
+            "barbearia_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "assinaturas_situacao_valida": {
+          "name": "assinaturas_situacao_valida",
+          "value": "\"assinaturas\".\"situacao\" in ('pendente', 'ativa', 'em-atraso', 'cancelada')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.barbearias": {
+      "name": "barbearias",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fuso": {
+          "name": "fuso",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'America/Sao_Paulo'"
+        },
+        "intervalo_minutos": {
+          "name": "intervalo_minutos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 15
+        },
+        "carteira_no_gateway": {
+          "name": "carteira_no_gateway",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "barbearias_intervalo_positivo": {
+          "name": "barbearias_intervalo_positivo",
+          "value": "\"barbearias\".\"intervalo_minutos\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.contas_de_clientes": {
+      "name": "contas_de_clientes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "conta_id": {
+          "name": "conta_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telefone": {
+          "name": "telefone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "barbearia_favorita_id": {
+          "name": "barbearia_favorita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "contas_de_clientes_barbearia_favorita_id_barbearias_id_fk": {
+          "name": "contas_de_clientes_barbearia_favorita_id_barbearias_id_fk",
+          "tableFrom": "contas_de_clientes",
+          "tableTo": "barbearias",
+          "columnsFrom": [
+            "barbearia_favorita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "contas_de_clientes_conta_unica": {
+          "name": "contas_de_clientes_conta_unica",
+          "nullsNotDistinct": false,
+          "columns": [
+            "conta_id"
+          ]
+        },
+        "contas_de_clientes_email_unico": {
+          "name": "contas_de_clientes_email_unico",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        },
+        "contas_de_clientes_telefone_unico": {
+          "name": "contas_de_clientes_telefone_unico",
+          "nullsNotDistinct": false,
+          "columns": [
+            "telefone"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.expedientes": {
+      "name": "expedientes",
+      "schema": "",
+      "columns": {
+        "barbearia_id": {
+          "name": "barbearia_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "profissional_id": {
+          "name": "profissional_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dia_da_semana": {
+          "name": "dia_da_semana",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "inicio_minutos": {
+          "name": "inicio_minutos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fim_minutos": {
+          "name": "fim_minutos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "expedientes_barbearia_id_barbearias_id_fk": {
+          "name": "expedientes_barbearia_id_barbearias_id_fk",
+          "tableFrom": "expedientes",
+          "tableTo": "barbearias",
+          "columnsFrom": [
+            "barbearia_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "expedientes_profissional": {
+          "name": "expedientes_profissional",
+          "tableFrom": "expedientes",
+          "tableTo": "profissionais",
+          "columnsFrom": [
+            "barbearia_id",
+            "profissional_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "expedientes_profissional_id_dia_da_semana_inicio_minutos_pk": {
+          "name": "expedientes_profissional_id_dia_da_semana_inicio_minutos_pk",
+          "columns": [
+            "profissional_id",
+            "dia_da_semana",
+            "inicio_minutos"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "expedientes_dia_valido": {
+          "name": "expedientes_dia_valido",
+          "value": "\"expedientes\".\"dia_da_semana\" between 0 and 6"
+        },
+        "expedientes_periodo_valido": {
+          "name": "expedientes_periodo_valido",
+          "value": "\"expedientes\".\"inicio_minutos\" >= 0 and \"expedientes\".\"inicio_minutos\" < \"expedientes\".\"fim_minutos\" and \"expedientes\".\"fim_minutos\" <= 1440"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.fichas_de_clientes": {
+      "name": "fichas_de_clientes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "barbearia_id": {
+          "name": "barbearia_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telefone": {
+          "name": "telefone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "conta_de_cliente_id": {
+          "name": "conta_de_cliente_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "fichas_de_clientes_barbearia_id_barbearias_id_fk": {
+          "name": "fichas_de_clientes_barbearia_id_barbearias_id_fk",
+          "tableFrom": "fichas_de_clientes",
+          "tableTo": "barbearias",
+          "columnsFrom": [
+            "barbearia_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "fichas_de_clientes_conta_de_cliente_id_contas_de_clientes_id_fk": {
+          "name": "fichas_de_clientes_conta_de_cliente_id_contas_de_clientes_id_fk",
+          "tableFrom": "fichas_de_clientes",
+          "tableTo": "contas_de_clientes",
+          "columnsFrom": [
+            "conta_de_cliente_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "fichas_telefone_unico": {
+          "name": "fichas_telefone_unico",
+          "nullsNotDistinct": false,
+          "columns": [
+            "barbearia_id",
+            "telefone"
+          ]
+        },
+        "fichas_conta_unica": {
+          "name": "fichas_conta_unica",
+          "nullsNotDistinct": false,
+          "columns": [
+            "barbearia_id",
+            "conta_de_cliente_id"
+          ]
+        },
+        "fichas_da_barbearia": {
+          "name": "fichas_da_barbearia",
+          "nullsNotDistinct": false,
+          "columns": [
+            "barbearia_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.planos": {
+      "name": "planos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "barbearia_id": {
+          "name": "barbearia_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descricao": {
+          "name": "descricao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "preco_centavos": {
+          "name": "preco_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "desativado": {
+          "name": "desativado",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "planos_barbearia_id_barbearias_id_fk": {
+          "name": "planos_barbearia_id_barbearias_id_fk",
+          "tableFrom": "planos",
+          "tableTo": "barbearias",
+          "columnsFrom": [
+            "barbearia_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "planos_da_barbearia": {
+          "name": "planos_da_barbearia",
+          "nullsNotDistinct": false,
+          "columns": [
+            "barbearia_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "planos_preco_positivo": {
+          "name": "planos_preco_positivo",
+          "value": "\"planos\".\"preco_centavos\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.profissionais": {
+      "name": "profissionais",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "barbearia_id": {
+          "name": "barbearia_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "profissionais_barbearia_id_barbearias_id_fk": {
+          "name": "profissionais_barbearia_id_barbearias_id_fk",
+          "tableFrom": "profissionais",
+          "tableTo": "barbearias",
+          "columnsFrom": [
+            "barbearia_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "profissionais_da_barbearia": {
+          "name": "profissionais_da_barbearia",
+          "nullsNotDistinct": false,
+          "columns": [
+            "barbearia_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.servicos": {
+      "name": "servicos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "barbearia_id": {
+          "name": "barbearia_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "duracao_minutos": {
+          "name": "duracao_minutos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "preco_centavos": {
+          "name": "preco_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comissao_avulso": {
+          "name": "comissao_avulso",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "comissao_plano": {
+          "name": "comissao_plano",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "servicos_nome_unico": {
+          "name": "servicos_nome_unico",
+          "columns": [
+            {
+              "expression": "barbearia_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(btrim(\"nome\"))",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "servicos_barbearia_id_barbearias_id_fk": {
+          "name": "servicos_barbearia_id_barbearias_id_fk",
+          "tableFrom": "servicos",
+          "tableTo": "barbearias",
+          "columnsFrom": [
+            "barbearia_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "servicos_da_barbearia": {
+          "name": "servicos_da_barbearia",
+          "nullsNotDistinct": false,
+          "columns": [
+            "barbearia_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "servicos_comissao_avulso_valida": {
+          "name": "servicos_comissao_avulso_valida",
+          "value": "\"servicos\".\"comissao_avulso\" between 0 and 100"
+        },
+        "servicos_comissao_plano_valida": {
+          "name": "servicos_comissao_plano_valida",
+          "value": "\"servicos\".\"comissao_plano\" between 0 and 100"
+        },
+        "servicos_duracao_positiva": {
+          "name": "servicos_duracao_positiva",
+          "value": "\"servicos\".\"duracao_minutos\" > 0"
+        },
+        "servicos_preco_nao_negativo": {
+          "name": "servicos_preco_nao_negativo",
+          "value": "\"servicos\".\"preco_centavos\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.planos_servicos": {
+      "name": "planos_servicos",
+      "schema": "",
+      "columns": {
+        "barbearia_id": {
+          "name": "barbearia_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plano_id": {
+          "name": "plano_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "servico_id": {
+          "name": "servico_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cota_titular": {
+          "name": "cota_titular",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cota_dependentes": {
+          "name": "cota_dependentes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "planos_servicos_barbearia_id_barbearias_id_fk": {
+          "name": "planos_servicos_barbearia_id_barbearias_id_fk",
+          "tableFrom": "planos_servicos",
+          "tableTo": "barbearias",
+          "columnsFrom": [
+            "barbearia_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "planos_servicos_plano": {
+          "name": "planos_servicos_plano",
+          "tableFrom": "planos_servicos",
+          "tableTo": "planos",
+          "columnsFrom": [
+            "barbearia_id",
+            "plano_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "planos_servicos_servico": {
+          "name": "planos_servicos_servico",
+          "tableFrom": "planos_servicos",
+          "tableTo": "servicos",
+          "columnsFrom": [
+            "barbearia_id",
+            "servico_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "planos_servicos_plano_id_servico_id_pk": {
+          "name": "planos_servicos_plano_id_servico_id_pk",
+          "columns": [
+            "plano_id",
+            "servico_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "planos_servicos_cotas_validas": {
+          "name": "planos_servicos_cotas_validas",
+          "value": "\"planos_servicos\".\"cota_titular\" >= 0 and \"planos_servicos\".\"cota_dependentes\" >= 0 and \"planos_servicos\".\"cota_titular\" + \"planos_servicos\".\"cota_dependentes\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.profissionais_servicos": {
+      "name": "profissionais_servicos",
+      "schema": "",
+      "columns": {
+        "barbearia_id": {
+          "name": "barbearia_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "profissional_id": {
+          "name": "profissional_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "servico_id": {
+          "name": "servico_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "profissionais_servicos_barbearia_id_barbearias_id_fk": {
+          "name": "profissionais_servicos_barbearia_id_barbearias_id_fk",
+          "tableFrom": "profissionais_servicos",
+          "tableTo": "barbearias",
+          "columnsFrom": [
+            "barbearia_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "vinculos_profissional": {
+          "name": "vinculos_profissional",
+          "tableFrom": "profissionais_servicos",
+          "tableTo": "profissionais",
+          "columnsFrom": [
+            "barbearia_id",
+            "profissional_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "vinculos_servico": {
+          "name": "vinculos_servico",
+          "tableFrom": "profissionais_servicos",
+          "tableTo": "servicos",
+          "columnsFrom": [
+            "barbearia_id",
+            "servico_id"
+          ],
+          "columnsTo": [
+            "barbearia_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "profissionais_servicos_profissional_id_servico_id_pk": {
+          "name": "profissionais_servicos_profissional_id_servico_id_pk",
+          "columns": [
+            "profissional_id",
+            "servico_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

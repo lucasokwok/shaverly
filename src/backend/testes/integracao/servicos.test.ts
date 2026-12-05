@@ -126,3 +126,82 @@ describe("servicos do dono: comissoes e barbeiros (RD-024)", () => {
     expect((await conta.inject({ method: "GET", url: "/api/servicos" })).statusCode).toBe(403);
   });
 });
+
+describe("criar e editar servicos (RD-024)", () => {
+  const sobrancelha = { nome: "Sobrancelha", duracaoMinutos: 15, precoCentavos: 2000 };
+  const criar = (payload: object) => ({ method: "POST" as const, url: "/api/servicos", payload });
+
+  it("cria sem barbeiro e com comissoes zeradas, so na propria barbearia", async () => {
+    const { dono, doServico } = await cenario();
+    const outra = await cenario();
+
+    const resposta = await dono.inject(criar(sobrancelha));
+
+    expect(resposta.statusCode).toBe(201);
+    const { id } = resposta.json();
+    expect(await doServico(id)).toEqual({
+      id,
+      ...sobrancelha,
+      comissaoAvulso: 0,
+      comissaoPlano: 0,
+      profissionais: [],
+    });
+    expect(await outra.doServico(id)).toBeUndefined();
+    expect((await outra.dono.inject(criar(sobrancelha))).statusCode).toBe(201);
+  });
+
+  it("recusa o nome repetido, mesmo em pedidos simultaneos", async () => {
+    const { dono, listar } = await cenario();
+
+    expect((await dono.inject(criar({ ...sobrancelha, nome: " corte " }))).json()).toEqual({ erro: "nome-repetido" });
+    const juntos = await Promise.all([sobrancelha, sobrancelha, sobrancelha].map((s) => dono.inject(criar(s))));
+
+    expect(juntos.map((r) => r.statusCode).sort()).toEqual([201, 422, 422]);
+    expect((await listar()).servicos).toHaveLength(3);
+  });
+
+  it("edita junto das comissoes, e o ja marcado mantem preco e termino", async () => {
+    const { barbearia, dono, doServico, configurar } = await cenario();
+    const marcar = (inicio: string) =>
+      dono.inject({
+        method: "POST",
+        url: "/api/agendamentos",
+        payload: {
+          telefone: "", nome: "Joao", paraDependente: false, nomeDoDependente: "",
+          servicoId: barbearia.barba, profissionalId: barbearia.marcos, inicio,
+        },
+      });
+    await marcar("2026-11-30T10:00");
+
+    const dados = { nome: "Barba completa", duracaoMinutos: 60, precoCentavos: 6000 };
+    const resposta = await configurar(barbearia.barba, { ...configuracao([barbearia.marcos]), dados });
+
+    expect(resposta.statusCode).toBe(204);
+    expect(await doServico(barbearia.barba)).toMatchObject({ ...dados, comissaoAvulso: 40 });
+    const { agendamentos } = (
+      await dono.inject({ method: "GET", url: "/api/agendamentos", query: { data: "2026-11-30" } })
+    ).json();
+    expect(agendamentos).toMatchObject([
+      { servico: "Barba completa", precoCentavos: 3500, fim: "2026-11-30T13:30:00.000Z" },
+    ]);
+  });
+
+  it("nao grava nada se a edicao for recusada, e aceita manter o proprio nome", async () => {
+    const { barbearia, doServico, configurar } = await cenario();
+    const dados = (nome: string) => ({ nome, duracaoMinutos: 45, precoCentavos: 5000 });
+    const mudar = (nome: string) =>
+      configurar(barbearia.corte, { ...configuracao([]), dados: dados(nome) });
+
+    expect((await mudar("Barba")).json()).toEqual({ erro: "nome-repetido" });
+    expect(await doServico(barbearia.corte)).toMatchObject({ nome: "Corte", comissaoAvulso: 0 });
+    expect((await mudar("CORTE")).statusCode).toBe(204);
+  });
+
+  it.each(["subconta", "barbeiro"] as const)("o perfil %s nao cria", async (perfil) => {
+    const { barbearia } = await cenario();
+    const profissionalId = perfil === "barbeiro" ? barbearia.rafael : null;
+    const { token } = await liberarConta(repositorio, barbearia.id, perfil, profissionalId);
+
+    expect((await comSessao(app, token).inject(criar(sobrancelha))).statusCode).toBe(403);
+  });
+});

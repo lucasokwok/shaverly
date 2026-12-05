@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "servicos_nome_unico" ON "servicos" USING btree ("barbearia_id",lower(btrim("nome")));

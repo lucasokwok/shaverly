@@ -55,6 +55,8 @@ export const servicos = pgTable(
   },
   (t) => [
     unique("servicos_da_barbearia").on(t.barbeariaId, t.id),
+    // O nome nao se repete na barbearia, tambem em pedidos simultaneos (RD-024).
+    uniqueIndex("servicos_nome_unico").on(t.barbeariaId, sql`lower(btrim(${t.nome}))`),
     check("servicos_comissao_avulso_valida", sql`${t.comissaoAvulso} between 0 and 100`),
     check("servicos_comissao_plano_valida", sql`${t.comissaoPlano} between 0 and 100`),
     check("servicos_duracao_positiva", sql`${t.duracaoMinutos} > 0`),
