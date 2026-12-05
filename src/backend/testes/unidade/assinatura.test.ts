@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aplicarPagamento, decidirAssinatura } from "../../nucleo/assinatura.js";
+import { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura } from "../../nucleo/assinatura.js";
 
 const plano = { nome: "Familia", precoCentavos: 15000 };
 
@@ -43,13 +43,18 @@ describe("aplicarPagamento (RF-082, RF-083)", () => {
     expect(aplicarPagamento({ situacao: "pendente", cicloFim: null }, recusado)).toBeNull();
   });
 
-  it("ignora a recusa anterior ao ciclo atual", () => {
-    const atual = { situacao: "ativa", cicloInicio: dia("2026-12-05"), cicloFim: null } as const;
-
-    expect(aplicarPagamento(atual, recusado)).toBeNull();
+  it("ignora a recusa de um ciclo que ja foi pago", () => {
+    expect(aplicarPagamento({ situacao: "ativa", cicloFim: ciclo.cicloFim }, recusado)).toBeNull();
   });
 
   it("nada muda na cancelada", () => {
     expect(aplicarPagamento({ situacao: "cancelada", cicloFim: null }, pago)).toBeNull();
+  });
+});
+
+describe("aoEncerrarCobranca (RF-082)", () => {
+  it("cancela so a pendente", () => {
+    expect(aoEncerrarCobranca({ situacao: "pendente" })).toEqual({ situacao: "cancelada" });
+    expect(aoEncerrarCobranca({ situacao: "ativa" })).toBeNull();
   });
 });

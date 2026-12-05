@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { criarGatewayFalso, proximaCobranca } from "../../casca/gateway-falso.js";
+import { criarGatewayFalso } from "../../casca/gateway-falso.js";
+import { proximaCobranca } from "../../casca/proxima-cobranca.js";
 import { testarContratoDoGateway } from "./contrato-do-gateway.js";
 
 testarContratoDoGateway("falso", criarGatewayFalso);

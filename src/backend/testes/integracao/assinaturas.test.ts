@@ -4,6 +4,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { criarApp } from "../../casca/app.js";
 import { criarBanco } from "../../casca/banco.js";
 import { assinaturas, barbearias, fichasDeClientes } from "../../casca/esquema.js";
+import { criarGatewayAsaas } from "../../casca/gateway-asaas.js";
 import { criarGatewayFalso } from "../../casca/gateway-falso.js";
 import { criarRepositorio } from "../../casca/repositorio.js";
 import type { GatewayDePagamento } from "../../nucleo/gateway-de-pagamento.js";
@@ -187,5 +188,55 @@ describe("resultado do pagamento e abandono (RF-082, RF-083)", () => {
     const { id } = (await assinar()).json();
 
     expect((await simular(id, "confirmado")).statusCode).toBe(404);
+  });
+});
+
+describe("webhook do Asaas (RF-018)", () => {
+  const senha = "senha-do-webhook-de-teste-com-32-letras";
+  const checkoutId = randomUUID();
+  const asaas = criarGatewayAsaas({
+    chave: "chave",
+    urlDoSite: "https://site.teste",
+    taxaPercentual: 10,
+    senhaDoWebhook: senha,
+    relogio: () => new Date("2026-11-28T12:00:00Z"),
+    buscar: async () => Response.json({ id: checkoutId, link: "https://asaas.teste/c" }),
+  });
+  const doAsaas = montar(asaas);
+  const avisar = (corpo: object, token = senha, deApp = doAsaas) =>
+    deApp.inject({
+      method: "POST",
+      url: "/api/gateway/eventos",
+      headers: { "asaas-access-token": token },
+      payload: corpo,
+    });
+
+  it("ativa a assinatura sem login, somente com a senha", async () => {
+    const { barbearia, assinar, consultar } = await cenario(doAsaas);
+    await banco.db
+      .update(barbearias)
+      .set({ carteiraNoGateway: "carteira" })
+      .where(eq(barbearias.id, barbearia.id));
+    await assinar();
+    const aviso = {
+      event: "PAYMENT_CONFIRMED",
+      payment: { checkoutSession: checkoutId, dueDate: "2026-11-28" },
+    };
+
+    expect((await avisar(aviso, "errada")).statusCode).toBe(401);
+    expect((await consultar()).json().assinatura.situacao).toBe("pendente");
+    expect((await avisar(aviso)).statusCode).toBe(200);
+
+    expect((await consultar()).json().assinatura).toMatchObject({
+      situacao: "ativa",
+      cicloFim: "2026-12-28T12:00:00.000Z",
+    });
+  });
+
+  it("aceita o aviso de uma cobranca desconhecida, e nao existe sem gateway que o leia", async () => {
+    const aviso = { event: "CHECKOUT_EXPIRED", checkout: { id: randomUUID() } };
+
+    expect((await avisar(aviso)).statusCode).toBe(200);
+    expect((await avisar(aviso, senha, app)).statusCode).toBe(404);
   });
 });

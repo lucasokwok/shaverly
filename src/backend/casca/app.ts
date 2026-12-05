@@ -3,6 +3,7 @@ import type { GatewayDePagamento } from "../nucleo/gateway-de-pagamento.js";
 import { avaliarSaude } from "../nucleo/saude.js";
 import { exigirAcesso, exigirCliente, exigirLogin, type DependenciasDeAcesso } from "./acesso.js";
 import type { Banco } from "./banco.js";
+import { registrarAvisosDoGateway } from "./rotas-de-assinatura.js";
 import { registrarRepasseDoLogin } from "./repasse.js";
 import { registrarConferenciaDeConta, registrarRotasDaConta } from "./rotas-da-conta.js";
 import { registrarRotasDoCliente } from "./rotas-do-cliente.js";
@@ -34,6 +35,7 @@ export function criarApp({
 
   registrarRepasseDoLogin(app, urlDoLogin);
   registrarConferenciaDeConta(app, { repositorio });
+  registrarAvisosDoGateway(app, { repositorio, gateway });
 
   // Rotas de qualquer conta logada.
   app.register(async (conta) => {

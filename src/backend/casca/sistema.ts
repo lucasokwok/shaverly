@@ -17,6 +17,8 @@ const ambiente = z.object({
 const doAsaas = z.object({
   ASAAS_API_KEY: z.string().startsWith("$aact_hmlg_", "Use somente uma chave de sandbox"),
   URL_DO_SITE: z.url(),
+  // O Asaas exige 32 caracteres ou mais.
+  ASAAS_WEBHOOK_TOKEN: z.string().min(32),
   // A parte do Shaverly em cada cobranca (RF-081).
   TAXA_SHAVERLY_PERCENTUAL: z.coerce.number().min(0).max(100).default(10),
 });
@@ -30,6 +32,7 @@ function escolherGateway(variaveis: Record<string, string | undefined>, relogio:
     chave: asaas.ASAAS_API_KEY,
     urlDoSite: asaas.URL_DO_SITE,
     taxaPercentual: asaas.TAXA_SHAVERLY_PERCENTUAL,
+    senhaDoWebhook: asaas.ASAAS_WEBHOOK_TOKEN,
     relogio,
   });
 }

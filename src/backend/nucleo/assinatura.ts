@@ -15,13 +15,13 @@ export function decidirAssinatura<Plano>(plano: Plano | null, doCliente: Situaca
 // O que o gateway informa sobre uma cobranca (RF-018).
 export type EventoDePagamento = {
   resultado: "confirmado" | "recusado";
+  // O ciclo que a cobranca paga: comeca em "em" e vai ate a proxima.
   em: Date;
   proximaCobranca: Date;
 };
 
 type CicloAtual = {
   situacao: SituacaoDaAssinatura;
-  cicloInicio?: Date | null;
   cicloFim: Date | null;
 };
 
@@ -29,12 +29,16 @@ type CicloAtual = {
 // quem ainda nao foi ativo ou assinatura cancelada (RF-082, RF-083).
 export function aplicarPagamento(atual: CicloAtual, evento: EventoDePagamento) {
   if (atual.situacao === "cancelada") return null;
-  if (evento.resultado === "recusado") {
-    const antiga = atual.cicloInicio && evento.em < atual.cicloInicio;
-    if (atual.situacao !== "ativa" || antiga) return null;
-    return { situacao: "em-atraso" as const };
-  }
+  // O ciclo desta cobranca, ou um posterior, ja foi pago.
   if (atual.cicloFim && evento.proximaCobranca <= atual.cicloFim) return null;
+  if (evento.resultado === "recusado") {
+    return atual.situacao === "ativa" ? { situacao: "em-atraso" as const } : null;
+  }
   const { em: cicloInicio, proximaCobranca: cicloFim } = evento;
   return { situacao: "ativa" as const, cicloInicio, cicloFim };
+}
+
+// A pagina de pagamento venceu ou foi cancelada sem pagamento (RF-082).
+export function aoEncerrarCobranca({ situacao }: { situacao: SituacaoDaAssinatura }) {
+  return situacao === "pendente" ? { situacao: "cancelada" as const } : null;
 }
