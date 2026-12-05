@@ -374,3 +374,22 @@ export const pagamentosDeAssinaturas = pgTable(
     check("pagamentos_valor_positivo", sql`${t.valorCentavos} > 0`),
   ],
 );
+
+// O e-mail com que um barbeiro ainda vai criar a conta (RD-026).
+export const convitesDeBarbeiros = pgTable(
+  "convites_de_barbeiros",
+  {
+    barbeariaId: daBarbearia(),
+    profissionalId: uuid("profissional_id").notNull(),
+    // Em minusculas, e unico no sistema todo.
+    email: text("email").notNull().unique("convites_email_unico"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.barbeariaId, t.profissionalId] }),
+    foreignKey({
+      name: "convites_profissional",
+      columns: [t.barbeariaId, t.profissionalId],
+      foreignColumns: [profissionais.barbeariaId, profissionais.id],
+    }),
+  ],
+);

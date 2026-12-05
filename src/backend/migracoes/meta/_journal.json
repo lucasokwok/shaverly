@@ -197,6 +197,13 @@
       "when": 1796499960434,
       "tag": "0027_destaque",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796502450996,
+      "tag": "0028_convites_de_barbeiros",
+      "breakpoints": true
     }
   ]
 }

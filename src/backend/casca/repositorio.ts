@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gt, inArray, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
+import type { decidirConvite } from "../nucleo/convite.js";
 import type { lerBarbeiro } from "../nucleo/barbeiro.js";
 import {
   decidirCancelamento,
@@ -27,6 +28,7 @@ import {
   assinaturas,
   pagamentosDeAssinaturas,
   barbearias,
+  convitesDeBarbeiros,
   fichasDeClientes,
   contasDeClientes,
   expedientes,
@@ -316,6 +318,17 @@ async function cancelarVencidos(tx: Transacao, barbeariaId: string, agora: Date,
 }
 
 export type Liberacao = Acesso & { contaId: string; email: string };
+
+// Contas do servico de login com o e-mail, inclusive as que nunca chegaram as nossas tabelas
+// (RD-026). A tabela e do Neon Auth: so e lida, e nao existe no banco local nem no CI.
+async function contasNoLogin(db: Pick<Banco["db"], "execute">, email: string) {
+  const tabela = await db.execute(sql`select to_regclass('neon_auth."user"') as nome`);
+  if (!tabela.rows[0]?.nome) return 0;
+  const contas = await db.execute(
+    sql`select count(*)::int as total from neon_auth."user" where lower(email) = ${email}`,
+  );
+  return Number(contas.rows[0]?.total);
+}
 
 // Toda consulta recebe a barbearia e filtra por ela (RD-005). A excecao e a liberacao
 // de acesso, que e o que informa a barbearia de uma conta.
@@ -953,10 +966,83 @@ export function criarRepositorio({ db }: Banco) {
         .select()
         .from(expedientes)
         .where(eq(expedientes.barbeariaId, barbeariaId));
+      const acessos = await db
+        .select({ profissionalId: acessosDaEquipe.profissionalId })
+        .from(acessosDaEquipe)
+        .where(eq(acessosDaEquipe.barbeariaId, barbeariaId));
+      const convites = await db
+        .select()
+        .from(convitesDeBarbeiros)
+        .where(eq(convitesDeBarbeiros.barbeariaId, barbeariaId));
       return todos.map((p) => ({
         ...p,
         periodos: periodos.filter((e) => e.profissionalId === p.id),
+        temAcesso: acessos.some((a) => a.profissionalId === p.id),
+        convite: convites.find((c) => c.profissionalId === p.id)?.email ?? null,
       }));
+    },
+
+    // Registra ou troca o e-mail convidado do barbeiro. A decisao e tomada com a barbearia
+    // travada; entre barbearias, a restricao unica segura o e-mail repetido.
+    async convidar(
+      barbeariaId: string,
+      profissionalId: string,
+      email: string,
+      decidir: (fatos: { jaUsado: boolean; temAcesso: boolean }) => ReturnType<typeof decidirConvite>,
+    ) {
+      const gravacao = db.transaction(async (tx) => {
+        await tx
+          .select({ id: barbearias.id })
+          .from(barbearias)
+          .where(eq(barbearias.id, barbeariaId))
+          .for("no key update");
+        const [profissional] = await tx
+          .select({ id: profissionais.id })
+          .from(profissionais)
+          .where(and(eq(profissionais.barbeariaId, barbeariaId), eq(profissionais.id, profissionalId)));
+        if (!profissional) return { ok: false as const, erro: "profissional-nao-encontrado" as const };
+
+        const procurado = email.trim().toLowerCase();
+        const doBarbeiro = eq(convitesDeBarbeiros.profissionalId, profissionalId);
+        const usos = [
+          await tx.$count(contasDeClientes, sql`lower(${contasDeClientes.email}) = ${procurado}`),
+          await tx.$count(acessosDaEquipe, sql`lower(${acessosDaEquipe.email}) = ${procurado}`),
+          await tx.$count(
+            convitesDeBarbeiros,
+            and(eq(convitesDeBarbeiros.email, procurado), sql`not (${doBarbeiro})`),
+          ),
+          await contasNoLogin(tx, procurado),
+        ];
+        const acessos = await tx.$count(
+          acessosDaEquipe,
+          eq(acessosDaEquipe.profissionalId, profissionalId),
+        );
+        const decisao = decidir({ jaUsado: usos.some((n) => n > 0), temAcesso: acessos > 0 });
+        if (!decisao.ok) return decisao;
+        await tx
+          .insert(convitesDeBarbeiros)
+          .values({ barbeariaId, profissionalId, email: decisao.email })
+          .onConflictDoUpdate({
+            target: [convitesDeBarbeiros.barbeariaId, convitesDeBarbeiros.profissionalId],
+            set: { email: decisao.email },
+          });
+        return decisao;
+      });
+      return gravacao.catch((erro: unknown) => {
+        if (violouUnicidade(erro)) return { ok: false as const, erro: "email-ja-usado" as const };
+        throw erro;
+      });
+    },
+
+    async cancelarConvite(barbeariaId: string, profissionalId: string) {
+      await db
+        .delete(convitesDeBarbeiros)
+        .where(
+          and(
+            eq(convitesDeBarbeiros.barbeariaId, barbeariaId),
+            eq(convitesDeBarbeiros.profissionalId, profissionalId),
+          ),
+        );
     },
 
     // Cria (id null) ou edita um barbeiro e troca a escala. A decisao e tomada com a
