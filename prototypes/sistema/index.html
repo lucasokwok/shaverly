@@ -10,12 +10,21 @@
 <body>
   <!-- Protótipo estático: nomes, horários e valores fictícios. Nada aqui grava dados. -->
   <nav class="mostruario" aria-label="Telas do protótipo">
-    <strong>Protótipo das telas · dados fictícios</strong>
-    <div class="grupo"><span>Entrada</span><a href="#entrar">Entrar</a><a href="#indisponivel">Sem banco</a><a href="#criar-conta">Criar conta</a><a href="#completar">Completar cadastro</a></div>
-    <div class="grupo"><span>Dono</span><a href="#agenda">Agenda</a><a href="#historico">Histórico</a><a href="#planos">Planos</a></div>
-    <div class="grupo"><span>Subconta</span><a href="#subconta">Agenda</a></div>
-    <div class="grupo"><span>Barbeiro</span><a href="#barbeiro">Agenda</a></div>
-    <div class="grupo"><span>Cliente</span><a href="#barbearias">Escolha da barbearia</a><a href="#agendar">Agendar</a><a href="#meus">Meus agendamentos</a><a href="#planos-cliente">Planos</a><a href="#assinatura-pendente">Assinatura pendente</a><a href="#assinatura-ativa">Ativa</a><a href="#assinatura-em-atraso">Em atraso</a></div>
+    <div class="linha">
+      <strong>Protótipo das telas · dados fictícios</strong>
+      <div class="abas" aria-label="Perfis">
+        <a class="aba dono" href="#agenda">Dono</a>
+        <a class="aba subconta" href="#subconta">Subconta</a>
+        <a class="aba barbeiro" href="#barbeiro">Barbeiro</a>
+        <a class="aba cliente" href="#barbearias">Cliente</a>
+      </div>
+      <div class="antes"><span>Antes do login</span><a href="#entrar">Entrar</a><a href="#indisponivel">Sem banco</a><a href="#criar-conta">Criar conta</a></div>
+    </div>
+    <p class="dica">Escolha um perfil para ver as telas dele.</p>
+    <div class="grupo dono"><a href="#agenda">Agenda</a><a href="#historico">Histórico</a><a href="#planos">Planos</a></div>
+    <div class="grupo subconta"><a href="#subconta">Agenda</a><span class="obs">O histórico é o mesmo do dono.</span></div>
+    <div class="grupo barbeiro"><a href="#barbeiro">Agenda</a><span class="obs">Sem menu: só os próprios atendimentos.</span></div>
+    <div class="grupo cliente"><a href="#completar">Completar cadastro</a><a href="#barbearias">Escolha da barbearia</a><a href="#agendar">Agendar</a><a href="#meus">Meus agendamentos</a><a href="#planos-cliente">Planos</a><a href="#assinatura-pendente">Assinatura pendente</a><a href="#assinatura-ativa">Ativa</a><a href="#assinatura-em-atraso">Em atraso</a></div>
   </nav>
 
   <main>
@@ -58,7 +67,7 @@
       </form>
       <p class="slogan">Seu negócio no ritmo certo.</p>
     </section>
-    <section class="tela entrada" id="completar" aria-label="Complete seu cadastro">
+    <section class="tela entrada do-cliente" id="completar" aria-label="Complete seu cadastro">
       <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
       <form class="cartao">
         <h2>Complete seu cadastro</h2>
@@ -69,7 +78,7 @@
       </form>
       <p class="slogan">Seu negócio no ritmo certo.</p>
     </section>
-    <section class="tela" id="agenda" aria-label="Agenda do dono">
+    <section class="tela do-dono" id="agenda" aria-label="Agenda do dono">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
@@ -157,7 +166,7 @@
         </div>
       </div>
     </section>
-    <section class="tela" id="historico" aria-label="Histórico do cliente">
+    <section class="tela do-dono" id="historico" aria-label="Histórico do cliente">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
@@ -204,7 +213,7 @@
       </div>
     </section>
 
-    <section class="tela" id="planos" aria-label="Planos do dono">
+    <section class="tela do-dono" id="planos" aria-label="Planos do dono">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
@@ -255,7 +264,7 @@
         </div>
       </div>
     </section>
-    <section class="tela" id="barbearias" aria-label="Escolha da barbearia">
+    <section class="tela do-cliente" id="barbearias" aria-label="Escolha da barbearia">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
@@ -275,7 +284,7 @@
         </div>
       </div>
     </section>
-    <section class="tela" id="agendar" aria-label="Agendar">
+    <section class="tela do-cliente" id="agendar" aria-label="Agendar">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
@@ -313,7 +322,7 @@
         </div>
       </div>
     </section>
-    <section class="tela" id="meus" aria-label="Meus agendamentos">
+    <section class="tela do-cliente" id="meus" aria-label="Meus agendamentos">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
@@ -370,7 +379,7 @@
         </div>
       </div>
     </section>
-    <section class="tela" id="planos-cliente" aria-label="Planos do cliente">
+    <section class="tela do-cliente" id="planos-cliente" aria-label="Planos do cliente">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
@@ -407,7 +416,7 @@
         </div>
       </div>
     </section>
-    <section class="tela" id="assinatura-pendente" aria-label="Assinatura pendente">
+    <section class="tela do-cliente" id="assinatura-pendente" aria-label="Assinatura pendente">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
@@ -455,7 +464,7 @@
         </div>
       </div>
     </section>
-    <section class="tela" id="assinatura-ativa" aria-label="Assinatura ativa">
+    <section class="tela do-cliente" id="assinatura-ativa" aria-label="Assinatura ativa">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
@@ -499,7 +508,7 @@
         </div>
       </div>
     </section>
-    <section class="tela" id="assinatura-em-atraso" aria-label="Assinatura em atraso">
+    <section class="tela do-cliente" id="assinatura-em-atraso" aria-label="Assinatura em atraso">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
@@ -540,7 +549,7 @@
         </div>
       </div>
     </section>
-    <section class="tela" id="subconta" aria-label="Agenda da subconta">
+    <section class="tela do-subconta" id="subconta" aria-label="Agenda da subconta">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
@@ -576,7 +585,7 @@
         </div>
       </div>
     </section>
-    <section class="tela" id="barbeiro" aria-label="Agenda do barbeiro">
+    <section class="tela do-barbeiro" id="barbeiro" aria-label="Agenda do barbeiro">
       <div class="painel sem-menu">
         <div>
           <header class="cabecalho">

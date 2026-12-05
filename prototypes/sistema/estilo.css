@@ -15,11 +15,24 @@ h1, h2 { font-family: var(--titulo); font-weight: 400; letter-spacing: -.02em; l
 .logo { display: block; height: auto; filter: var(--logo-filtro); }
 
 /* Mostruário: navegação entre as telas fictícias, fora do sistema. */
-.mostruario { position: sticky; top: 0; z-index: 10; display: grid; gap: .35rem; padding: .6rem 1.5rem; background: var(--olive-dark); color: var(--linen); font-size: .8125rem; }
-.mostruario .grupo { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
-.mostruario .grupo span { min-width: 5.5rem; color: var(--sobre-escuro); font-weight: 600; text-transform: uppercase; font-size: .6875rem; letter-spacing: .05em; }
+.mostruario { position: sticky; top: 0; z-index: 10; display: grid; gap: .5rem; padding: .6rem 1.5rem; background: var(--olive-dark); color: var(--linen); font-size: .8125rem; }
 .mostruario a { color: var(--linen); }
 .mostruario a:hover { color: var(--white); }
+.mostruario .linha { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; }
+.abas { display: flex; gap: .25rem; padding: .2rem; border-radius: 8px; background: rgb(0 0 0 / .2); }
+.aba { padding: .3rem .9rem; border-radius: 6px; font-weight: 600; text-decoration: none; }
+.antes { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-left: auto; }
+.antes span, .obs { color: var(--sobre-escuro); }
+.antes span { font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.obs { font-size: .75rem; }
+.grupo { display: none; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.1rem; }
+.dica { margin: 0; color: var(--sobre-escuro); font-size: .75rem; }
+/* O perfil da tela aberta mostra as telas dele e marca a aba; nas telas de antes do login, aparece a dica. */
+body:has(.do-dono:target) .grupo.dono, body:has(.do-subconta:target) .grupo.subconta,
+body:has(.do-barbeiro:target) .grupo.barbeiro, body:has(.do-cliente:target) .grupo.cliente { display: flex; }
+body:has(.do-dono:target) .aba.dono, body:has(.do-subconta:target) .aba.subconta,
+body:has(.do-barbeiro:target) .aba.barbeiro, body:has(.do-cliente:target) .aba.cliente { background: var(--linen); color: var(--olive-dark); }
+body:has(.do-dono:target, .do-subconta:target, .do-barbeiro:target, .do-cliente:target) .dica { display: none; }
 .tela { min-height: calc(100vh - 3rem); scroll-margin-top: 100vh; }
 .tela:not(:target):not(.inicial), .tela.inicial:has(~ .tela:target) { display: none; }
 
