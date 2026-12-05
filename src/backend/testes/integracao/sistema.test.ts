@@ -26,6 +26,16 @@ describe("criarAppDoSistema", () => {
     expect(agenda.statusCode).toBe(401);
   });
 
+  it("exige a chave e o endereco do site para o Asaas, e aceita somente o sandbox", () => {
+    const asaas = { ...ambiente, GATEWAY_DE_PAGAMENTO: "asaas", URL_DO_SITE: "https://site.teste" };
+
+    expect(() => criarAppDoSistema(asaas)).toThrow("ASAAS_API_KEY");
+    expect(() => criarAppDoSistema({ ...asaas, ASAAS_API_KEY: "$aact_prod_x" })).toThrow("sandbox");
+    expect(() =>
+      criarAppDoSistema({ ...asaas, ASAAS_API_KEY: "$aact_hmlg_x", URL_DO_SITE: undefined }),
+    ).toThrow("URL_DO_SITE");
+  });
+
   it.each(["DATABASE_URL", "NEON_AUTH_URL"])("recusa iniciar sem %s", (variavel) => {
     expect(() => criarAppDoSistema({ ...ambiente, [variavel]: undefined })).toThrow(variavel);
   });

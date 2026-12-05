@@ -454,6 +454,14 @@ export function criarRepositorio({ db }: Banco) {
       });
     },
 
+    async carteiraDaBarbearia(barbeariaId: string) {
+      const [barbearia] = await db
+        .select({ carteira: barbearias.carteiraNoGateway })
+        .from(barbearias)
+        .where(eq(barbearias.id, barbeariaId));
+      return barbearia?.carteira ?? null;
+    },
+
     async guardarCobranca(
       barbeariaId: string,
       id: string,

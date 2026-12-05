@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import type { Banco } from "./banco.js";
 import { barbearias, expedientes, profissionais, servicos, vinculos } from "./esquema.js";
 
@@ -9,7 +10,7 @@ export const SEGUNDA_BARBEARIA = uuid(2);
 export const RAFAEL = uuid(11);
 export const MARCOS = uuid(12);
 
-export async function semear({ db }: Banco) {
+export async function semear({ db }: Banco, carteiraNoGateway?: string) {
   const barbeariaId = BARBEARIA_INICIAL;
   const [rafael, marcos, joana] = [RAFAEL, MARCOS, uuid(13)];
   const [corte, barba, combo] = [uuid(21), uuid(22), uuid(23)];
@@ -76,6 +77,11 @@ export async function semear({ db }: Banco) {
     .onConflictDoNothing();
 
   await semearSegundaBarbearia(db);
+
+  // Sem a variavel, a carteira ja gravada fica como esta.
+  if (carteiraNoGateway) {
+    await db.update(barbearias).set({ carteiraNoGateway }).where(eq(barbearias.id, barbeariaId));
+  }
 }
 
 async function semearSegundaBarbearia(db: Banco["db"]) {

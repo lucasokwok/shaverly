@@ -51,11 +51,16 @@ export function registrarRotasDeAssinatura(
     if (!alvo) return reply.code(404).send(naoEncontrada);
     if (!gateway) return reply.code(503).send({ erro: "pagamento-indisponivel" });
 
-    const abandonada = await repositorio.abandonarAssinatura(
-      alvo.barbeariaId,
-      alvo.id,
-      (referencia) => gateway.cancelarAssinatura(referencia),
-    );
+    let abandonada: boolean;
+    try {
+      abandonada = await repositorio.abandonarAssinatura(alvo.barbeariaId, alvo.id, (referencia) =>
+        gateway.cancelarAssinatura(referencia),
+      );
+    } catch (erro) {
+      // Sem o cancelamento no gateway, a pendente continua: ela ainda poderia ser paga.
+      console.error("Gateway de pagamento falhou:", (erro as Error).message);
+      return reply.code(502).send({ erro: "pagamento-indisponivel" });
+    }
     if (!abandonada) return reply.code(422).send({ erro: "assinatura-nao-pendente" });
     return reply.code(204).send();
   });
@@ -88,6 +93,7 @@ export function registrarRotasDeAssinatura(
         assinaturaId: id,
         nomeDoPlano: nome,
         precoCentavos,
+        carteira: await repositorio.carteiraDaBarbearia(barbeariaId),
       });
       await repositorio.guardarCobranca(barbeariaId, id, cobranca);
       return reply.code(201).send({ id, urlDePagamento: cobranca.urlDePagamento });

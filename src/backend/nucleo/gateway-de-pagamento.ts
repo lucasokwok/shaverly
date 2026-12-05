@@ -6,6 +6,8 @@ export type GatewayDePagamento = {
     assinaturaId: string;
     nomeDoPlano: string;
     precoCentavos: number;
+    // A conta da barbearia no gateway, que recebe a parte dela (RF-017).
+    carteira: string | null;
   }): Promise<{ referencia: string; urlDePagamento: string }>;
   cancelarAssinatura(referencia: string): Promise<void>;
   // So o gateway falso tem: produz o evento que um gateway real enviaria.
