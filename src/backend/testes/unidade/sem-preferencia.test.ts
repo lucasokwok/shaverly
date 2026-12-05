@@ -42,3 +42,13 @@ describe("contagem do criterio (RD-011)", () => {
     expect(contagem.get("marcos")).toBeUndefined();
   });
 });
+
+describe("destaque (RF-026, RD-026)", () => {
+  const todos = [candidato("rafael", 3, 0.1), candidato("marcos", 1, 0.9)];
+
+  it("o destaque vem primeiro, e os demais seguem o criterio", () => {
+    expect(ordemDeAtribuicao(todos, "menos-atendimentos", "rafael")).toEqual(["rafael", "marcos"]);
+    expect(ordemDeAtribuicao(todos, "menos-atendimentos", "de-outro-servico")).toEqual(["marcos", "rafael"]);
+    expect(ordemDeAtribuicao(todos, "menos-atendimentos", null)).toEqual(["marcos", "rafael"]);
+  });
+});
