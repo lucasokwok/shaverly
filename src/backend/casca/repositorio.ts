@@ -558,6 +558,16 @@ export function criarRepositorio({ db }: Banco) {
       });
     },
 
+    // false se a barbearia nao tiver o plano.
+    async desativarPlano(barbeariaId: string, id: string, desativado: boolean) {
+      const alterados = await db
+        .update(planos)
+        .set({ desativado })
+        .where(and(eq(planos.barbeariaId, barbeariaId), eq(planos.id, id)))
+        .returning({ id: planos.id });
+      return alterados.length > 0;
+    },
+
     // Os planos da barbearia do menor para o maior preco, com os servicos por nome.
     async planos(barbeariaId: string) {
       const doPlano = await db
@@ -577,11 +587,12 @@ export function criarRepositorio({ db }: Banco) {
         .innerJoin(servicos, eq(servicos.id, servicosDosPlanos.servicoId))
         .where(eq(servicosDosPlanos.barbeariaId, barbeariaId))
         .orderBy(asc(servicos.nome), asc(servicos.id));
-      return doPlano.map(({ id, nome, descricao, precoCentavos }) => ({
+      return doPlano.map(({ id, nome, descricao, precoCentavos, desativado }) => ({
         id,
         nome,
         descricao,
         precoCentavos,
+        desativado,
         servicos: inclusos
           .filter((s) => s.planoId === id)
           .map(({ servicoId, nome, cotaTitular, cotaDependentes }) => ({
@@ -598,12 +609,16 @@ export function criarRepositorio({ db }: Banco) {
       barbeariaId: string,
       planoId: string,
       cliente: { id: string; nome: string; telefone: string },
-      decidir: typeof decidirAssinatura<{ nome: string; precoCentavos: number }>,
+      decidir: typeof decidirAssinatura<{ nome: string; precoCentavos: number; desativado: boolean }>,
       agora: Date,
     ) {
       return db.transaction(async (tx) => {
         const [plano] = await tx
-          .select({ nome: planos.nome, precoCentavos: planos.precoCentavos })
+          .select({
+            nome: planos.nome,
+            precoCentavos: planos.precoCentavos,
+            desativado: planos.desativado,
+          })
           .from(planos)
           .where(and(eq(planos.barbeariaId, barbeariaId), eq(planos.id, planoId)));
         if (!plano) return { ok: false as const, erro: "plano-nao-encontrado" as const };

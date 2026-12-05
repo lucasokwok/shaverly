@@ -155,6 +155,13 @@
       "when": 1796484720932,
       "tag": "0021_fim_da_assinatura",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796485896615,
+      "tag": "0022_plano_desativado",
+      "breakpoints": true
     }
   ]
 }

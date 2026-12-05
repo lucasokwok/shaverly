@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aoEncerrarCobranca, aplicarPagamento, decidirAssinatura, decidirCancelamento, type SituacaoDaAssinatura } from "../../nucleo/assinatura.js";
 
-const plano = { nome: "Familia", precoCentavos: 15000 };
+const plano = { nome: "Familia", precoCentavos: 15000, desativado: false };
 
 const fuso = "America/Sao_Paulo";
 const agora = new Date("2026-12-05T12:00:00Z");
@@ -18,6 +18,10 @@ describe("decidirAssinatura (RF-080)", () => {
 
   it("recusa o plano que a barbearia nao tem", () => {
     expect(decide([], null)).toEqual({ ok: false, erro: "plano-nao-encontrado" });
+  });
+
+  it("recusa o plano desativado (RF-078)", () => {
+    expect(decide([], { ...plano, desativado: true })).toEqual({ ok: false, erro: "plano-desativado" });
   });
 
   it.each(["pendente", "ativa", "em-atraso"] as const)("recusa com uma %s", (situacao) => {

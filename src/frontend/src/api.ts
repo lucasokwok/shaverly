@@ -81,6 +81,7 @@ const planos = z.object({
       nome: z.string(),
       descricao: z.string(),
       precoCentavos: z.number(),
+      desativado: z.boolean().default(false),
       servicos: z.array(
         z.object({
           servicoId: z.string(),
@@ -164,6 +165,7 @@ export const mensagens: Record<string, string> = {
   "sem-saldo-no-plano": "Não há saldo no plano para desfazer este cancelamento.",
   "agendamento-nao-encontrado": "Agendamento não encontrado.",
   "plano-nao-encontrado": "Plano não encontrado.",
+  "plano-desativado": "Este plano não aceita novas assinaturas.",
   "assinatura-em-andamento": "Você já tem uma assinatura nesta barbearia.",
   "assinatura-nao-encontrada": "Assinatura não encontrada.",
   "assinatura-nao-pendente": "Esta assinatura não está mais pendente.",
@@ -451,6 +453,13 @@ export async function enviarAgendamento(pedido: PedidoDeAgendamento) {
 // Planos da barbearia do dono, do menor para o maior preco (RF-078).
 export const buscarPlanos = async () =>
   planos.parse(await corpo(await pedir("/api/planos"))).planos;
+
+// Tira o plano de venda, ou o devolve (RF-078).
+export async function mudarVendaDoPlano(id: string, acao: "desativacao" | "reativacao") {
+  const resposta = await pedir(`/api/planos/${id}/${acao}`, { method: "POST" });
+  // O sucesso nao tem corpo.
+  if (!resposta.ok) await corpo(resposta);
+}
 
 export async function criarPlano(pedido: PedidoDePlano) {
   await corpo(

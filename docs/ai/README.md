@@ -68,5 +68,6 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Aviso e saldo desatualizados na tela](2026-12-05-aviso-desatualizado.md) | A conferência no navegador mostrou o defeito que os testes não cobriam |
 | 05/12 | [Protótipo do histórico e dos planos](2026-12-05-prototipo-historico-e-planos.md) | Fatias empilhadas para caber no limite de tamanho |
 | 05/12 | [Cancelamento da assinatura ativa](2026-12-05-cancelamento-da-assinatura.md) | A consulta ao sandbox mostrou que o Asaas ignora o filtro que o adapter usaria |
+| 05/12 | [Desativar e reativar planos](2026-12-05-desativar-planos.md) | A equipe pediu para ver como seria a reativação antes de decidir |
 | 05/12 | [Protótipo da área do cliente, parte 1](2026-12-05-prototipo-cliente.md) | Os textos do app corrigiram uma decisão de design |
 | 05/12 | [Protótipo da área do cliente, parte 2](2026-12-05-prototipo-assinatura.md) | Os quatro estados da assinatura, cada um numa tela |

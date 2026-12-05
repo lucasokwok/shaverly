@@ -6,6 +6,7 @@ export type SituacaoDaAssinatura = (typeof SITUACOES_DA_ASSINATURA)[number];
 
 export type ErroDeAssinatura =
   | "plano-nao-encontrado"
+  | "plano-desativado"
   | "assinatura-em-andamento"
   | "ciclo-ainda-pago";
 
@@ -19,9 +20,15 @@ export function vigente({ situacao, cicloFim }: Vigencia, { fuso, agora }: Momen
 }
 
 // O cliente tem no maximo uma assinatura vigente em cada barbearia (RF-080, RF-087).
-export function decidirAssinatura<Plano>(plano: Plano | null, doCliente: Vigencia[], momento: Momento) {
+export function decidirAssinatura<Plano extends { desativado: boolean }>(
+  plano: Plano | null,
+  doCliente: Vigencia[],
+  momento: Momento,
+) {
   const recusar = (erro: ErroDeAssinatura) => ({ ok: false as const, erro });
   if (!plano) return recusar("plano-nao-encontrado");
+  // O plano desativado nao aceita novas assinaturas; as existentes continuam (RF-078).
+  if (plano.desativado) return recusar("plano-desativado");
   if (doCliente.some((a) => a.situacao !== "cancelada")) return recusar("assinatura-em-andamento");
   if (doCliente.some((a) => vigente(a, momento))) return recusar("ciclo-ainda-pago");
   return { ok: true as const, plano };

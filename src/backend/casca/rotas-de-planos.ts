@@ -14,6 +14,8 @@ const pedidoDePlano = z.object({
     .max(100),
 });
 
+const planoNaUrl = z.object({ id: z.uuid() });
+
 // Planos da barbearia do dono (RF-078).
 export function registrarRotasDePlanos(
   app: FastifyInstance,
@@ -22,6 +24,21 @@ export function registrarRotasDePlanos(
   app.get("/api/planos", { config: { acao: "gerir-planos" } }, async (request) => ({
     planos: await repositorio.planos(request.acesso.barbeariaId),
   }));
+
+  // O plano nao e editado nem excluido: sai de venda e volta como era.
+  for (const [caminho, desativado] of [["desativacao", true], ["reativacao", false]] as const) {
+    const url = `/api/planos/:id/${caminho}`;
+    app.post(url, { config: { acao: "gerir-planos" } }, async (request, reply) => {
+      const alvo = planoNaUrl.safeParse(request.params);
+      if (!alvo.success) return reply.code(400).send({ erro: "entrada-invalida" });
+
+      const { barbeariaId } = request.acesso;
+      if (!(await repositorio.desativarPlano(barbeariaId, alvo.data.id, desativado))) {
+        return reply.code(404).send({ erro: "plano-nao-encontrado" });
+      }
+      return reply.code(204).send();
+    });
+  }
 
   app.post("/api/planos", { config: { acao: "gerir-planos" } }, async (request, reply) => {
     const entrada = pedidoDePlano.safeParse(request.body);
