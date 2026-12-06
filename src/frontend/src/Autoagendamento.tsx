@@ -13,7 +13,7 @@ import {
 } from "./api.js";
 import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
 import { EscolhaDeProfissional } from "./EscolhaDeProfissional.js";
-import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
+import { EscolhaDeHorario, EscolhaDoDia } from "./EscolhaDeHorario.js";
 import { MeusAgendamentos } from "./MeusAgendamentos.js";
 import { PlanosDaBarbearia } from "./PlanosDaBarbearia.js";
 import { diaPorExtenso, moeda } from "./textos.js";
@@ -196,7 +196,7 @@ function EscolhaNaBarbearia({
   }
 
   return (
-    <form onSubmit={(e) => void enviar(e)}>
+    <form className="formulario" onSubmit={(e) => void enviar(e)}>
       <p>
         <label>
           <input
@@ -244,20 +244,10 @@ function EscolhaNaBarbearia({
         escolhido={profissionalId}
         aoEscolher={setProfissionalId}
       />
-      <p>
-        <label htmlFor="dia">Dia</label>{" "}
-        <select id="dia" required value={data} onChange={(e) => setData(e.target.value)}>
-          <option value="">Escolha</option>
-          {catalogo.dias.map((dia) => (
-            <option key={dia} value={dia}>
-              {diaPorExtenso(dia)}
-            </option>
-          ))}
-        </select>
-      </p>
+      <EscolhaDoDia dias={catalogo.dias} escolhido={data} aoEscolher={setData} />
       <EscolhaDeHorario
         key={`${servicoId} ${profissionalId} ${data}`}
-        consulta={{ servicoId, profissionalId, data }}
+        consulta={{ servicoId, profissionalId, data: catalogo.dias.includes(data) ? data : "" }}
         escolhido={horario}
         aoEscolher={setHorario}
         buscar={buscar}

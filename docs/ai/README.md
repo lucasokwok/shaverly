@@ -102,3 +102,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 06/12 | [Criar conta sem repetir os dados](2026-12-06-criar-conta-sem-repetir.md) | João achou, usando, uma repetição que os testes não procuravam |
 | 06/12 | [Visual no app: cartões de agendamento](2026-12-06-cartoes-de-agendamento.md) | A captura de tela mostrou um selo que espremia o cartão no celular, com os testes passando |
 | 06/12 | [Visual no app: detalhes dos cartões](2026-12-06-detalhes-dos-cartoes.md) | João só autorizou seguir se a IA não tivesse decidido nada sozinha, e ela listou o que decidiu |
+| 06/12 | [Visual no app: escolhas do agendamento](2026-12-06-escolhas-do-agendamento.md) | O formulário passou de 500 linhas e foi dividido antes de abrir o PR |

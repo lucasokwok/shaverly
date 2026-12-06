@@ -4,9 +4,11 @@ import { explicar, type Saldo } from "./api.js";
 // O que resta no ciclo pago, para o cliente e para o balcao (RF-085).
 export function SaldoDoPlano({ saldo }: { saldo: Saldo }) {
   if (!saldo) return null;
-  if (saldo.emAtraso) return <p>Pagamento em atraso: novos agendamentos saem avulsos.</p>;
+  if (saldo.emAtraso) {
+    return <p className="atencao">Pagamento em atraso: novos agendamentos saem avulsos.</p>;
+  }
   return (
-    <>
+    <div className="saldo">
       <p>
         Saldo do plano {saldo.plano} no ciclo até {new Date(saldo.ate).toLocaleDateString("pt-BR")}:
       </p>
@@ -20,7 +22,7 @@ export function SaldoDoPlano({ saldo }: { saldo: Saldo }) {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 
