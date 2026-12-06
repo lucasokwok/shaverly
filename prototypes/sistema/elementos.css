@@ -27,6 +27,7 @@
 .indicador { padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: 12px; }
 .indicador dt { font-size: .8125rem; color: var(--ink-muted); }
 .indicador dd { margin: 0; font: 1.5rem var(--titulo); font-variant-numeric: tabular-nums; }
+.indicador small { display: block; margin-top: .25rem; color: var(--ink-muted); font: .8125rem/1.4 var(--texto); }
 .indicador.principal { background: var(--olive-action); border-color: var(--olive-action); color: var(--linen); }
 .indicador.principal dt { color: var(--linen); }
 

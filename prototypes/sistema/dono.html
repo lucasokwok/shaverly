@@ -11,7 +11,7 @@
   <!-- Telas estáticas com dados fictícios. Só HTML e CSS; decisões 28, 30 e 33 de docs/design/sistema.md. -->
   <nav class="mostruario" aria-label="Telas do dono">
     <div class="linha"><strong>Dono no computador · dados fictícios</strong><a href="index.html">Telas clicáveis</a><a href="componentes.html">Elementos</a></div>
-    <div class="linha"><a href="#dashboard">Dashboard</a><a href="#dashboard-vazio">Dashboard vazio</a><a href="#barbeiros">Barbeiros</a><a href="#servicos">Serviços</a><a href="#planos">Planos e assinantes</a><a href="#sem-assinantes">Sem assinantes</a></div>
+    <div class="linha"><a href="#dashboard">Dashboard</a><a href="#dashboard-vazio">Dashboard vazio</a><a href="#financeiro">Financeiro</a><a href="#barbeiros">Barbeiros</a><a href="#servicos">Serviços</a><a href="#planos">Planos e assinantes</a><a href="#sem-assinantes">Sem assinantes</a></div>
   </nav>
   <main>
     <section class="tela inicial" id="dashboard" aria-label="Dashboard">
@@ -21,6 +21,7 @@
           <a href="index.html#agenda">Agenda</a>
           <a href="index.html#historico">Histórico</a>
           <a href="#dashboard" aria-current="page">Dashboard</a>
+          <a href="#financeiro">Financeiro</a>
           <a href="#barbeiros">Barbeiros</a>
           <a href="#servicos">Serviços</a>
           <a href="#planos">Planos</a>
@@ -28,8 +29,8 @@
         </nav>
         <div>
           <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Dashboard</h1></div>
-            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+            <h1>Dashboard</h1>
+            <a class="botao pequeno" href="index.html#entrar">Sair</a>
           </header>
           <div class="conteudo">
             <div class="barra consulta">
@@ -65,6 +66,7 @@
           <a href="index.html#agenda">Agenda</a>
           <a href="index.html#historico">Histórico</a>
           <a href="#dashboard" aria-current="page">Dashboard</a>
+          <a href="#financeiro">Financeiro</a>
           <a href="#barbeiros">Barbeiros</a>
           <a href="#servicos">Serviços</a>
           <a href="#planos">Planos</a>
@@ -72,8 +74,8 @@
         </nav>
         <div>
           <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Dashboard</h1></div>
-            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+            <h1>Dashboard</h1>
+            <a class="botao pequeno" href="index.html#entrar">Sair</a>
           </header>
           <div class="conteudo">
             <div class="barra consulta">
@@ -87,6 +89,51 @@
         </div>
       </div>
     </section>
+    <section class="tela" id="financeiro" aria-label="Financeiro">
+      <div class="painel">
+        <nav class="menu" aria-label="Seções">
+          <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
+          <a href="index.html#agenda">Agenda</a>
+          <a href="index.html#historico">Histórico</a>
+          <a href="#dashboard">Dashboard</a>
+          <a href="#financeiro" aria-current="page">Financeiro</a>
+          <a href="#barbeiros">Barbeiros</a>
+          <a href="#servicos">Serviços</a>
+          <a href="#planos">Planos</a>
+          <p class="rodape">Seu dia, organizado.</p>
+        </nav>
+        <div>
+          <header class="cabecalho">
+            <h1>Financeiro</h1>
+            <a class="botao pequeno" href="index.html#entrar">Sair</a>
+          </header>
+          <div class="conteudo">
+            <div class="barra consulta">
+              <label class="campo">Período <select><option>Mês atual</option><option>Ano</option><option>Últimos 7 dias</option><option>Últimos 15 dias</option><option>Últimos 30 dias</option><option>Entre datas</option></select></label>
+            </div>
+            <p class="nota">De 01/12/2026 a 31/12/2026</p>
+            <dl class="indicadores">
+              <div class="indicador"><dt>Recebido via plano</dt><dd>R$ 309,70</dd></div>
+              <div class="indicador"><dt>Recebido via avulso</dt><dd>R$ 1.080,00</dd></div>
+              <div class="indicador"><dt>A receber</dt><dd>R$ 189,90 <small>(mensalidades: R$ 49,90 · avulsos: R$ 140,00)</small></dd></div>
+              <div class="indicador"><dt>Mensalidades em atraso</dt><dd>R$ 129,90 <small>(assinaturas: 1)</small></dd></div>
+              <div class="indicador"><dt>Comissão a pagar</dt><dd>R$ 453,00</dd></div>
+            </dl>
+            <p class="nota">Valor bruto. Taxas do Shaverly e do meio de pagamento não inclusas</p>
+            <div class="rolagem" tabindex="0" role="region" aria-label="Comissão por barbeiro">
+              <table class="tabela">
+                <thead><tr><th scope="col">Profissional</th><th scope="col">Comissão total</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Rafael Alves</th><td>R$ 161,00</td></tr>
+                  <tr><th scope="row">Lucas Martins</th><td>R$ 182,00</td></tr>
+                  <tr><th scope="row">Bruno Costa</th><td>R$ 110,00</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
     <section class="tela" id="planos" aria-label="Planos">
       <div class="painel">
         <nav class="menu" aria-label="Seções">
@@ -94,6 +141,7 @@
           <a href="index.html#agenda">Agenda</a>
           <a href="index.html#historico">Histórico</a>
           <a href="#dashboard">Dashboard</a>
+          <a href="#financeiro">Financeiro</a>
           <a href="#barbeiros">Barbeiros</a>
           <a href="#servicos">Serviços</a>
           <a href="#planos" aria-current="page">Planos</a>
@@ -101,8 +149,8 @@
         </nav>
         <div>
           <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Planos</h1></div>
-            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+            <h1>Planos</h1>
+            <a class="botao pequeno" href="index.html#entrar">Sair</a>
           </header>
           <div class="conteudo">
             <div class="barra"><span></span><a class="botao principal" href="index.html#planos">Novo plano</a></div>
@@ -142,6 +190,7 @@
           <a href="index.html#agenda">Agenda</a>
           <a href="index.html#historico">Histórico</a>
           <a href="#dashboard">Dashboard</a>
+          <a href="#financeiro">Financeiro</a>
           <a href="#barbeiros">Barbeiros</a>
           <a href="#servicos">Serviços</a>
           <a href="#planos" aria-current="page">Planos</a>
@@ -149,8 +198,8 @@
         </nav>
         <div>
           <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Planos</h1></div>
-            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+            <h1>Planos</h1>
+            <a class="botao pequeno" href="index.html#entrar">Sair</a>
           </header>
           <div class="conteudo">
             <h2 class="subtitulo">Assinantes</h2>
@@ -166,6 +215,7 @@
           <a href="index.html#agenda">Agenda</a>
           <a href="index.html#historico">Histórico</a>
           <a href="#dashboard">Dashboard</a>
+          <a href="#financeiro">Financeiro</a>
           <a href="#barbeiros" aria-current="page">Barbeiros</a>
           <a href="#servicos">Serviços</a>
           <a href="#planos">Planos</a>
@@ -173,8 +223,8 @@
         </nav>
         <div>
           <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Barbeiros</h1></div>
-            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+            <h1>Barbeiros</h1>
+            <a class="botao pequeno" href="index.html#entrar">Sair</a>
           </header>
           <div class="conteudo">
             <div class="quadros">
@@ -254,6 +304,7 @@
           <a href="index.html#agenda">Agenda</a>
           <a href="index.html#historico">Histórico</a>
           <a href="#dashboard">Dashboard</a>
+          <a href="#financeiro">Financeiro</a>
           <a href="#barbeiros">Barbeiros</a>
           <a href="#servicos" aria-current="page">Serviços</a>
           <a href="#planos">Planos</a>
@@ -261,8 +312,8 @@
         </nav>
         <div>
           <header class="cabecalho">
-            <div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Serviços</h1></div>
-            <div class="pessoa"><span>Rafael Alves · dono</span><a class="botao pequeno" href="index.html#entrar">Sair</a></div>
+            <h1>Serviços</h1>
+            <a class="botao pequeno" href="index.html#entrar">Sair</a>
           </header>
           <div class="conteudo">
             <div class="rolagem" tabindex="0" role="region" aria-label="Serviços">

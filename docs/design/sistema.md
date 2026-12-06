@@ -53,6 +53,7 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 32. **Barbeiro no celular:** na Agenda, cartões do dia com botões grandes; em Próximos 7 dias, a comissão do mês em destaque e uma lista por dia; no Dashboard, o período e os próprios números em indicadores empilhados.
 33. **Telas de gestão no computador:** Dashboard do dono com os totais em indicadores e a tabela por profissional, sem gráficos enquanto o conteúdo deles não for definido; Serviços e Assinantes em tabela; Barbeiros com um cartão por pessoa, com foto, convite e escala.
 34. **Organização do protótipo:** o `index.html` guarda os fluxos clicáveis; as telas novas ficam em `dono.html`, `balcao.html`, `barbeiro.html` e `cliente.html`, e os elementos em [`componentes.html`](../../prototypes/sistema/componentes.html), todos só em HTML e CSS. A identidade das decisões anteriores se mantém, e as telas cobrem o que o app faz, sem função nova.
+35. **Front conforme o backend** (João, 06/12/2026; muda as decisões 5 e 30): o cabeçalho da equipe tem só o título e o Sair, porque `GET /api/sessao` não envia o nome da barbearia nem o da pessoa; o do cliente não muda. O menu do dono ganha Financeiro, depois de Dashboard, com os cards da RD-025 em indicadores e a comissão por barbeiro em tabela.
 
 ## Como o protótipo funciona
 
