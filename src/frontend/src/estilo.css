@@ -59,10 +59,20 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
 .atencao strong { font-weight: inherit; }
 .etiqueta { color: var(--olive-action); font-weight: 600; }
 
-/* Formulário numa caixa, e o saldo do plano dentro dele. */
+/* Formulário que abre acima da lista, e os campos lado a lado. */
+.barra { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.conteudo .barra button { margin: 0; }
 .formulario { margin-bottom: 1.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-appointment); }
+.formulario h2 { margin-top: 0; }
+.formulario form { margin: 0; }
 .formulario :is(select, input:not([type="checkbox"], [type="radio"])) { width: 100%; }
 .formulario p:has(> select, > input) { max-width: 26rem; }
+.formulario .grade p { max-width: none; }
+.formulario .acoes { margin-top: 1rem; }
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 1rem; }
+.clientes { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.conteudo .clientes button { width: 100%; margin: 0; background: var(--white); overflow-wrap: anywhere; text-align: left; }
+.conteudo .clientes button:hover { background: var(--olive-mid); }
 .saldo { margin-bottom: 1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--white); font-size: .875rem; }
 .saldo p { margin-bottom: .25rem; font-weight: 600; }
 .saldo ul { margin: 0; padding-left: 1.1rem; font-variant-numeric: tabular-nums; }

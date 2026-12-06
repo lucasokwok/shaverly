@@ -289,6 +289,7 @@ describe("perfis", () => {
     render(<App sessao={sessaoFalsa({ conectado: true }).sessao} />);
     await screen.findByText(/Pedro/);
 
+    clicar("Novo agendamento");
     expect(titulo("Novo agendamento")).toBeTruthy();
     clicar("Histórico");
     expect(titulo("Histórico do cliente")).toBeTruthy();
@@ -312,7 +313,7 @@ describe("perfis", () => {
 
     expect(await screen.findByText(/11999990000/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
-    expect(titulo("Novo agendamento")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Novo agendamento" })).toBeNull();
     expect(noMenu("Histórico")).toBeNull();
     expect(noMenu("Próximos 7 dias")).toBeTruthy();
     expect(servidor.pedidos.map((p) => p.url)).not.toContain("/api/catalogo");
