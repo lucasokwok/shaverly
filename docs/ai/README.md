@@ -93,3 +93,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Dashboard, planos e assinantes do dono no computador](2026-12-05-dono-dashboard-e-planos.md) | Os gráficos ficaram fora do dashboard porque o conteúdo deles não foi definido |
 | 05/12 | [Barbeiros, serviços e sem preferência do dono](2026-12-05-dono-barbeiros-e-servicos.md) | O cartão do barbeiro reúne escala, foto e convite nos três estados |
 | 05/12 | [Balcão e entrada do barbeiro convidado](2026-12-05-balcao-e-convidado.md) | As decisões do planejamento mostraram duas telas que as sete fatias não cobriam |
+| 06/12 | [Criar conta sem repetir os dados](2026-12-06-criar-conta-sem-repetir.md) | João achou, usando, uma repetição que os testes não procuravam |
