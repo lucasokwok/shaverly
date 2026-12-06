@@ -342,7 +342,7 @@ describe("conta de cliente", () => {
 
     await criarConta();
 
-    expect(await screen.findByText("Olá, Ana Souza.")).toBeTruthy();
+    expect(await screen.findByText("Ana Souza · cliente")).toBeTruthy();
     expect(sessao.cadastrar).toHaveBeenCalledWith("Ana Souza", "ana@cliente.example", "segredo123");
     expect(servidor.pedidos).toContainEqual({
       url: "/api/clientes",
@@ -442,7 +442,7 @@ describe("completar o cadastro", () => {
 
     await completar("(11) 97777-0000");
 
-    expect(await screen.findByText("Olá, Ana Souza.")).toBeTruthy();
+    expect(await screen.findByText("Ana Souza · cliente")).toBeTruthy();
     expect(servidor.pedidos).toContainEqual({
       url: "/api/clientes",
       autorizacao: "Bearer um-token",

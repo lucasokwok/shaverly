@@ -14,7 +14,7 @@ import { CompletarDados } from "./CompletarDados.js";
 import { ConviteDeBarbeiro } from "./ConviteDeBarbeiro.js";
 import { CriarConta, type DadosDaConta } from "./CriarConta.js";
 import { Login } from "./Login.js";
-import { Entrada, Moldura } from "./Moldura.js";
+import { Entrada } from "./Moldura.js";
 import { conectar, type PerdaDeAcesso } from "./pedido.js";
 import type { Sessao } from "./sessao.js";
 
@@ -200,10 +200,14 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
       );
     case "cliente":
       return (
-        <Moldura atual={{ nome: "Área do cliente" }} sair={botaoSair}>
-          <p>Olá, {estado.nome}.</p>
-          <Autoagendamento />
-        </Moldura>
+        <Autoagendamento
+          sair={
+            <>
+              <span className="pessoa">{estado.nome} · cliente</span>
+              {botaoSair}
+            </>
+          }
+        />
       );
     case "dentro":
       return <Agenda perfil={estado.perfil} sair={botaoSair} />;

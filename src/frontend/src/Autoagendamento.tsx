@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   agendarComoCliente,
   buscarBarbearias,
@@ -15,11 +15,16 @@ import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
 import { EscolhaDeProfissional } from "./EscolhaDeProfissional.js";
 import { EscolhaDeHorario, EscolhaDoDia } from "./EscolhaDeHorario.js";
 import { MeusAgendamentos } from "./MeusAgendamentos.js";
+import { Moldura, type Item } from "./Moldura.js";
 import { PlanosDaBarbearia } from "./PlanosDaBarbearia.js";
 import { diaPorExtenso, moeda } from "./textos.js";
 
+const agendar: Item = { nome: "Agendar" };
+const meusAgendamentos: Item = { nome: "Meus agendamentos" };
+const planos: Item = { nome: "Planos" };
+
 // O cliente escolhe a barbearia e, nela, o servico, o profissional, o dia e o horario (RF-074).
-export function Autoagendamento() {
+export function Autoagendamento({ sair }: { sair?: ReactNode }) {
   const [barbearias, setBarbearias] = useState<Barbearia[] | null>(null);
   const [escolhida, setEscolhida] = useState<Barbearia | null>(null);
   // Cada novo agendamento na mesma barbearia recomeca a escolha do zero.
@@ -28,6 +33,10 @@ export function Autoagendamento() {
   const [agendados, setAgendados] = useState(0);
   const [cancelados, setCancelados] = useState(0);
   const [falha, setFalha] = useState("");
+
+  const [aberta, setAberta] = useState(agendar.nome);
+  // Planos so entra no menu se houver planos ou assinatura (decisao 6 de docs/design/sistema.md).
+  const [temPlanos, setTemPlanos] = useState(false);
 
   const [favoritaId, setFavoritaId] = useState<string | null>(null);
 
@@ -53,56 +62,90 @@ export function Autoagendamento() {
     }
   }
 
-  if (escolhida) {
+  function abrir(barbearia: Barbearia | null) {
+    setEscolhida(barbearia);
+    setAberta(agendar.nome);
+    setTemPlanos(false);
+  }
+
+  if (!escolhida) {
     return (
-      <section>
-        <h3>{escolhida.nome}</h3>
+      <Moldura atual={{ nome: "Escolha a barbearia" }} sair={sair}>
+        {falha && <p role="alert">{falha}</p>}
+        <ul className="lista barbearias" aria-label="Barbearias">
+          {barbearias?.map((b) => (
+            <li key={b.id}>
+              <button
+                type="button"
+                className={b.id === favoritaId ? "barbearia favorita" : "barbearia"}
+                onClick={() => abrir(b)}
+              >
+                {b.nome}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Moldura>
+    );
+  }
+
+  const itens = temPlanos ? [agendar, meusAgendamentos, planos] : [agendar, meusAgendamentos];
+  const atual = itens.find((i) => i.nome === aberta) ?? agendar;
+  // Todas continuam montadas: trocar de secao nao perde a escolha (decisao 36).
+  const secao = ({ nome }: Item, conteudo: ReactNode) => (
+    <div hidden={nome !== atual.nome}>{conteudo}</div>
+  );
+
+  return (
+    <Moldura
+      itens={itens}
+      atual={atual}
+      legenda={escolhida.nome}
+      aoIr={setAberta}
+      movel
+      sair={sair}
+    >
+      <div className="acoes topo">
+        <button type="button" onClick={() => abrir(null)}>
+          Voltar às barbearias
+        </button>
         <button
           type="button"
           onClick={() => void favoritar(favoritaId === escolhida.id ? null : escolhida.id)}
         >
           {favoritaId === escolhida.id ? "Remover favorita" : "Marcar como favorita"}
         </button>
-        {falha && <p role="alert">{falha}</p>}
-        <MeusAgendamentos
-          key={`listas ${escolhida.id} ${agendados}`}
-          barbeariaId={escolhida.id}
-          aoCancelar={() => setCancelados((n) => n + 1)}
-        />
-        <h4>Novo agendamento</h4>
+      </div>
+      {falha && <p role="alert">{falha}</p>}
+      {secao(
+        agendar,
         <EscolhaNaBarbearia
           key={`escolha ${escolhida.id} ${rodada}`}
           barbearia={escolhida}
           atualizacao={`${agendados} ${cancelados}`}
           aoAgendar={() => setAgendados((n) => n + 1)}
           aoRecomecar={() => setRodada((r) => r + 1)}
-        />
+        />,
+      )}
+      {secao(
+        meusAgendamentos,
+        <MeusAgendamentos
+          key={`listas ${escolhida.id} ${agendados}`}
+          barbeariaId={escolhida.id}
+          aoCancelar={() => setCancelados((n) => n + 1)}
+        />,
+      )}
+      {secao(
+        planos,
         <PlanosDaBarbearia
           key={escolhida.id}
           barbeariaId={escolhida.id}
           atualizacao={`${agendados} ${cancelados}`}
           aoMudar={() => setAgendados((n) => n + 1)}
-        />
-        <button type="button" onClick={() => setEscolhida(null)}>
-          Voltar às barbearias
-        </button>
-      </section>
-    );
-  }
-  return (
-    <section>
-      <h3>Escolha a barbearia</h3>
-      {falha && <p role="alert">{falha}</p>}
-      <ul>
-        {barbearias?.map((b) => (
-          <li key={b.id}>
-            <button type="button" onClick={() => setEscolhida(b)}>
-              {b.nome}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
+          aoCarregar={setTemPlanos}
+        />,
+      )}
+    </Moldura>
   );
 }
 
@@ -156,7 +199,7 @@ function EscolhaNaBarbearia({
   if (falha) return <p role="alert">{falha}</p>;
   if (!catalogo) return null;
   if (catalogo.servicos.length === 0) {
-    return <p>Esta barbearia ainda não tem serviços para agendar.</p>;
+    return <p className="estado">Esta barbearia ainda não tem serviços para agendar.</p>;
   }
   const servico = catalogo.servicos.find((s) => s.id === servicoId);
   const profissionais = servico?.profissionais ?? [];
@@ -182,7 +225,7 @@ function EscolhaNaBarbearia({
       confirmado.profissional ?? profissionais.find((p) => p.id === profissionalId)?.nome;
     return (
       <>
-        <p>Agendamento confirmado.</p>
+        <p className="sucesso">Agendamento confirmado.</p>
         {paraDependente && <p>Para o dependente {nomeDoDependente.trim()}.</p>}
         <p>
           {barbearia.nome}: {servico.nome} com {profissional}, {diaPorExtenso(data)}, às {horario}.{" "}
@@ -196,7 +239,8 @@ function EscolhaNaBarbearia({
   }
 
   return (
-    <form className="formulario" onSubmit={(e) => void enviar(e)}>
+    <form className="formulario" aria-label="Novo agendamento" onSubmit={(e) => void enviar(e)}>
+      <h2>Novo agendamento</h2>
       <p>
         <label>
           <input

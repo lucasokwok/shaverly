@@ -73,6 +73,17 @@ describe("assinatura pela tela (RD-023)", () => {
     ]);
   });
 
+  it("ignora a resposta que chega depois de sair da barbearia", async () => {
+    apiResponde(pendente);
+    const aoCarregar = vi.fn();
+    const { unmount } = render(<PlanosDaBarbearia barbeariaId="b1" aoCarregar={aoCarregar} />);
+    unmount();
+
+    await new Promise((pronto) => setTimeout(pronto, 20));
+
+    expect(aoCarregar).not.toHaveBeenCalled();
+  });
+
   it("avisa a recusa e continua pendente", async () => {
     apiResponde(pendente);
     abrir();

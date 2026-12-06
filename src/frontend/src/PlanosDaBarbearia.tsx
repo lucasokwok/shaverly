@@ -20,6 +20,7 @@ import { moeda, quando, situacoesDaAssinatura } from "./textos.js";
 export function PlanosDaBarbearia({
   barbeariaId,
   aoMudar,
+  aoCarregar,
   atualizacao = "",
 }: {
   barbeariaId: string;
@@ -27,6 +28,8 @@ export function PlanosDaBarbearia({
   atualizacao?: string;
   // Avisa que uma acao pode ter mudado os agendamentos do cliente.
   aoMudar?: () => void;
+  // Diz se ha o que mostrar: sem planos nem assinatura, a secao nao existe. Deve ser estavel.
+  aoCarregar?: (ha: boolean) => void;
 }) {
   const [dados, setDados] = useState<{
     planos: Plano[];
@@ -40,15 +43,27 @@ export function PlanosDaBarbearia({
   const [aviso, setAviso] = useState("");
 
   useEffect(() => {
+    let atual = true;
     Promise.all([
       buscarPlanosDaBarbearia(barbeariaId),
       buscarMinhaAssinatura(barbeariaId),
       buscarSaldoDoCliente(barbeariaId),
     ]).then(
-      ([planos, assinatura, saldo]) => setDados({ planos, assinatura, saldo }),
-      (erro) => setFalha(explicar(erro)),
+      ([planos, assinatura, saldo]) => {
+        if (!atual) return;
+        setDados({ planos, assinatura, saldo });
+        aoCarregar?.(planos.length > 0 || assinatura !== null);
+      },
+      (erro) => {
+        if (!atual) return;
+        setFalha(explicar(erro));
+        aoCarregar?.(true);
+      },
     );
-  }, [barbeariaId, versao, atualizacao]);
+    return () => {
+      atual = false;
+    };
+  }, [barbeariaId, versao, atualizacao, aoCarregar]);
 
   async function agir(acao: () => Promise<void>, depois = "") {
     setAviso("");
@@ -79,7 +94,7 @@ export function PlanosDaBarbearia({
     <>
       {assinatura && (
         <>
-          <h4>Minha assinatura</h4>
+          <h2>Minha assinatura</h2>
           <p>
             {assinatura.plano} · {moeda.format(assinatura.precoCentavos / 100)} por mês ·{" "}
             {situacoesDaAssinatura[assinatura.situacao]}
@@ -100,7 +115,7 @@ export function PlanosDaBarbearia({
       {aviso && <p role="alert">{aviso}</p>}
       {planos.length > 0 && (
         <>
-          <h4>Planos</h4>
+          <h2>Planos</h2>
           <ListaDePlanos
             planos={planos}
             acao={
@@ -211,7 +226,7 @@ function Pagamento({
     <>
       {simulado ? (
         <>
-          <h5>Pagamento simulado</h5>
+          <h3>Pagamento simulado</h3>
           <p>Demonstração: nada é cobrado e nenhum cartão é pedido.</p>
           {botao("Aprovar", simular("confirmado"))}{" "}
           {botao("Recusar", simular("recusado"), "Pagamento recusado. A assinatura continua pendente.")}{" "}

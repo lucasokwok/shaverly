@@ -53,13 +53,13 @@ export function MeusAgendamentos({
   if (falha) return <p role="alert">{falha}</p>;
   if (!listas) return null;
   if (listas.proximos.length === 0 && listas.historico.length === 0) {
-    return <p>Você ainda não tem agendamentos nesta barbearia.</p>;
+    return <p className="nota">Você ainda não tem agendamentos nesta barbearia.</p>;
   }
   return (
     <>
-      <h4>Próximos agendamentos</h4>
+      <h2>Próximos agendamentos</h2>
       {recusa && <p role="alert">{recusa}</p>}
-      {listas.proximos.length === 0 && <p>Nenhum.</p>}
+      {listas.proximos.length === 0 && <p className="nota">Nenhum.</p>}
       <ul className="lista">
         {listas.proximos.map((a) => (
           <Item key={a.id} agendamento={a}>
@@ -103,8 +103,8 @@ export function MeusAgendamentos({
           </Item>
         ))}
       </ul>
-      <h4>Histórico</h4>
-      {listas.historico.length === 0 && <p>Nenhum.</p>}
+      <h2>Histórico</h2>
+      {listas.historico.length === 0 && <p className="nota">Nenhum.</p>}
       <ul className="lista">
         {listas.historico.map((a) => (
           <Item key={a.id} agendamento={a} />
