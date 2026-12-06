@@ -11,6 +11,8 @@ const tomDaMudanca = {
   cancelado: "destrutivo",
 };
 
+const intervaloDeAtualizacao = 30_000;
+
 export function AgendaDoDia({
   versao,
   aoAlterar,
@@ -41,6 +43,27 @@ export function AgendaDoDia({
       atual = false;
     };
   }, [escolhido, versao]);
+
+  // Mostra o que outras pessoas agendaram ou cancelaram (#242). Em segundo plano nao consulta;
+  // ao voltar, consulta na hora. A falha nao apaga a lista nem avisa: a proxima tentativa vem
+  // no intervalo seguinte.
+  useEffect(() => {
+    let atual = true;
+    const reconsultar = () => {
+      if (document.visibilityState !== "visible") return;
+      buscarAgenda(escolhido).then(
+        (resposta) => atual && setAgenda(resposta),
+        () => {},
+      );
+    };
+    const relogio = setInterval(reconsultar, intervaloDeAtualizacao);
+    document.addEventListener("visibilitychange", reconsultar);
+    return () => {
+      atual = false;
+      clearInterval(relogio);
+      document.removeEventListener("visibilitychange", reconsultar);
+    };
+  }, [escolhido]);
 
   const dia = escolhido || (agenda?.data ?? "");
   // A lista de outro dia nao aparece enquanto a nova carrega.

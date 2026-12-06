@@ -110,3 +110,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 06/12 | [Nome de quem entrou no cabeçalho](2026-12-06-nome-de-quem-entrou.md) | O uso mostrou uma falta que a comparação com o protótipo não mostrava |
 | 06/12 | [Visual no app: serviços](2026-12-06-servicos.md) | Conferir com as skills achou um nome comprido que alargava a página |
 | 06/12 | [Visual no app: barbeiros e sem preferência](2026-12-06-barbeiros.md) | No celular, a escala do protótipo quebrava no meio do turno |
+| 06/12 | [Agenda que se atualiza sozinha](2026-12-06-agenda-atualiza-sozinha.md) | A consulta periódica continua com a Agenda escondida por outra seção do menu |
