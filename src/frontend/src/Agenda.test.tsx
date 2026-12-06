@@ -114,6 +114,8 @@ const preencher = (rotulo: string, valor: string) =>
   fireEvent.change(campo(rotulo), { target: { value: valor } });
 const escolherProfissional = (id: string) =>
   fireEvent.click(document.querySelector(`input[name=profissional][value="${id}"]`)!);
+const horarioMarcado = () =>
+  document.querySelector<HTMLInputElement>("input[name=horario]:checked")?.value ?? "";
 // O cartao do agendamento que traz os dados e, no selo, a situacao.
 const cartao = (texto: RegExp) =>
   screen.findByText((_, e) => e?.tagName === "LI" && texto.test(e.textContent ?? ""));
@@ -136,8 +138,7 @@ async function preencherHorario() {
   preencher("Serviço", servicoId);
   escolherProfissional(rafael.id);
   preencher("Dia", "2026-12-01");
-  await screen.findByRole("option", { name: "14:30" });
-  preencher("Horário", "14:30");
+  fireEvent.click(await screen.findByRole("radio", { name: "14:30" }));
 }
 
 afterEach(() => {
@@ -148,6 +149,18 @@ afterEach(() => {
 describe("agendamento pela barbearia", () => {
   const aviso = () => document.body.textContent!.replace(/\s+/g, " ");
 
+  it("explica o dia fora do limite e nao oferece horarios", async () => {
+    simularApi();
+    await continuarCom("");
+    await screen.findByLabelText("Serviço");
+    await preencherHorario();
+
+    preencher("Dia", "2027-01-20");
+
+    expect(screen.getByText("Agende de hoje até no máximo 7 dias depois.")).toBeTruthy();
+    expect(document.querySelector("input[name=horario]")).toBeNull();
+  });
+
   it("agenda sem preferencia no balcao e diz com quem ficou (RF-025)", async () => {
     const enviados = simularApi({ cadastro: { nome: "Carlos" }, atribuido: "Rafael" });
     await continuarCom("11999990000");
@@ -155,8 +168,7 @@ describe("agendamento pela barbearia", () => {
     preencher("Serviço", servicoId);
     escolherProfissional("sem-preferencia");
     preencher("Dia", "2026-12-01");
-    await screen.findByRole("option", { name: "14:30" });
-    preencher("Horário", "14:30");
+    fireEvent.click(await screen.findByRole("radio", { name: "14:30" }));
     await agendarQuandoLiberado();
 
     expect(await screen.findByText("Agendamento salvo com Rafael.")).toBeTruthy();
@@ -317,8 +329,8 @@ describe("agendamento pela barbearia", () => {
     clicar("Agendar");
 
     expect(await screen.findByText("Este horário já está ocupado.")).toBeTruthy();
-    await vi.waitFor(() => expect(screen.queryByRole("option", { name: "14:30" })).toBeNull());
-    expect((campo("Horário") as HTMLSelectElement).value).toBe("");
+    await vi.waitFor(() => expect(screen.queryByRole("radio", { name: "14:30" })).toBeNull());
+    expect(horarioMarcado()).toBe("");
   });
 
   it("explica a recusa do servidor e mantem o que foi digitado", async () => {
@@ -445,7 +457,7 @@ describe("reservas simultaneas", () => {
   };
   const pergunta =
     "Carlos já tem Corte com Marcos das 14:00 às 14:45. Esta reserva é para um dependente?";
-  const horario = () => (campo("Horário") as HTMLSelectElement).value;
+  const horario = horarioMarcado;
   const caixa = () => campo("É para um dependente") as HTMLInputElement;
   const agendar = () => screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
 

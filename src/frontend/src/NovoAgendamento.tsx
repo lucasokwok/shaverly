@@ -12,9 +12,9 @@ import {
 import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
 import { NovoCliente, ResultadosDaBusca } from "./BuscaDeCliente.js";
 import { EscolhaDeProfissional } from "./EscolhaDeProfissional.js";
-import { EscolhaDeHorario } from "./EscolhaDeHorario.js";
+import { EscolhaDeHorario, EscolhaDoDia } from "./EscolhaDeHorario.js";
 import { SaldoBuscado } from "./SaldoDoPlano.js";
-import { diaPorExtenso, hora, moeda } from "./textos.js";
+import { hora, moeda } from "./textos.js";
 import { useConflito } from "./useConflito.js";
 
 type Cliente = { telefone: string; nomeDoCadastro: string | null };
@@ -233,7 +233,7 @@ function Detalhes({
 
       {telefone && <SaldoBuscado key={consultas} buscar={saldoDoCliente} />}
       {!telefone && (
-        <p>Sem telefone, este agendamento não entrará no histórico do cliente.</p>
+        <p className="nota">Sem telefone, este agendamento não entrará no histórico do cliente.</p>
       )}
       {nomeDoCadastro !== null ? (
         <p>Cadastro encontrado: {nomeDoCadastro}</p>
@@ -293,39 +293,31 @@ function Detalhes({
         escolhido={profissionalId}
         aoEscolher={setProfissionalId}
       />
-      <p>
-        <label htmlFor="dia">Dia</label>{" "}
-        <select id="dia" required value={data} onChange={(e) => setData(e.target.value)}>
-          <option value="">Escolha</option>
-          {dias.map((dia) => (
-            <option key={dia} value={dia}>
-              {diaPorExtenso(dia)}
-            </option>
-          ))}
-        </select>
-      </p>
+      <EscolhaDoDia dias={dias} escolhido={data} aoEscolher={setData} />
       <EscolhaDeHorario
         // Trocar a consulta, receber uma recusa ou alterar a agenda descarta a lista e a
         // escolha anteriores.
         key={`${servicoId} ${profissionalId} ${data} ${consultas}`}
-        consulta={{ servicoId, profissionalId, data }}
+        consulta={{ servicoId, profissionalId, data: dias.includes(data) ? data : "" }}
         escolhido={horario}
         aoEscolher={escolherHorario}
       />
       {reserva && (
-        <p>
+        <div className="atencao">
           <strong>
             {nomeDoCadastro} já tem {reserva.servico} com {reserva.profissional} das{" "}
             {hora(reserva.inicio, reserva.fuso)} às {hora(reserva.fim, reserva.fuso)}. Esta reserva
             é para um dependente?
-          </strong>{" "}
-          <button type="button" onClick={() => setParaDependente(true)}>
-            Sim, é para um dependente
-          </button>{" "}
-          <button type="button" onClick={() => desmarcar("titular-ocupado")}>
-            Não
-          </button>
-        </p>
+          </strong>
+          <div className="acoes">
+            <button type="button" onClick={() => setParaDependente(true)}>
+              Sim, é para um dependente
+            </button>
+            <button type="button" onClick={() => desmarcar("titular-ocupado")}>
+              Não
+            </button>
+          </div>
+        </div>
       )}
       <AvisoDoPlano
         previsao={plano.previsao}

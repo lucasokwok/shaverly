@@ -39,7 +39,7 @@ legend { padding-inline: .4rem; font-weight: 600; }
 
 /* Avisos: some quando vazio. O erro é crítico; o que deu certo, sucesso (decisão 15). */
 [role="alert"], .faixa { padding: .7rem 1rem; border-radius: 8px; background: var(--critical-soft); color: var(--critical-text); font-size: .9375rem; }
-[role="alert"].sucesso { background: var(--success-soft); color: var(--success-text); }
+.sucesso, [role="alert"].sucesso { background: var(--success-soft); color: var(--success-text); }
 [role="alert"]:empty, [role="status"]:empty { display: none; }
 .faixa { border-radius: 0; font-weight: 600; text-align: center; }
 
@@ -53,10 +53,32 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
 
 .nota { color: var(--ink-muted); font-size: .875rem; }
 .estado { padding: 2rem 1rem; border: 1px dashed var(--border); border-radius: 12px; color: var(--ink-muted); text-align: center; }
-[role="status"].erro, .atencao { margin-bottom: 1rem; padding: .7rem 1rem; border-radius: 8px; font-size: .9375rem; }
+[role="status"].erro, .atencao, p.sucesso { margin-bottom: 1rem; padding: .7rem 1rem; border-radius: 8px; font-size: .9375rem; }
 [role="status"].erro { background: var(--critical-soft); color: var(--critical-text); }
 .atencao { background: var(--warning-soft); color: var(--warning-text); font-weight: 600; }
+.atencao strong { font-weight: inherit; }
 .etiqueta { color: var(--olive-action); font-weight: 600; }
+
+/* Formulário numa caixa, e o saldo do plano dentro dele. */
+.formulario { margin-bottom: 1.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-appointment); }
+.formulario :is(select, input:not([type="checkbox"], [type="radio"])) { width: 100%; }
+.formulario p:has(> select, > input) { max-width: 26rem; }
+.saldo { margin-bottom: 1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--white); font-size: .875rem; }
+.saldo p { margin-bottom: .25rem; font-weight: 600; }
+.saldo ul { margin: 0; padding-left: 1.1rem; font-variant-numeric: tabular-nums; }
+
+/* Escolha por botão: profissional e horário (decisão 31). O radio fica invisível, mas recebe o foco. */
+.escolhas { margin: 0 0 1rem; padding: 0; border: 0; background: none; }
+.escolhas legend { margin-bottom: .5rem; padding: 0; font-size: .875rem; font-weight: 500; }
+.opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; }
+.opcoes.horarios { grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); }
+.opcao { position: relative; display: grid; justify-items: center; align-content: center; gap: .4rem; min-height: 44px; padding: .6rem; border: 1px solid var(--border); border-radius: 12px; background: var(--white); font-weight: 600; text-align: center; cursor: pointer; font-variant-numeric: tabular-nums; }
+.opcao input { position: absolute; opacity: 0; pointer-events: none; }
+.opcao:hover { border-color: var(--olive-light); }
+.opcao:has(input:checked) { border-color: var(--olive-action); box-shadow: 0 0 0 2px var(--olive-action); background: var(--surface-appointment); }
+.opcao:has(input:focus-visible) { outline: 3px solid var(--olive-light); outline-offset: 3px; }
+.avatar { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--surface-avatar); color: var(--olive-dark); font: 1.5rem var(--titulo); object-fit: cover; }
+.destaque { position: absolute; top: .4rem; right: .6rem; color: var(--olive-action); }
 
 /* Indicadores: um número por caixa. */
 .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; }
@@ -125,6 +147,9 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
   .agendamento > .selo { grid-area: 1 / 2; }
   .agendamento > :is(.acoes, .confirmacao, .atencao) { grid-column: 1 / -1; }
   .agendamento .acoes button { flex: 1 1 8rem; }
+  .formulario { padding: 1rem; }
+  .conteudo form.formulario > button { width: 100%; margin-right: 0; }
+  .opcoes:not(.horarios) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .movel { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   .movel .menu { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 0 0 env(safe-area-inset-bottom); border-top: 1px solid var(--line); border-bottom: 0; background: var(--white); }
   .movel .menu .logo { display: none; }

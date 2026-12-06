@@ -50,7 +50,9 @@ export function AvisoDoPlano({
   paraDependente: boolean;
 }) {
   if (!previsao || !servico) return null;
-  if (previsao === "pelo-plano") return <p>Este agendamento está incluso no plano.</p>;
+  if (previsao === "pelo-plano") {
+    return <p className="sucesso">Este agendamento está incluso no plano.</p>;
+  }
   const motivos = {
     "sem-saldo": `não há saldo de ${servico.nome} neste ciclo`,
     "servico-nao-incluso": `${servico.nome} não está incluído no plano ${
@@ -60,7 +62,7 @@ export function AvisoDoPlano({
     "em-atraso": "o pagamento da assinatura está em atraso",
   };
   return (
-    <p>
+    <p className="atencao">
       <strong>
         Este agendamento será avulso ({moeda.format(servico.precoCentavos / 100)}):{" "}
         {motivos[previsao]}.

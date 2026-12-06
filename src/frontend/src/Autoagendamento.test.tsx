@@ -85,8 +85,7 @@ async function escolherHorario() {
   escolher("Serviço", "barba");
   escolherProfissional("marcos");
   escolher("Dia", "2026-12-01");
-  await screen.findByRole("option", { name: "09:15" });
-  escolher("Horário", "09:15");
+  fireEvent.click(await screen.findByRole("radio", { name: "09:15" }));
   // O botao espera o aviso sobre o plano.
   const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
   await waitFor(() => expect(botao.disabled).toBe(false));
@@ -129,8 +128,7 @@ describe("autoagendamento", () => {
     expect(profissionais().map((o) => o.value)).toEqual(["sem-preferencia", "marcos"]);
     escolherProfissional("marcos");
     escolher("Dia", "2026-12-01");
-    await screen.findByRole("option", { name: "09:15" });
-    escolher("Horário", "09:15");
+    fireEvent.click(await screen.findByRole("radio", { name: "09:15" }));
 
     expect(pedidos).toContain(
       `/api/barbearias/${ALFA}/horarios?servicoId=barba&profissionalId=marcos&data=2026-12-01`,
@@ -279,7 +277,7 @@ describe("autoagendamento", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Simular pagamento" }));
 
     expect(await screen.findByText("Este agendamento está incluso no plano.")).toBeTruthy();
-    expect(screen.getByLabelText<HTMLSelectElement>("Horário").value).toBe("09:15");
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: "09:15" }).checked).toBe(true);
   });
 
   it("refaz o aviso depois de um cancelamento (#133)", async () => {
@@ -319,8 +317,7 @@ describe("autoagendamento", () => {
     expect(profissionais().some((o) => o.checked)).toBe(false);
     escolherProfissional("sem-preferencia");
     escolher("Dia", "2026-12-01");
-    await screen.findByRole("option", { name: "09:15" });
-    escolher("Horário", "09:15");
+    fireEvent.click(await screen.findByRole("radio", { name: "09:15" }));
     const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
     await waitFor(() => expect(botao.disabled).toBe(false));
     fireEvent.click(botao);
@@ -468,8 +465,8 @@ describe("area do cliente", () => {
     clicar("Agendar");
     await screen.findByText("Agendamento confirmado.");
 
-    const consultas = pedidos.filter((url) => url.endsWith("/meus-agendamentos"));
-    expect(consultas).toHaveLength(2);
+    const consultas = () => pedidos.filter((url) => url.endsWith("/meus-agendamentos"));
+    await waitFor(() => expect(consultas()).toHaveLength(2));
   });
 });
 
