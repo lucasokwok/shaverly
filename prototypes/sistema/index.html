@@ -21,9 +21,9 @@
       <div class="antes"><span>Antes do login</span><a href="#entrar">Entrar</a><a href="#indisponivel">Sem banco</a><a href="#criar-conta">Criar conta</a><a href="componentes.html">Elementos</a><a href="balcao.html">Balcão no computador</a><a href="dono.html">Dono no computador</a><a href="barbeiro.html">Barbeiro no celular</a><a href="cliente.html">Cliente no celular</a></div>
     </div>
     <p class="dica">Escolha um perfil para ver as telas dele, ou entre com dono@exemplo.com, subconta@exemplo.com, barbeiro@exemplo.com ou cliente@exemplo.com e qualquer senha. Recarregar a página volta os dados ao início.</p>
-    <div class="grupo dono"><a href="#agenda">Agenda</a><a href="#historico">Histórico</a><a href="#planos">Planos</a></div>
+    <div class="grupo dono"><a href="#agenda">Agenda</a><a href="#historico">Histórico</a><a href="dono.html#dashboard">Dashboard</a><a href="dono.html#barbeiros">Barbeiros</a><a href="dono.html#servicos">Serviços</a><a href="#planos">Planos</a></div>
     <div class="grupo subconta"><a href="#subconta">Agenda</a><a href="#historico-subconta">Histórico</a></div>
-    <div class="grupo barbeiro"><a href="#barbeiro">Agenda</a><span class="obs">Sem menu: só os próprios atendimentos.</span></div>
+    <div class="grupo barbeiro"><a href="#barbeiro">Agenda</a><a href="barbeiro.html#semana">Próximos 7 dias</a><a href="barbeiro.html#dashboard">Dashboard</a></div>
     <div class="grupo cliente"><a href="#completar">Completar cadastro</a><a href="#barbearias">Escolha da barbearia</a><a href="#agendar">Agendar</a><a href="#meus">Meus agendamentos</a><a href="#planos-cliente">Planos</a></div>
   </nav>
 
@@ -31,7 +31,7 @@
     <section class="tela entrada inicial" id="entrar" aria-labelledby="titulo-entrar">
       <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
       <form class="cartao">
-        <h2 id="titulo-entrar">Entrar</h2>
+        <h1 id="titulo-entrar">Entrar</h1>
         <label class="campo">E-mail <input type="email" autocomplete="username" placeholder="voce@exemplo.com"></label>
         <label class="campo">Senha <input type="password" autocomplete="current-password"></label>
         <p class="aviso erro" data-erro hidden>E-mail ou senha inválidos, ou conta sem acesso.</p>
@@ -46,7 +46,7 @@
       <p class="aviso erro faixa-do-sistema" role="alert">Banco de dados indisponível.</p>
       <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
       <form class="cartao">
-        <h2>Entrar</h2>
+        <h1>Entrar</h1>
         <label class="campo">E-mail <input type="email" value="rafael@exemplo.com"></label>
         <label class="campo">Senha <input type="password" value="12345678"></label>
         <p class="aviso erro">E-mail ou senha inválidos, ou conta sem acesso.</p>
@@ -58,7 +58,7 @@
     <section class="tela entrada" id="criar-conta" aria-label="Criar conta de cliente">
       <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
       <form class="cartao">
-        <h2>Criar conta de cliente</h2>
+        <h1>Criar conta de cliente</h1>
         <label class="campo">Nome completo <input autocomplete="name"></label>
         <label class="campo">E-mail <input type="email" autocomplete="username"></label>
         <label class="campo">Telefone <input type="tel" autocomplete="tel"></label>
@@ -72,7 +72,7 @@
     <section class="tela entrada do-cliente" id="completar" aria-label="Complete seu cadastro">
       <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
       <form class="cartao">
-        <h2>Complete seu cadastro</h2>
+        <h1>Complete seu cadastro</h1>
         <p class="nota">Para agendar, informe seu nome e telefone.</p>
         <label class="campo">Nome completo <input autocomplete="name"></label>
         <label class="campo">Telefone <input type="tel" autocomplete="tel"></label>
@@ -86,6 +86,7 @@
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
           <a href="#agenda" aria-current="page">Agenda</a>
           <a href="#historico">Histórico</a>
+          <a href="dono.html#dashboard">Dashboard</a><a href="dono.html#barbeiros">Barbeiros</a><a href="dono.html#servicos">Serviços</a>
           <a href="#planos">Planos</a>
           <p class="rodape">Seu dia, organizado.</p>
         </nav>
@@ -139,6 +140,7 @@
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
           <a href="#agenda">Agenda</a>
           <a href="#historico" aria-current="page">Histórico</a>
+          <a href="dono.html#dashboard">Dashboard</a><a href="dono.html#barbeiros">Barbeiros</a><a href="dono.html#servicos">Serviços</a>
           <a href="#planos">Planos</a>
           <p class="rodape">Seu dia, organizado.</p>
         </nav>
@@ -165,6 +167,7 @@
           <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
           <a href="#agenda">Agenda</a>
           <a href="#historico">Histórico</a>
+          <a href="dono.html#dashboard">Dashboard</a><a href="dono.html#barbeiros">Barbeiros</a><a href="dono.html#servicos">Serviços</a>
           <a href="#planos" aria-current="page">Planos</a>
           <p class="rodape">Seu dia, organizado.</p>
         </nav>
@@ -185,17 +188,23 @@
                 <label class="campo">Preço por mês (R$) <input name="preco" type="number" step="0.01"></label>
               </div>
               <label class="campo">Descrição (opcional) <textarea name="descricao" rows="2"></textarea></label>
-              <fieldset class="cotas">
+              <fieldset class="cotas" data-cotas>
                 <legend>Quantidade por mês em cada serviço</legend>
-                <label class="campo">Corte: titular <input type="number" min="0" placeholder="0" data-cota="Corte|titular"></label>
-                <label class="campo">Corte: dependentes <input type="number" min="0" placeholder="0" data-cota="Corte|dependentes"></label>
-                <label class="campo">Barba: titular <input type="number" min="0" placeholder="0" data-cota="Barba|titular"></label>
-                <label class="campo">Barba: dependentes <input type="number" min="0" placeholder="0" data-cota="Barba|dependentes"></label>
               </fieldset>
               <p class="aviso erro" data-erro role="alert" hidden></p>
               <div class="acoes"><button class="botao principal">Criar plano</button><button class="botao" type="button" data-fechar>Fechar</button></div>
             </form>
             <ul class="lista planos" aria-label="Planos da barbearia" data-planos></ul>
+            <h2 class="subtitulo">Assinantes</h2>
+            <div class="barra consulta">
+              <label class="campo">Ordenar por <select data-ordem><option value="nome">Nome</option><option value="vencimento">Vencimento mais próximo</option><option value="situacao">Situação</option><option value="plano">Plano</option></select></label>
+            </div>
+            <div class="rolagem" tabindex="0" role="region" aria-label="Assinantes">
+              <table class="tabela textos">
+                <thead><tr><th scope="col">Nome</th><th scope="col">Telefone</th><th scope="col">Plano</th><th scope="col">Preço por mês</th><th scope="col">Situação</th><th scope="col">Ciclo ou saldo até</th></tr></thead>
+                <tbody data-assinantes></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -359,21 +368,15 @@
         </div>
       </div>
     </section>
-    <section class="tela do-barbeiro" id="barbeiro" aria-label="Agenda do barbeiro">
-      <div class="painel sem-menu">
-        <div>
-          <header class="cabecalho">
-            <div class="com-logo"><img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly"><div><p class="legenda">Barbearia Navalha de Ouro</p><h1>Agenda</h1></div></div>
-            <div class="pessoa"><span>Lucas Martins · barbeiro</span><a class="botao pequeno" href="#entrar">Sair</a></div>
-          </header>
-          <div class="conteudo">
-            <div class="barra">
-              <label class="campo">Dia da agenda <input type="date" value="2026-12-07" data-dia></label>
-            </div>
-            <ul class="lista" data-agenda="barbeiro"></ul>
-          </div>
-        </div>
+    <section class="tela celular do-barbeiro" id="barbeiro" aria-label="Agenda do barbeiro">
+      <header class="cabecalho">
+        <div><p class="legenda">Barbearia Navalha de Ouro · Lucas Martins</p><h1>Agenda</h1></div><a class="botao pequeno" href="#entrar">Sair</a>
+      </header>
+      <div class="conteudo">
+        <label class="campo">Dia da agenda <input type="date" value="2026-12-07" data-dia></label>
+        <ul class="lista" data-agenda="barbeiro"></ul>
       </div>
+      <nav class="barra-inferior" aria-label="Seções"><a href="#barbeiro" aria-current="page">Agenda</a><a href="barbeiro.html#semana">Próximos 7 dias</a><a href="barbeiro.html#dashboard">Dashboard</a></nav>
     </section>
   </main>
   <script src="interacao.js"></script>

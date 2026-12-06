@@ -46,7 +46,7 @@ const planos = [
   { nome: "Corte mensal", preco: 4990, descricao: "Dois cortes por mês, sem preocupação.", cotas: [["Corte", 2, 0]] },
   { nome: "Família", preco: 12990, descricao: "Corte e barba para o titular e cortes para os filhos.", cotas: [["Corte + barba", 2, 0], ["Corte infantil", 0, 2]] },
 ];
-const cartaoDePlano = (p, acao = "") => `<li class="plano"><div class="topo"><strong>${esc(p.nome)}</strong><span>${moeda.format(p.preco / 100)} por mês</span></div>
+const cartaoDePlano = (p, acao = "") => `<li class="plano"><div class="topo"><strong>${esc(p.nome)}</strong><span>${moeda.format(p.preco / 100)} por mês</span></div>${p.desativado ? `<p><span class="selo cancelada">Desativado</span></p>` : ""}
   ${p.descricao ? `<p>${esc(p.descricao)}</p>` : ""}<ul>${p.cotas.map(([s, t, d]) => `<li>${s}: ${t} do titular, ${d} dos dependentes</li>`).join("")}</ul>${acao}</li>`;
 const saldo = (a) => a.situacao === "em-atraso" ? "<p>Pagamento em atraso: novos agendamentos saem avulsos.</p>" : `<p>Saldo do plano ${esc(a.plano)} no ciclo até 03/01/2027:</p><ul>${a.cotas.map((c) => `<li>${c.servico}: ${c.quem}, ${c.restam} de ${c.total} restantes</li>`).join("")}</ul>`;
 // O plano só paga com a assinatura ativa, ou cancelada até o fim do ciclo já pago.
@@ -266,8 +266,9 @@ for (const form of $$("[data-consulta]")) form.addEventListener("submit", (event
     <span class="selo ${a.situacao}">${a.naoPago ? "Cancelado por falta de pagamento" : situacoes[a.situacao]}</span></li>`).join("") || `<li class="nota">Nada no histórico ainda.</li>`;
 });
 
-// ---- Planos do dono ----
+// ---- Planos e assinantes do dono ----
 const formPlano = $("#planos [data-plano]");
+$("[data-cotas]").insertAdjacentHTML("beforeend", Object.keys(servicos).flatMap((s) => ["titular", "dependentes"].map((q) => `<label class="campo">${s}: ${q} <input type="number" min="0" placeholder="0" data-cota="${s}|${q}"></label>`)).join(""));
 $("#planos [data-abrir-plano]").addEventListener("click", () => { formPlano.reset(); $("[data-erro]", formPlano).hidden = true; formPlano.hidden = false; });
 formPlano.addEventListener("click", (evento) => { if (evento.target.matches("[data-fechar]")) formPlano.hidden = true; });
 formPlano.addEventListener("submit", (evento) => {
@@ -285,8 +286,31 @@ formPlano.addEventListener("submit", (evento) => {
   formPlano.hidden = true;
   desenharPlanos();
 });
-const desenharPlanos = () => { $("#planos [data-planos]").innerHTML = planos.map((p) => cartaoDePlano(p)).join(""); };
+// Do menor para o maior preço; o desativado sai só da lista do cliente (RF-078).
+function desenharPlanos() {
+  planos.sort((x, y) => x.preco - y.preco);
+  $("#planos [data-planos]").innerHTML = planos.map((p, i) => cartaoDePlano(p, `<div class="acoes"><button class="botao pequeno" type="button" data-venda="${i}">${p.desativado ? "Reativar" : "Desativar"}</button></div>`)).join("");
+}
+$("#planos [data-planos]").addEventListener("click", (evento) => {
+  const i = evento.target.dataset.venda;
+  if (!i) return;
+  planos[i].desativado = !planos[i].desativado;
+  desenharPlanos();
+  $(`[data-venda="${i}"]`).focus();
+});
+const situacoesDaAssinatura = { "em-atraso": "Em atraso", ativa: "Ativa", cancelada: "Cancelada", pendente: "Pendente" };
+// As ordens de Assinantes.tsx; os empates seguem o nome. No protótipo, todos vencem no mesmo dia.
+const ordens = { nome: () => 0, vencimento: () => 0, plano: (x, y) => x.preco - y.preco,
+  situacao: (x, y) => Object.keys(situacoesDaAssinatura).indexOf(x.situacao) - Object.keys(situacoesDaAssinatura).indexOf(y.situacao) };
+function desenharAssinantes() {
+  const lista = Object.entries(assinantes).map(([telefone, a]) => ({ ...a, telefone: telefone.replace(/(..)(.{5})(.*)/, "($1) $2-$3") })).filter((a) => a.situacao !== "pendente")
+    .sort((x, y) => ordens[$("[data-ordem]").value](x, y) || x.nome.localeCompare(y.nome, "pt-BR"));
+  $("[data-assinantes]").innerHTML = lista.map((a) => `<tr><th scope="row">${a.nome}</th><td>${a.telefone}</td><td>${esc(a.plano)}</td><td>${moeda.format(a.preco / 100)}</td><td><span class="selo ${a.situacao}">${situacoesDaAssinatura[a.situacao]}</span></td><td>${a.situacao === "cancelada" ? "saldo" : "ciclo"} até 03/01/2027</td></tr>`).join("") || `<tr><td colspan="6">Nenhum assinante.</td></tr>`;
+}
+$("[data-ordem]").addEventListener("change", desenharAssinantes);
+addEventListener("hashchange", desenharAssinantes);
 desenharPlanos();
+desenharAssinantes();
 
 desenharAgendas();
 // Ao abrir o histórico, a consulta se refaz com os agendamentos feitos desde a última.

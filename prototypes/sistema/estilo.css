@@ -10,7 +10,8 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--linen); color: var(--olive-dark); font: 1rem/1.6 var(--texto); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, p { margin: 0; }
-h1, h2 { font-family: var(--titulo); font-weight: 400; letter-spacing: -.02em; line-height: 1.15; }
+h1, h2 { font-family: var(--titulo); font-weight: 400; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
+a, button, label, select { touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--olive-light); outline-offset: 2px; }
 .logo { display: block; height: auto; filter: var(--logo-filtro); }
 
@@ -41,7 +42,7 @@ body:has(.do-dono:target, .do-subconta:target, .do-barbeiro:target, .do-cliente:
 .entrada .logo { width: min(320px, 80vw); margin-inline: auto; }
 .slogan { font-family: var(--titulo); font-size: 1.125rem; }
 .cartao { width: min(400px, 100%); padding: 2rem; background: var(--white); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; text-align: left; }
-.cartao h2 { font-size: 1.5rem; margin-bottom: 1.25rem; }
+.cartao h1 { font-size: 1.5rem; margin-bottom: 1.25rem; }
 .cartao .botao { width: 100%; }
 .botao.alternativa { margin-top: .75rem; }
 .nota { margin-bottom: 1rem; font-size: .875rem; color: var(--ink-muted); }

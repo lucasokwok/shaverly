@@ -35,7 +35,7 @@
             <div class="barra consulta">
               <label class="campo">Período <select><option>Mês atual</option><option>Últimos 7 dias</option><option>Últimos 15 dias</option><option>Últimos 30 dias</option><option>Entre datas</option></select></label>
             </div>
-            <p class="nota">De 01/12/2026 a 07/12/2026</p>
+            <p class="nota">De 01/12/2026 a 31/12/2026</p>
             <dl class="indicadores">
               <div class="indicador principal"><dt>Comissão total</dt><dd>R$ 453,00</dd></div>
               <div class="indicador"><dt>Atendimentos</dt><dd>32</dd></div>
@@ -77,9 +77,11 @@
           </header>
           <div class="conteudo">
             <div class="barra consulta">
-              <label class="campo">Período <select><option>Mês atual</option><option>Últimos 7 dias</option><option>Últimos 15 dias</option><option>Últimos 30 dias</option><option>Entre datas</option></select></label>
+              <label class="campo">Período <select><option>Mês atual</option><option>Últimos 7 dias</option><option>Últimos 15 dias</option><option>Últimos 30 dias</option><option selected>Entre datas</option></select></label>
+              <label class="campo">De <input type="date" value="2026-12-12"></label>
+              <label class="campo">Até <input type="date" value="2026-12-13"></label>
             </div>
-            <p class="nota">De 01/12/2026 a 07/12/2026</p>
+            <p class="nota">De 12/12/2026 a 13/12/2026</p>
             <p class="estado">Nenhum atendimento concluído no período.</p>
           </div>
         </div>
@@ -108,24 +110,24 @@
               <li class="plano"><div class="topo"><strong>Corte mensal</strong><span>R$ 49,90 por mês</span></div>
                 <p>Dois cortes por mês, sem preocupação.</p><ul><li>Corte: 2 do titular, 0 dos dependentes</li></ul>
                 <div class="acoes"><button class="botao pequeno" type="button">Desativar</button></div></li>
-              <li class="plano"><div class="topo"><strong>Família</strong><span>R$ 129,90 por mês</span></div>
-                <p>Corte e barba para o titular e cortes para os filhos.</p><ul><li>Corte + barba: 2 do titular, 0 dos dependentes</li><li>Corte infantil: 0 do titular, 2 dos dependentes</li></ul>
-                <div class="acoes"><button class="botao pequeno" type="button">Desativar</button></div></li>
               <li class="plano"><div class="topo"><strong>Barba sempre feita</strong><span>R$ 59,90 por mês</span></div>
                 <p><span class="selo cancelada">Desativado</span></p><p>Para quem apara a barba toda semana.</p><ul><li>Barba: 4 do titular, 0 dos dependentes</li></ul>
                 <div class="acoes"><button class="botao pequeno" type="button">Reativar</button></div></li>
+              <li class="plano"><div class="topo"><strong>Família</strong><span>R$ 129,90 por mês</span></div>
+                <p>Corte e barba para o titular e cortes para os filhos.</p><ul><li>Corte + barba: 2 do titular, 0 dos dependentes</li><li>Corte infantil: 0 do titular, 2 dos dependentes</li></ul>
+                <div class="acoes"><button class="botao pequeno" type="button">Desativar</button></div></li>
             </ul>
             <h2 class="subtitulo">Assinantes</h2>
             <div class="barra consulta">
               <label class="campo">Ordenar por <select><option>Nome</option><option>Vencimento mais próximo</option><option>Situação</option><option>Plano</option></select></label>
             </div>
             <div class="rolagem" tabindex="0" role="region" aria-label="Assinantes">
-              <table class="tabela">
+              <table class="tabela textos">
                 <thead><tr><th scope="col">Nome</th><th scope="col">Telefone</th><th scope="col">Plano</th><th scope="col">Preço por mês</th><th scope="col">Situação</th><th scope="col">Ciclo ou saldo até</th></tr></thead>
                 <tbody>
                   <tr><th scope="row">Ana Pereira</th><td>(11) 94444-1010</td><td>Corte mensal</td><td>R$ 49,90</td><td><span class="selo cancelada">Cancelada</span></td><td>saldo até 22/12/2026</td></tr>
                   <tr><th scope="row">Carla Oliveira</th><td>(11) 97654-3210</td><td>Família</td><td>R$ 129,90</td><td><span class="selo ativa">Ativa</span></td><td>ciclo até 03/01/2027</td></tr>
-                  <tr><th scope="row">Felipe Rocha</th><td>(11) 99876-1234</td><td>Família</td><td>R$ 129,90</td><td><span class="selo em-atraso">Em atraso</span></td><td>ciclo até 12/12/2026</td></tr>
+                  <tr><th scope="row">Ricardo Nunes</th><td>(11) 93333-2020</td><td>Família</td><td>R$ 129,90</td><td><span class="selo em-atraso">Em atraso</span></td><td>ciclo até 12/12/2026</td></tr>
                 </tbody>
               </table>
             </div>
@@ -187,7 +189,7 @@
                 <div class="dia"><label class="marcar"><input type="checkbox"> Sábado</label></div>
                 <div class="dia"><label class="marcar"><input type="checkbox"> Domingo</label></div>
               <div class="acoes"><button class="botao principal" type="button">Salvar</button></div>
-                <div class="foto"><span class="avatar" aria-hidden="true">R</span><label class="campo">Foto <input type="file" accept="image/*"></label></div>
+                <div class="foto"><span class="avatar" aria-hidden="true">R</span><label class="campo">Foto <input type="file" accept="image/jpeg,image/png,image/webp"></label></div>
                 <label class="campo">E-mail do convite <input type="email"></label><div class="acoes"><button class="botao pequeno " type="button">Convidar</button></div>
             </form>
             <form class="formulario" aria-label="Lucas Martins">
@@ -201,7 +203,7 @@
                 <div class="dia"><label class="marcar"><input type="checkbox"> Sábado</label></div>
                 <div class="dia"><label class="marcar"><input type="checkbox"> Domingo</label></div>
               <div class="acoes"><button class="botao principal" type="button">Salvar</button></div>
-                <div class="foto"><span class="avatar" aria-hidden="true">L</span><label class="campo">Foto <input type="file" accept="image/*"></label><button class="botao pequeno " type="button">Remover foto</button></div>
+                <div class="foto"><span class="avatar" aria-hidden="true">L</span><label class="campo">Foto <input type="file" accept="image/jpeg,image/png,image/webp"></label><button class="botao pequeno " type="button">Remover foto</button></div>
                 <p>Já tem acesso ao sistema.</p>
             </form>
             <form class="formulario" aria-label="Bruno Costa">
@@ -215,7 +217,7 @@
                 <div class="dia"><label class="marcar"><input type="checkbox"> Sábado</label></div>
                 <div class="dia"><label class="marcar"><input type="checkbox"> Domingo</label></div>
               <div class="acoes"><button class="botao principal" type="button">Salvar</button></div>
-                <div class="foto"><span class="avatar" aria-hidden="true">B</span><label class="campo">Foto <input type="file" accept="image/*"></label><button class="botao pequeno " type="button">Remover foto</button></div>
+                <div class="foto"><span class="avatar" aria-hidden="true">B</span><label class="campo">Foto <input type="file" accept="image/jpeg,image/png,image/webp"></label><button class="botao pequeno " type="button">Remover foto</button></div>
                 <p>Convite pendente: bruno@exemplo.com</p><label class="campo">E-mail do convite <input type="email"></label><div class="acoes"><button class="botao pequeno " type="button">Trocar e-mail</button><button class="botao pequeno destrutivo" type="button">Cancelar convite</button></div>
             </form>
             <form class="formulario" aria-label="Novo barbeiro">
@@ -264,7 +266,7 @@
           </header>
           <div class="conteudo">
             <div class="rolagem" tabindex="0" role="region" aria-label="Serviços">
-              <table class="tabela">
+              <table class="tabela textos">
                 <thead><tr><th scope="col">Nome</th><th scope="col">Duração</th><th scope="col">Preço</th><th scope="col">Avulso (%)</th><th scope="col">Pelo plano (%)</th><th scope="col">Quem realiza</th></tr></thead>
                 <tbody>
                   <tr><th scope="row">Corte</th><td>30 min</td><td>R$ 40,00</td><td>40</td><td>30</td><td>Rafael, Bruno, Lucas</td></tr>

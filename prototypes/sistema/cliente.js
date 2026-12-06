@@ -39,7 +39,7 @@ function desenharCliente() {
   const a = assinatura();
   const botao = (acao, texto, classe = "") => `<button class="botao pequeno ${classe}" type="button" data-assinatura-acao="${acao}">${texto}</button>`;
   $("[data-assinatura]").innerHTML = !a ? "" : `<h2 class="subtitulo">Minha assinatura</h2><div class="assinatura">
-    <p><strong>${esc(a.plano)}</strong> · ${moeda.format(a.preco / 100)} por mês${a.situacao === "pendente" ? "" : ` · ${a.situacao === "cancelada" ? "saldo" : "ciclo"} até 03/01/2027`} <span class="selo ${a.situacao}">${{ pendente: "Pendente", ativa: "Ativa", "em-atraso": "Em atraso", cancelada: "Cancelada" }[a.situacao]}</span></p>
+    <p><strong>${esc(a.plano)}</strong> · ${moeda.format(a.preco / 100)} por mês${a.situacao === "pendente" ? "" : ` · ${a.situacao === "cancelada" ? "saldo" : "ciclo"} até 03/01/2027`} <span class="selo ${a.situacao}">${situacoesDaAssinatura[a.situacao]}</span></p>
     ${a.situacao === "pendente" ? `<div class="simulado"><h3>Pagamento simulado</h3><p>Demonstração: nada é cobrado e nenhum cartão é pedido.</p>
       <div class="acoes">${botao("ativa", "Aprovar", "principal")}${botao("recusar", "Recusar", "destrutivo")}${botao("desistir", "Desistir")}</div></div>
       ${recusa ? `<p class="aviso atencao" role="alert">Pagamento recusado. A assinatura continua pendente.</p>` : ""}` : ""}
@@ -48,7 +48,7 @@ function desenharCliente() {
     ${["ativa", "em-atraso"].includes(a.situacao) ? (a.confirmando
       ? `<div class="confirmacao"><strong>Cancelar a assinatura? As cobranças param e o saldo vale até o fim do ciclo já pago. Não há reembolso.</strong><div class="acoes">${botao("cancelada", "Sim, cancelar assinatura", "destrutivo confirmar")}${botao("nao", "Não")}</div></div>`
       : `<div class="acoes">${botao("confirmar", "Cancelar assinatura", "destrutivo")}</div>`) : ""}</div>`;
-  $("[data-planos-cliente]").innerHTML = planos.map((p, i) => cartaoDePlano(p, a ? "" : `<div class="acoes"><button class="botao principal pequeno" type="button" data-assinar="${i}">Assinar</button></div>`)).join("");
+  $("[data-planos-cliente]").innerHTML = planos.map((p, i) => p.desativado ? "" : cartaoDePlano(p, a ? "" : `<div class="acoes"><button class="botao principal pequeno" type="button" data-assinar="${i}">Assinar</button></div>`)).join("");
 }
 
 // ---- Agendar ----

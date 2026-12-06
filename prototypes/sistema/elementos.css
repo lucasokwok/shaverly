@@ -79,3 +79,21 @@
 .opcoes .nota { grid-column: 1 / -1; margin: 0; }
 .grade:has(> .campo:only-child) { max-width: 26rem; }
 .resumo { max-width: 65ch; margin: 1rem 0; }
+
+/* Tabela de textos: alinhada à esquerda; a de números continua à direita. */
+.tabela.textos th, .tabela.textos td { text-align: left; }
+
+/* O botão de escolher arquivo segue o botão secundário. */
+input::file-selector-button { margin-right: .75rem; padding: .2rem .7rem; border: 1px solid var(--olive-light); border-radius: 6px; background: transparent; color: var(--olive-dark); font: 600 .8125rem var(--texto); cursor: pointer; }
+.turnos input { min-height: 36px; }
+
+/* No celular, todo alvo de toque tem 44px, e o menu do cliente vira a barra inferior (decisão 29). */
+@media (max-width: 760px) {
+  .botao.pequeno, .turnos input { min-height: 44px; }
+  .do-cliente .painel:has(.menu a) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .do-cliente .menu:has(a) { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 0 0 env(safe-area-inset-bottom); border-top: 1px solid var(--line); border-bottom: 0; background: var(--white); }
+  .do-cliente .menu:has(a) .logo { display: none; }
+  .do-cliente .menu a { display: grid; place-content: center; min-height: 56px; padding: .4rem; border-top: 3px solid transparent; border-radius: 0; color: var(--ink-muted); font-size: .8125rem; line-height: 1.25; text-align: center; white-space: normal; }
+  .do-cliente .menu a[aria-current="page"] { border-top-color: var(--olive-action); background: none; color: var(--olive-action); }
+}
+.barra-inferior { padding-bottom: env(safe-area-inset-bottom); }
