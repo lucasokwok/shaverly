@@ -70,6 +70,21 @@ $("#entrar form").addEventListener("submit", (evento) => {
   if (tela) location.hash = tela;
 });
 
+// Os 4 dados bastam: a conta nova entra direto e depois abre pelo login (RF-071).
+$("#criar-conta form").addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  const form = evento.target;
+  const email = form.email.value.trim().toLowerCase();
+  const falha = ![10, 11].includes(digitos(form.telefone.value).length) ? "Informe o telefone com DDD, com 10 ou 11 dígitos."
+    : email in perfis ? "E-mail ou telefone já cadastrado." : "";
+  $("[data-erro]", form).textContent = falha;
+  $("[data-erro]", form).hidden = !falha;
+  if (falha) return;
+  perfis[email] = "barbearias";
+  form.reset();
+  location.hash = "barbearias";
+});
+
 // ---- Agenda do dono, da subconta e do barbeiro ----
 function cartao(a) {
   const nome = a.titular ? `${a.nome} (dependente de ${a.titular})` : a.nome;
