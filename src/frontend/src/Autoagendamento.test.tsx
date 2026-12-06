@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Autoagendamento } from "./Autoagendamento.js";
 
@@ -87,7 +87,7 @@ async function escolherHorario() {
   escolher("Dia", "2026-12-01");
   fireEvent.click(await screen.findByRole("radio", { name: "09:15" }));
   // O botao espera o aviso sobre o plano.
-  const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
+  const botao = botaoAgendar();
   await waitFor(() => expect(botao.disabled).toBe(false));
 }
 
@@ -97,6 +97,12 @@ const profissionais = () =>
   Array.from(document.querySelectorAll<HTMLInputElement>("input[name=profissional]"));
 const escolherProfissional = (id: string) =>
   fireEvent.click(profissionais().find((o) => o.value === id)!);
+// O do formulario: o menu tem um item com o mesmo nome.
+const botaoAgendar = () =>
+  within(screen.getByRole("form", { name: "Novo agendamento" })).getByRole<HTMLButtonElement>(
+    "button",
+    { name: "Agendar" },
+  );
 const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { name: nome }));
 const opcoes = (rotulo: string) =>
   // O formato de moeda usa espaco fixo depois do "R$"; \s tambem o reconhece.
@@ -168,7 +174,7 @@ describe("autoagendamento", () => {
     render(<Autoagendamento />);
 
     await escolherHorario();
-    clicar("Agendar");
+    fireEvent.click(botaoAgendar());
 
     expect(await screen.findByText("Agendamento confirmado.")).toBeTruthy();
     const confirmacao = document.body.textContent!.replace(/\s+/g, " ");
@@ -192,7 +198,7 @@ describe("autoagendamento", () => {
     await escolherHorario();
     fireEvent.click(screen.getByLabelText("É para um dependente"));
     escolher("Nome do dependente", "Pedro");
-    const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
+    const botao = botaoAgendar();
     await waitFor(() => expect(botao.disabled).toBe(false));
     fireEvent.click(botao);
 
@@ -251,8 +257,9 @@ describe("autoagendamento", () => {
 
     await escolherHorario();
     await waitFor(() => expect(saldos()).toBe(1));
-    clicar("Agendar");
+    fireEvent.click(botaoAgendar());
     await waitFor(() => expect(saldos()).toBe(2));
+    clicar("Meus agendamentos");
     fireEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
     clicar("Sim, cancelar");
 
@@ -274,7 +281,9 @@ describe("autoagendamento", () => {
 
     await escolherHorario();
     atual = "pelo-plano";
+    fireEvent.click(await screen.findByRole("button", { name: "Planos" }));
     fireEvent.click(await screen.findByRole("button", { name: "Simular pagamento" }));
+    clicar("Agendar");
 
     expect(await screen.findByText("Este agendamento está incluso no plano.")).toBeTruthy();
     expect(screen.getByRole<HTMLInputElement>("radio", { name: "09:15" }).checked).toBe(true);
@@ -298,6 +307,7 @@ describe("autoagendamento", () => {
 
     await escolherHorario();
     atual = "pelo-plano";
+    clicar("Meus agendamentos");
     fireEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
     clicar("Sim, cancelar");
 
@@ -318,7 +328,7 @@ describe("autoagendamento", () => {
     escolherProfissional("sem-preferencia");
     escolher("Dia", "2026-12-01");
     fireEvent.click(await screen.findByRole("radio", { name: "09:15" }));
-    const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
+    const botao = botaoAgendar();
     await waitFor(() => expect(botao.disabled).toBe(false));
     fireEvent.click(botao);
 
@@ -336,7 +346,7 @@ describe("autoagendamento", () => {
 
     await escolherHorario();
     expect(await screen.findByText("Este agendamento está incluso no plano.")).toBeTruthy();
-    const botao = screen.getByRole("button", { name: "Agendar" }) as HTMLButtonElement;
+    const botao = botaoAgendar();
     await waitFor(() => expect(botao.disabled).toBe(false));
     fireEvent.click(botao);
 
@@ -352,10 +362,10 @@ describe("autoagendamento", () => {
     render(<Autoagendamento />);
 
     await escolherHorario();
-    clicar("Agendar");
+    fireEvent.click(botaoAgendar());
 
     expect(await screen.findByText("Você já tem um agendamento neste horário.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Agendar" })).toBeTruthy();
+    expect(botaoAgendar()).toBeTruthy();
   });
 });
 
@@ -387,6 +397,7 @@ describe("area do cliente", () => {
 
     await screen.findByRole("button", { name: "Alfa" });
     clicar("Alfa");
+    clicar("Meus agendamentos");
 
     expect(await screen.findByRole("heading", { name: "Próximos agendamentos" })).toBeTruthy();
     expect(texto()).toContain("01/12/2026, 10:00 Corte com Rafael R$ 50,00 Agendado");
@@ -400,6 +411,7 @@ describe("area do cliente", () => {
 
     await screen.findByRole("button", { name: "Alfa" });
     clicar("Alfa");
+    clicar("Meus agendamentos");
     await screen.findByRole("heading", { name: "Próximos agendamentos" });
 
     expect(texto()).toContain("Corte com Rafael pelo plano Agendado");
@@ -412,6 +424,7 @@ describe("area do cliente", () => {
 
     await screen.findByRole("button", { name: "Alfa" });
     clicar("Alfa");
+    clicar("Meus agendamentos");
     await screen.findByRole("heading", { name: "Histórico" });
 
     expect(texto()).toContain("Cancelado por falta de pagamento");
@@ -425,6 +438,7 @@ describe("area do cliente", () => {
 
     await screen.findByRole("button", { name: "Alfa" });
     clicar("Alfa");
+    clicar("Meus agendamentos");
     await screen.findByRole("heading", { name: "Próximos agendamentos" });
 
     expect(texto()).toContain(
@@ -440,6 +454,7 @@ describe("area do cliente", () => {
 
     await screen.findByRole("button", { name: "Alfa" });
     clicar("Alfa");
+    clicar("Meus agendamentos");
     await screen.findByRole("heading", { name: "Histórico" });
 
     expect(texto()).toContain("Cancelado pelo fim da assinatura");
@@ -462,7 +477,7 @@ describe("area do cliente", () => {
     render(<Autoagendamento />);
 
     await escolherHorario();
-    clicar("Agendar");
+    fireEvent.click(botaoAgendar());
     await screen.findByText("Agendamento confirmado.");
 
     const consultas = () => pedidos.filter((url) => url.endsWith("/meus-agendamentos"));
@@ -489,6 +504,7 @@ describe("cancelamento pelo cliente", () => {
   async function abrirAlfa() {
     await screen.findByRole("button", { name: "Alfa" });
     clicar("Alfa");
+    clicar("Meus agendamentos");
     await screen.findByRole("heading", { name: "Próximos agendamentos" });
   }
 
@@ -546,12 +562,38 @@ describe("cancelamento pelo cliente", () => {
   });
 });
 
+describe("menu do cliente", () => {
+  it("mostra uma secao por vez e mantem a escolha comecada", async () => {
+    apiResponde();
+    render(<Autoagendamento />);
+    await escolherHorario();
+
+    clicar("Meus agendamentos");
+    expect(screen.getByRole("heading", { name: "Meus agendamentos" })).toBeTruthy();
+    expect(screen.queryByRole("form", { name: "Novo agendamento" })).toBeNull();
+
+    clicar("Agendar");
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: "09:15" }).checked).toBe(true);
+  });
+
+  it("so a favorita tem a faixa na lista", async () => {
+    apiResponde({ favoritaId: ALFA });
+    render(<Autoagendamento />);
+    fireEvent.click(await screen.findByRole("button", { name: "Voltar às barbearias" }));
+
+    expect(screen.getByRole("button", { name: "Alfa" }).className).toContain("favorita");
+    expect(screen.getByRole("button", { name: "Beta" }).className).not.toContain("favorita");
+    expect(screen.queryByRole("button", { name: "Meus agendamentos" })).toBeNull();
+  });
+});
+
 describe("barbearia favorita (RF-054)", () => {
   it("abre a favorita automaticamente e permite remove-la", async () => {
     const pedidos = apiResponde({ favoritaId: ALFA });
     render(<Autoagendamento />);
 
-    expect(await screen.findByRole("heading", { name: "Alfa" })).toBeTruthy();
+    expect(await screen.findByText("Alfa")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Agendar" })).toBeTruthy();
     clicar("Remover favorita");
 
     expect(await screen.findByRole("button", { name: "Marcar como favorita" })).toBeTruthy();
@@ -587,12 +629,13 @@ describe("listas depois de agendar", () => {
     render(<Autoagendamento />);
     await escolherHorario();
 
-    clicar("Agendar");
+    fireEvent.click(botaoAgendar());
 
     await screen.findByText("Agendamento confirmado.");
     await waitFor(() =>
       expect(pedidos.filter((url) => url.endsWith("/meus-agendamentos"))).toHaveLength(2),
     );
+    clicar("Meus agendamentos");
     await waitFor(() =>
       expect(screen.getAllByRole("heading", { name: "Próximos agendamentos" })).toHaveLength(1),
     );
@@ -614,7 +657,8 @@ describe("planos da barbearia para o cliente (RD-023)", () => {
     await screen.findByRole("button", { name: "Alfa" });
     clicar("Alfa");
 
-    expect(await screen.findByRole("heading", { name: "Planos" })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Planos" }));
+    expect(screen.getByRole("heading", { name: "Planos", level: 1 })).toBeTruthy();
     const texto = document.body.textContent!.replace(/\s+/g, " ");
     expect(texto).toContain("Família · R$ 150,00 por mês");
     expect(texto).toContain("Para a casa toda");
@@ -629,6 +673,6 @@ describe("planos da barbearia para o cliente (RD-023)", () => {
     await screen.findByLabelText("Serviço");
 
     expect(pedidos).toContain(`/api/barbearias/${ALFA}/planos`);
-    expect(screen.queryByRole("heading", { name: "Planos" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Planos" })).toBeNull();
   });
 });

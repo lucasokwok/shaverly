@@ -21,6 +21,7 @@ export type Item = { nome: string; titulo?: string };
 export function Moldura({
   itens = [],
   atual,
+  legenda,
   aoIr,
   movel = false,
   sair,
@@ -28,6 +29,8 @@ export function Moldura({
 }: {
   itens?: Item[];
   atual: Item;
+  // Acima do titulo: a barbearia em que o cliente esta.
+  legenda?: string;
   aoIr?: (nome: string) => void;
   // No celular, o menu vira uma barra embaixo.
   movel?: boolean;
@@ -49,13 +52,17 @@ export function Moldura({
               {nome}
             </button>
           ))}
-          <p className="rodape">Seu dia, organizado.</p>
+          {/* So para a equipe. */}
+          {!legenda && <p className="rodape">Seu dia, organizado.</p>}
         </nav>
       )}
       <div>
         <header className="cabecalho">
           {itens.length === 0 && <Logo />}
-          <h1>{atual.titulo ?? atual.nome}</h1>
+          <div>
+            {legenda && <p className="legenda">{legenda}</p>}
+            <h1>{atual.titulo ?? atual.nome}</h1>
+          </div>
           {sair}
         </header>
         <div className="conteudo">{children}</div>
