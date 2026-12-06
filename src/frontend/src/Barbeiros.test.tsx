@@ -82,6 +82,21 @@ describe("barbeiros do dono (RD-026)", () => {
     ]);
   });
 
+  it("manda o dia marcado sem horarios, para o servidor recusar", async () => {
+    const enviados = apiResponde("escala-invalida");
+    render(<Barbeiros aoMudar={() => {}} />);
+    const rafael = await quadro("Rafael");
+
+    fireEvent.click(campo(rafael, "Domingo"));
+    fireEvent.click(rafael.getByRole("button", { name: "Salvar" }));
+
+    expect((await rafael.findByRole("alert")).textContent).toContain("Confira os horários");
+    expect(enviados[0]!.corpo).toEqual({
+      nome: "Rafael",
+      escala: [{ dia: 0, turnos: [{ inicio: "", fim: "" }] }, ...segunda],
+    });
+  });
+
   it("cria o barbeiro com o horario padrao preenchido e o mostra na lista", async () => {
     const enviados = apiResponde();
     render(<Barbeiros aoMudar={() => {}} />);
