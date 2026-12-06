@@ -7,6 +7,7 @@ import {
   type ServicoDoDono,
   type ServicosDoDono,
 } from "./api.js";
+import { Rolagem } from "./Rolagem.js";
 import { moeda, tomDoAviso } from "./textos.js";
 
 // Os servicos, com as comissoes e quem realiza cada um, somente para o dono (RD-024).
@@ -27,11 +28,48 @@ export function Servicos({ aoMudar }: { aoMudar: () => void }) {
   return (
     <section aria-label="Serviços">
       {falha && <p role="alert">{falha}</p>}
+      {dados && dados.servicos.length > 0 && <Resumo {...dados} />}
       {dados?.servicos.map((s) => (
         <Servico key={s.id} servico={s} profissionais={dados.profissionais} aoSalvar={mudou} />
       ))}
       <NovoServico aoCriar={mudou} />
     </section>
+  );
+}
+
+function Resumo({ servicos, profissionais }: ServicosDoDono) {
+  const quemFaz = (ids: string[]) =>
+    profissionais
+      .filter((p) => ids.includes(p.id))
+      .map((p) => p.nome)
+      .join(", ");
+  return (
+    <Rolagem rotulo="Serviços">
+      <table className="textos">
+        <thead>
+          <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Duração</th>
+            <th scope="col">Preço</th>
+            <th scope="col">Avulso (%)</th>
+            <th scope="col">Pelo plano (%)</th>
+            <th scope="col">Quem realiza</th>
+          </tr>
+        </thead>
+        <tbody>
+          {servicos.map((s) => (
+            <tr key={s.id}>
+              <th scope="row">{s.nome}</th>
+              <td>{s.duracaoMinutos} min</td>
+              <td>{moeda.format(s.precoCentavos / 100)}</td>
+              <td>{s.comissaoAvulso}</td>
+              <td>{s.comissaoPlano}</td>
+              <td>{quemFaz(s.profissionais) || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Rolagem>
   );
 }
 
@@ -89,39 +127,41 @@ function Servico({
     </label>
   );
 
+  const titulo = `${servico.nome} · ${servico.duracaoMinutos} min · ${moeda.format(servico.precoCentavos / 100)}`;
+
   return (
-    <form onSubmit={(e) => void salvar(e)}>
-      <fieldset>
-        <legend>
-          {servico.nome} · {servico.duracaoMinutos} min ·{" "}
-          {moeda.format(servico.precoCentavos / 100)}
-        </legend>
-        <CamposDoServico id={servico.id} campos={campos} aoMudar={setCampos} />
-        <p>
-          Comissão: {porcentagem("Avulso (%)", avulso, setAvulso)}{" "}
-          {porcentagem("Pelo plano (%)", plano, setPlano)}
-        </p>
-        <p>
-          Quem realiza:{" "}
-          {profissionais.map((p) => (
-            <label key={p.id}>
-              <input
-                type="checkbox"
-                checked={quemFaz.includes(p.id)}
-                onChange={(e) =>
-                  setQuemFaz(
-                    e.target.checked ? [...quemFaz, p.id] : quemFaz.filter((id) => id !== p.id),
-                  )
-                }
-              />{" "}
-              {p.nome}{" "}
-            </label>
-          ))}
-        </p>
-        {quemFaz.length === 0 && <p>Sem barbeiro, este serviço não aparece para agendar.</p>}
-        <button disabled={enviando}>Salvar</button>
-        {aviso && <p role="alert" className={tomDoAviso(aviso)}>{aviso}</p>}
+    <form className="formulario" aria-label={titulo} onSubmit={(e) => void salvar(e)}>
+      <h2>{titulo}</h2>
+      <CamposDoServico id={servico.id} campos={campos} aoMudar={setCampos} />
+      <fieldset className="cotas">
+        <legend>Comissão</legend>
+        {porcentagem("Avulso (%)", avulso, setAvulso)}
+        {porcentagem("Pelo plano (%)", plano, setPlano)}
       </fieldset>
+      <fieldset className="cotas">
+        <legend>Quem realiza:</legend>
+        {profissionais.map((p) => (
+          <label key={p.id} className="marcar">
+            <input
+              type="checkbox"
+              checked={quemFaz.includes(p.id)}
+              onChange={(e) =>
+                setQuemFaz(
+                  e.target.checked ? [...quemFaz, p.id] : quemFaz.filter((id) => id !== p.id),
+                )
+              }
+            />{" "}
+            {p.nome}
+          </label>
+        ))}
+      </fieldset>
+      {quemFaz.length === 0 && (
+        <p className="atencao">Sem barbeiro, este serviço não aparece para agendar.</p>
+      )}
+      <div className="acoes">
+        <button disabled={enviando}>Salvar</button>
+      </div>
+      {aviso && <p role="alert" className={tomDoAviso(aviso)}>{aviso}</p>}
     </form>
   );
 }
@@ -146,7 +186,7 @@ function CamposDoServico({
   aoMudar: (novos: Campos) => void;
 }) {
   const campo = (chave: keyof Campos, rotulo: string, limites: object) => (
-    <>
+    <p>
       <label htmlFor={`${chave}-${id}`}>{rotulo}</label>{" "}
       <input
         id={`${chave}-${id}`}
@@ -154,15 +194,15 @@ function CamposDoServico({
         value={campos[chave]}
         onChange={(e) => aoMudar({ ...campos, [chave]: e.target.value })}
         {...limites}
-      />{" "}
-    </>
+      />
+    </p>
   );
   return (
-    <p>
+    <div className="grade">
       {campo("nome", "Nome", { maxLength: 120 })}
       {campo("duracao", "Duração (min)", { type: "number", min: 1, max: 480, step: 1 })}
       {campo("preco", "Preço (R$)", { type: "number", min: 0.01, max: 1_000_000, step: 0.01 })}
-    </p>
+    </div>
   );
 }
 
@@ -189,13 +229,13 @@ function NovoServico({ aoCriar }: { aoCriar: () => void }) {
   }
 
   return (
-    <form onSubmit={(e) => void enviar(e)}>
-      <fieldset>
-        <legend>Novo serviço</legend>
-        <CamposDoServico id="servico-novo" campos={campos} aoMudar={setCampos} />
+    <form className="formulario" aria-label="Novo serviço" onSubmit={(e) => void enviar(e)}>
+      <h2>Novo serviço</h2>
+      <CamposDoServico id="servico-novo" campos={campos} aoMudar={setCampos} />
+      <div className="acoes">
         <button disabled={enviando}>Criar serviço</button>
-        {recusa && <p role="alert">{recusa}</p>}
-      </fieldset>
+      </div>
+      {recusa && <p role="alert">{recusa}</p>}
     </form>
   );
 }
