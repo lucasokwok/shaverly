@@ -106,11 +106,15 @@ describe("financeiro (RD-025)", () => {
       render(<Agenda perfil={perfil} />);
       await vi.waitFor(() => expect(pedidos.length).toBeGreaterThan(0));
 
-      const titulo = screen.queryByRole("heading", { name: "Financeiro" });
-      expect(Boolean(titulo)).toBe(perfil === "dono");
+      const noMenu = screen.queryByRole("button", { name: "Financeiro" });
+      expect(Boolean(noMenu)).toBe(perfil === "dono");
       expect(pedidos.some((p) => p.startsWith("/api/financeiro"))).toBe(perfil === "dono");
       // Os dois periodos da pagina do dono tem rotulos ligados a campos diferentes.
-      if (titulo) expect(within(titulo.closest("section")!).getByLabelText("Período")).toBeTruthy();
+      if (noMenu) {
+        fireEvent.click(noMenu);
+        const secao = screen.getByRole("region", { name: "Financeiro" });
+        expect(within(secao).getByLabelText("Período")).toBeTruthy();
+      }
       cleanup();
     }
   });

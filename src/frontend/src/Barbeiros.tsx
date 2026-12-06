@@ -65,8 +65,7 @@ export function Barbeiros({ aoMudar }: { aoMudar: () => void }) {
   }, [versao]);
 
   return (
-    <section>
-      <h2>Barbeiros</h2>
+    <section aria-label="Barbeiros">
       {falha && <p role="alert">{falha}</p>}
       {dados?.barbeiros.map((b) => (
         <Quadro key={b.id} barbeiro={b} escala={b.escala} aoSalvar={mudou} />

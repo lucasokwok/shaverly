@@ -108,6 +108,7 @@ function apiResponde({
 const preencher = (rotulo: string, valor: string) =>
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } });
 const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { name: nome }));
+const noMenu = (nome: string) => screen.queryByRole("button", { name: nome });
 const titulo = (nome: string) => screen.queryByRole("heading", { name: nome });
 
 async function entrarCom(senha: string) {
@@ -289,6 +290,7 @@ describe("perfis", () => {
     await screen.findByText(/Pedro/);
 
     expect(titulo("Novo agendamento")).toBeTruthy();
+    clicar("Histórico");
     expect(titulo("Histórico do cliente")).toBeTruthy();
   });
 
@@ -301,7 +303,7 @@ describe("perfis", () => {
     render(<App sessao={sessaoFalsa({ conectado: true }).sessao} />);
     await screen.findByText(/Pedro/);
 
-    expect(titulo("Planos") !== null).toBe(ve);
+    expect(noMenu("Planos") !== null).toBe(ve);
   });
 
   it("barbeiro ve somente a agenda, com o telefone", async () => {
@@ -311,8 +313,8 @@ describe("perfis", () => {
     expect(await screen.findByText(/11999990000/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
     expect(titulo("Novo agendamento")).toBeNull();
-    expect(titulo("Histórico do cliente")).toBeNull();
-    expect(titulo("Próximos 7 dias")).toBeTruthy();
+    expect(noMenu("Histórico")).toBeNull();
+    expect(noMenu("Próximos 7 dias")).toBeTruthy();
     expect(servidor.pedidos.map((p) => p.url)).not.toContain("/api/catalogo");
   });
 });

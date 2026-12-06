@@ -70,8 +70,7 @@ export function PorPeriodo<T extends { de: string; ate: string }>({
   );
 
   return (
-    <section>
-      <h2>{titulo}</h2>
+    <section aria-label={titulo}>
       <p>
         <label htmlFor={id}>Período</label>{" "}
         <select id={id} value={periodo} onChange={(e) => setPeriodo(e.target.value)}>

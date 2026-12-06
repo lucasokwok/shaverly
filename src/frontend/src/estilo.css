@@ -57,10 +57,36 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
 .cartao .nota { color: var(--ink-muted); font-size: .875rem; }
 .slogan { color: var(--olive-dark); font: 1.125rem var(--titulo); }
 
-/* Depois do login. */
-.conteudo { min-height: 100vh; padding: 1.5rem clamp(1rem, 4vw, 2rem) 3rem; background: var(--white); }
-.conteudo > .logo { width: 120px; margin-bottom: 1rem; }
+/* Moldura: menu lateral, cabeçalho e uma seção por vez (decisões 3 e 5). */
+.painel { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 100vh; background: var(--white); }
+.painel.sem-menu { grid-template-columns: minmax(0, 1fr); }
+.menu { display: flex; flex-direction: column; gap: .35rem; padding: 1.75rem 1rem; border-right: 1px solid var(--line); }
+.menu .logo { width: 120px; margin: 0 .5rem 2rem; }
+.menu button { border: 0; border-radius: 6px; padding: .65rem .8rem; color: var(--ink); font-weight: 400; text-align: left; }
+.menu button:hover { background: var(--surface-appointment); color: var(--ink); }
+.menu button[aria-current="page"] { background: var(--olive-action); color: var(--linen); font-weight: 600; }
+.menu .rodape { margin-top: auto; padding: 0 .8rem; color: var(--ink-muted); font-size: .75rem; }
+.cabecalho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem 2rem; border-bottom: 1px solid var(--line); }
+.cabecalho .logo { width: 110px; }
+.cabecalho [role="alert"] { width: 100%; }
+.conteudo { padding: 1.5rem 2rem 3rem; }
 .conteudo button { margin: .25rem .5rem .25rem 0; }
 .conteudo form { margin-bottom: 1.25rem; }
+.conteudo > div > section:first-child > :is(h2, h3):first-child { margin-top: 0; }
 
+/* Celular: o menu vira uma faixa no topo; o do barbeiro, uma barra embaixo (decisões 8 e 29). */
+@media (max-width: 760px) {
+  .painel { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .menu { flex-direction: row; align-items: center; overflow-x: auto; padding: .75rem; border-right: 0; border-bottom: 1px solid var(--line); }
+  .menu .logo { width: 90px; margin: 0 .5rem 0 0; flex-shrink: 0; }
+  .menu button { flex-shrink: 0; }
+  .menu .rodape { display: none; }
+  .cabecalho, .conteudo { padding-inline: 1rem; }
+  .cabecalho .logo { margin-right: calc(100% - 110px); }
+  .movel { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .movel .menu { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 0 0 env(safe-area-inset-bottom); border-top: 1px solid var(--line); border-bottom: 0; background: var(--white); }
+  .movel .menu .logo { display: none; }
+  .movel .menu button { min-height: 56px; padding: .4rem; border-top: 3px solid transparent; border-radius: 0; color: var(--ink-muted); font-size: .8125rem; line-height: 1.25; text-align: center; }
+  .movel .menu button[aria-current="page"] { border-top-color: var(--olive-action); background: none; color: var(--olive-action); }
+}
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }

@@ -14,7 +14,7 @@ import { CompletarDados } from "./CompletarDados.js";
 import { ConviteDeBarbeiro } from "./ConviteDeBarbeiro.js";
 import { CriarConta, type DadosDaConta } from "./CriarConta.js";
 import { Login } from "./Login.js";
-import { Entrada, Logo } from "./Moldura.js";
+import { Entrada, Moldura } from "./Moldura.js";
 import { conectar, type PerdaDeAcesso } from "./pedido.js";
 import type { Sessao } from "./sessao.js";
 
@@ -200,23 +200,12 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
       );
     case "cliente":
       return (
-        <div className="conteudo">
-          <Logo />
-          {botaoSair}
-          <section>
-            <h2>Área do cliente</h2>
-            <p>Olá, {estado.nome}.</p>
-            <Autoagendamento />
-          </section>
-        </div>
+        <Moldura atual={{ nome: "Área do cliente" }} sair={botaoSair}>
+          <p>Olá, {estado.nome}.</p>
+          <Autoagendamento />
+        </Moldura>
       );
     case "dentro":
-      return (
-        <div className="conteudo">
-          <Logo />
-          {botaoSair}
-          <Agenda perfil={estado.perfil} />
-        </div>
-      );
+      return <Agenda perfil={estado.perfil} sair={botaoSair} />;
   }
 }

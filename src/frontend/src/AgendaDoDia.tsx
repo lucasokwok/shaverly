@@ -42,8 +42,7 @@ export function AgendaDoDia({ versao, aoAlterar }: { versao: number; aoAlterar: 
   }
 
   return (
-    <section>
-      <h2>Agenda</h2>
+    <section aria-label="Agenda">
       <p>
         <label htmlFor="dia-da-agenda">Dia da agenda</label>{" "}
         <input
