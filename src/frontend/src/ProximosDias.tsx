@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { buscarAgendaDaSemana, buscarDesempenho, explicar, type AgendaDaSemana } from "./api.js";
-import { CartaoDeAgendamento } from "./CartaoDeAgendamento.js";
+import { CartaoDeAgendamento, PeloPlano } from "./CartaoDeAgendamento.js";
 import { atendido, diaPorExtenso, hora, moeda } from "./textos.js";
 
 // Os horarios marcados do barbeiro de hoje aos 6 dias seguintes, e a comissao dos
@@ -36,7 +36,12 @@ export function ProximosDias({ versao = 0 }: { versao?: number }) {
     <section aria-label="Próximos 7 dias">
       {falha && <p role="alert">{falha}</p>}
       {comissao !== null && (
-        <p className="destaque">Comissão a receber no mês atual: {moeda.format(comissao / 100)}</p>
+        <dl className="indicadores">
+          <div className="indicador principal">
+            <dt>Comissão a receber no mês atual</dt>
+            <dd>{moeda.format(comissao / 100)}</dd>
+          </div>
+        </dl>
       )}
       {dias.map((dia) => (
         <div key={dia.data}>
@@ -52,7 +57,7 @@ export function ProximosDias({ versao = 0 }: { versao?: number }) {
                   titulo={atendido(a)}
                   detalhe={
                     <>
-                      {a.servico} · {a.peloPlano && "pelo plano · "}
+                      {a.servico} · {a.peloPlano && <><PeloPlano /> · </>}
                       {a.naoPago && "não pago · "}
                       {a.telefone ?? "sem telefone"}
                     </>

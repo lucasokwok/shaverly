@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { alterarSituacao, buscarAgenda, explicar, type AgendaDeUmDia } from "./api.js";
-import { CartaoDeAgendamento } from "./CartaoDeAgendamento.js";
+import { CartaoDeAgendamento, PeloPlano } from "./CartaoDeAgendamento.js";
 import { atendido, hora, rotuloDaMudanca, situacaoLida } from "./textos.js";
 
 // Concluir e a acao principal; as que desfazem sao secundarias (decisao 14).
@@ -77,7 +77,7 @@ export function AgendaDoDia({ versao, aoAlterar }: { versao: number; aoAlterar: 
             titulo={atendido(a)}
             detalhe={
               <>
-                {a.servico} · {a.peloPlano && "pelo plano · "}
+                {a.servico} · {a.peloPlano && <><PeloPlano /> · </>}
                 {a.naoPago && "não pago · "}
                 {a.profissional} · {a.telefone ?? "sem telefone"}
               </>

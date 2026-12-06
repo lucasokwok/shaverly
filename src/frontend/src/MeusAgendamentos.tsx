@@ -5,8 +5,8 @@ import {
   explicar,
   type AgendamentoDoCliente,
 } from "./api.js";
-import { CartaoDeAgendamento } from "./CartaoDeAgendamento.js";
-import { quando, situacaoLida, valor } from "./textos.js";
+import { CartaoDeAgendamento, Valor } from "./CartaoDeAgendamento.js";
+import { quando, situacaoLida } from "./textos.js";
 
 type Listas = Awaited<ReturnType<typeof buscarMeusAgendamentos>>;
 type Proximo = Listas["proximos"][number];
@@ -119,7 +119,12 @@ function Item({ agendamento: a, children }: { agendamento: AgendamentoDoCliente;
     <CartaoDeAgendamento
       quando={quando(a)}
       titulo={`${a.servico} com ${a.profissional}`}
-      detalhe={valor(a) + (a.dependente ? ` · Para ${a.dependente}` : "")}
+      detalhe={
+        <>
+          <Valor de={a} />
+          {a.dependente && ` · Para ${a.dependente}`}
+        </>
+      }
       situacao={a.situacao}
       selo={situacaoLida(a)}
     >

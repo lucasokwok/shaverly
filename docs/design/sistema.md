@@ -13,7 +13,7 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 | 3. Área do cliente, parte 1 | Escolha da barbearia, agendar com o aviso do plano e meus agendamentos | [#135](https://github.com/lucasokwok/shaverly/issues/135) |
 | 4. Área do cliente, parte 2 | Planos, minha assinatura, saldo das cotas e pagamento simulado | [#137](https://github.com/lucasokwok/shaverly/issues/137) |
 | 5. Telas menores | Criar conta, completar cadastro, subconta, barbeiro e sistema indisponível | [#138](https://github.com/lucasokwok/shaverly/issues/138) |
-| 6. Aplicação no app | O visual do protótipo nos componentes React | Em partes, em 06/12 (decisão 21): identidade e entrada em [#218](https://github.com/lucasokwok/shaverly/issues/218); menu em [#219](https://github.com/lucasokwok/shaverly/issues/219); cartões em [#222](https://github.com/lucasokwok/shaverly/issues/222) |
+| 6. Aplicação no app | O visual do protótipo nos componentes React | Em partes, em 06/12 (decisão 21): identidade e entrada em [#218](https://github.com/lucasokwok/shaverly/issues/218); menu em [#219](https://github.com/lucasokwok/shaverly/issues/219); cartões em [#222](https://github.com/lucasokwok/shaverly/issues/222) e [#224](https://github.com/lucasokwok/shaverly/issues/224) |
 | 7. Interação da equipe | Entrar por perfil, novo agendamento, situações, histórico e novo plano funcionando com dados fictícios | [#149](https://github.com/lucasokwok/shaverly/issues/149) |
 | 8. Interação do cliente | Escolha da barbearia, favorita, agendar, cancelar e os estados da assinatura | [#155](https://github.com/lucasokwok/shaverly/issues/155) |
 
@@ -53,6 +53,7 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 32. **Barbeiro no celular:** na Agenda, cartões do dia com botões grandes; em Próximos 7 dias, a comissão do mês em destaque e uma lista por dia; no Dashboard, o período e os próprios números em indicadores empilhados.
 33. **Telas de gestão no computador:** Dashboard do dono com os totais em indicadores e a tabela por profissional, sem gráficos enquanto o conteúdo deles não for definido; Serviços e Assinantes em tabela; Barbeiros com um cartão por pessoa, com foto, convite e escala.
 34. **Organização do protótipo:** o `index.html` guarda os fluxos clicáveis; as telas novas ficam em `dono.html`, `balcao.html`, `barbeiro.html` e `cliente.html`, e os elementos em [`componentes.html`](../../prototypes/sistema/componentes.html), todos só em HTML e CSS. A identidade das decisões anteriores se mantém, e as telas cobrem o que o app faz, sem função nova.
+36. **Escolhas da aplicação no app** (propostas pela IA, aceitas por João em 06/12/2026): no celular, o selo fica na linha do horário, para um texto longo não espremer o cartão; no histórico, o dependente aparece nos detalhes, não no título; nos próximos 7 dias, o dia vazio é uma linha discreta; ao trocar de seção, o que foi digitado continua lá. Ficam também os textos do Financeiro: "Escolha um período de até 366 dias.", "(mensalidades: … · avulsos: …)" e "(assinaturas: …)". A 35 está na [#212](https://github.com/lucasokwok/shaverly/issues/212).
 
 ## Como o protótipo funciona
 

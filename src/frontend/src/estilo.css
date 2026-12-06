@@ -56,7 +56,15 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
 [role="status"].erro, .atencao { margin-bottom: 1rem; padding: .7rem 1rem; border-radius: 8px; font-size: .9375rem; }
 [role="status"].erro { background: var(--critical-soft); color: var(--critical-text); }
 .atencao { background: var(--warning-soft); color: var(--warning-text); font-weight: 600; }
-.destaque { padding: 1rem 1.25rem; border-radius: 12px; background: var(--olive-action); color: var(--linen); font-weight: 600; }
+.etiqueta { color: var(--olive-action); font-weight: 600; }
+
+/* Indicadores: um número por caixa. */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; }
+.indicador { padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: 12px; }
+.indicador dt { color: var(--ink-muted); font-size: .8125rem; }
+.indicador dd { margin: 0; font: 1.5rem var(--titulo); font-variant-numeric: tabular-nums; }
+.indicador.principal { border-color: var(--olive-action); background: var(--olive-action); color: var(--linen); }
+.indicador.principal dt { color: var(--linen); }
 
 /* Agendamentos: cartão com faixa à esquerda e selo, na cor da situação (decisões 10 e 11). */
 .lista { display: grid; gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }

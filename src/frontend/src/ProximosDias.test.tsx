@@ -66,7 +66,8 @@ describe("proximos 7 dias do barbeiro (RD-026)", () => {
     const pedidos = apiResponde();
     render(<ProximosDias />);
 
-    expect(await screen.findByText(/Comissão a receber no mês atual: R\$\s30,00/)).toBeTruthy();
+    const rotulo = await screen.findByText("Comissão a receber no mês atual");
+    expect(rotulo.nextElementSibling!.textContent).toMatch(/^R\$\s30,00$/);
     expect(pedidos).toContain("/api/desempenho?periodo=mes");
   });
 });

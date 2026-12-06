@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { buscarHistorico, explicar, type HistoricoDoCliente } from "./api.js";
-import { CartaoDeAgendamento } from "./CartaoDeAgendamento.js";
-import { quando, situacaoLida, valor } from "./textos.js";
+import { CartaoDeAgendamento, Valor } from "./CartaoDeAgendamento.js";
+import { quando, situacaoLida } from "./textos.js";
 
 export function Historico() {
   const [telefone, setTelefone] = useState("");
@@ -56,7 +56,7 @@ export function Historico() {
                 detalhe={
                   <>
                     {a.dependente && `dependente ${a.dependente} · `}
-                    {a.profissional} · {valor(a)}
+                    {a.profissional} · <Valor de={a} />
                   </>
                 }
                 situacao={a.situacao}
