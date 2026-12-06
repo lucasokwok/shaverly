@@ -40,7 +40,7 @@ function apiResponde(recusa = "") {
 }
 
 const doCorte = async () =>
-  within(await screen.findByRole("group", { name: /Corte · 45 min/ }));
+  within(await screen.findByRole("form", { name: /Corte · 45 min/ }));
 const marcado = (el: HTMLElement) => (el as HTMLInputElement).checked;
 
 afterEach(() => {
@@ -77,6 +77,25 @@ describe("servicos do dono (RD-024)", () => {
     ]);
   });
 
+  it("resume os servicos numa tabela, que acompanha o que foi salvo", async () => {
+    apiResponde();
+    render(<Servicos aoMudar={() => {}} />);
+    const linha = () =>
+      Array.from((screen.getAllByRole("row")[1] as HTMLTableRowElement).cells, (c) =>
+        c.textContent!.replace(/\s+/g, " "),
+      );
+    const grupo = await doCorte();
+    expect(linha().slice(0, 3)).toEqual(["Corte", "45 min", "R$ 50,00"]);
+    expect(linha()[5]).toBe("Rafael");
+
+    fireEvent.click(grupo.getByLabelText("Rafael"));
+    fireEvent.change(grupo.getByLabelText("Avulso (%)"), { target: { value: "40" } });
+    fireEvent.click(grupo.getByRole("button", { name: "Salvar" }));
+
+    await vi.waitFor(() => expect(linha()[5]).toBe("—"));
+    expect(linha()[3]).toBe("40");
+  });
+
   it("avisa que o servico sem barbeiro nao aparece para agendar", async () => {
     apiResponde();
     render(<Servicos aoMudar={() => {}} />);
@@ -101,7 +120,7 @@ describe("servicos do dono (RD-024)", () => {
 describe("criar e editar servicos (RD-024)", () => {
   const preencher = (grupo: Awaited<ReturnType<typeof doCorte>>, rotulo: string, valor: string) =>
     fireEvent.change(grupo.getByLabelText(rotulo), { target: { value: valor } });
-  const novo = async () => within(await screen.findByRole("group", { name: "Novo serviço" }));
+  const novo = async () => within(await screen.findByRole("form", { name: "Novo serviço" }));
 
   it("edita nome, duracao e preco no quadro do servico", async () => {
     const enviados = apiResponde();
@@ -114,7 +133,7 @@ describe("criar e editar servicos (RD-024)", () => {
     preencher(grupo, "Preço (R$)", "60.10");
     fireEvent.click(grupo.getByRole("button", { name: "Salvar" }));
 
-    expect(await screen.findByRole("group", { name: /Corte social · 50 min · R\$\s60,10/ })).toBeTruthy();
+    expect(await screen.findByRole("form", { name: /Corte social · 50 min · R\$\s60,10/ })).toBeTruthy();
     expect(screen.getByText("Salvo.")).toBeTruthy();
     expect(aoMudar).toHaveBeenCalledTimes(1);
     expect(enviados).toMatchObject([
@@ -133,7 +152,7 @@ describe("criar e editar servicos (RD-024)", () => {
     preencher(grupo, "Preço (R$)", "20");
     fireEvent.click(grupo.getByRole("button", { name: "Criar serviço" }));
 
-    expect(await screen.findByRole("group", { name: /Sobrancelha · 15 min/ })).toBeTruthy();
+    expect(await screen.findByRole("form", { name: /Sobrancelha · 15 min/ })).toBeTruthy();
     expect((grupo.getByLabelText("Nome") as HTMLInputElement).value).toBe("");
     expect(aoMudar).toHaveBeenCalledTimes(1);
     expect(enviados).toEqual([
