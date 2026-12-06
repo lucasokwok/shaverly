@@ -32,6 +32,9 @@ const acoes: Record<Exclude<Situacao, "agendado">, string> = {
 export const rotuloDaMudanca = (atual: Situacao, nova: Situacao) =>
   nova === "agendado" ? desfazer[atual] : acoes[nova];
 
+// O mesmo lugar da tela mostra a recusa e o que deu certo.
+export const tomDoAviso = (aviso: string) => (/salvo\.$/i.test(aviso) ? "sucesso" : undefined);
+
 export const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
 // Um dia agendavel, como "terça-feira, 01/12".

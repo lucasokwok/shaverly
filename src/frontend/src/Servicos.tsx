@@ -7,7 +7,7 @@ import {
   type ServicoDoDono,
   type ServicosDoDono,
 } from "./api.js";
-import { moeda } from "./textos.js";
+import { moeda, tomDoAviso } from "./textos.js";
 
 // Os servicos, com as comissoes e quem realiza cada um, somente para o dono (RD-024).
 export function Servicos({ aoMudar }: { aoMudar: () => void }) {
@@ -121,7 +121,7 @@ function Servico({
         </p>
         {quemFaz.length === 0 && <p>Sem barbeiro, este serviço não aparece para agendar.</p>}
         <button disabled={enviando}>Salvar</button>
-        {aviso && <p role="alert">{aviso}</p>}
+        {aviso && <p role="alert" className={tomDoAviso(aviso)}>{aviso}</p>}
       </fieldset>
     </form>
   );

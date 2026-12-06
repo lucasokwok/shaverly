@@ -8,6 +8,7 @@ import {
 } from "./api.js";
 import { ConviteNoQuadro } from "./ConviteNoQuadro.js";
 import { FotoNoQuadro } from "./FotoNoQuadro.js";
+import { tomDoAviso } from "./textos.js";
 
 // De segunda a domingo; o numero e o dia da semana, com 0 no domingo.
 const dias: [number, string][] = [
@@ -162,7 +163,7 @@ function Quadro({
           );
         })}
         <button disabled={enviando}>{barbeiro ? "Salvar" : "Cadastrar barbeiro"}</button>
-        {aviso && <p role="alert">{aviso}</p>}
+        {aviso && <p role="alert" className={tomDoAviso(aviso)}>{aviso}</p>}
         {barbeiro && <FotoNoQuadro barbeiro={barbeiro} aoMudar={aoSalvar} />}
         {barbeiro && <ConviteNoQuadro barbeiro={barbeiro} aoMudar={aoSalvar} />}
       </fieldset>

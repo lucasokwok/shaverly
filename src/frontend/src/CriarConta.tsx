@@ -47,13 +47,13 @@ export function CriarConta({
 
   return (
     <section>
-      <h2>Criar conta de cliente</h2>
+      <h1>Criar conta de cliente</h1>
       <form onSubmit={(e) => void enviar(e)}>
         {campo("nome", "Nome completo", "text", "name")}
         {campo("email", "E-mail", "email", "username")}
         {campo("telefone", "Telefone", "tel", "tel")}
         {campo("senha", "Senha", "password", "new-password")}
-        <p>A senha precisa de pelo menos 8 caracteres.</p>
+        <p className="nota">A senha precisa de pelo menos 8 caracteres.</p>
         <button disabled={ocupado}>Criar conta</button>
       </form>
       <p role="alert">{erro || aviso}</p>

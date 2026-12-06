@@ -5,6 +5,7 @@ import {
   explicar,
   type SemPreferencia as Regra,
 } from "./api.js";
+import { tomDoAviso } from "./textos.js";
 
 const criterios: [Regra["criterio"], string][] = [
   ["menos-atendimentos", "Quem tem menos atendimentos no mês"],
@@ -103,7 +104,7 @@ export function SemPreferencia({ aoMudar }: { aoMudar?: () => void }) {
           </fieldset>
         </form>
       )}
-      {aviso && <p role="alert">{aviso}</p>}
+      {aviso && <p role="alert" className={tomDoAviso(aviso)}>{aviso}</p>}
     </section>
   );
 }

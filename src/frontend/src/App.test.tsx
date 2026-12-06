@@ -124,7 +124,6 @@ afterEach(() => {
 
 describe("situacao do sistema", () => {
   it.each([
-    ["Sistema no ar.", () => Response.json({ status: "ok", banco: "conectado" })],
     [
       "Banco de dados indisponível.",
       () => Response.json({ status: "degradado", banco: "indisponivel" }, { status: 503 }),
@@ -140,6 +139,14 @@ describe("situacao do sistema", () => {
     render(<App sessao={sessaoFalsa().sessao} />);
 
     expect(await screen.findByText(mensagem)).toBeTruthy();
+  });
+
+  it("nao mostra aviso com o sistema no ar", async () => {
+    apiResponde({ saude: () => Response.json({ status: "ok", banco: "conectado" }) });
+    render(<App sessao={sessaoFalsa().sessao} />);
+
+    await screen.findByRole("button", { name: "Entrar" });
+    expect(screen.getByRole("status").textContent).toBe("");
   });
 });
 
