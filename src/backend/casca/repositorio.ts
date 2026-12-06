@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DecisaoDeAgendamento } from "../nucleo/agendamento.js";
 import { equipeParaEscolha } from "../nucleo/escolha.js";
+import { decidirGeracao, escolherEmail, prefixoDoBalcao } from "../nucleo/conta-do-balcao.js";
 import type { decidirConvite } from "../nucleo/convite.js";
 import type { lerBarbeiro } from "../nucleo/barbeiro.js";
 import {
@@ -329,6 +330,24 @@ async function contasNoLogin(db: Pick<Banco["db"], "execute">, email: string) {
     sql`select count(*)::int as total from neon_auth."user" where lower(email) = ${email}`,
   );
   return Number(contas.rows[0]?.total);
+}
+
+// Os e-mails que comecam com o prefixo, em minusculas, em qualquer lugar onde um e-mail vive
+// na Shaverly e no login. O prefixo so tem letras, numeros e ponto, entao nao ha curinga nele.
+async function emailsComPrefixo(db: Pick<Banco["db"], "execute">, prefixo: string) {
+  const padrao = `${prefixo}%`;
+  const achados = await db.execute(sql`
+    select lower(email) as email from contas_de_clientes where lower(email) like ${padrao}
+    union select lower(email) from acessos_da_equipe where lower(email) like ${padrao}
+    union select lower(email) from convites_de_barbeiros where lower(email) like ${padrao}`);
+  const emails = new Set(achados.rows.map((linha) => String(linha.email)));
+  if ((await db.execute(sql`select to_regclass('neon_auth."user"') as nome`)).rows[0]?.nome) {
+    const noLogin = await db.execute(
+      sql`select lower(email) as email from neon_auth."user" where lower(email) like ${padrao}`,
+    );
+    for (const linha of noLogin.rows) emails.add(String(linha.email));
+  }
+  return emails;
 }
 
 // Toda consulta recebe a barbearia e filtra por ela (RD-005). A excecao e a liberacao
@@ -1097,6 +1116,50 @@ export function criarRepositorio({ db }: Banco) {
         .innerJoin(profissionais, eq(profissionais.id, convitesDeBarbeiros.profissionalId))
         .where(eq(convitesDeBarbeiros.email, email));
       return linha ?? null;
+    },
+
+    // O e-mail da subconta da barbearia, ou null se ainda nao ha (RD-027).
+    async contaDoBalcao(barbeariaId: string) {
+      const [linha] = await db
+        .select({ email: acessosDaEquipe.email })
+        .from(acessosDaEquipe)
+        .where(and(eq(acessosDaEquipe.barbeariaId, barbeariaId), eq(acessosDaEquipe.perfil, "subconta")));
+      return linha?.email ?? null;
+    },
+
+    // Gera a unica subconta da barbearia. `cadastrar` cria a conta no login com o e-mail
+    // escolhido e devolve o id dela, ou null se o login falhar; so entao o acesso e liberado.
+    // A barbearia fica travada ate o fim, que inclui essa chamada (limitada a 10 s): dois
+    // pedidos simultaneos nao geram duas contas.
+    async gerarContaDoBalcao(
+      barbeariaId: string,
+      cadastrar: (email: string) => Promise<string | null>,
+    ) {
+      return db.transaction(async (tx) => {
+        const [barbearia] = await tx
+          .select({ nome: barbearias.nome })
+          .from(barbearias)
+          .where(eq(barbearias.id, barbeariaId))
+          .for("no key update");
+        // O acesso da conta que pediu garante a barbearia.
+        const { nome } = barbearia!;
+        const decisao = decidirGeracao({
+          temSubconta:
+            (await tx.$count(
+              acessosDaEquipe,
+              and(eq(acessosDaEquipe.barbeariaId, barbeariaId), eq(acessosDaEquipe.perfil, "subconta")),
+            )) > 0,
+        });
+        if (!decisao.ok) return decisao;
+
+        const email = escolherEmail(nome, await emailsComPrefixo(tx, prefixoDoBalcao(nome)));
+        const contaId = await cadastrar(email);
+        if (!contaId) return { ok: false as const, erro: "login-indisponivel" as const };
+        await tx
+          .insert(acessosDaEquipe)
+          .values({ contaId, email, barbeariaId, perfil: "subconta", profissionalId: null });
+        return { ok: true as const, email };
+      });
     },
 
     // Consome o convite e libera a conta nova. false se ele foi cancelado ou trocado.
