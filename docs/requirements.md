@@ -359,6 +359,16 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Agenda de 7 dias** ([issue #183](https://github.com/lucasokwok/shaverly/issues/183)): só os agendados do barbeiro, de hoje aos 6 dias seguintes, por dia. A comissão a receber é a dos concluídos no mês atual, sem previsão. É uma seção acima da agenda por dia, que continua igual; mostra sempre os 7 dias, sem botões, e somente o perfil barbeiro a vê, não o dono ligado a um profissional (Lucas, 05/12/2026).
 - **Fotos** ([issue #185](https://github.com/lucasokwok/shaverly/issues/185)): o dono envia, troca ou remove JPG, PNG ou WebP, reduzida a um quadrado pequeno e guardada no banco. Escolhe-se o profissional pela foto e o primeiro nome (completo se repetido; a inicial sem foto), no autoagendamento e no balcão, e o destaque recebe uma estrela, mesmo com a prioridade desligada. Arquivo de até 5 MB, recortado pelo centro e reduzido no navegador a 256×256; o servidor confere o formato e o tamanho, sem reprocessar. O primeiro nome é repetido se outro barbeiro da barbearia tiver o mesmo. Remover não pede confirmação (Lucas, 05/12/2026).
 
+## RD-027 — Conta do balcão gerada pelo dono
+
+- **Status:** decidido por Lucas em 06/12/2026, por `/grill-me` ([issue #243](https://github.com/lucasokwok/shaverly/issues/243)). **Somente o backend** agora; a aba "Preferências" do dono é a issue seguinte. Complementa a RF-066: o comando `npm run contas:criar` não muda, e a subconta que ele cria continua como está.
+- **Uma só subconta por barbearia,** gerada somente pelo dono. A barbearia que já tem uma, inclusive a criada pelo comando, não gera outra. Sem convite, troca de e-mail ou senha, remoção nem limite de gerações; quem perde a senha usa `npm run contas:retirar` e gera outra conta, com outro e-mail.
+- **E-mail sintético,** que não precisa existir: `balcao.<nome da barbearia>@shaverly.com.br`, com o nome em minúsculas, sem acento, só letras e números, até 40 caracteres, e `barbearia` se não sobrar nada. Se já estiver em uso (cliente, equipe, convite ou login), acrescenta `2`, `3` e assim por diante.
+- **Senha de 8 caracteres** de letras e números, sem os que se confundem (`0 O 1 l I`), sorteada com `crypto.randomInt`. É devolvida **uma única vez**, na resposta da geração, sem cache (`Cache-Control: no-store`). Não é guardada nem registrada em log (ADR 0007); a consulta devolve só o e-mail.
+- **Falha do login:** se o login estiver indisponível ou recusar o cadastro, nada é liberado nem devolvido, e o dono tenta de novo (502 `login-indisponivel`).
+- **Mínimo de senha do Neon Auth: não verificado.** A documentação do Better Auth dá 8 como padrão e o código usa 8 (`SENHA_MINIMA`); se o projeto exigir mais, o cadastro é recusado e o dono vê a mensagem de tentar de novo, até a constante subir. O teste no projeto de desenvolvimento não foi feito, porque criaria uma conta de verdade no serviço de login.
+- **Sem ADR:** nada de arquitetura muda; a conta é criada pelo mesmo `/sign-up/email` que o `criarContas` e o aceite de convite usam.
+
 ## Pergunta de descoberta — Q-007
 
 **Na conta única do cliente, seus próprios agendamentos e históricos de atendimentos de diferentes barbearias deverão aparecer em uma visão consolidada ou separados por barbearia?**

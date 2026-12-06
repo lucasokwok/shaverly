@@ -34,6 +34,7 @@ O Shaverly é uma plataforma de gestão de agendamentos, clientes e profissionai
 - **Equipe da barbearia:** contas de dono, subconta e barbeiro, cada uma de uma única barbearia (RD-018).
 - **Dono:** conta com acesso a tudo da própria barbearia. Pode ser também barbeiro.
 - **Subconta:** conta que fica conectada na barbearia para agendar, alterar situações e consultar agenda e histórico, sem configurações.
+- **Conta do balcão:** a subconta da barbearia, gerada pelo dono, com e-mail `balcao.<nome da barbearia>@shaverly.com.br` e uma senha mostrada uma única vez (RD-027).
 - **Barbeiro:** conta ligada a um profissional, que vê e atualiza os próprios atendimentos.
 - **Convite de barbeiro:** e-mail que o dono registra para um profissional. A conta criada com ele, por "Sou barbeiro convidado", vira a conta de barbeiro (RD-026).
 - **Acesso da equipe:** registro que permite a uma conta da equipe usar uma barbearia com um perfil. Liberar é criar esse registro, e retirar a liberação é apagá-lo.
