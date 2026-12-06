@@ -225,7 +225,7 @@ describe("liberacao de acesso", () => {
 });
 
 describe("perfis", () => {
-  it("informa o perfil da sessao", async () => {
+  it("informa o perfil, o nome do profissional e a barbearia da sessao", async () => {
     const { barbearia, barbeiro } = await preparar();
 
     const resposta = await comSessao(app, barbeiro.token).inject({
@@ -233,7 +233,26 @@ describe("perfis", () => {
       url: "/api/sessao",
     });
 
-    expect(resposta.json()).toEqual({ perfil: "barbeiro", profissionalId: barbearia.rafael });
+    expect(resposta.json()).toEqual({
+      perfil: "barbeiro",
+      profissionalId: barbearia.rafael,
+      nome: "Rafael",
+      barbearia: "Barbearia de teste",
+    });
+  });
+
+  it("sem profissional, usa o nome da conta de login, se vier no token", async () => {
+    const { barbearia } = await preparar();
+    const { contaId } = await liberarConta(repositorio, barbearia.id, "subconta");
+    const nomeCom = async (nome?: string) => {
+      const token = await assinar(contaId, { nome });
+      const resposta = await comSessao(app, token).inject({ method: "GET", url: "/api/sessao" });
+      return resposta.json<{ nome: string | null }>().nome;
+    };
+
+    expect(await nomeCom(" Recepção ")).toBe("Recepção");
+    expect(await nomeCom("  ")).toBeNull();
+    expect(await nomeCom()).toBeNull();
   });
 
   it.each(["dono", "subconta"] as const)("%s usa todas as rotas", async (perfil) => {

@@ -197,7 +197,8 @@ tfoot :is(th, td) { border-top: 1px solid var(--line); font-weight: 600; }
   .menu button { flex-shrink: 0; }
   .menu .rodape { display: none; }
   .cabecalho, .conteudo { padding-inline: 1rem; }
-  .cabecalho .pessoa { display: none; }
+  .cabecalho { gap: .35rem 1rem; }
+  .cabecalho .pessoa { order: -1; width: 100%; margin: 0; color: var(--ink-muted); font-size: .8125rem; overflow-wrap: anywhere; }
   .cabecalho .logo { margin-right: calc(100% - 110px); }
   .agendamento { grid-template-columns: minmax(0, 1fr) auto; }
   .agendamento > * { grid-column: 1 / -1; }
