@@ -12,11 +12,17 @@ export function ListaDePlanos({
   acao?: (plano: Plano) => ReactNode;
 }) {
   return (
-    <ul>
+    <ul className="lista planos" aria-label="Planos da barbearia">
       {planos.map((p) => (
-        <li key={p.id}>
-          <strong>{p.nome}</strong> · {moeda.format(p.precoCentavos / 100)} por mês
-          {p.desativado && " · Desativado"}
+        <li key={p.id} className="plano">
+          <div className="topo">
+            <strong>{p.nome}</strong> <span>{moeda.format(p.precoCentavos / 100)} por mês</span>
+          </div>{" "}
+          {p.desativado && (
+            <p>
+              <span className="selo cancelada">Desativado</span>
+            </p>
+          )}
           {p.descricao && <p>{p.descricao}</p>}
           <ul>
             {p.servicos.map((s) => (
@@ -25,7 +31,7 @@ export function ListaDePlanos({
               </li>
             ))}
           </ul>
-          {acao?.(p)}
+          {acao && <div className="acoes">{acao(p)}</div>}
         </li>
       ))}
     </ul>

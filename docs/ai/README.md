@@ -105,3 +105,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 06/12 | [Visual no app: escolhas do agendamento](2026-12-06-escolhas-do-agendamento.md) | O formulário passou de 500 linhas e foi dividido antes de abrir o PR |
 | 06/12 | [Visual no app: botão do novo agendamento](2026-12-06-botao-do-novo-agendamento.md) | A confirmação saiu do formulário, que agora fecha ao salvar |
 | 06/12 | [Visual no app: menu do cliente](2026-12-06-menu-do-cliente.md) | Uma resposta atrasada mostraria o menu de outra barbearia; um teste cobriu o caso |
+| 06/12 | [Visual no app: planos e assinatura](2026-12-06-planos-e-assinatura.md) | O roteiro de testes esperava um aviso que a regra não prevê naquele caso |

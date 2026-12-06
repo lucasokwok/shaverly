@@ -65,7 +65,7 @@ describe("assinatura pela tela (RD-023)", () => {
     await clicar("Aprovar");
 
     expect(await screen.findByText(/Ativa/)).toBeTruthy();
-    expect(texto()).toContain("Família · R$ 150,00 por mês · Ativa · ciclo até 04/01/2027");
+    expect(texto()).toContain("Família · R$ 150,00 por mês · ciclo até 04/01/2027 Ativa");
     expect(botao("Aprovar")).toBeNull();
     expect(enviados).toEqual([
       '/assinaturas {"planoId":"p1"}',
@@ -182,7 +182,7 @@ describe("assinatura pela tela (RD-023)", () => {
     await clicar("Sim, cancelar assinatura");
 
     expect(await screen.findByText(/Cancelada/)).toBeTruthy();
-    expect(texto()).toContain("Cancelada · saldo até 04/01/2027");
+    expect(texto()).toContain("saldo até 04/01/2027 Cancelada");
     expect(botao("Cancelar assinatura")).toBeNull();
     expect(botao("Assinar")).toBeNull();
     expect(enviados).toEqual(["/assinaturas/a1/cancelamento"]);

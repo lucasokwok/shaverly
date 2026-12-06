@@ -660,7 +660,7 @@ describe("planos da barbearia para o cliente (RD-023)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Planos" }));
     expect(screen.getByRole("heading", { name: "Planos", level: 1 })).toBeTruthy();
     const texto = document.body.textContent!.replace(/\s+/g, " ");
-    expect(texto).toContain("Família · R$ 150,00 por mês");
+    expect(texto).toContain("Família R$ 150,00 por mês");
     expect(texto).toContain("Para a casa toda");
     expect(texto).toContain("Corte: 3 do titular, 2 dos dependentes");
   });

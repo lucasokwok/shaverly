@@ -61,11 +61,12 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
 
 /* Formulário que abre acima da lista, e os campos lado a lado. */
 .barra { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.barra.direita { justify-content: flex-end; }
 .conteudo .barra button { margin: 0; }
 .formulario { margin-bottom: 1.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-appointment); }
 .formulario h2 { margin-top: 0; }
 .formulario form { margin: 0; }
-.formulario :is(select, input:not([type="checkbox"], [type="radio"])) { width: 100%; }
+.formulario :is(select, textarea, input:not([type="checkbox"], [type="radio"])) { width: 100%; }
 .formulario p:has(> select, > input) { max-width: 26rem; }
 .formulario .grade p { max-width: none; }
 .formulario .acoes { margin-top: 1rem; }
@@ -116,10 +117,30 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
 .agendamento.cancelado { border-left-color: var(--critical-solid); }
 .confirmacao { display: grid; gap: .6rem; padding: .8rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
 .selo { padding: .15rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
-.selo.agendado { background: var(--neutral-soft); color: var(--neutral-text); }
-.selo.concluido { background: var(--success-soft); color: var(--success-text); }
+.selo.agendado, .selo.cancelada { background: var(--neutral-soft); color: var(--neutral-text); }
+.selo.concluido, .selo.ativa { background: var(--success-soft); color: var(--success-text); }
 .selo.falta { background: var(--serious-soft); color: var(--serious-text); }
 .selo.cancelado { background: var(--critical-soft); color: var(--critical-text); }
+
+.selo.pendente { background: var(--info-soft); color: var(--info-text); }
+.selo.em-atraso { background: var(--warning-soft); color: var(--warning-text); }
+
+/* Planos e assinatura. */
+.planos { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.plano { padding: 1.25rem; border: 1px solid var(--border); border-top: 4px solid var(--olive-action); border-radius: 12px; }
+.plano .topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin-bottom: .5rem; }
+.plano .topo span { color: var(--olive-action); font-weight: 600; font-variant-numeric: tabular-nums; }
+.plano p { margin-bottom: .75rem; color: var(--ink-muted); font-size: .9375rem; }
+.plano ul { margin: 0; padding-left: 1.1rem; font-size: .875rem; }
+.plano .acoes { margin-top: 1rem; }
+.cotas { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; padding: 1rem; border-radius: 8px; background: var(--white); }
+.cotas legend { font-size: .875rem; }
+.assinatura { display: grid; gap: 1rem; margin-bottom: 1.5rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; }
+.assinatura :is(.saldo, .atencao) { margin-bottom: 0; }
+.assinatura > p .selo { margin-left: .25rem; white-space: nowrap; }
+.simulado { padding: 1rem; border: 1px dashed var(--olive-light); border-radius: 8px; background: var(--surface-appointment); }
+.simulado h3 { margin: 0 0 .25rem; font-size: .9375rem; }
+.simulado p { margin-bottom: .75rem; color: var(--ink-muted); font-size: .875rem; }
 
 /* Telas de entrada: logo, formulário num cartão estreito e slogan (decisão 2). */
 .entrada { display: grid; place-content: center; gap: 1.5rem; min-height: 100vh; padding: 3rem 1.25rem; text-align: center; }

@@ -16,6 +16,13 @@ import { ListaDePlanos } from "./ListaDePlanos.js";
 import { SaldoDoPlano } from "./SaldoDoPlano.js";
 import { moeda, quando, situacoesDaAssinatura } from "./textos.js";
 
+type Botao = (
+  rotulo: string,
+  acao: () => Promise<void>,
+  classe?: string,
+  depois?: string,
+) => ReactNode;
+
 // Os planos da barbearia escolhida e a assinatura do cliente nela (RD-023).
 export function PlanosDaBarbearia({
   barbeariaId,
@@ -40,7 +47,8 @@ export function PlanosDaBarbearia({
   // Cada acao recarrega os planos e a assinatura.
   const [versao, setVersao] = useState(0);
   const [ocupado, setOcupado] = useState(false);
-  const [aviso, setAviso] = useState("");
+  // O erro do servidor ou, em tom de atencao, o resultado de uma acao.
+  const [aviso, setAviso] = useState({ texto: "", tom: "" });
 
   useEffect(() => {
     let atual = true;
@@ -66,13 +74,13 @@ export function PlanosDaBarbearia({
   }, [barbeariaId, versao, atualizacao, aoCarregar]);
 
   async function agir(acao: () => Promise<void>, depois = "") {
-    setAviso("");
+    setAviso({ texto: "", tom: "" });
     setOcupado(true);
     try {
       await acao();
-      setAviso(depois);
+      setAviso({ texto: depois, tom: "atencao" });
     } catch (erro) {
-      setAviso(explicar(erro));
+      setAviso({ texto: explicar(erro), tom: "" });
     }
     setOcupado(false);
     // Mesmo recusado, o pedido indica que a tela pode estar desatualizada.
@@ -84,8 +92,13 @@ export function PlanosDaBarbearia({
   if (!dados) return null;
   const { planos, assinatura, saldo } = dados;
   if (planos.length === 0 && !assinatura) return null;
-  const botao = (rotulo: string, acao: () => Promise<void>, depois?: string) => (
-    <button type="button" disabled={ocupado} onClick={() => void agir(acao, depois)}>
+  const botao: Botao = (rotulo, acao, classe, depois) => (
+    <button
+      type="button"
+      className={classe}
+      disabled={ocupado}
+      onClick={() => void agir(acao, depois)}
+    >
       {rotulo}
     </button>
   );
@@ -95,24 +108,33 @@ export function PlanosDaBarbearia({
       {assinatura && (
         <>
           <h2>Minha assinatura</h2>
-          <p>
-            {assinatura.plano} · {moeda.format(assinatura.precoCentavos / 100)} por mês ·{" "}
-            {situacoesDaAssinatura[assinatura.situacao]}
-            {assinatura.cicloFim &&
-              ` · ${assinatura.situacao === "cancelada" ? "saldo" : "ciclo"} até ` +
-                new Date(assinatura.cicloFim).toLocaleDateString("pt-BR")}
-          </p>
-          {assinatura.situacao === "pendente" && (
-            <Pagamento barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
-          )}
-          <SaldoDoPlano saldo={saldo} />
-          <Cobranca barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
-          {(assinatura.situacao === "ativa" || assinatura.situacao === "em-atraso") && (
-            <Cancelamento barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
-          )}
+          <div className="assinatura">
+            <p>
+              <strong>{assinatura.plano}</strong> · {moeda.format(assinatura.precoCentavos / 100)} por
+              mês
+              {assinatura.cicloFim &&
+                ` · ${assinatura.situacao === "cancelada" ? "saldo" : "ciclo"} até ` +
+                  new Date(assinatura.cicloFim).toLocaleDateString("pt-BR")}{" "}
+              <span className={`selo ${assinatura.situacao}`}>
+                {situacoesDaAssinatura[assinatura.situacao]}
+              </span>
+            </p>
+            {assinatura.situacao === "pendente" && (
+              <Pagamento barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
+            )}
+            <SaldoDoPlano saldo={saldo} />
+            <Cobranca barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
+            {(assinatura.situacao === "ativa" || assinatura.situacao === "em-atraso") && (
+              <Cancelamento barbeariaId={barbeariaId} assinatura={assinatura} botao={botao} />
+            )}
+          </div>
         </>
       )}
-      {aviso && <p role="alert">{aviso}</p>}
+      {aviso.texto && (
+        <p role="alert" className={aviso.tom}>
+          {aviso.texto}
+        </p>
+      )}
       {planos.length > 0 && (
         <>
           <h2>Planos</h2>
@@ -121,7 +143,7 @@ export function PlanosDaBarbearia({
             acao={
               assinatura
                 ? undefined
-                : (p) => botao("Assinar", () => assinarPlano(barbeariaId, p.id))
+                : (p) => botao("Assinar", () => assinarPlano(barbeariaId, p.id), "principal")
             }
           />
         </>
@@ -138,20 +160,20 @@ function Cancelamento({
 }: {
   barbeariaId: string;
   assinatura: MinhaAssinatura;
-  botao: (rotulo: string, acao: () => Promise<void>) => ReactNode;
+  botao: Botao;
 }) {
   const [confirmando, setConfirmando] = useState(false);
   if (!confirmando) {
     return (
-      <p>
-        <button type="button" onClick={() => setConfirmando(true)}>
+      <div className="acoes">
+        <button type="button" className="destrutivo" onClick={() => setConfirmando(true)}>
           Cancelar assinatura
         </button>
-      </p>
+      </div>
     );
   }
   return (
-    <>
+    <div className="confirmacao">
       <p>
         <strong>
           Cancelar a assinatura? As cobranças param e o saldo vale até o fim do ciclo já pago.
@@ -171,11 +193,17 @@ function Cancelamento({
           </ul>
         </>
       )}
-      {botao("Sim, cancelar assinatura", () => cancelarAssinatura(barbeariaId, id))}{" "}
-      <button type="button" onClick={() => setConfirmando(false)}>
-        Não
-      </button>
-    </>
+      <div className="acoes">
+        {botao(
+          "Sim, cancelar assinatura",
+          () => cancelarAssinatura(barbeariaId, id),
+          "destrutivo confirmar",
+        )}
+        <button type="button" onClick={() => setConfirmando(false)}>
+          Não
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -191,19 +219,23 @@ function Cobranca({
 }: {
   barbeariaId: string;
   assinatura: MinhaAssinatura;
-  botao: (rotulo: string, acao: () => Promise<void>) => ReactNode;
+  botao: Botao;
 }) {
   const { id, situacao } = assinatura;
-  if (!eSimulado(assinatura)) return null;
-  if (situacao === "ativa") {
-    return botao("Simular recusa da próxima cobrança", () =>
-      simularPagamento(barbeariaId, id, "recusado"),
-    );
-  }
-  if (situacao === "em-atraso") {
-    return botao("Simular pagamento", () => simularPagamento(barbeariaId, id, "confirmado"));
-  }
-  return null;
+  if (!eSimulado(assinatura) || (situacao !== "ativa" && situacao !== "em-atraso")) return null;
+  return (
+    <div className="acoes">
+      {situacao === "ativa"
+        ? botao("Simular recusa da próxima cobrança", () =>
+            simularPagamento(barbeariaId, id, "recusado"),
+          )
+        : botao(
+            "Simular pagamento",
+            () => simularPagamento(barbeariaId, id, "confirmado"),
+            "principal",
+          )}
+    </div>
+  );
 }
 
 // O gateway falso e uma tela do proprio sistema, sem campos de cartao; um gateway real
@@ -215,26 +247,35 @@ function Pagamento({
 }: {
   barbeariaId: string;
   assinatura: MinhaAssinatura;
-  botao: (rotulo: string, acao: () => Promise<void>, depois?: string) => ReactNode;
+  botao: Botao;
 }) {
   const { id, urlDePagamento } = assinatura;
   const simulado = eSimulado(assinatura);
   const simular = (resultado: "confirmado" | "recusado") => () =>
     simularPagamento(barbeariaId, id, resultado);
 
+  const desistir = botao("Desistir", () => abandonarAssinatura(barbeariaId, id));
+  if (!simulado) {
+    return (
+      <div className="acoes">
+        {urlDePagamento && <a href={urlDePagamento}>Ir para o pagamento</a>} {desistir}
+      </div>
+    );
+  }
   return (
-    <>
-      {simulado ? (
-        <>
-          <h3>Pagamento simulado</h3>
-          <p>Demonstração: nada é cobrado e nenhum cartão é pedido.</p>
-          {botao("Aprovar", simular("confirmado"))}{" "}
-          {botao("Recusar", simular("recusado"), "Pagamento recusado. A assinatura continua pendente.")}{" "}
-        </>
-      ) : (
-        urlDePagamento && <a href={urlDePagamento}>Ir para o pagamento</a>
-      )}{" "}
-      {botao("Desistir", () => abandonarAssinatura(barbeariaId, id))}
-    </>
+    <div className="simulado">
+      <h3>Pagamento simulado</h3>
+      <p>Demonstração: nada é cobrado e nenhum cartão é pedido.</p>
+      <div className="acoes">
+        {botao("Aprovar", simular("confirmado"), "principal")}
+        {botao(
+          "Recusar",
+          simular("recusado"),
+          "destrutivo",
+          "Pagamento recusado. A assinatura continua pendente.",
+        )}
+        {desistir}
+      </div>
+    </div>
   );
 }
