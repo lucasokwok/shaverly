@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shaverly — Protótipo das telas do sistema</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="elementos.css">
 </head>
 <body>
   <!-- Protótipo: nomes, horários e valores fictícios. Os cliques mudam só a memória da página; recarregar volta ao início. -->
@@ -59,12 +59,13 @@
       <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
       <form class="cartao">
         <h2>Criar conta de cliente</h2>
-        <label class="campo">Nome completo <input autocomplete="name"></label>
-        <label class="campo">E-mail <input type="email" autocomplete="username"></label>
-        <label class="campo">Telefone <input type="tel" autocomplete="tel"></label>
-        <label class="campo">Senha <input type="password" autocomplete="new-password"></label>
+        <label class="campo">Nome completo <input name="nome" autocomplete="name" required></label>
+        <label class="campo">E-mail <input name="email" type="email" autocomplete="username" required></label>
+        <label class="campo">Telefone <input name="telefone" type="tel" autocomplete="tel" required></label>
+        <label class="campo">Senha <input name="senha" type="password" autocomplete="new-password" required minlength="8"></label>
         <p class="nota">A senha precisa de pelo menos 8 caracteres.</p>
-        <a class="botao principal" href="#completar">Criar conta</a>
+        <p class="aviso erro" data-erro role="alert" hidden></p>
+        <button class="botao principal">Criar conta</button>
         <a class="botao alternativa" href="#entrar">Voltar ao login</a>
       </form>
       <p class="slogan">Seu negócio no ritmo certo.</p>
@@ -112,10 +113,13 @@
               <label class="campo" data-campo-dependente hidden>Nome do dependente <input name="dependente" autocomplete="off"></label>
               <div class="grade">
                 <label class="campo">Serviço <select name="servico"></select></label>
-                <label class="campo">Profissional <select name="profissional"></select></label>
-                <label class="campo">Dia <input type="date" name="dia"></label>
-                <label class="campo">Horário <select name="horario"></select></label>
               </div>
+              <fieldset class="escolhas" data-profissional><legend>Profissional</legend><div class="opcoes"></div></fieldset>
+              <div class="grade">
+                <label class="campo">Dia <input type="date" name="dia"></label>
+              </div>
+              <fieldset class="escolhas" data-horario><legend>Horário</legend><div class="opcoes horarios"></div></fieldset>
+              <p class="aviso" data-aviso-do-plano role="status" hidden></p>
               <div class="aviso atencao" data-pergunta hidden>
                 <p><strong></strong></p>
                 <div class="acoes"><button class="botao pequeno" type="button" data-sim>Sim, é para um dependente</button><button class="botao pequeno" type="button" data-nao>Não</button></div>
@@ -123,7 +127,7 @@
               <p class="aviso erro" data-erro role="alert" hidden></p>
               <div class="acoes"><button class="botao principal">Agendar</button><button class="botao" type="button" data-fechar>Fechar</button></div>
             </form>
-            <p class="aviso sucesso" data-sucesso hidden></p>
+            <p class="aviso sucesso" data-sucesso role="status" hidden></p>
 
             <ul class="lista" data-agenda="dono"></ul>
           </div>
@@ -237,15 +241,21 @@
               <label class="campo" data-campo-dependente hidden>Nome do dependente <input name="dependente" autocomplete="off"></label>
               <div class="grade">
                 <label class="campo">Serviço <select name="servico"></select></label>
-                <label class="campo">Profissional <select name="profissional"></select></label>
-                <label class="campo">Dia <input type="date" name="dia"></label>
-                <label class="campo">Horário <select name="horario"></select></label>
               </div>
-              <p class="aviso" data-aviso-do-plano hidden></p>
+              <fieldset class="escolhas" data-profissional><legend>Profissional</legend><div class="opcoes"></div></fieldset>
+              <div class="grade">
+                <label class="campo">Dia <input type="date" name="dia"></label>
+              </div>
+              <fieldset class="escolhas" data-horario><legend>Horário</legend><div class="opcoes horarios"></div></fieldset>
+              <p class="aviso" data-aviso-do-plano role="status" hidden></p>
               <p class="aviso erro" data-erro role="alert" hidden></p>
               <div class="acoes"><button class="botao principal">Agendar</button></div>
             </form>
-            <p class="aviso sucesso" data-sucesso hidden>Agendamento confirmado.</p>
+            <div data-confirmado tabindex="-1" hidden>
+              <p class="aviso sucesso" data-sucesso>Agendamento confirmado.</p>
+              <p class="resumo"></p>
+              <button class="botao" type="button" data-outro>Fazer outro agendamento nesta barbearia</button>
+            </div>
           </div>
         </div>
       </div>
@@ -320,7 +330,7 @@
               <label class="campo">Dia da agenda <input type="date" value="2026-12-07" data-dia></label>
               <button class="botao principal" type="button" data-abrir>Novo agendamento</button>
             </div>
-            <p class="aviso sucesso" data-sucesso hidden></p>
+            <p class="aviso sucesso" data-sucesso role="status" hidden></p>
             <ul class="lista" data-agenda="subconta"></ul>
           </div>
         </div>
