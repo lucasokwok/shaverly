@@ -361,7 +361,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 
 ## RD-027 — Conta do balcão gerada pelo dono
 
-- **Status:** decidido por Lucas em 06/12/2026, por `/grill-me` ([issue #243](https://github.com/lucasokwok/shaverly/issues/243)). **Somente o backend** agora; a aba "Preferências" do dono é a issue seguinte. Complementa a RF-066: o comando `npm run contas:criar` não muda, e a subconta que ele cria continua como está.
+- **Status:** decidido por Lucas em 06/12/2026, por `/grill-me` ([issue #243](https://github.com/lucasokwok/shaverly/issues/243)). **Somente o backend** no primeiro PR; a aba "Preferências" do dono veio na [issue #249](https://github.com/lucasokwok/shaverly/issues/249). Complementa a RF-066: o comando `npm run contas:criar` não muda, e a subconta que ele cria continua como está.
 - **Uma só subconta por barbearia,** gerada somente pelo dono. A barbearia que já tem uma, inclusive a criada pelo comando, não gera outra. Sem convite, troca de e-mail ou senha, remoção nem limite de gerações; quem perde a senha usa `npm run contas:retirar` e gera outra conta, com outro e-mail.
 - **E-mail sintético,** que não precisa existir: `balcao.<nome da barbearia>@shaverly.com.br`, com o nome em minúsculas, sem acento, só letras e números, até 40 caracteres, e `barbearia` se não sobrar nada. Se já estiver em uso (cliente, equipe, convite ou login), acrescenta `2`, `3` e assim por diante.
 - **Senha de 8 caracteres** de letras e números, sem os que se confundem (`0 O 1 l I`), sorteada com `crypto.randomInt`. É devolvida **uma única vez**, na resposta da geração, sem cache (`Cache-Control: no-store`). Não é guardada nem registrada em log (ADR 0007); a consulta devolve só o e-mail.
