@@ -25,7 +25,7 @@ export function Historico() {
 
   return (
     <section aria-label="Histórico do cliente">
-      <form onSubmit={(e) => void consultar(e)}>
+      <form className="barra consulta" onSubmit={(e) => void consultar(e)}>
         <p>
           <label htmlFor="telefone-do-historico">Telefone do histórico</label>{" "}
           <input
@@ -35,9 +35,9 @@ export function Historico() {
             maxLength={30}
             value={telefone}
             onChange={(e) => setTelefone(e.target.value)}
-          />{" "}
-          <button disabled={ocupado}>Consultar</button>
+          />
         </p>
+        <button disabled={ocupado}>Consultar</button>
       </form>
       <p role="status" className="erro">
         {aviso}

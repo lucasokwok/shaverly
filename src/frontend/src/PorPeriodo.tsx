@@ -56,8 +56,7 @@ export function PorPeriodo<T extends { de: string; ate: string }>({
   // Os numeros de outro periodo nao aparecem enquanto os novos carregam.
   const dados = !falha && resposta?.consulta === consulta ? resposta.dados : null;
   const campo = (tipo: string, rotulo: string, valor: string, mudar: (novo: string) => void) => (
-    <>
-      {" "}
+    <p>
       <label htmlFor={id + rotulo}>{rotulo}</label>{" "}
       <input
         id={id + rotulo}
@@ -66,20 +65,22 @@ export function PorPeriodo<T extends { de: string; ate: string }>({
         placeholder={tipo === "number" ? dados?.de.slice(0, 4) : undefined}
         onChange={(e) => mudar(e.target.value)}
       />
-    </>
+    </p>
   );
 
   return (
     <section aria-label={titulo}>
-      <p>
-        <label htmlFor={id}>Período</label>{" "}
-        <select id={id} value={periodo} onChange={(e) => setPeriodo(e.target.value)}>
-          {(comAno ? periodosComAno : periodos).map(([valor, rotulo]) => (
-            <option key={valor} value={valor}>
-              {rotulo}
-            </option>
-          ))}
-        </select>
+      <div className="barra consulta">
+        <p>
+          <label htmlFor={id}>Período</label>{" "}
+          <select id={id} value={periodo} onChange={(e) => setPeriodo(e.target.value)}>
+            {(comAno ? periodosComAno : periodos).map(([valor, rotulo]) => (
+              <option key={valor} value={valor}>
+                {rotulo}
+              </option>
+            ))}
+          </select>
+        </p>
         {periodo === "ano" && campo("number", "Ano", ano, setAno)}
         {periodo === "entre" && (
           <>
@@ -87,11 +88,11 @@ export function PorPeriodo<T extends { de: string; ate: string }>({
             {campo("date", "Até", ate, setAte)}
           </>
         )}
-      </p>
+      </div>
       {falha && <p role="alert">{falha}</p>}
       {dados && (
         <>
-          <p>{`De ${data(dados.de)} a ${data(dados.ate)}`}</p>
+          <p className="nota">{`De ${data(dados.de)} a ${data(dados.ate)}`}</p>
           {children(dados)}
         </>
       )}

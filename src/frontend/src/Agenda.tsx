@@ -102,7 +102,10 @@ export function Agenda({ perfil = "dono", sair }: { perfil?: Perfil; sair?: Reac
       {doBalcao && secao("Histórico", <Historico />)}
       {/* A subconta nao ve comissoes (RF-064). O servidor tambem recusa. */}
       {perfil !== "subconta" &&
-        secao("Dashboard", <Dashboard atualizacao={versao + versaoDoCatalogo} />)}
+        secao(
+          "Dashboard",
+          <Dashboard atualizacao={versao + versaoDoCatalogo} individual={!doBalcao} />,
+        )}
       {/* Somente o dono (RF-078, RD-024 a RD-026). O servidor tambem recusa. */}
       {perfil === "dono" && (
         <>
