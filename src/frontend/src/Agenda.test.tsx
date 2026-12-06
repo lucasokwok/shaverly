@@ -802,7 +802,7 @@ describe("mudanca na equipe (RD-026)", () => {
     clicar("Barbeiros");
     const salvar = async () =>
       fireEvent.click(
-        within(await screen.findByRole("group", { name: "Rafael" })).getByRole("button", { name: "Salvar" }),
+        within(await screen.findByRole("form", { name: "Rafael" })).getByRole("button", { name: "Salvar" }),
       );
 
     await salvar();

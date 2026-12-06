@@ -150,6 +150,15 @@ tfoot :is(th, td) { border-top: 1px solid var(--line); font-weight: 600; }
 .simulado h3 { margin: 0 0 .25rem; font-size: .9375rem; }
 .simulado p { margin-bottom: .75rem; color: var(--ink-muted); font-size: .875rem; }
 
+/* Barbeiros: um cartão por pessoa, com a escala, a foto e o convite (decisão 33). */
+.quadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 0 1rem; }
+.dia { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+.dia .marcar { min-width: 6.5rem; }
+.turnos { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: .8125rem; }
+.formulario .turnos input { width: auto; min-height: 36px; padding: .25rem .35rem; border-radius: 6px; font-size: .8125rem; }
+.foto { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1rem; }
+.foto p { flex: 1 1 12rem; margin: 0; }
+
 /* Telas de entrada: logo, formulário num cartão estreito e slogan (decisão 2). */
 .entrada { display: grid; place-content: center; gap: 1.5rem; min-height: 100vh; padding: 3rem 1.25rem; text-align: center; }
 .entrada .logo { width: min(320px, 80vw); margin-inline: auto; }
@@ -197,7 +206,11 @@ tfoot :is(th, td) { border-top: 1px solid var(--line); font-weight: 600; }
   .agendamento > :is(.acoes, .confirmacao, .atencao) { grid-column: 1 / -1; }
   .agendamento .acoes button { flex: 1 1 8rem; }
   .formulario { padding: 1rem; }
-  .marcar { min-height: 44px; }
+  .marcar, .formulario .turnos input { min-height: 44px; }
+  /* Um turno por linha. */
+  .dia { padding-block: .35rem; }
+  .turnos { display: grid; grid-template-columns: auto auto; justify-content: start; }
+  .turnos span { text-align: right; }
   .conteudo form.formulario > button { width: 100%; margin-right: 0; }
   .opcoes:not(.horarios) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .movel { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }

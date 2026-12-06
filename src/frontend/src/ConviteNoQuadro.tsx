@@ -37,6 +37,9 @@ export function ConviteNoQuadro({
         <input
           id={`convite-${id}`}
           type="email"
+          // O convite e para outra pessoa: o navegador nao sugere o e-mail do dono.
+          autoComplete="off"
+          spellCheck={false}
           maxLength={200}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -46,16 +49,23 @@ export function ConviteNoQuadro({
             e.preventDefault();
             if (email.trim()) convidar();
           }}
-        />{" "}
+        />
+      </p>
+      <div className="acoes">
         <button type="button" disabled={enviando || !email.trim()} onClick={convidar}>
           {convite ? "Trocar e-mail" : "Convidar"}
-        </button>{" "}
+        </button>
         {convite && (
-          <button type="button" disabled={enviando} onClick={() => void agir(() => cancelarConvite(id))}>
+          <button
+            type="button"
+            className="destrutivo"
+            disabled={enviando}
+            onClick={() => void agir(() => cancelarConvite(id))}
+          >
             Cancelar convite
           </button>
         )}
-      </p>
+      </div>
       {recusa && <p role="alert">{recusa}</p>}
     </>
   );
