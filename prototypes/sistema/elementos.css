@@ -74,3 +74,8 @@
 .foto .campo { flex: 1 1 12rem; margin: 0; }
 .quadros .formulario p { margin-top: .75rem; font-size: .875rem; }
 .espaco { margin-top: 1.25rem; }
+
+/* Telas clicáveis: o aviso no lugar das opções e o resumo do agendamento confirmado. */
+.opcoes .nota { grid-column: 1 / -1; margin: 0; }
+.grade:has(> .campo:only-child) { max-width: 26rem; }
+.resumo { max-width: 65ch; margin: 1rem 0; }
