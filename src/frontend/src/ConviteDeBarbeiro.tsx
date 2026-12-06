@@ -23,7 +23,7 @@ export function ConviteDeBarbeiro({
 
   return (
     <section>
-      <h2>Sou barbeiro convidado</h2>
+      <h1>Sou barbeiro convidado</h1>
       <form onSubmit={(e) => void enviar(e)}>
         <p>
           <label htmlFor="email-do-convite">E-mail</label>{" "}
@@ -48,7 +48,9 @@ export function ConviteDeBarbeiro({
             onChange={(e) => setSenha(e.target.value)}
           />
         </p>
-        <p>Use o e-mail que a barbearia registrou. A senha precisa de pelo menos 8 caracteres.</p>
+        <p className="nota">
+          Use o e-mail que a barbearia registrou. A senha precisa de pelo menos 8 caracteres.
+        </p>
         <button disabled={ocupado}>Criar conta de barbeiro</button>
       </form>
       <p role="alert">{aviso}</p>

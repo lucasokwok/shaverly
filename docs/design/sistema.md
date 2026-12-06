@@ -13,7 +13,7 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 | 3. Área do cliente, parte 1 | Escolha da barbearia, agendar com o aviso do plano e meus agendamentos | [#135](https://github.com/lucasokwok/shaverly/issues/135) |
 | 4. Área do cliente, parte 2 | Planos, minha assinatura, saldo das cotas e pagamento simulado | [#137](https://github.com/lucasokwok/shaverly/issues/137) |
 | 5. Telas menores | Criar conta, completar cadastro, subconta, barbeiro e sistema indisponível | [#138](https://github.com/lucasokwok/shaverly/issues/138) |
-| 6. Aplicação no app | O visual do protótipo nos componentes React | A criar, em 06/12 (decisão 21) |
+| 6. Aplicação no app | O visual do protótipo nos componentes React | Em partes, em 06/12 (decisão 21): identidade e entrada em [#218](https://github.com/lucasokwok/shaverly/issues/218) |
 | 7. Interação da equipe | Entrar por perfil, novo agendamento, situações, histórico e novo plano funcionando com dados fictícios | [#149](https://github.com/lucasokwok/shaverly/issues/149) |
 | 8. Interação do cliente | Escolha da barbearia, favorita, agendar, cancelar e os estados da assinatura | [#155](https://github.com/lucasokwok/shaverly/issues/155) |
 

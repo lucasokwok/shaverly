@@ -14,6 +14,7 @@ import { CompletarDados } from "./CompletarDados.js";
 import { ConviteDeBarbeiro } from "./ConviteDeBarbeiro.js";
 import { CriarConta, type DadosDaConta } from "./CriarConta.js";
 import { Login } from "./Login.js";
+import { Entrada, Logo } from "./Moldura.js";
 import { conectar, type PerdaDeAcesso } from "./pedido.js";
 import type { Sessao } from "./sessao.js";
 
@@ -141,66 +142,81 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
     }
   }
 
+  const botaoSair = (
+    <>
+      <button type="button" disabled={saindo} onClick={() => void sair()}>
+        Sair
+      </button>
+      <p role="alert">{aviso}</p>
+    </>
+  );
+  const voltar = () => setEstado({ tela: "login", aviso: "" });
+
   switch (estado.tela) {
     case "conferindo":
-      return <p>Conferindo o acesso…</p>;
+      return (
+        <Entrada>
+          <p>Conferindo o acesso…</p>
+        </Entrada>
+      );
     case "login":
       return (
-        <Login
-          aviso={estado.aviso}
-          aoEntrar={entrar}
-          aoCriarConta={() => setEstado({ tela: "criar-conta", aviso: "" })}
-          aoSerConvidado={() => setEstado({ tela: "convite", aviso: "" })}
-        />
+        <Entrada>
+          <Login
+            aviso={estado.aviso}
+            aoEntrar={entrar}
+            aoCriarConta={() => setEstado({ tela: "criar-conta", aviso: "" })}
+            aoSerConvidado={() => setEstado({ tela: "convite", aviso: "" })}
+          />
+        </Entrada>
       );
     case "convite":
       return (
-        <ConviteDeBarbeiro
-          aviso={estado.aviso}
-          aoAceitar={aceitar}
-          aoVoltar={() => setEstado({ tela: "login", aviso: "" })}
-        />
+        <Entrada>
+          <ConviteDeBarbeiro aviso={estado.aviso} aoAceitar={aceitar} aoVoltar={voltar} />
+        </Entrada>
       );
     case "criar-conta":
       return (
-        <CriarConta
-          aviso={estado.aviso}
-          aoCriar={criarConta}
-          aoVoltar={() => setEstado({ tela: "login", aviso: "" })}
-        />
+        <Entrada>
+          <CriarConta aviso={estado.aviso} aoCriar={criarConta} aoVoltar={voltar} />
+        </Entrada>
       );
     case "indisponivel":
       return (
-        <>
+        <Entrada>
           <p role="alert">Não foi possível conferir o seu acesso.</p>
           <button type="button" onClick={() => void conferir()}>
             Tentar de novo
           </button>
-        </>
+        </Entrada>
+      );
+    case "completar":
+      return (
+        <Entrada>
+          <CompletarDados aviso={estado.aviso} aoSalvar={completar} />
+          {botaoSair}
+        </Entrada>
       );
     case "cliente":
-    case "completar":
+      return (
+        <div className="conteudo">
+          <Logo />
+          {botaoSair}
+          <section>
+            <h2>Área do cliente</h2>
+            <p>Olá, {estado.nome}.</p>
+            <Autoagendamento />
+          </section>
+        </div>
+      );
     case "dentro":
       return (
-        <>
-          <p>
-            <button type="button" disabled={saindo} onClick={() => void sair()}>
-              Sair
-            </button>
-          </p>
-          <p role="alert">{aviso}</p>
-          {estado.tela === "completar" ? (
-            <CompletarDados aviso={estado.aviso} aoSalvar={completar} />
-          ) : estado.tela === "cliente" ? (
-            <section>
-              <h2>Área do cliente</h2>
-              <p>Olá, {estado.nome}.</p>
-              <Autoagendamento />
-            </section>
-          ) : (
-            <Agenda perfil={estado.perfil} />
-          )}
-        </>
+        <div className="conteudo">
+          <Logo />
+          {botaoSair}
+          <Agenda perfil={estado.perfil} />
+        </div>
       );
   }
 }

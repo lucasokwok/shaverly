@@ -24,7 +24,7 @@ export function Login({
 
   return (
     <section>
-      <h2>Entrar</h2>
+      <h1>Entrar</h1>
       <form onSubmit={(e) => void enviar(e)}>
         <p>
           <label htmlFor="email">E-mail</label>{" "}

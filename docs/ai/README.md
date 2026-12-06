@@ -95,3 +95,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Balcão e entrada do barbeiro convidado](2026-12-05-balcao-e-convidado.md) | As decisões do planejamento mostraram duas telas que as sete fatias não cobriam |
 | 06/12 | [Tela do financeiro](2026-12-06-tela-do-financeiro.md) | João manteve a tela, que a IA recomendou adiar |
 | 06/12 | [Varredura das telas e dia sem horários](2026-12-06-varredura-das-telas.md) | O uso de ponta a ponta achou um defeito que os testes não cobriam |
+| 06/12 | [Visual no app: identidade e telas de entrada](2026-12-06-visual-base-no-app.md) | João definiu a ordem das partes; as telas mais usadas na demonstração vêm primeiro |

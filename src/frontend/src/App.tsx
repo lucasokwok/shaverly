@@ -4,8 +4,9 @@ import { consultarSituacao, type SituacaoDoSistema } from "./saude.js";
 import { criarSessao, type Sessao } from "./sessao.js";
 
 const mensagens: Record<SituacaoDoSistema, string> = {
-  verificando: "Verificando o sistema…",
-  "no-ar": "Sistema no ar.",
+  // So o problema aparece (decisao 9 de docs/design/sistema.md).
+  verificando: "",
+  "no-ar": "",
   "sem-banco": "Banco de dados indisponível.",
   "sem-servidor": "Não foi possível falar com o servidor.",
 };
@@ -21,8 +22,9 @@ export function App({ sessao = sessaoDoSistema }: { sessao?: Sessao }) {
 
   return (
     <main>
-      <h1>Shaverly</h1>
-      <p role="status">{mensagens[situacao]}</p>
+      <p role="status" className="faixa">
+        {mensagens[situacao]}
+      </p>
       <Equipe sessao={sessao} />
     </main>
   );

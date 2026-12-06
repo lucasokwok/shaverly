@@ -26,8 +26,8 @@ export function CompletarDados({
 
   return (
     <section>
-      <h2>Complete seu cadastro</h2>
-      <p>Para agendar, informe seu nome e telefone.</p>
+      <h1>Complete seu cadastro</h1>
+      <p className="nota">Para agendar, informe seu nome e telefone.</p>
       <form onSubmit={(e) => void enviar(e)}>
         <p>
           <label htmlFor="completar-nome">Nome completo</label>{" "}
