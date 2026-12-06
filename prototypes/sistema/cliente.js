@@ -4,7 +4,9 @@ const carla = { nome: "Carla Oliveira", telefone: "(11) 97654-3210" };
 const barbearias = [NAVALHA, "Barba & Cia", "Corte Certo"];
 const outrasAssinaturas = {};
 let aberta = NAVALHA;
-let favorita = NAVALHA;
+// A favorita de cada conta; a conta nova não tem.
+let conta = "cliente@exemplo.com";
+const favoritas = { [conta]: NAVALHA };
 const diaPorExtenso = (dia) => new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC", weekday: "long", day: "2-digit", month: "2-digit" }).format(new Date(`${dia}T00:00:00Z`));
 const minha = (a) => (a.barbearia ?? NAVALHA) === aberta && digitos(a.telefone) === digitos(carla.telefone);
 const assinatura = () => (aberta === NAVALHA ? assinantes[digitos(carla.telefone)] : outrasAssinaturas[aberta]);
@@ -14,13 +16,22 @@ function assinar(dados) {
 }
 let recusa = false;
 
-// A favorita abre direto ao entrar (RF-054).
-Object.defineProperty(perfis, "cliente@exemplo.com", { get: () => (favorita ? ((aberta = favorita), "agendar") : "barbearias") });
+// A favorita abre direto ao entrar; sem ela, a lista (RF-054). Devolve a tela.
+function entrarComoCliente(email) {
+  conta = email;
+  if (favoritas[conta]) aberta = favoritas[conta];
+  recomecar();
+  desenharCliente();
+  return favoritas[conta] ? "agendar" : "barbearias";
+}
+const registrarCliente = (email) => Object.defineProperty(perfis, email, { get: () => entrarComoCliente(email) });
+registrarCliente(conta);
+$(".aba.cliente").addEventListener("click", (evento) => { evento.preventDefault(); location.hash = entrarComoCliente(conta); });
 
 function desenharCliente() {
-  $("[data-barbearias]").innerHTML = barbearias.map((b) => `<li><button class="barbearia ${b === favorita ? "favorita" : ""}" type="button" data-abrir-barbearia="${b}">${esc(b)}</button></li>`).join("");
+  $("[data-barbearias]").innerHTML = barbearias.map((b) => `<li><button class="barbearia ${b === favoritas[conta] ? "favorita" : ""}" type="button" data-abrir-barbearia="${b}">${esc(b)}</button></li>`).join("");
   for (const e of $$("[data-barbearia]")) e.textContent = aberta;
-  for (const e of $$("[data-favorita]")) e.textContent = favorita === aberta ? "Remover favorita" : "Marcar como favorita";
+  for (const e of $$("[data-favorita]")) e.textContent = favoritas[conta] === aberta ? "Remover favorita" : "Marcar como favorita";
 
   const meus = agendamentos.filter(minha);
   const proximos = meus.filter((a) => a.situacao === "agendado").sort((x, y) => `${x.dia}${x.hora}`.localeCompare(`${y.dia}${y.hora}`));
@@ -98,7 +109,7 @@ document.addEventListener("click", (evento) => {
   if (!alvo) return;
   const d = alvo.dataset;
   if (d.abrirBarbearia) { aberta = d.abrirBarbearia; recomecar(); location.hash = "agendar"; }
-  if ("favorita" in d) favorita = favorita === aberta ? null : aberta;
+  if ("favorita" in d) favoritas[conta] = favoritas[conta] === aberta ? null : aberta;
   if (d.cliente) {
     const a = agendamentos.find((x) => x.id === Number(d.id));
     a.confirmandoCliente = d.cliente === "cancelar";

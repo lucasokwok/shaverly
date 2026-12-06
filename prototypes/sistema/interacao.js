@@ -80,9 +80,9 @@ $("#criar-conta form").addEventListener("submit", (evento) => {
   $("[data-erro]", form).textContent = falha;
   $("[data-erro]", form).hidden = !falha;
   if (falha) return;
-  perfis[email] = "barbearias";
+  registrarCliente(email);
   form.reset();
-  location.hash = "barbearias";
+  location.hash = perfis[email];
 });
 
 // ---- Agenda do dono, da subconta e do barbeiro ----
