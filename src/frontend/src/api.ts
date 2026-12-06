@@ -225,6 +225,7 @@ export const mensagens: Record<string, string> = {
   "preco-invalido": "Informe um preço maior que zero.",
   "plano-sem-servicos": "Inclua ao menos um serviço no plano.",
   "servico-repetido": "Um serviço aparece mais de uma vez no plano.",
+  "conta-do-balcao-ja-existe": "Esta barbearia já tem uma conta do balcão.",
 };
 
 async function corpo(resposta: Response): Promise<unknown> {
@@ -730,6 +731,17 @@ export async function aceitarConvite(email: string, senha: string) {
     throw new Recusa("Não foi possível criar a conta. Tente de novo.");
   });
   await corpo(resposta);
+}
+
+// O e-mail da conta do balcao, ou nulo se a barbearia ainda nao tem uma (RD-027).
+export const buscarContaDoBalcao = async () =>
+  z.object({ email: z.string().nullable() }).parse(await corpo(await pedir("/api/conta-do-balcao")))
+    .email;
+
+// A senha so vem nesta resposta; o servidor nao a guarda (RD-027).
+export async function gerarContaDoBalcao() {
+  const resposta = await pedir("/api/conta-do-balcao", { method: "POST" });
+  return z.object({ email: z.string(), senha: z.string() }).parse(await corpo(resposta));
 }
 
 export async function criarPlano(pedido: PedidoDePlano) {

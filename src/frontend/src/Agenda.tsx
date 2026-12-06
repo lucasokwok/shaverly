@@ -3,6 +3,7 @@ import { AgendaDoDia } from "./AgendaDoDia.js";
 import { buscarCatalogo, type Catalogo, type Perfil } from "./api.js";
 import { Assinantes } from "./Assinantes.js";
 import { Barbeiros } from "./Barbeiros.js";
+import { ContaDoBalcao } from "./ContaDoBalcao.js";
 import { Dashboard } from "./Dashboard.js";
 import { Financeiro } from "./Financeiro.js";
 import { Historico } from "./Historico.js";
@@ -21,7 +22,7 @@ const menus: Record<Perfil, Item[]> = {
   dono: [
     agenda,
     historico,
-    ...["Dashboard", "Financeiro", "Barbeiros", "Serviços", "Planos"].map((nome) => ({ nome })),
+    ...["Dashboard", "Financeiro", "Barbeiros", "Serviços", "Planos", "Preferências"].map((nome) => ({ nome })),
   ],
   subconta: [agenda, historico],
   barbeiro: [agenda, { nome: "Próximos 7 dias" }, { nome: "Dashboard" }],
@@ -151,6 +152,7 @@ export function Agenda({
               <Assinantes />
             </>,
           )}
+          {secao("Preferências", <ContaDoBalcao />)}
         </>
       )}
     </Moldura>
