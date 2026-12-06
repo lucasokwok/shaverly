@@ -53,6 +53,7 @@ Na falta de tempo, a favorita é cortada antes da consulta com o cancelamento, e
 ## 5. Desempenho — o barbeiro acompanha os resultados
 
 - [x] Comissão por serviço e dashboard em tabela, por profissional e período (RD-024, PRs [#152](https://github.com/lucasokwok/shaverly/pull/152), [#153](https://github.com/lucasokwok/shaverly/pull/153), [#156](https://github.com/lucasokwok/shaverly/pull/156) e [#157](https://github.com/lucasokwok/shaverly/pull/157))
+- [x] Tela do financeiro para o dono (RD-025, issue [#210](https://github.com/lucasokwok/shaverly/issues/210))
 - [ ] Gráficos do dashboard (conteúdo a definir)
 
 ## 6. Complementos — o que couber, nesta ordem

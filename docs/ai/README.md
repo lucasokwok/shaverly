@@ -93,4 +93,6 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Dashboard, planos e assinantes do dono no computador](2026-12-05-dono-dashboard-e-planos.md) | Os gráficos ficaram fora do dashboard porque o conteúdo deles não foi definido |
 | 05/12 | [Barbeiros, serviços e sem preferência do dono](2026-12-05-dono-barbeiros-e-servicos.md) | O cartão do barbeiro reúne escala, foto e convite nos três estados |
 | 05/12 | [Balcão e entrada do barbeiro convidado](2026-12-05-balcao-e-convidado.md) | As decisões do planejamento mostraram duas telas que as sete fatias não cobriam |
+| 06/12 | [Tela do financeiro](2026-12-06-tela-do-financeiro.md) | João manteve a tela, que a IA recomendou adiar |
 | 06/12 | [Agendamento clicável igual ao do app](2026-12-06-prototipo-agendamento.md) | A varredura achou regras dos requisitos que o protótipo da IA não seguia |
+| 06/12 | [Varredura das telas e dia sem horários](2026-12-06-varredura-das-telas.md) | O uso de ponta a ponta achou um defeito que os testes não cobriam |

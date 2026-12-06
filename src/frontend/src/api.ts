@@ -199,6 +199,7 @@ export const mensagens: Record<string, string> = {
   "comissao-invalida": "A comissão deve ser um número inteiro de 0 a 100.",
   "profissional-nao-encontrado": "Profissional não encontrado.",
   "periodo-invalido": "A data final não pode ser anterior à inicial.",
+  "periodo-longo": "Escolha um período de até 366 dias.",
   "barbeiro-repetido": "Já existe um barbeiro com este nome.",
   "foto-invalida": "Envie uma foto JPG, PNG ou WebP.",
   "foto-grande": "A foto ficou grande demais.",
@@ -601,6 +602,27 @@ export type Desempenho = z.infer<typeof desempenho>;
 // Atendimentos e comissoes do periodo, como "periodo=mes" (RD-024).
 export const buscarDesempenho = async (consulta: string) =>
   desempenho.parse(await corpo(await pedir(`/api/desempenho?${consulta}`)));
+
+const financeiro = z.object({
+  de: z.string(),
+  ate: z.string(),
+  recebido: z.object({ planoCentavos: z.number(), avulsoCentavos: z.number() }),
+  aReceber: z.object({
+    mensalidadesCentavos: z.number(),
+    avulsosCentavos: z.number(),
+    totalCentavos: z.number(),
+  }),
+  emAtraso: z.object({ assinaturas: z.number(), totalCentavos: z.number() }),
+  comissaoCentavos: z.number(),
+  comissaoPorBarbeiro: z.array(
+    z.object({ profissional: z.string(), comissaoCentavos: z.number() }),
+  ),
+});
+export type ResumoFinanceiro = z.infer<typeof financeiro>;
+
+// Recebidos, a receber, atraso e comissoes do periodo, somente para o dono (RD-025).
+export const buscarFinanceiro = async (consulta: string) =>
+  financeiro.parse(await corpo(await pedir(`/api/financeiro?${consulta}`)));
 
 const semPreferencia = z.object({
   criterio: z.enum(["menos-atendimentos", "aleatorio"]),

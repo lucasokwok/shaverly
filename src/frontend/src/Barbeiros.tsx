@@ -34,7 +34,8 @@ const naTela = (escala: Escala): Dia[] =>
     };
   });
 
-// O turno em branco nao vai; o preenchido pela metade vai, e o servidor recusa.
+// O segundo turno em branco nao vai; o preenchido pela metade, ou o dia marcado sem nenhum
+// horario, vai, e o servidor recusa.
 const lida = (semana: Dia[]): Escala =>
   semana
     .filter((d) => d.trabalha)
@@ -43,9 +44,8 @@ const lida = (semana: Dia[]): Escala =>
       turnos: [
         { inicio: a, fim: b },
         { inicio: c, fim: d },
-      ].filter((t) => t.inicio || t.fim),
+      ].filter((t, n) => t.inicio || t.fim || (n === 0 && !c && !d)),
     }))
-    .filter((d) => d.turnos.length > 0)
     .sort((a, b) => a.dia - b.dia);
 
 // Os barbeiros e a escala semanal de cada um, somente para o dono (RD-026).
