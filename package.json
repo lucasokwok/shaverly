@@ -16,6 +16,7 @@
     "db:preparar": "npm run db:preparar -w @shaverly/backend",
     "contas:criar": "npm run contas:criar -w @shaverly/backend",
     "contas:retirar": "npm run contas:retirar -w @shaverly/backend --",
+    "demo:semear": "npm run demo:semear -w @shaverly/backend",
     "dev": "concurrently -k -n api,web \"npm run dev -w @shaverly/backend\" \"npm run dev -w @shaverly/frontend\"",
     "typecheck": "npm run typecheck --workspaces",
     "lint": "eslint .",
