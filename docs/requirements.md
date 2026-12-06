@@ -341,7 +341,7 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 
 ## RD-025 — Financeiro da barbearia: recebidos, a receber, atraso e comissões
 
-- **Status:** decidido por Lucas em 05/12/2026, por `/grill-me`. **Somente o backend** agora; as telas e o gráfico de barras ficam para depois. Complementa a RD-024.
+- **Status:** decidido por Lucas em 05/12/2026, por `/grill-me`. **Somente o backend** agora; as telas e o gráfico de barras ficam para depois. Complementa a RD-024. Em 06/12/2026, João pediu a tela do dono, para o front acompanhar o backend ([issue #210](https://github.com/lucasokwok/shaverly/issues/210)); o gráfico continua fora, e a comissão por barbeiro aparece em tabela.
 - **Pagamentos:** cada mensalidade confirmada pelo gateway fica gravada, uma por ciclo. As assinaturas que já existiam ganham o pagamento do último ciclo pago; as renovações anteriores não foram guardadas ([issue #163](https://github.com/lucasokwok/shaverly/issues/163)).
 - **Cards:** recebido via plano (mensalidades confirmadas, pelo dia em que começa o ciclo); recebido via avulso (preços dos avulsos concluídos, presumidos pagos no balcão); a receber (a próxima cobrança de cada assinatura ativa, uma só e sem pendentes, e os avulsos marcados ainda não concluídos, separados); mensalidades em atraso (a cobrança não paga de cada assinatura em atraso, qualquer que seja o período); comissão a pagar (todos os concluídos, sem controle do que já foi quitado); e a comissão por barbeiro, para o gráfico de barras. O "pelo plano · não pago" não entra nos recebidos e gera comissão.
 - **Períodos:** mês atual (padrão), ano atual ou um escolhido, últimos 7, 15 ou 30 dias, ou entre duas datas de até 366 dias, no fuso da barbearia.

@@ -4,6 +4,7 @@ import { buscarCatalogo, type Catalogo, type Perfil } from "./api.js";
 import { Assinantes } from "./Assinantes.js";
 import { Barbeiros } from "./Barbeiros.js";
 import { Dashboard } from "./Dashboard.js";
+import { Financeiro } from "./Financeiro.js";
 import { Historico } from "./Historico.js";
 import { NovoAgendamento } from "./NovoAgendamento.js";
 import { Planos } from "./Planos.js";
@@ -43,7 +44,8 @@ export function Agenda({ perfil = "dono" }: { perfil?: Perfil }) {
       {doBalcao && <Historico />}
       {/* A subconta nao ve comissoes (RF-064). O servidor tambem recusa. */}
       {perfil !== "subconta" && <Dashboard atualizacao={versao + versaoDoCatalogo} />}
-      {/* Somente o dono (RD-024, RD-026). O servidor tambem recusa. */}
+      {/* Somente o dono (RD-024 a RD-026). O servidor tambem recusa. */}
+      {perfil === "dono" && <Financeiro atualizacao={versao + versaoDoCatalogo} />}
       {perfil === "dono" && <Barbeiros aoMudar={mudouAEquipe} />}
       {perfil === "dono" && (
         <Servicos key={`servicos ${versaoDaEquipe}`} aoMudar={() => setVersaoDoCatalogo((n) => n + 1)} />
