@@ -53,55 +53,41 @@ function desenharCliente() {
 
 // ---- Agendar ----
 const formCliente = $("[data-agendar]");
-const opcoesCliente = (lista, rotulo = (x) => x) => `<option value="">Escolha</option>` + lista.map((x) => `<option value="${x}">${rotulo(x)}</option>`).join("");
-formCliente.servico.innerHTML = opcoesCliente(Object.keys(servicos), (s) => `${s} (${servicos[s][0]} min, ${moeda.format(servicos[s][1] / 100)})`);
-formCliente.profissional.innerHTML = opcoesCliente(profissionais);
+const confirmado = $("[data-confirmado]");
+formCliente.servico.innerHTML = opcoesDeServico;
 Object.assign(formCliente.dia, { min: dias[0], max: dias.at(-1) });
-const quemCliente = () => (formCliente.paraDependente.checked ? "dependentes" : "titular");
-const cotaCliente = () => assinatura()?.cotas.find((c) => c.servico === formCliente.servico.value && c.quem === quemCliente());
 
 function atualizarAgendar() {
-  const { servico, profissional, dia } = formCliente;
   $("[data-campo-dependente]", formCliente).hidden = !formCliente.paraDependente.checked;
-  const escolhido = formCliente.horario.value;
-  const livres = [];
-  if (servico.value && profissional.value && dias.includes(dia.value))
-    for (let m = minutos("09:00"); m + servicos[servico.value][0] <= minutos("18:00"); m += 30)
-      if (!agendamentos.some((a) => ocupa(a) && a.barbearia === aberta && a.dia === dia.value && a.profissional === profissional.value && m < fim(a) && minutos(a.hora) < m + servicos[servico.value][0])) livres.push(hhmm(m));
-  formCliente.horario.innerHTML = opcoesCliente(livres);
-  if (livres.includes(escolhido)) formCliente.horario.value = escolhido;
-  // O aviso do plano antes de confirmar (RF-085), com os textos de AvisoDoPlano.tsx.
-  const a = assinatura();
-  const aviso = $("[data-aviso-do-plano]", formCliente);
-  const cota = cotaCliente();
-  const motivo = !a || a.situacao === "pendente" || !servico.value ? null
-    : a.situacao === "em-atraso" ? "o pagamento da assinatura está em atraso"
-    : !cota || cota.total === 0 ? `${servico.value} não está incluído no plano ${quemCliente() === "dependentes" ? "para dependentes" : "para o titular"}`
-    : cota.restam === 0 ? `não há saldo de ${servico.value} neste ciclo` : "";
-  aviso.hidden = motivo === null;
-  aviso.className = `aviso ${motivo ? "atencao" : "sucesso"}`;
-  aviso.innerHTML = motivo ? `<strong>Este agendamento será avulso (${moeda.format(servicos[servico.value][1] / 100)}): ${motivo}.</strong>` : "Este agendamento está incluso no plano.";
+  desenharEscolhas(formCliente, aberta);
+  avisarPlano(formCliente, assinatura());
 }
-formCliente.addEventListener("input", () => { $("[data-sucesso]", formCliente.parentElement).hidden = true; atualizarAgendar(); });
+// Volta da confirmação para um formulário em branco.
+function recomecar() {
+  formCliente.reset();
+  $("[data-erro]", formCliente).hidden = true;
+  formCliente.hidden = false;
+  confirmado.hidden = true;
+  atualizarAgendar();
+}
+formCliente.addEventListener("input", atualizarAgendar);
+$("[data-outro]").addEventListener("click", () => { recomecar(); formCliente.servico.focus(); });
 formCliente.addEventListener("submit", (evento) => {
   evento.preventDefault();
-  const { servico, dia, horario } = formCliente;
-  const inicio = horario.value && minutos(horario.value);
+  const { servico, dia } = formCliente;
+  const horario = escolhido(formCliente, "horario");
   const ativos = agendamentos.filter((a) => a.situacao === "agendado" && digitos(a.telefone) === digitos(carla.telefone));
   const falha = formCliente.paraDependente.checked && !formCliente.dependente.value.trim() ? "Informe o nome do dependente."
     : dia.value && !dias.includes(dia.value) ? "Agende de hoje até no máximo 7 dias depois."
-    : !horario.value ? "Informe uma data e hora válidas."
+    : !horario ? "Informe uma data e hora válidas."
     : ativos.length >= 4 ? "Limite de 4 reservas simultâneas atingido para este cliente."
-    : !formCliente.paraDependente.checked && ativos.some((a) => !a.titular && a.dia === dia.value && inicio < fim(a) && minutos(a.hora) < inicio + servicos[servico.value][0]) ? "Você já tem um agendamento neste horário." : "";
+    : !formCliente.paraDependente.checked && ativos.some((a) => !a.titular && choca(a, dia.value, minutos(horario), servicos[servico.value][0])) ? "Você já tem um agendamento neste horário." : "";
   if (falha) return erro(formCliente, falha);
-  const cota = cobrePeloPlano(assinatura()) && cotaCliente()?.restam > 0 && cotaCliente();
-  if (cota) cota.restam -= 1;
-  agendamentos.push({ id: proximoId++, barbearia: aberta, dia: dia.value, hora: horario.value, telefone: carla.telefone, servico: servico.value, profissional: formCliente.profissional.value, situacao: "agendado", peloPlano: Boolean(cota),
-    ...(formCliente.paraDependente.checked ? { nome: formCliente.dependente.value.trim(), titular: carla.nome } : { nome: carla.nome }) });
-  formCliente.reset();
-  $("[data-erro]", formCliente).hidden = true;
-  atualizarAgendar();
-  $("[data-sucesso]", formCliente.parentElement).hidden = false;
+  const novo = gravar(formCliente, { barbearia: aberta, ...carla, assinatura: assinatura() });
+  $(".resumo", confirmado).innerHTML = `${novo.titular ? `Para o dependente ${esc(novo.nome)}.<br>` : ""}${esc(aberta)}: ${novo.servico} com ${novo.profissional}, ${diaPorExtenso(novo.dia)}, às ${novo.hora}. ${valor(novo)}`;
+  formCliente.hidden = true;
+  confirmado.hidden = false;
+  confirmado.focus();
   desenharAgendas();
   desenharCliente();
 });
@@ -111,12 +97,12 @@ document.addEventListener("click", (evento) => {
   const alvo = evento.target.closest("[data-abrir-barbearia], [data-favorita], [data-cliente], [data-assinar], [data-assinatura-acao]");
   if (!alvo) return;
   const d = alvo.dataset;
-  if (d.abrirBarbearia) { aberta = d.abrirBarbearia; formCliente.reset(); location.hash = "agendar"; }
+  if (d.abrirBarbearia) { aberta = d.abrirBarbearia; recomecar(); location.hash = "agendar"; }
   if ("favorita" in d) favorita = favorita === aberta ? null : aberta;
   if (d.cliente) {
     const a = agendamentos.find((x) => x.id === Number(d.id));
     a.confirmandoCliente = d.cliente === "cancelar";
-    if (d.cliente === "sim") Object.assign(a, { situacao: "cancelado", peloCliente: true });
+    if (d.cliente === "sim") mudarSituacao(a, "cancelado", true);
   }
   if (d.assinar) { const p = planos[d.assinar]; assinar({ nome: carla.nome, plano: p.nome, preco: p.preco, situacao: "pendente", cotas: p.cotas.flatMap(([s, t, dep]) => [{ servico: s, quem: "titular", restam: t, total: t }, { servico: s, quem: "dependentes", restam: dep, total: dep }]).filter((c) => c.total > 0) }); }
   const acao = d.assinaturaAcao;

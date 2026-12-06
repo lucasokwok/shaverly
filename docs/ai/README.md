@@ -95,4 +95,5 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 05/12 | [Balcão e entrada do barbeiro convidado](2026-12-05-balcao-e-convidado.md) | As decisões do planejamento mostraram duas telas que as sete fatias não cobriam |
 | 06/12 | [Skill com o padrão visual](2026-12-06-skill-visual.md) | Só a skill própria entrou no repositório; as de terceiros ficam na máquina de cada um |
 | 06/12 | [Tela do financeiro](2026-12-06-tela-do-financeiro.md) | João manteve a tela, que a IA recomendou adiar |
+| 06/12 | [Agendamento clicável igual ao do app](2026-12-06-prototipo-agendamento.md) | A varredura achou regras dos requisitos que o protótipo da IA não seguia |
 | 06/12 | [Varredura das telas e dia sem horários](2026-12-06-varredura-das-telas.md) | O uso de ponta a ponta achou um defeito que os testes não cobriam |
