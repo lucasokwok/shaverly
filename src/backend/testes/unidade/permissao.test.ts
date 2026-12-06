@@ -55,3 +55,9 @@ describe("lista de assinantes (RF-088)", () => {
     expect(PERFIS.filter((perfil) => permite(perfil, "ver-assinantes"))).toEqual(["dono"]);
   });
 });
+
+describe("conta do balcao (RD-027)", () => {
+  it("somente o dono gera e consulta", () => {
+    expect(PERFIS.filter((perfil) => permite(perfil, "gerir-conta-do-balcao"))).toEqual(["dono"]);
+  });
+});
