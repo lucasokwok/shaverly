@@ -22,7 +22,7 @@ export function Moldura({
   itens = [],
   atual,
   legenda,
-  rodape = false,
+  rodape,
   aoIr,
   movel = false,
   sair,
@@ -32,8 +32,8 @@ export function Moldura({
   atual: Item;
   // Acima do titulo: a barbearia.
   legenda?: string;
-  // A frase no fim do menu, so para a equipe.
-  rodape?: boolean;
+  // A frase no fim do menu.
+  rodape?: string;
   aoIr?: (nome: string) => void;
   // No celular, o menu vira uma barra embaixo.
   movel?: boolean;
@@ -55,7 +55,7 @@ export function Moldura({
               {nome}
             </button>
           ))}
-          {rodape && <p className="rodape">Seu dia, organizado.</p>}
+          {rodape && <p className="rodape">{rodape}</p>}
         </nav>
       )}
       <div>

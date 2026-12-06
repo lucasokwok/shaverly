@@ -71,7 +71,7 @@ export function Agenda({
       itens={itens}
       atual={atual}
       legenda={barbearia}
-      rodape
+      rodape="Seu dia, organizado."
       aoIr={setAberta}
       movel={!doBalcao}
       sair={sair}
