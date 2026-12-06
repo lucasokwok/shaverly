@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { buscarHistorico, explicar, type HistoricoDoCliente } from "./api.js";
+import { CartaoDeAgendamento } from "./CartaoDeAgendamento.js";
 import { quando, situacaoLida, valor } from "./textos.js";
 
 export function Historico() {
@@ -38,19 +39,29 @@ export function Historico() {
           <button disabled={ocupado}>Consultar</button>
         </p>
       </form>
-      <p role="status">{aviso}</p>
-      {historico?.cadastro === null && <p>Nenhum cadastro com este telefone.</p>}
+      <p role="status" className="erro">
+        {aviso}
+      </p>
+      {historico?.cadastro === null && <p className="estado">Nenhum cadastro com este telefone.</p>}
       {historico?.cadastro && (
         <>
           <h3>Histórico de {historico.cadastro.nome}</h3>
-          {historico.agendamentos.length === 0 && <p>Nada no histórico ainda.</p>}
-          <ul>
+          {historico.agendamentos.length === 0 && <p className="estado">Nada no histórico ainda.</p>}
+          <ul className="lista">
             {historico.agendamentos.map((a) => (
-              <li key={a.id}>
-                {quando(a)}
-                {a.dependente && ` · dependente ${a.dependente}`} · {a.servico} ·{" "}
-                {a.profissional} · {valor(a)} · {situacaoLida(a)}
-              </li>
+              <CartaoDeAgendamento
+                key={a.id}
+                quando={quando(a)}
+                titulo={a.servico}
+                detalhe={
+                  <>
+                    {a.dependente && `dependente ${a.dependente} · `}
+                    {a.profissional} · {valor(a)}
+                  </>
+                }
+                situacao={a.situacao}
+                selo={situacaoLida(a)}
+              />
             ))}
           </ul>
         </>

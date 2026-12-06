@@ -51,8 +51,8 @@ describe("proximos 7 dias do barbeiro (RD-026)", () => {
     render(<ProximosDias />);
 
     const linha = await screen.findByRole("listitem");
-    expect(linha.textContent).toBe(
-      "14:30 · Pedro (dependente de Carlos) · Corte · pelo plano · 11999990000",
+    expect(linha.textContent?.trim()).toBe(
+      "14:30 Pedro (dependente de Carlos) Corte · pelo plano · 11999990000",
     );
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
       "terça-feira, 01/12",

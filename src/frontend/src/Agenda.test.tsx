@@ -114,6 +114,9 @@ const preencher = (rotulo: string, valor: string) =>
   fireEvent.change(campo(rotulo), { target: { value: valor } });
 const escolherProfissional = (id: string) =>
   fireEvent.click(document.querySelector(`input[name=profissional][value="${id}"]`)!);
+// O cartao do agendamento que traz os dados e, no selo, a situacao.
+const cartao = (texto: RegExp) =>
+  screen.findByText((_, e) => e?.tagName === "LI" && texto.test(e.textContent ?? ""));
 const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { name: nome }));
 // Com telefone, o botao espera a consulta das reservas do cliente.
 const agendarQuandoLiberado = async () => {
@@ -559,7 +562,7 @@ describe("agenda do dia e historico", () => {
     simularDia();
     render(<Agenda />);
 
-    expect(await screen.findByText(/Rafael · Agendado/)).toBeTruthy();
+    expect(await cartao(/Rafael .*Agendado/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Concluir" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Desfazer cancelamento" })).toBeNull();
     expect((campo("Dia da agenda") as HTMLInputElement).value).toBe("2026-12-01");
@@ -581,7 +584,7 @@ describe("agenda do dia e historico", () => {
     clicar("Histórico");
     clicar("Consultar");
 
-    expect(await screen.findByText(/Rafael · pelo plano · não pago · R\$\s50,00 · Falta/)).toBeTruthy();
+    expect(await cartao(/Rafael · pelo plano · não pago · R\$\s50,00 Falta/)).toBeTruthy();
   });
 
   it("mostra pelo plano no lugar do preco no historico (RF-085)", async () => {
@@ -591,18 +594,18 @@ describe("agenda do dia e historico", () => {
     clicar("Histórico");
     clicar("Consultar");
 
-    expect(await screen.findByText(/Rafael · pelo plano · Falta/)).toBeTruthy();
+    expect(await cartao(/Rafael · pelo plano Falta/)).toBeTruthy();
     expect(screen.queryByText(/R\$/, { selector: "li" })).toBeNull();
   });
 
   it("registra a falta e atualiza a agenda", async () => {
     const pedidos = simularDia();
     render(<Agenda />);
-    await screen.findByText(/Rafael · Agendado/);
+    await cartao(/Rafael .*Agendado/);
 
     clicar("Registrar falta");
 
-    expect(await screen.findByText(/Rafael · Falta/)).toBeTruthy();
+    expect(await cartao(/Rafael .*Falta/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Registrar falta" })).toBeNull();
     expect(pedidos).toContain(
       `/api/agendamentos/${salvo.id}/situacao {"situacao":"falta"}`,
@@ -612,7 +615,7 @@ describe("agenda do dia e historico", () => {
   it("so cancela depois da confirmacao", async () => {
     const pedidos = simularDia();
     render(<Agenda />);
-    await screen.findByText(/Rafael · Agendado/);
+    await cartao(/Rafael .*Agendado/);
     const enviados = () => pedidos.filter((p) => p.includes("/situacao"));
 
     clicar("Cancelar");
@@ -651,8 +654,8 @@ describe("agenda do dia e historico", () => {
 
   // RF-059: a agenda diz quando foi o cliente que cancelou (issue #72).
   it.each([
-    ["cliente", "Rafael · Cancelado pelo cliente ·"],
-    ["barbearia", "Rafael · Cancelado ·"],
+    ["cliente", "Cancelado pelo cliente"],
+    ["barbearia", "Cancelado"],
   ])("mostra quem cancelou: %s", async (canceladoPor, texto) => {
     vi.stubGlobal("fetch", async (url: string) =>
       url === "/api/catalogo"
@@ -665,13 +668,13 @@ describe("agenda do dia e historico", () => {
     render(<Agenda />);
 
     await screen.findByRole("button", { name: "Desfazer cancelamento" });
-    expect(document.body.textContent).toContain(texto);
+    expect(screen.getByText(texto)).toBeTruthy();
   });
 
   it("explica por que a mudanca foi recusada", async () => {
     simularDia({ recusa: "horario-ocupado" });
     render(<Agenda />);
-    await screen.findByText(/Rafael · Agendado/);
+    await cartao(/Rafael .*Agendado/);
 
     clicar("Concluir");
 
@@ -681,7 +684,7 @@ describe("agenda do dia e historico", () => {
   it("mostra outro dia", async () => {
     const pedidos = simularDia();
     render(<Agenda />);
-    await screen.findByText(/Rafael · Agendado/);
+    await cartao(/Rafael .*Agendado/);
 
     preencher("Dia da agenda", "2026-11-20");
 
@@ -698,7 +701,7 @@ describe("agenda do dia e historico", () => {
     clicar("Consultar");
 
     expect(await screen.findByText("Histórico de Carlos")).toBeTruthy();
-    expect(screen.getByText(/dependente Pedro .*R\$\s50,00 · Falta/)).toBeTruthy();
+    expect(await cartao(/dependente Pedro .*R\$\s50,00 Falta/)).toBeTruthy();
   });
 
   it("avisa quando o telefone nao tem cadastro", async () => {
