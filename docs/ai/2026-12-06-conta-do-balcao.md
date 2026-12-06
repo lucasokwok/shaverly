@@ -3,7 +3,7 @@
 - **Data:** 06/12/2026
 - **Integrante:** Lucas
 - **Agente:** Claude Code
-- **Issue / PR:** [#243](https://github.com/lucasokwok/shaverly/issues/243), [PR #245](https://github.com/lucasokwok/shaverly/pull/245) (núcleo) e PR a preencher (rota e banco)
+- **Issue / PR:** [#243](https://github.com/lucasokwok/shaverly/issues/243), [PR #245](https://github.com/lucasokwok/shaverly/pull/245) (núcleo) e [PR #246](https://github.com/lucasokwok/shaverly/pull/246) (rota e banco)
 
 ## Pedido
 
