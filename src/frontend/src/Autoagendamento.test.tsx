@@ -392,9 +392,9 @@ describe("area do cliente", () => {
     clicar("Alfa");
 
     expect(await screen.findByRole("heading", { name: "Próximos agendamentos" })).toBeTruthy();
-    expect(texto()).toContain("01/12/2026, 10:00 · Corte com Rafael · R$ 50,00 · Agendado");
+    expect(texto()).toContain("01/12/2026, 10:00 Corte com Rafael R$ 50,00 Agendado");
     expect(screen.getByRole("heading", { name: "Histórico" })).toBeTruthy();
-    expect(texto()).toContain("Barba com Rafael · R$ 50,00 · Falta · Para Pedro");
+    expect(texto()).toContain("Barba com Rafael R$ 50,00 · Para Pedro Falta");
   });
 
   it("mostra pelo plano no lugar do preco (RF-085)", async () => {
@@ -405,7 +405,7 @@ describe("area do cliente", () => {
     clicar("Alfa");
     await screen.findByRole("heading", { name: "Próximos agendamentos" });
 
-    expect(texto()).toContain("Corte com Rafael · pelo plano · Agendado");
+    expect(texto()).toContain("Corte com Rafael pelo plano Agendado");
   });
 
   it("mostra o cancelamento por falta de pagamento (RF-086)", async () => {
@@ -433,7 +433,7 @@ describe("area do cliente", () => {
     expect(texto()).toContain(
       "Pagamento não confirmado: será cancelado se não for confirmado até 01/12/2026, 08:00.",
     );
-    expect(texto()).toContain("pelo plano · não pago · R$ 50,00 · Concluído");
+    expect(texto()).toContain("pelo plano · não pago · R$ 50,00 Concluído");
   });
 
   it("mostra o cancelamento pelo fim da assinatura (RF-087)", async () => {

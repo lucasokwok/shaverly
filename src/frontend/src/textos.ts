@@ -60,6 +60,10 @@ export function hora(instante: string, fuso: string) {
   );
 }
 
+// Quem sera atendido e, se for dependente, de quem.
+export const atendido = (a: { atendido: string; responsavel?: string | null }) =>
+  a.atendido + (a.responsavel ? ` (dependente de ${a.responsavel})` : "");
+
 // No agendamento pelo plano, o preco nao aparece (RF-085), salvo se ficou sem pagamento
 // (RF-086).
 export function valor(a: { precoCentavos: number; peloPlano: boolean; naoPago: boolean }) {

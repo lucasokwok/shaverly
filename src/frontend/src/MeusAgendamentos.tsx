@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   buscarMeusAgendamentos,
   cancelarComoCliente,
   explicar,
   type AgendamentoDoCliente,
 } from "./api.js";
+import { CartaoDeAgendamento } from "./CartaoDeAgendamento.js";
 import { quando, situacaoLida, valor } from "./textos.js";
 
 type Listas = Awaited<ReturnType<typeof buscarMeusAgendamentos>>;
@@ -59,56 +60,71 @@ export function MeusAgendamentos({
       <h4>Próximos agendamentos</h4>
       {recusa && <p role="alert">{recusa}</p>}
       {listas.proximos.length === 0 && <p>Nenhum.</p>}
-      <ul>
+      <ul className="lista">
         {listas.proximos.map((a) => (
-          <li key={a.id}>
-            <Item agendamento={a} />{" "}
+          <Item key={a.id} agendamento={a}>
             {a.pagarAte && (
-              <strong>
+              <p className="atencao">
                 Pagamento não confirmado: será cancelado se não for confirmado até{" "}
-                {quando({ inicio: a.pagarAte, fuso: a.fuso })}.{" "}
-              </strong>
+                {quando({ inicio: a.pagarAte, fuso: a.fuso })}.
+              </p>
             )}
             {aCancelar === a.id ? (
-              <>
-                <strong>{pergunta(a)}</strong>{" "}
-                <button type="button" disabled={ocupado} onClick={() => void cancelar(a.id)}>
-                  Sim, cancelar
-                </button>{" "}
-                <button type="button" onClick={() => setACancelar("")}>
-                  Não
-                </button>
-              </>
+              <div className="confirmacao">
+                <strong>{pergunta(a)}</strong>
+                <div className="acoes">
+                  <button
+                    type="button"
+                    className="destrutivo confirmar"
+                    disabled={ocupado}
+                    onClick={() => void cancelar(a.id)}
+                  >
+                    Sim, cancelar
+                  </button>
+                  <button type="button" onClick={() => setACancelar("")}>
+                    Não
+                  </button>
+                </div>
+              </div>
             ) : (
               a.podeCancelar && (
-                <button type="button" disabled={ocupado} onClick={() => setACancelar(a.id)}>
-                  Cancelar
-                </button>
+                <div className="acoes">
+                  <button
+                    type="button"
+                    className="destrutivo"
+                    disabled={ocupado}
+                    onClick={() => setACancelar(a.id)}
+                  >
+                    Cancelar
+                  </button>
+                </div>
               )
             )}
-          </li>
+          </Item>
         ))}
       </ul>
       <h4>Histórico</h4>
       {listas.historico.length === 0 && <p>Nenhum.</p>}
-      <ul>
+      <ul className="lista">
         {listas.historico.map((a) => (
-          <li key={a.id}>
-            <Item agendamento={a} />
-          </li>
+          <Item key={a.id} agendamento={a} />
         ))}
       </ul>
     </>
   );
 }
 
-function Item({ agendamento: a }: { agendamento: AgendamentoDoCliente }) {
+function Item({ agendamento: a, children }: { agendamento: AgendamentoDoCliente; children?: ReactNode }) {
   return (
-    <>
-      {quando(a)} · {a.servico} com {a.profissional} · {valor(a)} ·{" "}
-      {situacaoLida(a)}
-      {a.dependente && ` · Para ${a.dependente}`}
-    </>
+    <CartaoDeAgendamento
+      quando={quando(a)}
+      titulo={`${a.servico} com ${a.profissional}`}
+      detalhe={valor(a) + (a.dependente ? ` · Para ${a.dependente}` : "")}
+      situacao={a.situacao}
+      selo={situacaoLida(a)}
+    >
+      {children}
+    </CartaoDeAgendamento>
   );
 }
 

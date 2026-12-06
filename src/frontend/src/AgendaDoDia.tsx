@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { alterarSituacao, buscarAgenda, explicar, type AgendaDeUmDia } from "./api.js";
-import { quando, rotuloDaMudanca, situacaoLida } from "./textos.js";
+import { CartaoDeAgendamento } from "./CartaoDeAgendamento.js";
+import { atendido, hora, rotuloDaMudanca, situacaoLida } from "./textos.js";
+
+// Concluir e a acao principal; as que desfazem sao secundarias (decisao 14).
+const tomDaMudanca = {
+  agendado: undefined,
+  concluido: "principal",
+  falta: "destrutivo",
+  cancelado: "destrutivo",
+};
 
 export function AgendaDoDia({ versao, aoAlterar }: { versao: number; aoAlterar: () => void }) {
   // Vazio ate a pessoa escolher: o servidor decide qual dia e hoje.
@@ -56,47 +65,63 @@ export function AgendaDoDia({ versao, aoAlterar }: { versao: number; aoAlterar: 
           }}
         />
       </p>
-      <p role="status">{aviso}</p>
-      {agendamentos?.length === 0 && <p>Nenhum agendamento neste dia.</p>}
-      <ul>
+      <p role="status" className="erro">
+        {aviso}
+      </p>
+      {agendamentos?.length === 0 && <p className="estado">Nenhum agendamento neste dia.</p>}
+      <ul className="lista">
         {agendamentos?.map((a) => (
-          <li key={a.id}>
-            {quando(a)} · {a.atendido}
-            {a.responsavel && ` (dependente de ${a.responsavel})`} · {a.servico} ·{" "}
-            {a.peloPlano && "pelo plano · "}
-            {a.naoPago && "não pago · "}
-            {a.profissional} ·{" "}
-            {a.canceladoPor === "cliente" ? "Cancelado pelo cliente" : situacaoLida(a)} ·{" "}
-            {a.telefone ?? "sem telefone"}{" "}
-            {aCancelar === a.id ? (
+          <CartaoDeAgendamento
+            key={a.id}
+            quando={hora(a.inicio, a.fuso)}
+            titulo={atendido(a)}
+            detalhe={
               <>
-                <strong>Cancelar este agendamento?</strong>{" "}
-                <button
-                  type="button"
-                  disabled={ocupado}
-                  onClick={() => void alterar(a.id, "cancelado")}
-                >
-                  Confirmar cancelamento
-                </button>{" "}
-                <button type="button" onClick={() => setACancelar("")}>
-                  Voltar
-                </button>
+                {a.servico} · {a.peloPlano && "pelo plano · "}
+                {a.naoPago && "não pago · "}
+                {a.profissional} · {a.telefone ?? "sem telefone"}
               </>
+            }
+            situacao={a.situacao}
+            selo={a.canceladoPor === "cliente" ? "Cancelado pelo cliente" : situacaoLida(a)}
+          >
+            {aCancelar === a.id ? (
+              <div className="confirmacao">
+                <strong>Cancelar este agendamento?</strong>
+                <div className="acoes">
+                  <button
+                    type="button"
+                    className="destrutivo confirmar"
+                    disabled={ocupado}
+                    onClick={() => void alterar(a.id, "cancelado")}
+                  >
+                    Confirmar cancelamento
+                  </button>
+                  <button type="button" onClick={() => setACancelar("")}>
+                    Voltar
+                  </button>
+                </div>
+              </div>
             ) : (
-              a.mudancas.map((nova) => (
-                <button
-                  key={nova}
-                  type="button"
-                  disabled={ocupado}
-                  onClick={() =>
-                    nova === "cancelado" ? setACancelar(a.id) : void alterar(a.id, nova)
-                  }
-                >
-                  {rotuloDaMudanca(a.situacao, nova)}
-                </button>
-              ))
+              a.mudancas.length > 0 && (
+                <div className="acoes">
+                  {a.mudancas.map((nova) => (
+                    <button
+                      key={nova}
+                      type="button"
+                      className={tomDaMudanca[nova]}
+                      disabled={ocupado}
+                      onClick={() =>
+                        nova === "cancelado" ? setACancelar(a.id) : void alterar(a.id, nova)
+                      }
+                    >
+                      {rotuloDaMudanca(a.situacao, nova)}
+                    </button>
+                  ))}
+                </div>
+              )
             )}
-          </li>
+          </CartaoDeAgendamento>
         ))}
       </ul>
     </section>

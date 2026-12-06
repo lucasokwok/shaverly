@@ -20,7 +20,11 @@ button { min-height: 44px; padding: .6rem 1.2rem; border: 1px solid var(--olive-
 button:hover { background: var(--olive-mid); border-color: var(--olive-mid); color: var(--linen); }
 form button:not([type="button"]) { background: var(--olive-action); border-color: var(--olive-action); color: var(--linen); }
 form button:not([type="button"]):hover { background: var(--olive-dark); }
-button:disabled, form button:not([type="button"]):disabled { background: var(--neutral-soft); border-color: var(--neutral-soft); color: var(--neutral-text); cursor: default; }
+button.principal { background: var(--olive-action); border-color: var(--olive-action); color: var(--linen); }
+button.principal:hover { background: var(--olive-dark); }
+button.destrutivo { border-color: var(--critical-solid); color: var(--critical-text); }
+button.destrutivo:hover, button.destrutivo.confirmar { background: var(--critical-solid); border-color: var(--critical-solid); color: var(--white); }
+button:disabled, button.destrutivo.confirmar:disabled, form button:not([type="button"]):disabled { background: var(--neutral-soft); border-color: var(--neutral-soft); color: var(--neutral-text); cursor: default; }
 
 /* Campos. */
 label { font-size: .875rem; font-weight: 500; }
@@ -47,6 +51,29 @@ th, td { padding: .7rem .9rem; border-bottom: 1px solid var(--line); text-align:
 th:first-child { text-align: left; }
 thead th { background: var(--surface-appointment); color: var(--ink-muted); font-size: .8125rem; }
 
+.nota { color: var(--ink-muted); font-size: .875rem; }
+.estado { padding: 2rem 1rem; border: 1px dashed var(--border); border-radius: 12px; color: var(--ink-muted); text-align: center; }
+[role="status"].erro, .atencao { margin-bottom: 1rem; padding: .7rem 1rem; border-radius: 8px; font-size: .9375rem; }
+[role="status"].erro { background: var(--critical-soft); color: var(--critical-text); }
+.atencao { background: var(--warning-soft); color: var(--warning-text); font-weight: 600; }
+.destaque { padding: 1rem 1.25rem; border-radius: 12px; background: var(--olive-action); color: var(--linen); font-weight: 600; }
+
+/* Agendamentos: cartão com faixa à esquerda e selo, na cor da situação (decisões 10 e 11). */
+.lista { display: grid; gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.agendamento { display: grid; grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr) auto; gap: .25rem 1rem; align-items: start; padding: .9rem 1rem; border-left: 4px solid var(--olive-action); border-radius: 8px; background: var(--surface-appointment); font-variant-numeric: tabular-nums; }
+.agendamento .hora, .agendamento strong { font-weight: 600; }
+.agendamento .detalhe { display: block; color: var(--ink-muted); font-size: .875rem; }
+.agendamento > :is(.acoes, .confirmacao, .atencao) { grid-column: 2 / -1; margin: .5rem 0 0; }
+.agendamento.concluido { border-left-color: var(--success-solid); }
+.agendamento.falta { border-left-color: var(--serious-solid); }
+.agendamento.cancelado { border-left-color: var(--critical-solid); }
+.confirmacao { display: grid; gap: .6rem; padding: .8rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+.selo { padding: .15rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+.selo.agendado { background: var(--neutral-soft); color: var(--neutral-text); }
+.selo.concluido { background: var(--success-soft); color: var(--success-text); }
+.selo.falta { background: var(--serious-soft); color: var(--serious-text); }
+.selo.cancelado { background: var(--critical-soft); color: var(--critical-text); }
+
 /* Telas de entrada: logo, formulário num cartão estreito e slogan (decisão 2). */
 .entrada { display: grid; place-content: center; gap: 1.5rem; min-height: 100vh; padding: 3rem 1.25rem; text-align: center; }
 .entrada .logo { width: min(320px, 80vw); margin-inline: auto; }
@@ -54,7 +81,6 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
 .cartao h1 { margin-bottom: 1.25rem; }
 .cartao input, .cartao button { width: 100%; }
 .cartao button[type="button"], .cartao [role="alert"] { margin-top: .75rem; }
-.cartao .nota { color: var(--ink-muted); font-size: .875rem; }
 .slogan { color: var(--olive-dark); font: 1.125rem var(--titulo); }
 
 /* Moldura: menu lateral, cabeçalho e uma seção por vez (decisões 3 e 5). */
@@ -71,6 +97,8 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
 .cabecalho [role="alert"] { width: 100%; }
 .conteudo { padding: 1.5rem 2rem 3rem; }
 .conteudo button { margin: .25rem .5rem .25rem 0; }
+.acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.conteudo .acoes button { margin: 0; }
 .conteudo form { margin-bottom: 1.25rem; }
 .conteudo > div > section:first-child > :is(h2, h3):first-child { margin-top: 0; }
 
@@ -83,6 +111,12 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
   .menu .rodape { display: none; }
   .cabecalho, .conteudo { padding-inline: 1rem; }
   .cabecalho .logo { margin-right: calc(100% - 110px); }
+  .agendamento { grid-template-columns: minmax(0, 1fr) auto; }
+  .agendamento > * { grid-column: 1 / -1; }
+  .agendamento > .hora { grid-area: 1 / 1; }
+  .agendamento > .selo { grid-area: 1 / 2; }
+  .agendamento > :is(.acoes, .confirmacao, .atencao) { grid-column: 1 / -1; }
+  .agendamento .acoes button { flex: 1 1 8rem; }
   .movel { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   .movel .menu { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 0 0 env(safe-area-inset-bottom); border-top: 1px solid var(--line); border-bottom: 0; background: var(--white); }
   .movel .menu .logo { display: none; }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { buscarAgendaDaSemana, buscarDesempenho, explicar, type AgendaDaSemana } from "./api.js";
-import { diaPorExtenso, hora, moeda } from "./textos.js";
+import { CartaoDeAgendamento } from "./CartaoDeAgendamento.js";
+import { atendido, diaPorExtenso, hora, moeda } from "./textos.js";
 
 // Os horarios marcados do barbeiro de hoje aos 6 dias seguintes, e a comissao dos
 // concluidos no mes (RD-026). O servidor limita os dois aos proprios atendimentos.
@@ -34,22 +35,29 @@ export function ProximosDias({ versao = 0 }: { versao?: number }) {
   return (
     <section aria-label="Próximos 7 dias">
       {falha && <p role="alert">{falha}</p>}
-      {comissao !== null && <p>Comissão a receber no mês atual: {moeda.format(comissao / 100)}</p>}
+      {comissao !== null && (
+        <p className="destaque">Comissão a receber no mês atual: {moeda.format(comissao / 100)}</p>
+      )}
       {dias.map((dia) => (
         <div key={dia.data}>
           <h3>{diaPorExtenso(dia.data)}</h3>
           {dia.agendamentos.length === 0 ? (
-            <p>Nenhum agendamento</p>
+            <p className="nota">Nenhum agendamento</p>
           ) : (
-            <ul>
+            <ul className="lista">
               {dia.agendamentos.map((a) => (
-                <li key={a.id}>
-                  {hora(a.inicio, a.fuso)} · {a.atendido}
-                  {a.responsavel && ` (dependente de ${a.responsavel})`} · {a.servico} ·{" "}
-                  {a.peloPlano && "pelo plano · "}
-                  {a.naoPago && "não pago · "}
-                  {a.telefone ?? "sem telefone"}
-                </li>
+                <CartaoDeAgendamento
+                  key={a.id}
+                  quando={hora(a.inicio, a.fuso)}
+                  titulo={atendido(a)}
+                  detalhe={
+                    <>
+                      {a.servico} · {a.peloPlano && "pelo plano · "}
+                      {a.naoPago && "não pago · "}
+                      {a.telefone ?? "sem telefone"}
+                    </>
+                  }
+                />
               ))}
             </ul>
           )}
