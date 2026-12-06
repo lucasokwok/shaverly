@@ -13,7 +13,12 @@ export function registrarRotasDaConta(
 ) {
   app.get("/api/sessao", async ({ conta }) => {
     const acesso = await repositorio.acessoDaConta(conta.contaId);
-    if (acesso) return { perfil: acesso.perfil, profissionalId: acesso.profissionalId };
+    if (acesso) {
+      const { perfil, profissionalId } = acesso;
+      const { barbearia, profissional } = await repositorio.nomesDoAcesso(acesso);
+      // O balcao nao e um profissional: o nome dele so existe na conta de login.
+      return { perfil, profissionalId, nome: profissional ?? conta.nome, barbearia };
+    }
     const cliente = await repositorio.clienteDaConta(conta.contaId);
     if (cliente) return { perfil: "cliente", nome: cliente.nome };
     // Conta do login sem nome e telefone: a tela pede os dados antes de tudo (RF-072).

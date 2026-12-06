@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, errors, jwtVerify, type JWTVerifyGetKey } from "jose";
 
-// A conta do token e o e-mail que o servico de login informa nele.
-export type ContaDoToken = { contaId: string; email: string | null };
+// A conta do token, com o e-mail e o nome que o servico de login informa nele.
+export type ContaDoToken = { contaId: string; email: string | null; nome: string | null };
 // Devolve a conta do token, ou null se o token nao for aceito.
 export type VerificadorDeToken = (token: string) => Promise<ContaDoToken | null>;
 
@@ -23,7 +23,8 @@ export function criarVerificador({
         requiredClaims: ["sub", "exp"],
       });
       const email = typeof payload.email === "string" ? payload.email.toLowerCase() : null;
-      return { contaId: payload.sub!, email };
+      const nome = typeof payload.name === "string" ? payload.name.trim() || null : null;
+      return { contaId: payload.sub!, email, nome };
     } catch (erro) {
       // Falha ao ler as chaves publicas nao e um token recusado.
       const doToken =

@@ -414,6 +414,23 @@ export function criarRepositorio({ db }: Banco) {
       return (linha as Acesso | undefined) ?? null;
     },
 
+    // Para o cabecalho: a barbearia e, se a conta for de um profissional, o nome dele.
+    async nomesDoAcesso({ barbeariaId, profissionalId }: Acesso) {
+      const [linha] = await db
+        .select({ barbearia: barbearias.nome, profissional: profissionais.nome })
+        .from(barbearias)
+        .leftJoin(
+          profissionais,
+          and(
+            eq(profissionais.barbeariaId, barbearias.id),
+            profissionalId ? eq(profissionais.id, profissionalId) : sql`false`,
+          ),
+        )
+        .where(eq(barbearias.id, barbeariaId));
+      // O banco garante a barbearia do acesso.
+      return linha!;
+    },
+
     async clienteDaConta(contaId: string) {
       const [linha] = await db
         .select({

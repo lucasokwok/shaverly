@@ -27,7 +27,15 @@ const menus: Record<Perfil, Item[]> = {
   barbeiro: [agenda, { nome: "Próximos 7 dias" }, { nome: "Dashboard" }],
 };
 
-export function Agenda({ perfil = "dono", sair }: { perfil?: Perfil; sair?: ReactNode }) {
+export function Agenda({
+  perfil = "dono",
+  barbearia,
+  sair,
+}: {
+  perfil?: Perfil;
+  barbearia?: string;
+  sair?: ReactNode;
+}) {
   const [aberta, setAberta] = useState(agenda.nome);
   const itens = menus[perfil];
   const atual = itens.find((i) => i.nome === aberta) ?? agenda;
@@ -59,7 +67,15 @@ export function Agenda({ perfil = "dono", sair }: { perfil?: Perfil; sair?: Reac
   );
 
   return (
-    <Moldura itens={itens} atual={atual} aoIr={setAberta} movel={!doBalcao} sair={sair}>
+    <Moldura
+      itens={itens}
+      atual={atual}
+      legenda={barbearia}
+      rodape
+      aoIr={setAberta}
+      movel={!doBalcao}
+      sair={sair}
+    >
       {falhou && <p role="alert">Não foi possível carregar a agenda. Recarregue a página.</p>}
       {secao(
         "Agenda",

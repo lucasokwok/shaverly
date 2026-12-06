@@ -121,7 +121,7 @@ describe("aceite do convite (RD-026)", () => {
     expect(pedido.cabecalhos.origin).toBe(ORIGEM);
     expect(JSON.parse(pedido.corpo)).toEqual({ email, password: "senha-bem-longa", name: "Rafael" });
     const sessao = await (await entrar(email)).inject({ method: "GET", url: "/api/sessao" });
-    expect(sessao.json()).toEqual({ perfil: "barbeiro", profissionalId: barbearia.rafael });
+    expect(sessao.json()).toMatchObject({ perfil: "barbeiro", profissionalId: barbearia.rafael });
     expect(await barbeiro()).toMatchObject({ temAcesso: true, convite: null });
     expect((await convidar(novoEmail())).json()).toEqual({ erro: "barbeiro-com-acesso" });
   });

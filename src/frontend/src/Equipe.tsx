@@ -29,7 +29,7 @@ type Estado =
   | { tela: "cliente"; nome: string }
   | { tela: "completar"; aviso: string }
   | { tela: "indisponivel" }
-  | { tela: "dentro"; perfil: Perfil };
+  | { tela: "dentro"; perfil: Perfil; nome: string | null; barbearia: string };
 
 // Decide entre o login e o sistema, conforme a sessao, a liberacao ou a conta de cliente.
 export function Equipe({ sessao }: { sessao: Sessao }) {
@@ -65,7 +65,7 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
       conectar({ sessao, aoPerder: perder });
       if (resposta.perfil === "cliente") return setEstado({ tela: "cliente", nome: resposta.nome });
       if (resposta.perfil === "sem-dados") return setEstado({ tela: "completar", aviso: "" });
-      setEstado({ tela: "dentro", perfil: resposta.perfil });
+      setEstado({ tela: "dentro", ...resposta });
     } catch {
       setEstado({ tela: "indisponivel" });
     }
@@ -142,6 +142,13 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
     }
   }
 
+  // Quem entrou, ao lado do sair (decisao 5 de docs/design/sistema.md).
+  const pessoa = (nome: string | null, perfil: string) => (
+    <>
+      <span className="pessoa">{nome ? `${nome} · ${perfil}` : perfil}</span>
+      {botaoSair}
+    </>
+  );
   const botaoSair = (
     <>
       <button type="button" disabled={saindo} onClick={() => void sair()}>
@@ -199,17 +206,14 @@ export function Equipe({ sessao }: { sessao: Sessao }) {
         </Entrada>
       );
     case "cliente":
+      return <Autoagendamento sair={pessoa(estado.nome, "cliente")} />;
+    case "dentro":
       return (
-        <Autoagendamento
-          sair={
-            <>
-              <span className="pessoa">{estado.nome} · cliente</span>
-              {botaoSair}
-            </>
-          }
+        <Agenda
+          perfil={estado.perfil}
+          barbearia={estado.barbearia}
+          sair={pessoa(estado.nome, estado.perfil)}
         />
       );
-    case "dentro":
-      return <Agenda perfil={estado.perfil} sair={botaoSair} />;
   }
 }

@@ -25,7 +25,11 @@ const catalogo = z.object({
     .default([]),
 });
 
-const acesso = z.object({ perfil: z.enum(["dono", "subconta", "barbeiro"]) });
+const acesso = z.object({
+  perfil: z.enum(["dono", "subconta", "barbeiro"]),
+  nome: z.string().nullable(),
+  barbearia: z.string(),
+});
 const doCliente = z.object({ perfil: z.literal("cliente"), nome: z.string() });
 // Conta do login ainda sem nome e telefone (RF-072).
 const semDados = z.object({ perfil: z.literal("sem-dados") });

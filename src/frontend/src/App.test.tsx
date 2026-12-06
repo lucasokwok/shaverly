@@ -44,6 +44,8 @@ const atendimento = {
 // A rede e a fronteira do frontend, por isso apenas o fetch e substituido.
 function apiResponde({
   perfil = "dono",
+  // O nome de quem e da equipe, se a conta tiver.
+  nomeDaEquipe = "Rafael Alves" as string | null,
   saude = () => Response.json({ status: "ok", banco: "conectado" }),
   // A resposta das rotas protegidas, quando diferente do sucesso.
   recusa = null as { status: number; erro: string } | null,
@@ -89,7 +91,10 @@ function apiResponde({
       return Response.json({ perfil: "cliente", nome: servidor.cliente });
     }
     if (url === "/api/sessao" && perfil === "sem-dados") return Response.json({ perfil });
-    if (url === "/api/sessao") return Response.json({ perfil, profissionalId: null });
+    if (url === "/api/sessao") {
+      const barbearia = "Barbearia Alfa";
+      return Response.json({ perfil, profissionalId: null, nome: nomeDaEquipe, barbearia });
+    }
     if (url === "/api/catalogo") return Response.json({ dias: [], servicos: [] });
     if (url === "/api/agenda-da-semana") return Response.json({ dias: [] });
     if (url === "/api/planos") return Response.json({ planos: [] });
@@ -317,6 +322,21 @@ describe("perfis", () => {
     expect(noMenu("Histórico")).toBeNull();
     expect(noMenu("Próximos 7 dias")).toBeTruthy();
     expect(servidor.pedidos.map((p) => p.url)).not.toContain("/api/catalogo");
+  });
+});
+
+describe("quem entrou", () => {
+  it.each([
+    ["dono", "Rafael Alves", "Rafael Alves · dono"],
+    ["subconta", "Recepção", "Recepção · subconta"],
+    ["barbeiro", "Lucas Martins", "Lucas Martins · barbeiro"],
+    ["subconta", null, "subconta"],
+  ])("%s com o nome %s ve o nome, o perfil e a barbearia", async (perfil, nome, texto) => {
+    apiResponde({ perfil, nomeDaEquipe: nome });
+    render(<App sessao={sessaoFalsa({ conectado: true }).sessao} />);
+
+    expect(await screen.findByText(texto)).toBeTruthy();
+    expect(screen.getByText("Barbearia Alfa")).toBeTruthy();
   });
 });
 
