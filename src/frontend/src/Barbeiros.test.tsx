@@ -38,7 +38,7 @@ function apiResponde(recusa = "", extra: object = {}) {
   return enviados;
 }
 
-const quadro = async (nome: string | RegExp) => within(await screen.findByRole("group", { name: nome }));
+const quadro = async (nome: string | RegExp) => within(await screen.findByRole("form", { name: nome }));
 const campo = (q: Awaited<ReturnType<typeof quadro>>, rotulo: string) =>
   q.getByLabelText(rotulo) as HTMLInputElement;
 const mudar = (q: Awaited<ReturnType<typeof quadro>>, rotulo: string, valor: string) =>
@@ -106,7 +106,7 @@ describe("barbeiros do dono (RD-026)", () => {
     mudar(novo, "Nome", "Joana Dias");
     fireEvent.click(novo.getByRole("button", { name: "Cadastrar barbeiro" }));
 
-    expect(await screen.findByRole("group", { name: "Joana Dias" })).toBeTruthy();
+    expect(await screen.findByRole("form", { name: "Joana Dias" })).toBeTruthy();
     expect(campo(novo, "Nome").value).toBe("");
     expect(enviados).toEqual([{ url: "/api/barbeiros", corpo: { nome: "Joana Dias", escala: segunda } }]);
   });

@@ -56,52 +56,48 @@ export function SemPreferencia({ aoMudar }: { aoMudar?: () => void }) {
     <section>
       <h2>Sem preferência</h2>
       {regra && (
-        <p>
-          <label htmlFor="destaque">Destaque</label>{" "}
-          <select
-            id="destaque"
-            value={regra.destaqueId ?? ""}
-            disabled={enviando}
-            onChange={(e) => destacar(e.target.value || null)}
-          >
-            <option value="">Nenhum</option>
-            {regra.profissionais.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nome}
-              </option>
-            ))}
-          </select>
-        </p>
-      )}
-      {regra && (
-        <form onSubmit={salvar}>
-          <fieldset>
+        <form className="formulario" aria-label="Sem preferência" onSubmit={salvar}>
+          <p>
+            <label htmlFor="destaque">Destaque</label>{" "}
+            <select
+              id="destaque"
+              value={regra.destaqueId ?? ""}
+              disabled={enviando}
+              onChange={(e) => destacar(e.target.value || null)}
+            >
+              <option value="">Nenhum</option>
+              {regra.profissionais.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nome}
+                </option>
+              ))}
+            </select>
+          </p>
+          <fieldset className="cotas">
             <legend>Quando o cliente não escolhe o profissional, marcar com</legend>
             {criterios.map(([valor, rotulo]) => (
-              <p key={valor}>
-                <label>
-                  <input
-                    type="radio"
-                    name="criterio"
-                    checked={regra.criterio === valor}
-                    onChange={() => mudar({ criterio: valor })}
-                  />{" "}
-                  {rotulo}
-                </label>
-              </p>
-            ))}
-            <p>
-              <label>
+              <label key={valor} className="marcar">
                 <input
-                  type="checkbox"
-                  checked={regra.priorizarDestaque}
-                  onChange={(e) => mudar({ priorizarDestaque: e.target.checked })}
+                  type="radio"
+                  name="criterio"
+                  checked={regra.criterio === valor}
+                  onChange={() => mudar({ criterio: valor })}
                 />{" "}
-                Priorizar o destaque
+                {rotulo}
               </label>
-            </p>
-            <button disabled={enviando}>Salvar</button>
+            ))}
+            <label className="marcar">
+              <input
+                type="checkbox"
+                checked={regra.priorizarDestaque}
+                onChange={(e) => mudar({ priorizarDestaque: e.target.checked })}
+              />{" "}
+              Priorizar o destaque
+            </label>
           </fieldset>
+          <div className="acoes">
+            <button disabled={enviando}>Salvar</button>
+          </div>
         </form>
       )}
       {aviso && <p role="alert" className={tomDoAviso(aviso)}>{aviso}</p>}

@@ -67,10 +67,14 @@ export function Barbeiros({ aoMudar }: { aoMudar: () => void }) {
   return (
     <section aria-label="Barbeiros">
       {falha && <p role="alert">{falha}</p>}
-      {dados?.barbeiros.map((b) => (
-        <Quadro key={b.id} barbeiro={b} escala={b.escala} aoSalvar={mudou} />
-      ))}
-      {dados && <Quadro escala={dados.escalaPadrao} aoSalvar={mudou} />}
+      {dados && (
+        <div className="quadros">
+          {dados.barbeiros.map((b) => (
+            <Quadro key={b.id} barbeiro={b} escala={b.escala} aoSalvar={mudou} />
+          ))}
+          <Quadro escala={dados.escalaPadrao} aoSalvar={mudou} />
+        </div>
+      )}
     </section>
   );
 }
@@ -90,6 +94,7 @@ function Quadro({
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState("");
   const id = barbeiro?.id ?? "novo";
+  const titulo = barbeiro?.nome ?? "Novo barbeiro";
 
   async function salvar(evento: FormEvent) {
     evento.preventDefault();
@@ -117,35 +122,35 @@ function Quadro({
   const campos = ["início do 1º turno", "fim do 1º turno", "início do 2º turno", "fim do 2º turno"];
 
   return (
-    <form onSubmit={(e) => void salvar(e)}>
-      <fieldset>
-        <legend>{barbeiro?.nome ?? "Novo barbeiro"}</legend>
-        <p>
-          <label htmlFor={`barbeiro-${id}`}>Nome</label>{" "}
-          <input
-            id={`barbeiro-${id}`}
-            required
-            maxLength={120}
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-          />
-        </p>
-        {semana.map((d) => {
-          const rotulo = dias.find(([n]) => n === d.dia)![1];
-          return (
-            <p key={d.dia}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={d.trabalha}
-                  onChange={(e) => mudarDia(d.dia, { trabalha: e.target.checked })}
-                />{" "}
-                {rotulo}
-              </label>
-              {d.trabalha &&
-                campos.map((campo, n) => (
+    <form className="formulario" aria-label={titulo} onSubmit={(e) => void salvar(e)}>
+      <h2>{titulo}</h2>
+      <p>
+        <label htmlFor={`barbeiro-${id}`}>Nome</label>{" "}
+        <input
+          id={`barbeiro-${id}`}
+          required
+          maxLength={120}
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+        />
+      </p>
+      {semana.map((d) => {
+        const rotulo = dias.find(([n]) => n === d.dia)![1];
+        return (
+          <div key={d.dia} className="dia">
+            <label className="marcar">
+              <input
+                type="checkbox"
+                checked={d.trabalha}
+                onChange={(e) => mudarDia(d.dia, { trabalha: e.target.checked })}
+              />{" "}
+              {rotulo}
+            </label>
+            {d.trabalha && (
+              <div className="turnos">
+                {campos.map((campo, n) => (
                   <span key={campo}>
-                    {n === 2 ? " e " : n > 0 ? " às " : " "}
+                    {n === 2 ? "e " : n > 0 ? "às " : ""}
                     <input
                       type="time"
                       aria-label={`${rotulo}: ${campo}`}
@@ -158,14 +163,17 @@ function Quadro({
                     />
                   </span>
                 ))}
-            </p>
-          );
-        })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <div className="acoes">
         <button disabled={enviando}>{barbeiro ? "Salvar" : "Cadastrar barbeiro"}</button>
-        {aviso && <p role="alert" className={tomDoAviso(aviso)}>{aviso}</p>}
-        {barbeiro && <FotoNoQuadro barbeiro={barbeiro} aoMudar={aoSalvar} />}
-        {barbeiro && <ConviteNoQuadro barbeiro={barbeiro} aoMudar={aoSalvar} />}
-      </fieldset>
+      </div>
+      {aviso && <p role="alert" className={tomDoAviso(aviso)}>{aviso}</p>}
+      {barbeiro && <FotoNoQuadro barbeiro={barbeiro} aoMudar={aoSalvar} />}
+      {barbeiro && <ConviteNoQuadro barbeiro={barbeiro} aoMudar={aoSalvar} />}
     </form>
   );
 }

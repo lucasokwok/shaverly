@@ -109,3 +109,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 06/12 | [Visual no app: dashboard, financeiro e assinantes](2026-12-06-numeros-do-dono.md) | Uma falha do roteiro foi resolvida lendo a regra, não mudando o app |
 | 06/12 | [Nome de quem entrou no cabeçalho](2026-12-06-nome-de-quem-entrou.md) | O uso mostrou uma falta que a comparação com o protótipo não mostrava |
 | 06/12 | [Visual no app: serviços](2026-12-06-servicos.md) | Conferir com as skills achou um nome comprido que alargava a página |
+| 06/12 | [Visual no app: barbeiros e sem preferência](2026-12-06-barbeiros.md) | No celular, a escala do protótipo quebrava no meio do turno |
