@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useState, type FormEvent } from "react";
 import {
   buscarPlanos,
   criarPlano,
@@ -17,6 +17,7 @@ export function Planos({ servicos }: { servicos: Servico[] }) {
   const [recusa, setRecusa] = useState("");
   // Cada plano criado ou mudado recarrega a lista.
   const [versao, setVersao] = useState(0);
+  const [criando, setCriando] = useState(false);
 
   useEffect(() => {
     buscarPlanos().then(setPlanos, (erro) => setFalha(explicar(erro)));
@@ -37,9 +38,24 @@ export function Planos({ servicos }: { servicos: Servico[] }) {
 
   return (
     <section aria-label="Planos">
+      <div className="barra direita">
+        <button type="button" className="principal" onClick={() => setCriando(true)}>
+          Novo plano
+        </button>
+      </div>
+      {criando && (
+        <NovoPlano
+          servicos={servicos}
+          aoFechar={() => setCriando(false)}
+          aoCriar={() => {
+            setCriando(false);
+            setVersao((v) => v + 1);
+          }}
+        />
+      )}
       {recusa && <p role="alert">{recusa}</p>}
       {falha && <p role="alert">{falha}</p>}
-      {planos?.length === 0 && <p>Nenhum plano criado.</p>}
+      {planos?.length === 0 && <p className="estado">Nenhum plano criado.</p>}
       {planos && (
         <ListaDePlanos
           planos={planos}
@@ -50,12 +66,20 @@ export function Planos({ servicos }: { servicos: Servico[] }) {
           )}
         />
       )}
-      <NovoPlano servicos={servicos} aoCriar={() => setVersao((v) => v + 1)} />
     </section>
   );
 }
 
-function NovoPlano({ servicos, aoCriar }: { servicos: Servico[]; aoCriar: () => void }) {
+// Aberto por um botao; fechar descarta o que foi digitado (decisao 17).
+function NovoPlano({
+  servicos,
+  aoCriar,
+  aoFechar,
+}: {
+  servicos: Servico[];
+  aoCriar: () => void;
+  aoFechar: () => void;
+}) {
   const [nome, setNome] = useState("");
   const [descricao, setDescricao] = useState("");
   const [preco, setPreco] = useState("");
@@ -80,16 +104,11 @@ function NovoPlano({ servicos, aoCriar }: { servicos: Servico[]; aoCriar: () => 
           cotaDependentes: Number(dependentes[s.id] ?? 0),
         })),
       });
-      setNome("");
-      setDescricao("");
-      setPreco("");
-      setTitular({});
-      setDependentes({});
       aoCriar();
     } catch (erro) {
       setRecusa(explicar(erro));
+      setEnviando(false);
     }
-    setEnviando(false);
   }
 
   const cota = (
@@ -113,31 +132,34 @@ function NovoPlano({ servicos, aoCriar }: { servicos: Servico[]; aoCriar: () => 
   );
 
   return (
-    <form onSubmit={(e) => void enviar(e)}>
-      <h3>Novo plano</h3>
-      <p>
-        <label htmlFor="nome-do-plano">Nome do plano</label>{" "}
-        <input
-          id="nome-do-plano"
-          required
-          maxLength={120}
-          value={nome}
-          onChange={(e) => setNome(e.target.value)}
-        />
-      </p>
-      <p>
-        <label htmlFor="preco-do-plano">Preço por mês (R$)</label>{" "}
-        <input
-          id="preco-do-plano"
-          type="number"
-          required
-          min={0.01}
-          max={1_000_000}
-          step={0.01}
-          value={preco}
-          onChange={(e) => setPreco(e.target.value)}
-        />
-      </p>
+    <form className="formulario" aria-label="Novo plano" onSubmit={(e) => void enviar(e)}>
+      <h2>Novo plano</h2>
+      <div className="grade">
+        <p>
+          <label htmlFor="nome-do-plano">Nome do plano</label>{" "}
+          <input
+            id="nome-do-plano"
+            autoFocus
+            required
+            maxLength={120}
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+          />
+        </p>
+        <p>
+          <label htmlFor="preco-do-plano">Preço por mês (R$)</label>{" "}
+          <input
+            id="preco-do-plano"
+            type="number"
+            required
+            min={0.01}
+            max={1_000_000}
+            step={0.01}
+            value={preco}
+            onChange={(e) => setPreco(e.target.value)}
+          />
+        </p>
+      </div>
       <p>
         <label htmlFor="descricao-do-plano">Descrição (opcional)</label>{" "}
         <textarea
@@ -147,17 +169,22 @@ function NovoPlano({ servicos, aoCriar }: { servicos: Servico[]; aoCriar: () => 
           onChange={(e) => setDescricao(e.target.value)}
         />
       </p>
-      <fieldset>
+      <fieldset className="cotas">
         <legend>Quantidade por mês em cada serviço</legend>
         {servicos.map((s) => (
-          <p key={s.id}>
-            {cota(`${s.nome}: titular`, titular, setTitular, s.id)}{" "}
+          <Fragment key={s.id}>
+            {cota(`${s.nome}: titular`, titular, setTitular, s.id)}
             {cota(`${s.nome}: dependentes`, dependentes, setDependentes, s.id)}
-          </p>
+          </Fragment>
         ))}
       </fieldset>
-      <button disabled={enviando}>Criar plano</button>
       {recusa && <p role="alert">{recusa}</p>}
+      <div className="acoes">
+        <button disabled={enviando}>Criar plano</button>
+        <button type="button" onClick={aoFechar}>
+          Fechar
+        </button>
+      </div>
     </form>
   );
 }
