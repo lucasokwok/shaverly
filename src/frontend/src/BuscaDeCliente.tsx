@@ -46,7 +46,7 @@ export function ResultadosDaBusca({
     );
   }
   return (
-    <ul aria-label="Clientes encontrados">
+    <ul className="clientes" aria-label="Clientes encontrados">
       {resposta.fichas.map((ficha) => (
         <li key={ficha.telefone}>
           <button type="button" onClick={() => aoEscolher(ficha)}>
@@ -91,12 +91,16 @@ export function NovoCliente({
 
   return (
     <form onSubmit={enviar}>
-      {campo("nome", "Nome do cliente")}
-      {campo("telefone", "Telefone do cliente")}
-      <button disabled={ocupado}>Salvar cliente</button>{" "}
-      <button type="button" onClick={aoVoltar}>
-        Voltar à busca
-      </button>
+      <div className="grade">
+        {campo("nome", "Nome do cliente")}
+        {campo("telefone", "Telefone do cliente")}
+      </div>
+      <div className="acoes">
+        <button disabled={ocupado}>Salvar cliente</button>
+        <button type="button" onClick={aoVoltar}>
+          Voltar à busca
+        </button>
+      </div>
     </form>
   );
 }

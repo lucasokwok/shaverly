@@ -127,9 +127,14 @@ const agendarQuandoLiberado = async () => {
   fireEvent.click(botao);
 };
 
-async function continuarCom(telefone: string) {
+async function abrirFormulario() {
   render(<Agenda />);
   await screen.findByText("Nenhum agendamento neste dia.");
+  clicar("Novo agendamento");
+}
+
+async function continuarCom(telefone: string) {
+  await abrirFormulario();
   preencher("Telefone (opcional)", telefone);
   clicar("Continuar");
 }
@@ -148,6 +153,37 @@ afterEach(() => {
 
 describe("agendamento pela barbearia", () => {
   const aviso = () => document.body.textContent!.replace(/\s+/g, " ");
+
+  const formulario = () => screen.queryByRole("region", { name: "Novo agendamento" });
+
+  it("abre por um botao, com o foco no nome, e fecha sem guardar o digitado", async () => {
+    simularApi();
+    render(<Agenda />);
+    await screen.findByText("Nenhum agendamento neste dia.");
+    expect(formulario()).toBeNull();
+
+    clicar("Novo agendamento");
+    expect(document.activeElement).toBe(campo("Nome completo"));
+    preencher("Nome completo", "An");
+    clicar("Fechar");
+    expect(formulario()).toBeNull();
+
+    clicar("Novo agendamento");
+    expect((campo("Nome completo") as HTMLInputElement).value).toBe("");
+  });
+
+  it("ao salvar, fecha e deixa a confirmacao ate o proximo", async () => {
+    simularApi();
+    await continuarCom("");
+    preencher("Nome de quem será atendido", "Ana");
+    await preencherHorario();
+    clicar("Agendar");
+
+    await screen.findByText("Agendamento salvo.");
+    expect(formulario()).toBeNull();
+    clicar("Novo agendamento");
+    expect(screen.queryByText("Agendamento salvo.")).toBeNull();
+  });
 
   it("explica o dia fora do limite e nao oferece horarios", async () => {
     simularApi();
@@ -195,6 +231,7 @@ describe("agendamento pela barbearia", () => {
     await preencherHorario();
     await agendarQuandoLiberado();
     await screen.findByText("Agendamento salvo.");
+    clicar("Novo agendamento");
     preencher("Telefone (opcional)", "11999990000");
     clicar("Continuar");
     await vi.waitFor(() => expect(saldos()).toBe(2));
@@ -349,14 +386,9 @@ describe("agendamento pela barbearia", () => {
 describe("busca de cliente no balcao", () => {
   const jose = { nome: "José", telefone: "11999990000", login: "jose@cliente.example" };
 
-  async function abrir() {
-    render(<Agenda />);
-    await screen.findByText("Nenhum agendamento neste dia.");
-  }
-
   it("lista enquanto se digita e segue com o cliente clicado", async () => {
     const enviados = simularApi({ fichas: [jose] });
-    await abrir();
+    await abrirFormulario();
 
     preencher("Nome completo", "jos");
     fireEvent.click(
@@ -373,7 +405,7 @@ describe("busca de cliente no balcao", () => {
   it("envia juntos os campos preenchidos", async () => {
     const buscas: string[] = [];
     simularApi({ fichas: [{ ...jose, login: null }], buscas });
-    await abrir();
+    await abrirFormulario();
 
     preencher("Nome completo", "jo");
     preencher("Telefone (opcional)", "9999");
@@ -386,7 +418,7 @@ describe("busca de cliente no balcao", () => {
   it("nao consulta com menos de 3 caracteres", async () => {
     const buscas: string[] = [];
     simularApi({ buscas });
-    await abrir();
+    await abrirFormulario();
 
     preencher("Nome completo", " jo ");
 
@@ -395,7 +427,7 @@ describe("busca de cliente no balcao", () => {
 
   it("avisa quando ninguem e encontrado", async () => {
     simularApi();
-    await abrir();
+    await abrirFormulario();
 
     preencher("Login (e-mail)", "ninguem");
 
@@ -405,8 +437,7 @@ describe("busca de cliente no balcao", () => {
 
 describe("cliente novo no balcao", () => {
   async function abrirCadastro() {
-    render(<Agenda />);
-    await screen.findByText("Nenhum agendamento neste dia.");
+    await abrirFormulario();
     preencher("Nome completo", "Paulo");
     fireEvent.click(await screen.findByRole("button", { name: "Cadastrar novo cliente" }));
   }
@@ -740,6 +771,7 @@ describe("servico sem barbeiro (RD-024)", () => {
     });
     render(<Agenda perfil="subconta" />);
     await screen.findByText("Nenhum agendamento neste dia.");
+    clicar("Novo agendamento");
     preencher("Nome completo", "Jo");
     clicar("Continuar");
 

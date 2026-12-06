@@ -19,14 +19,18 @@ import { useConflito } from "./useConflito.js";
 
 type Cliente = { telefone: string; nomeDoCadastro: string | null };
 
+// Aberto por um botao da Agenda; fechar descarta o que foi digitado (decisao 4).
 export function NovoAgendamento({
   catalogo,
   versao,
   aoSalvar,
+  aoFechar,
 }: {
   catalogo: Catalogo;
   versao: number;
-  aoSalvar: () => void;
+  // Recebe a confirmacao, que continua na tela depois de o formulario fechar.
+  aoSalvar: (confirmacao: string) => void;
+  aoFechar: () => void;
 }) {
   // null enquanto o telefone nao foi confirmado: ele vem antes de tudo (RD-009).
   const [cliente, setCliente] = useState<Cliente | null>(null);
@@ -63,7 +67,7 @@ export function NovoAgendamento({
   }
 
   return (
-    <section>
+    <section className="formulario" aria-label="Novo agendamento">
       <h2>Novo agendamento</h2>
       {cadastrando ? (
         <NovoCliente
@@ -84,34 +88,37 @@ export function NovoAgendamento({
         />
       ) : cliente === null ? (
         <form onSubmit={continuar}>
-          <p>
-            <label htmlFor="busca-nome">Nome completo</label>{" "}
-            <input
-              id="busca-nome"
-              maxLength={120}
-              value={nomeBuscado}
-              onChange={(e) => setNomeBuscado(e.target.value)}
-            />
-          </p>
-          <p>
-            <label htmlFor="telefone">Telefone (opcional)</label>{" "}
-            <input
-              id="telefone"
-              type="tel"
-              maxLength={30}
-              value={telefone}
-              onChange={(e) => setTelefone(e.target.value)}
-            />
-          </p>
-          <p>
-            <label htmlFor="busca-login">Login (e-mail)</label>{" "}
-            <input
-              id="busca-login"
-              maxLength={120}
-              value={loginBuscado}
-              onChange={(e) => setLoginBuscado(e.target.value)}
-            />
-          </p>
+          <div className="grade">
+            <p>
+              <label htmlFor="busca-nome">Nome completo</label>{" "}
+              <input
+                id="busca-nome"
+                autoFocus
+                maxLength={120}
+                value={nomeBuscado}
+                onChange={(e) => setNomeBuscado(e.target.value)}
+              />
+            </p>
+            <p>
+              <label htmlFor="telefone">Telefone (opcional)</label>{" "}
+              <input
+                id="telefone"
+                type="tel"
+                maxLength={30}
+                value={telefone}
+                onChange={(e) => setTelefone(e.target.value)}
+              />
+            </p>
+            <p>
+              <label htmlFor="busca-login">Login (e-mail)</label>{" "}
+              <input
+                id="busca-login"
+                maxLength={120}
+                value={loginBuscado}
+                onChange={(e) => setLoginBuscado(e.target.value)}
+              />
+            </p>
+          </div>
           <ResultadosDaBusca
             aoCadastrar={() => {
               setAviso("");
@@ -124,7 +131,12 @@ export function NovoAgendamento({
               setCliente({ telefone: ficha.telefone, nomeDoCadastro: ficha.nome });
             }}
           />
-          <button disabled={ocupado}>Continuar</button>
+          <div className="acoes">
+            <button disabled={ocupado}>Continuar</button>
+            <button type="button" onClick={aoFechar}>
+              Fechar
+            </button>
+          </div>
         </form>
       ) : (
         <Detalhes
@@ -136,21 +148,19 @@ export function NovoAgendamento({
             setAviso("");
             setCliente(null);
           }}
+          aoFechar={aoFechar}
           aoEnviar={(pedido) =>
             void executar(async () => {
               const { peloPlano, profissional } = await enviarAgendamento(pedido);
-              setCliente(null);
-              setTelefone("");
-              setNomeBuscado("");
-              setLoginBuscado("");
               const salvo = peloPlano ? "Agendamento salvo pelo plano" : "Agendamento salvo";
-              setAviso(`${salvo}${profissional ? ` com ${profissional}` : ""}.`);
-              aoSalvar();
+              aoSalvar(`${salvo}${profissional ? ` com ${profissional}` : ""}.`);
             })
           }
         />
       )}
-      <p role="status">{aviso}</p>
+      <p role="status" className="erro">
+        {aviso}
+      </p>
     </section>
   );
 }
@@ -161,6 +171,7 @@ function Detalhes({
   consultas,
   ocupado,
   aoVoltar,
+  aoFechar,
   aoEnviar,
 }: {
   cliente: Cliente;
@@ -168,6 +179,7 @@ function Detalhes({
   consultas: string;
   ocupado: boolean;
   aoVoltar: () => void;
+  aoFechar: () => void;
   aoEnviar: (pedido: Parameters<typeof enviarAgendamento>[0]) => void;
 }) {
   const [nome, setNome] = useState("");
@@ -325,7 +337,12 @@ function Detalhes({
         paraDependente={paraDependente}
       />
       <p role="alert">{motivo || falha || plano.falha}</p>
-      <button disabled={ocupado || pendente || plano.pendente || Boolean(reserva)}>Agendar</button>
+      <div className="acoes">
+        <button disabled={ocupado || pendente || plano.pendente || Boolean(reserva)}>Agendar</button>
+        <button type="button" onClick={aoFechar}>
+          Fechar
+        </button>
+      </div>
     </form>
   );
 }

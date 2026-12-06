@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { alterarSituacao, buscarAgenda, explicar, type AgendaDeUmDia } from "./api.js";
 import { CartaoDeAgendamento, PeloPlano } from "./CartaoDeAgendamento.js";
 import { atendido, hora, rotuloDaMudanca, situacaoLida } from "./textos.js";
@@ -11,7 +11,18 @@ const tomDaMudanca = {
   cancelado: "destrutivo",
 };
 
-export function AgendaDoDia({ versao, aoAlterar }: { versao: number; aoAlterar: () => void }) {
+export function AgendaDoDia({
+  versao,
+  aoAlterar,
+  acao,
+  children,
+}: {
+  versao: number;
+  aoAlterar: () => void;
+  // O botao ao lado do dia, e o que ele abre acima da lista.
+  acao?: ReactNode;
+  children?: ReactNode;
+}) {
   // Vazio ate a pessoa escolher: o servidor decide qual dia e hoje.
   const [escolhido, setEscolhido] = useState("");
   const [agenda, setAgenda] = useState<AgendaDeUmDia | null>(null);
@@ -52,19 +63,23 @@ export function AgendaDoDia({ versao, aoAlterar }: { versao: number; aoAlterar: 
 
   return (
     <section aria-label="Agenda">
-      <p>
-        <label htmlFor="dia-da-agenda">Dia da agenda</label>{" "}
-        <input
-          id="dia-da-agenda"
-          type="date"
-          value={dia}
-          onChange={(e) => {
-            setAviso("");
-            setACancelar("");
-            setEscolhido(e.target.value);
-          }}
-        />
-      </p>
+      <div className="barra">
+        <p>
+          <label htmlFor="dia-da-agenda">Dia da agenda</label>{" "}
+          <input
+            id="dia-da-agenda"
+            type="date"
+            value={dia}
+            onChange={(e) => {
+              setAviso("");
+              setACancelar("");
+              setEscolhido(e.target.value);
+            }}
+          />
+        </p>
+        {acao}
+      </div>
+      {children}
       <p role="status" className="erro">
         {aviso}
       </p>

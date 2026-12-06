@@ -38,6 +38,8 @@ export function Agenda({ perfil = "dono", sair }: { perfil?: Perfil; sair?: Reac
   // Cresce a cada gravacao, para a agenda e os horarios livres serem consultados de novo.
   const [versao, setVersao] = useState(0);
   const atualizar = useCallback(() => setVersao((n) => n + 1), []);
+  const [agendando, setAgendando] = useState(false);
+  const [salvo, setSalvo] = useState("");
   // Cresce quando o dono muda um servico.
   const [versaoDoCatalogo, setVersaoDoCatalogo] = useState(0);
   // Cresce quando o dono muda um barbeiro: as listas que os mostram recomecam.
@@ -61,12 +63,40 @@ export function Agenda({ perfil = "dono", sair }: { perfil?: Perfil; sair?: Reac
       {falhou && <p role="alert">Não foi possível carregar a agenda. Recarregue a página.</p>}
       {secao(
         "Agenda",
-        <>
-          {doBalcao && (
-            <NovoAgendamento catalogo={catalogo} versao={versao} aoSalvar={atualizar} />
+        <AgendaDoDia
+          versao={versao + versaoDoCatalogo}
+          aoAlterar={atualizar}
+          acao={
+            doBalcao && (
+              <button
+                type="button"
+                className="principal"
+                onClick={() => {
+                  setSalvo("");
+                  setAgendando(true);
+                }}
+              >
+                Novo agendamento
+              </button>
+            )
+          }
+        >
+          {agendando && (
+            <NovoAgendamento
+              catalogo={catalogo}
+              versao={versao}
+              aoFechar={() => setAgendando(false)}
+              aoSalvar={(confirmacao) => {
+                setAgendando(false);
+                setSalvo(confirmacao);
+                atualizar();
+              }}
+            />
           )}
-          <AgendaDoDia versao={versao + versaoDoCatalogo} aoAlterar={atualizar} />
-        </>,
+          <p role="status" className="sucesso">
+            {salvo}
+          </p>
+        </AgendaDoDia>,
       )}
       {perfil === "barbeiro" && secao("Próximos 7 dias", <ProximosDias versao={versao} />)}
       {doBalcao && secao("Histórico", <Historico />)}
