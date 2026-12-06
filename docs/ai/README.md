@@ -96,3 +96,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 06/12 | [Agendamento clicável igual ao do app](2026-12-06-prototipo-agendamento.md) | A varredura achou regras dos requisitos que o protótipo da IA não seguia |
 | 06/12 | [Navegação, planos e acessibilidade do protótipo](2026-12-06-prototipo-navegacao.md) | A auditoria achou botões pequenos demais para o toque |
 | 06/12 | [Protótipo conforme o backend](2026-12-06-prototipo-financeiro.md) | As telas mostravam nomes que a API não envia |
+| 06/12 | [Criar conta sem repetir os dados](2026-12-06-criar-conta-sem-repetir.md) | João achou, usando, uma repetição que os testes não procuravam |

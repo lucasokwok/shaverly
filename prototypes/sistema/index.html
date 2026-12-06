@@ -59,12 +59,13 @@
       <img class="logo" src="../../assets/branding/logos/shaverly-logo.svg" width="2000" height="460" alt="Shaverly">
       <form class="cartao">
         <h1>Criar conta de cliente</h1>
-        <label class="campo">Nome completo <input autocomplete="name"></label>
-        <label class="campo">E-mail <input type="email" autocomplete="username"></label>
-        <label class="campo">Telefone <input type="tel" autocomplete="tel"></label>
-        <label class="campo">Senha <input type="password" autocomplete="new-password"></label>
+        <label class="campo">Nome completo <input name="nome" autocomplete="name" required></label>
+        <label class="campo">E-mail <input name="email" type="email" autocomplete="username" required></label>
+        <label class="campo">Telefone <input name="telefone" type="tel" autocomplete="tel" required></label>
+        <label class="campo">Senha <input name="senha" type="password" autocomplete="new-password" required minlength="8"></label>
         <p class="nota">A senha precisa de pelo menos 8 caracteres.</p>
-        <a class="botao principal" href="#completar">Criar conta</a>
+        <p class="aviso erro" data-erro role="alert" hidden></p>
+        <button class="botao principal">Criar conta</button>
         <a class="botao alternativa" href="#entrar">Voltar ao login</a>
       </form>
       <p class="slogan">Seu negócio no ritmo certo.</p>
