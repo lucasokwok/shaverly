@@ -35,7 +35,7 @@ body:has(.do-dono:target) .aba.dono, body:has(.do-subconta:target) .aba.subconta
 body:has(.do-barbeiro:target) .aba.barbeiro, body:has(.do-cliente:target) .aba.cliente { background: var(--linen); color: var(--olive-dark); }
 body:has(.do-dono:target, .do-subconta:target, .do-barbeiro:target, .do-cliente:target) .dica { display: none; }
 .tela { min-height: calc(100vh - 3rem); scroll-margin-top: 100vh; }
-.tela:not(:target):not(.inicial), .tela.inicial:has(~ .tela:target) { display: none; }
+.tela:not(:target):not(.inicial), .tela.inicial:has(~ .tela:target), .tela:target ~ .tela.inicial { display: none; }
 
 /* Telas de entrada: logo, slogan e o formulário num cartão estreito. */
 .entrada { display: grid; place-content: center; gap: 1.5rem; padding: 3rem 1.25rem; text-align: center; }
