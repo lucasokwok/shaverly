@@ -572,13 +572,13 @@ describe("agenda do dia e historico", () => {
     simularDia({ peloPlano: true });
     render(<Agenda />);
 
-    expect(await screen.findByText(/Corte · pelo plano · Rafael/)).toBeTruthy();
+    expect(await cartao(/Corte · pelo plano · Rafael/)).toBeTruthy();
   });
 
   it("marca o nao pago na agenda sem preco, e no historico com o preco (RF-086)", async () => {
     simularDia({ peloPlano: true, naoPago: true });
     render(<Agenda />);
-    expect(await screen.findByText(/Corte · pelo plano · não pago · Rafael/)).toBeTruthy();
+    expect(await cartao(/Corte · pelo plano · não pago · Rafael/)).toBeTruthy();
 
     fireEvent.change(campo("Telefone do histórico"), { target: { value: "11999990000" } });
     clicar("Histórico");
