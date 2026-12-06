@@ -43,6 +43,26 @@ describe("dashboard (RD-024)", () => {
     expect(pedidos).toEqual(["/api/desempenho?periodo=mes"]);
   });
 
+  const indicadores = () =>
+    screen.getAllByRole("term").map((t) =>
+      `${t.textContent}: ${t.nextElementSibling!.textContent}`.replace(/\s+/g, " "),
+    );
+
+  it("mostra os totais em indicadores, e ao barbeiro somente eles", async () => {
+    apiResponde();
+    render(<Dashboard individual />);
+    await screen.findByText("De 01/12/2026 a 31/12/2026");
+
+    expect(indicadores()).toEqual([
+      "Comissão total: R$ 30,00",
+      "Atendimentos: 2",
+      "Valor dos serviços: R$ 100,00",
+      "Comissão dos avulsos: R$ 20,00",
+      "Comissão pelo plano: R$ 10,00",
+    ]);
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
   it("oferece os periodos com o mes atual primeiro", async () => {
     apiResponde();
     render(<Dashboard />);

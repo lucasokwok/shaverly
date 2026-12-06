@@ -106,3 +106,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 06/12 | [Visual no app: botão do novo agendamento](2026-12-06-botao-do-novo-agendamento.md) | A confirmação saiu do formulário, que agora fecha ao salvar |
 | 06/12 | [Visual no app: menu do cliente](2026-12-06-menu-do-cliente.md) | Uma resposta atrasada mostraria o menu de outra barbearia; um teste cobriu o caso |
 | 06/12 | [Visual no app: planos e assinatura](2026-12-06-planos-e-assinatura.md) | O roteiro de testes esperava um aviso que a regra não prevê naquele caso |
+| 06/12 | [Visual no app: dashboard, financeiro e assinantes](2026-12-06-numeros-do-dono.md) | Uma falha do roteiro foi resolvida lendo a regra, não mudando o app |

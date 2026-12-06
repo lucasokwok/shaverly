@@ -21,7 +21,11 @@ const assinantes = [
 // A rede e a fronteira do frontend, por isso apenas o fetch e substituido.
 const apiResponde = (lista: object[]) =>
   vi.stubGlobal("fetch", async () => Response.json({ assinantes: lista }));
-const linhas = () => screen.getAllByRole("listitem").map((li) => li.textContent!.replace(/\s+/g, " "));
+// Sem o cabecalho.
+const linhas = () =>
+  (screen.getAllByRole("row").slice(1) as HTMLTableRowElement[]).map((linha) =>
+    Array.from(linha.cells, (c) => c.textContent!.replace(/\s+/g, " ")).join(" · "),
+  );
 const nomes = () => linhas().map((l) => l.split(" ·")[0]);
 const ordenarPor = (valor: string) =>
   fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: valor } });
@@ -38,10 +42,10 @@ describe("assinantes do dono (RF-088)", () => {
     await screen.findByText("Ana");
 
     expect(linhas()[0]).toBe(
-      "Ana · 11999990000 · Família · R$ 90,00 por mês · Cancelada · saldo até 20/12/2026",
+      "Ana · 11999990000 · Família · R$ 90,00 · Cancelada · saldo até 20/12/2026",
     );
     expect(linhas()[1]).toBe(
-      "Bruno · 11999990000 · Família · R$ 120,00 por mês · Ativa · ciclo até 05/01/2027",
+      "Bruno · 11999990000 · Família · R$ 120,00 · Ativa · ciclo até 05/01/2027",
     );
   });
 

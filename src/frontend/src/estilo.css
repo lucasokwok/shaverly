@@ -43,13 +43,15 @@ legend { padding-inline: .4rem; font-weight: 600; }
 [role="alert"]:empty, [role="status"]:empty { display: none; }
 .faixa { border-radius: 0; font-weight: 600; text-align: center; }
 
-/* Listas e tabelas. */
-section > ul { display: grid; gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
-section > ul > li { padding: .9rem 1rem; border-left: 4px solid var(--olive-action); border-radius: 8px; background: var(--surface-appointment); font-variant-numeric: tabular-nums; }
-table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+/* Tabelas. */
+.rolagem { margin-bottom: 1.25rem; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 th, td { padding: .7rem .9rem; border-bottom: 1px solid var(--line); text-align: right; }
 th:first-child { text-align: left; }
 thead th { background: var(--surface-appointment); color: var(--ink-muted); font-size: .8125rem; }
+tbody tr:last-child :is(th, td), tfoot :is(th, td) { border-bottom: 0; }
+tfoot :is(th, td) { border-top: 1px solid var(--line); font-weight: 600; }
+.textos :is(th, td) { text-align: left; }
 
 .nota { color: var(--ink-muted); font-size: .875rem; }
 .estado { padding: 2rem 1rem; border: 1px dashed var(--border); border-radius: 12px; color: var(--ink-muted); text-align: center; }
@@ -61,6 +63,8 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
 
 /* Formulário que abre acima da lista, e os campos lado a lado. */
 .barra { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.barra p { margin: 0; }
+.barra.consulta { justify-content: flex-start; }
 .barra.direita { justify-content: flex-end; }
 .conteudo .barra button { margin: 0; }
 .formulario { margin-bottom: 1.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-appointment); }
@@ -102,6 +106,7 @@ thead th { background: var(--surface-appointment); color: var(--ink-muted); font
 .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; }
 .indicador { padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: 12px; }
 .indicador dt { color: var(--ink-muted); font-size: .8125rem; }
+.indicador small { display: block; margin-top: .25rem; color: var(--ink-muted); font: .8125rem/1.4 var(--texto); }
 .indicador dd { margin: 0; font: 1.5rem var(--titulo); font-variant-numeric: tabular-nums; }
 .indicador.principal { border-color: var(--olive-action); background: var(--olive-action); color: var(--linen); }
 .indicador.principal dt { color: var(--linen); }
