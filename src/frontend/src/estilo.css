@@ -68,7 +68,7 @@ tfoot :is(th, td) { border-top: 1px solid var(--line); font-weight: 600; }
 .barra.direita { justify-content: flex-end; }
 .conteudo .barra button { margin: 0; }
 .formulario { margin-bottom: 1.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-appointment); }
-.formulario h2 { margin-top: 0; }
+.formulario h2 { margin-top: 0; overflow-wrap: anywhere; }
 .formulario form { margin: 0; }
 .formulario :is(select, textarea, input:not([type="checkbox"], [type="radio"])) { width: 100%; }
 .formulario p:has(> select, > input) { max-width: 26rem; }
@@ -140,6 +140,9 @@ tfoot :is(th, td) { border-top: 1px solid var(--line); font-weight: 600; }
 .plano .acoes { margin-top: 1rem; }
 .cotas { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; padding: 1rem; border-radius: 8px; background: var(--white); }
 .cotas legend { font-size: .875rem; }
+.marcar { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; overflow-wrap: anywhere; }
+.marcar input { flex-shrink: 0; }
+.acoes + [role="alert"] { margin-top: 1rem; }
 .assinatura { display: grid; gap: 1rem; margin-bottom: 1.5rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; }
 .assinatura :is(.saldo, .atencao) { margin-bottom: 0; }
 .assinatura > p .selo { margin-left: .25rem; white-space: nowrap; }
@@ -194,6 +197,7 @@ tfoot :is(th, td) { border-top: 1px solid var(--line); font-weight: 600; }
   .agendamento > :is(.acoes, .confirmacao, .atencao) { grid-column: 1 / -1; }
   .agendamento .acoes button { flex: 1 1 8rem; }
   .formulario { padding: 1rem; }
+  .marcar { min-height: 44px; }
   .conteudo form.formulario > button { width: 100%; margin-right: 0; }
   .opcoes:not(.horarios) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .movel { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
