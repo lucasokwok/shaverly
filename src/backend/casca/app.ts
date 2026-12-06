@@ -12,6 +12,7 @@ import { registrarRotasDeServicos } from "./rotas-de-servicos.js";
 import { registrarRotasDeDesempenho } from "./rotas-de-desempenho.js";
 import { registrarRotasDoFinanceiro } from "./rotas-do-financeiro.js";
 import { registrarRotasDeBarbeiros } from "./rotas-de-barbeiros.js";
+import { registrarRotasDaContaDoBalcao } from "./rotas-da-conta-do-balcao.js";
 import { registrarAceiteDeConvite } from "./rotas-de-convites.js";
 import {
   registrarRotasDeAgendamento,
@@ -69,6 +70,7 @@ export function criarApp({
     registrarRotasDeDesempenho(equipe, { repositorio, relogio });
     registrarRotasDoFinanceiro(equipe, { repositorio, relogio });
     registrarRotasDeBarbeiros(equipe, { repositorio });
+    registrarRotasDaContaDoBalcao(equipe, { repositorio, urlDoLogin });
   });
 
   return app;
