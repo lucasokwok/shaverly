@@ -23,8 +23,7 @@ export function Historico() {
   }
 
   return (
-    <section>
-      <h2>Histórico do cliente</h2>
+    <section aria-label="Histórico do cliente">
       <form onSubmit={(e) => void consultar(e)}>
         <p>
           <label htmlFor="telefone-do-historico">Telefone do histórico</label>{" "}

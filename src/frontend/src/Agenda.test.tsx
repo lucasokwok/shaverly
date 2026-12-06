@@ -578,6 +578,7 @@ describe("agenda do dia e historico", () => {
     expect(await screen.findByText(/Corte · pelo plano · não pago · Rafael/)).toBeTruthy();
 
     fireEvent.change(campo("Telefone do histórico"), { target: { value: "11999990000" } });
+    clicar("Histórico");
     clicar("Consultar");
 
     expect(await screen.findByText(/Rafael · pelo plano · não pago · R\$\s50,00 · Falta/)).toBeTruthy();
@@ -587,6 +588,7 @@ describe("agenda do dia e historico", () => {
     simularDia({ peloPlano: true });
     render(<Agenda />);
     fireEvent.change(campo("Telefone do histórico"), { target: { value: "11999990000" } });
+    clicar("Histórico");
     clicar("Consultar");
 
     expect(await screen.findByText(/Rafael · pelo plano · Falta/)).toBeTruthy();
@@ -692,6 +694,7 @@ describe("agenda do dia e historico", () => {
     render(<Agenda />);
 
     preencher("Telefone do histórico", "11999990000");
+    clicar("Histórico");
     clicar("Consultar");
 
     expect(await screen.findByText("Histórico de Carlos")).toBeTruthy();
@@ -703,6 +706,7 @@ describe("agenda do dia e historico", () => {
     render(<Agenda />);
 
     preencher("Telefone do histórico", "11888880000");
+    clicar("Histórico");
     clicar("Consultar");
 
     expect(await screen.findByText("Nenhum cadastro com este telefone.")).toBeTruthy();
@@ -748,6 +752,7 @@ describe("mudanca na equipe (RD-026)", () => {
       return Response.json({ data: "2026-11-28", agendamentos: [] });
     });
     render(<Agenda />);
+    clicar("Barbeiros");
     const salvar = async () =>
       fireEvent.click(
         within(await screen.findByRole("group", { name: "Rafael" })).getByRole("button", { name: "Salvar" }),
@@ -758,8 +763,25 @@ describe("mudanca na equipe (RD-026)", () => {
     await salvar();
     await screen.findByText("Salvo.");
 
-    for (const nome of ["Serviços", "Sem preferência", "Barbeiros"]) {
+    for (const nome of ["Sem preferência", "Barbeiros"]) {
       expect(screen.getAllByRole("heading", { name: nome })).toHaveLength(1);
     }
+    clicar("Serviços");
+    expect(screen.getAllByRole("region", { name: "Serviços" })).toHaveLength(1);
+  });
+
+  it("mostra uma secao por vez e guarda o digitado ao trocar", async () => {
+    simularApi();
+    render(<Agenda perfil="subconta" />);
+    clicar("Histórico");
+    const campo = within(screen.getByRole("region", { name: "Histórico do cliente" })).getByRole("textbox");
+    fireEvent.change(campo, { target: { value: "11999990000" } });
+
+    clicar("Agenda");
+    expect(screen.queryByRole("region", { name: "Histórico do cliente" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Agenda" }).getAttribute("aria-current")).toBe("page");
+
+    clicar("Histórico");
+    expect(screen.getByRole("textbox")).toHaveProperty("value", "11999990000");
   });
 });

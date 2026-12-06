@@ -32,8 +32,7 @@ export function ProximosDias({ versao = 0 }: { versao?: number }) {
   }, [versao]);
 
   return (
-    <section>
-      <h2>Próximos 7 dias</h2>
+    <section aria-label="Próximos 7 dias">
       {falha && <p role="alert">{falha}</p>}
       {comissao !== null && <p>Comissão a receber no mês atual: {moeda.format(comissao / 100)}</p>}
       {dias.map((dia) => (

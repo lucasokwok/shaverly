@@ -36,8 +36,7 @@ export function Planos({ servicos }: { servicos: Servico[] }) {
   }
 
   return (
-    <section>
-      <h2>Planos</h2>
+    <section aria-label="Planos">
       {recusa && <p role="alert">{recusa}</p>}
       {falha && <p role="alert">{falha}</p>}
       {planos?.length === 0 && <p>Nenhum plano criado.</p>}

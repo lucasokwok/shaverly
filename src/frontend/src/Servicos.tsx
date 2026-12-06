@@ -25,8 +25,7 @@ export function Servicos({ aoMudar }: { aoMudar: () => void }) {
   }, [versao]);
 
   return (
-    <section>
-      <h2>Serviços</h2>
+    <section aria-label="Serviços">
       {falha && <p role="alert">{falha}</p>}
       {dados?.servicos.map((s) => (
         <Servico key={s.id} servico={s} profissionais={dados.profissionais} aoSalvar={mudou} />

@@ -98,4 +98,5 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 06/12 | [Agendamento clicável igual ao do app](2026-12-06-prototipo-agendamento.md) | A varredura achou regras dos requisitos que o protótipo da IA não seguia |
 | 06/12 | [Varredura das telas e dia sem horários](2026-12-06-varredura-das-telas.md) | O uso de ponta a ponta achou um defeito que os testes não cobriam |
 | 06/12 | [Visual no app: identidade e telas de entrada](2026-12-06-visual-base-no-app.md) | João definiu a ordem das partes; as telas mais usadas na demonstração vêm primeiro |
+| 06/12 | [Visual no app: menu e uma seção por vez](2026-12-06-menu-no-app.md) | As seções escondidas continuam montadas, para não perder o digitado |
 | 06/12 | [Criar conta sem repetir os dados](2026-12-06-criar-conta-sem-repetir.md) | João achou, usando, uma repetição que os testes não procuravam |
