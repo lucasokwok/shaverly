@@ -10,6 +10,8 @@ const servicos = [
   { id: "corte", duracaoMinutos: 45, precoCentavos: 5500, profissionais: ["rafael", "diego", "thiago"] },
   { id: "barba", duracaoMinutos: 30, precoCentavos: 4000, profissionais: ["rafael", "thiago"] },
   { id: "combo", duracaoMinutos: 75, precoCentavos: 8500, profissionais: ["diego"] },
+  // Duracao fora da grade: o proximo horario do barbeiro tem de voltar para ela.
+  { id: "infantil", duracaoMinutos: 40, precoCentavos: 4500, profissionais: ["diego", "thiago"] },
 ];
 const fichas = Array.from({ length: 30 }, (_, i) => `ficha-${i}`);
 const entrada = {

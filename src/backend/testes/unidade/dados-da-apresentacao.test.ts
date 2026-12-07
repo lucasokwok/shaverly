@@ -55,4 +55,20 @@ describe("dados da apresentacao", () => {
 
     expect(conferirDados(dados)).toContain("destaque de Navalha de Ouro Barbearia nao e da equipe: Fulano");
   });
+
+  it("aponta o assinante de um plano que a barbearia nao tem", () => {
+    const dados = copia();
+    dados[1]!.historico.assinantes[0]!.plano = "Clube Navalha";
+
+    expect(conferirDados(dados)).toContain(
+      "assinante de plano que Corte e Estilo Vila Mariana nao tem: Clube Navalha",
+    );
+  });
+
+  it("aponta mais assinantes que clientes", () => {
+    const dados = copia();
+    dados[1]!.historico.clientes = 1;
+
+    expect(conferirDados(dados)).toContain("Corte e Estilo Vila Mariana tem mais assinantes que clientes");
+  });
 });
