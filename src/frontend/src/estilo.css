@@ -17,6 +17,8 @@ a, button, label, select { touch-action: manipulation; }
 
 /* Botões: o que envia o formulário é o principal; os demais, secundários. */
 button { min-height: 44px; padding: .6rem 1.2rem; border: 1px solid var(--olive-light); border-radius: 9px; background: transparent; color: var(--olive-dark); font: 600 .9375rem var(--texto); cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+a.botao { display: inline-flex; align-items: center; min-height: 44px; padding: .6rem 1.2rem; border: 1px solid var(--olive-light); border-radius: 9px; color: var(--olive-dark); font: 600 .9375rem var(--texto); text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
+a.botao:hover { background: var(--olive-mid); border-color: var(--olive-mid); color: var(--linen); }
 button:hover { background: var(--olive-mid); border-color: var(--olive-mid); color: var(--linen); }
 form button:not([type="button"]) { background: var(--olive-action); border-color: var(--olive-action); color: var(--linen); }
 form button:not([type="button"]):hover { background: var(--olive-dark); }
