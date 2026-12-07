@@ -78,7 +78,19 @@ Também vale contar onde a IA errou: disse que o convite por e-mail exigiria con
 - **Conta do balcão** gerada pelo dono, com e-mail e senha mostrados uma única vez.
 - **Isolamento entre barbearias:** o dono da segunda barbearia não vê nada da primeira.
 
-## 8. Uso de IA com decisão humana
+## 8. Skills: `/grill-me`, `/to-spec` e o fluxo que adaptamos
+
+**Comprovado no repositório:**
+- `grill-me`, `grilling` e `to-spec` vêm do repositório `mattpocock/skills` e foram instalados em 27/11/2026 (commit `f875490`, `skills-lock.json`).
+- **`/grill-me`:** a IA entrevista a pessoa, uma decisão por vez, antes de qualquer código. Aparece em 22 registros de `docs/ai/` e em 8 menções na `docs/requirements.md`. As respostas viram RDs, critérios Dado/Quando/Então na issue e termos no `CONTEXT.md`. Exemplos: conta do balcão (RD-027), cotas e não pagamento (RD-023), volume do histórico fictício.
+- **`/to-spec`:** transforma a conversa em uma especificação publicada na issue, sem nova entrevista. O uso documentado está no planejamento do login ([registro](../ai/2026-11-30-login-da-equipe.md)).
+- **Skills próprias:** `shaverly-fluxo` (28/11, o passo a passo de cada tarefa: issue, branch, TDD, verificação, registro de IA e PR) e `shaverly-visual` (06/12, o padrão visual das telas). O `AGENTS.md` aponta para elas e vale para Claude Code e Codex.
+
+**Relato do Lucas, sem registro no repositório:** no começo, a equipe tentou o fluxo completo do Matt Pocock (`to-spec`, `to-tickets`, implementar e revisar), mas o consumo de tokens era muito alto. Por isso reduziram skills e criaram as próprias. O repositório não guarda `to-tickets`, implementar ou revisar, nem medição de tokens, então apresente isso como relato, sem número.
+- O que o repositório confirma é o resultado: ficaram as skills de entrevista e de especificação, e o resto virou o `shaverly-fluxo`, mais curto e com as regras do projeto (tamanho de PR, TDD, registro de IA, nada de formatadores).
+- Para o slide, vale uma frase de aprendizado: um fluxo genérico completo custava mais do que rendia, e um fluxo enxuto escrito para o projeto funcionou melhor. Se quiser, registre também quando a decisão foi tomada.
+
+## 9. Uso de IA com decisão humana
 
 - Há um registro por mudança relevante em `docs/ai/`, com cinco campos: o que foi pedido, o que a IA propôs, o que a equipe decidiu ou rejeitou, os erros da IA e como foi verificado.
 - O agente não aprova PRs nem faz merge sem pedido explícito, e a IA nunca recebe segredo (o repositório é público).
@@ -86,7 +98,7 @@ Também vale contar onde a IA errou: disse que o convite por e-mail exigiria con
 
 Evidência: [registro de IA](../ai/README.md).
 
-## 9. Melhoria contínua: histórias para contar
+## 10. Melhoria contínua: histórias para contar
 
 1. **PRs enormes:** vimos o problema nas aulas, medimos os nossos e criamos o limite de 300 linhas.
 2. **404 só na Vercel:** a simulação local passou, mas as rotas com mais de um nível quebraram no deploy real. Publicar cedo deixou tempo para corrigir ([ADR 0008](../adr/0008-publicacao-na-vercel.md)).
@@ -94,7 +106,7 @@ Evidência: [registro de IA](../ai/README.md).
 4. **Deadlock que só aparecia com repetição:** o teste de concorrência passava uma vez e falhava depois.
 5. **Retrospectivas por prioridade** em `docs/prioridades.md`, com o que mudou na prática (por exemplo, ver a tela no navegador antes de pedir revisão).
 
-## 10. Demo: o que mostrar e o que evitar
+## 11. Demo: o que mostrar e o que evitar
 
 - **Ordem sugerida:** cliente agenda sem preferência e vê "incluso no plano", depois o dono vê financeiro e dashboard, e por fim o barbeiro vê só a própria agenda.
 - **Pagamento ao vivo:** o captcha do Asaas é manual. Use a assinatura já ativa (Camila Duarte) ou assine com um cliente novo, só se houver tempo.
