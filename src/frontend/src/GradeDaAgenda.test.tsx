@@ -108,6 +108,8 @@ describe("grade do dia (RD-028)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Ivan Teixeira/ }));
 
     const painel = screen.getByRole("dialog", { name: "Agendamento selecionado" });
+    // A classe "painel" e o contêiner do layout da tela logada; reusa-la quebrou a tela (#286).
+    expect(painel.className).toBe("painel-do-agendamento");
     expect(within(painel).getByText(/Ivan Teixeira/)).toBeTruthy();
     expect(within(painel).getByRole("button", { name: rotuloDaMudanca("agendado", "concluido") })).toBeTruthy();
     expect(within(painel).getByRole("button", { name: rotuloDaMudanca("agendado", "cancelado") })).toBeTruthy();
