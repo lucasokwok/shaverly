@@ -62,6 +62,11 @@ export function Agenda({
     if (doBalcao) buscarCatalogo().then(setCatalogo, () => setFalhou(true));
   }, [doBalcao, versaoDoCatalogo]);
 
+  // Os barbeiros que o balcao e o dono podem filtrar, pelo nome completo como a agenda os mostra.
+  const barbeiros = [
+    ...new Set(catalogo.servicos.flatMap((s) => s.profissionais.map((p) => p.nome))),
+  ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
   // Todas continuam montadas: trocar de secao nao perde o digitado nem refaz consultas.
   const secao = (nome: string, conteudo: ReactNode) => (
     <div hidden={nome !== atual.nome}>{conteudo}</div>
@@ -83,6 +88,7 @@ export function Agenda({
         <AgendaDoDia
           versao={versao + versaoDoCatalogo}
           aoAlterar={atualizar}
+          barbeiros={doBalcao ? barbeiros : undefined}
           acao={
             doBalcao && (
               <button
@@ -116,7 +122,7 @@ export function Agenda({
         </AgendaDoDia>,
       )}
       {perfil === "barbeiro" && secao("Próximos 7 dias", <ProximosDias versao={versao} />)}
-      {doBalcao && secao("Histórico", <Historico />)}
+      {doBalcao && secao("Histórico", <Historico barbeiros={barbeiros} />)}
       {/* A subconta nao ve comissoes (RF-064). O servidor tambem recusa. */}
       {perfil !== "subconta" &&
         secao(
