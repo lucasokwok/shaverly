@@ -1,4 +1,6 @@
 import { buscarDesempenho, type Desempenho } from "./api.js";
+import { paraTexto } from "./data.js";
+import { GraficoDeBarras } from "./GraficoDeBarras.js";
 import { PorPeriodo } from "./PorPeriodo.js";
 import { Rolagem } from "./Rolagem.js";
 import { moeda } from "./textos.js";
@@ -10,7 +12,7 @@ export function Dashboard({
   individual = false,
 }: {
   atualizacao?: number;
-  // O barbeiro ve so os indicadores: a tabela teria uma linha, a dele (decisao 32).
+  // O barbeiro ve os indicadores e o grafico por dia: a tabela teria uma linha, a dele (decisao 32).
   individual?: boolean;
 }) {
   return (
@@ -21,7 +23,28 @@ export function Dashboard({
         ) : (
           <>
             <Indicadores {...dados.total} />
-            {!individual && <Tabela {...dados} />}
+            {individual ? (
+              <GraficoDeBarras
+                titulo="Valor dos serviços por dia"
+                barras={dados.dias.map((d) => ({
+                  rotulo: paraTexto(d.dia).slice(0, 5),
+                  nome: paraTexto(d.dia),
+                  valorCentavos: d.valorCentavos,
+                }))}
+              />
+            ) : (
+              <>
+                <GraficoDeBarras
+                  titulo="Valor dos serviços por barbeiro"
+                  barras={dados.linhas.map((l) => ({
+                    rotulo: l.profissional.split(" ")[0]!,
+                    nome: l.profissional,
+                    valorCentavos: l.valorCentavos,
+                  }))}
+                />
+                <Tabela {...dados} />
+              </>
+            )}
           </>
         )
       }
