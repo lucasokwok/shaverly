@@ -67,6 +67,8 @@ tfoot :is(th, td) { border-top: 1px solid var(--line); font-weight: 600; }
 .barra.consulta { justify-content: flex-start; }
 .barra.direita { justify-content: flex-end; }
 .conteudo .barra button { margin: 0; }
+/* O e-mail da conta do balcão pode ser mais largo que o celular. */
+dl:not(.indicadores) dd { overflow-wrap: anywhere; }
 .formulario { margin-bottom: 1.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-appointment); }
 .formulario h2 { margin-top: 0; overflow-wrap: anywhere; }
 .formulario form { margin: 0; }
