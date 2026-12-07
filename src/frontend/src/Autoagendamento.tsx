@@ -13,7 +13,7 @@ import {
 } from "./api.js";
 import { AvisoDoPlano, usePrevisao } from "./AvisoDoPlano.js";
 import { EscolhaDeProfissional } from "./EscolhaDeProfissional.js";
-import { EscolhaDeHorario, EscolhaDoDia } from "./EscolhaDeHorario.js";
+import { EscolhaDeHorario, BotoesDeDia } from "./EscolhaDeHorario.js";
 import { MeusAgendamentos } from "./MeusAgendamentos.js";
 import { Moldura, type Item } from "./Moldura.js";
 import { PlanosDaBarbearia } from "./PlanosDaBarbearia.js";
@@ -288,7 +288,7 @@ function EscolhaNaBarbearia({
         escolhido={profissionalId}
         aoEscolher={setProfissionalId}
       />
-      <EscolhaDoDia dias={catalogo.dias} escolhido={data} aoEscolher={setData} />
+      <BotoesDeDia dias={catalogo.dias} escolhido={data} aoEscolher={setData} />
       <EscolhaDeHorario
         key={`${servicoId} ${profissionalId} ${data}`}
         consulta={{ servicoId, profissionalId, data: catalogo.dias.includes(data) ? data : "" }}

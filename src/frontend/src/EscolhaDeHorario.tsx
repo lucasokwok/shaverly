@@ -27,6 +27,48 @@ export function EscolhaDoDia({
   );
 }
 
+const diaDaSemana = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC", weekday: "short" });
+
+// "ter 08/12"; o primeiro dia da lista e hoje.
+const rotuloDoDia = (dia: string, hoje: boolean) => {
+  const [, mes, numero] = dia.split("-");
+  const semana = diaDaSemana.format(new Date(`${dia}T00:00:00Z`)).replace(".", "");
+  return `${hoje ? "Hoje" : semana} ${numero}/${mes}`;
+};
+
+// O cliente escolhe o dia num botao: hoje e os dias seguintes que o servidor libera (RD-028).
+// Um dia sem horarios continua escolhivel e mostra "Nenhum horario livre neste dia".
+export function BotoesDeDia({
+  dias,
+  escolhido,
+  aoEscolher,
+}: {
+  dias: string[];
+  escolhido: string;
+  aoEscolher: (dia: string) => void;
+}) {
+  return (
+    <fieldset className="escolhas">
+      <legend>Dia</legend>
+      <div className="opcoes dias">
+        {dias.map((dia, i) => (
+          <label key={dia} className="opcao">
+            <input
+              type="radio"
+              name="dia"
+              required
+              value={dia}
+              checked={escolhido === dia}
+              onChange={() => aoEscolher(dia)}
+            />
+            {rotuloDoDia(dia, i === 0)}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 // Quem usa este componente troca a key quando a consulta muda.
 export function EscolhaDeHorario({
   consulta,
