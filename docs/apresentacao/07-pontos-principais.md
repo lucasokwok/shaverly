@@ -1,0 +1,103 @@
+# Pontos principais da apresentação
+
+Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde está a evidência. Só consta o que existe no repositório.
+
+## 1. Desenvolvimento por feature, em fatias
+
+**Sim, foi feito por feature.** Cada mudança nasceu de uma issue, ganhou uma branch curta (`feat/<n>-<assunto>`) e entrou por um PR. O repositório tem 105 registros de IA e 105 branches `feat/`, e a `main` ficou protegida: nada foi commitado direto nela.
+
+- **Fatia vertical:** uma feature grande foi entregue em PRs pequenos, cada um com um comportamento que dá para ver. Exemplo: o agendamento sem preferência saiu em três PRs, com o critério ([#167](https://github.com/lucasokwok/shaverly/pull/167)), a API ([#168](https://github.com/lucasokwok/shaverly/pull/168)) e as telas ([#169](https://github.com/lucasokwok/shaverly/pull/169)). Outro exemplo é o login, com o backend ([#44](https://github.com/lucasokwok/shaverly/pull/44)) e depois a tela.
+- **Limite de tamanho:** até 300 linhas por PR; de 301 a 500 é alerta amarelo; acima disso, divide-se a issue. A regra nasceu de uma observação nossa: PRs das aulas e os nossos #23, #25 e #33 tinham milhares de linhas ([issue #54](https://github.com/lucasokwok/shaverly/issues/54)).
+- **Ordem decidida antes de codar:** a RD-026 fixa a ordem (sem preferência, destaque, barbeiros, convite, agenda de 7 dias, fotos) e manda cortar de trás para a frente se faltar tempo.
+- **Sem backlog antecipado:** a issue é criada quando o trabalho vai ser feito, e o plano e os cortes ficam em `docs/prioridades.md`.
+- **Cuidado ao afirmar:** a *organização do trabalho* é por feature. A *estrutura de pastas* do código é por camada (`nucleo/` e `casca/`), não por feature. Se perguntarem, diga isso.
+
+Evidência: [05-historico.md](05-historico.md), [prioridades](../prioridades.md), [fluxo dos agentes](../../.agents/skills/shaverly-fluxo/SKILL.md).
+
+## 2. TDD
+
+Regra de negócio começa por um teste que falha, e o teste é visto falhar antes da implementação.
+
+- **Núcleo puro:** as decisões são funções que recebem fatos e devolvem a decisão, testadas sem mock. O relógio e o sorteio entram como valores. Exemplos: o prazo de 2h do não pagamento e a ordem do "sem preferência".
+- **Os registros trazem as contagens:** no cancelamento por falta de pagamento, 9 testes novos falharam antes da implementação ([registro](../ai/2026-12-04-cancelamento-por-falta-de-pagamento.md)). No "sem preferência", falharam 9 testes de integração antes do código ([registro](../ai/2026-12-05-sem-preferencia.md)).
+- **Um defeito pego por teste:** o teste de pedidos simultâneos recebia `[201, 201]` sem a restrição no banco, e repetido muitas vezes revelou um *deadlock*. Resultado: a restrição no banco e a trava por profissional ([ADR 0006](../adr/0006-conflito-garantido-no-banco.md)).
+- **Honestidade:** alguns testes de tela foram escritos junto com a implementação, sem serem vistos falhar. Os registros dizem quais.
+
+Evidência: [04-testes.md](04-testes.md).
+
+## 3. Arquitetura
+
+- **Núcleo funcional e casca imperativa:** `nucleo/` não importa banco, HTTP, relógio nem aleatoriedade, e o ESLint impede a importação ([ADR 0002](../adr/0002-monolito-modular-fcis.md), `testes/unidade/fronteira-do-nucleo.test.ts`).
+- **Portas e adapters:** o domínio conhece só a porta do gateway.
+- **Segurança no backend:** a autorização é decidida por função pura e a rota sem ação declarada é recusada. Todo dado de gestão é limitado à barbearia do usuário, e o conflito de horário é garantido pelo banco.
+- **Publicação contínua:** Vercel e Neon, com CI obrigatório. O CI recusa dependência de produção com vulnerabilidade alta ou crítica.
+
+Evidência: [02-codigo.md](02-codigo.md), [ADRs](../adr/).
+
+## 4. O adapter do gateway e como ele funciona
+
+- **A porta:** `nucleo/gateway-de-pagamento.ts` define o que o sistema precisa: iniciar a assinatura, cancelar e encerrar a cobrança mensal.
+- **Dois adapters:** `casca/gateway-asaas.ts` (real, em sandbox) e `casca/gateway-falso.ts` (local, com botões Aprovar e Recusar que só existem por variável de ambiente).
+- **Um contrato só:** `testes/unidade/contrato-do-gateway.ts` roda o mesmo conjunto de testes nos dois adapters. Quem implementar um terceiro (Stripe, Pagar.me) precisa passar nele.
+- **Só o aviso do gateway ativa a assinatura:** voltar da página de pagamento não ativa nada (RF-082). O estado da assinatura vem do evento (*webhook*).
+- **O cartão nunca passa pelo sistema:** o cliente paga na página do gateway.
+- **Limite da abstração:** foi decidido que a assinatura recorrente fica no gateway, e não em cobrança manual nossa, porque trocar de gateway não pode piorar o uso ([aprendizados](06-aprendizados.md), [ADR 0004](../adr/0004-gateway-de-pagamento.md)).
+
+## 5. Split de pagamento
+
+- **Como funciona:** o cliente assina um plano de R$ 80,00. O Shaverly retém 10% e 90% vão para a carteira da barbearia. No Asaas, o percentual incide sobre o **valor líquido**, então a taxa do gateway é repartida na mesma proporção (RF-081).
+- **Cada barbearia tem a própria carteira (subconta)** no gateway, e o repasse é feito pelo próprio gateway, não por nós.
+- **O que foi comprovado em sandbox:** assinatura criada pelo site publicado, pagamento com cartão de teste, *webhook* recebido e assinatura ativa. A cobrança foi confirmada (líquido de R$ 77,92) e o split de R$ 70,12 (90%) foi registrado. O cancelamento pela tela removeu a cobrança futura no painel do Asaas.
+- **O que NÃO foi observado:** o crédito do split ficou como `AWAITING_CREDIT`, e o saldo das contas continuou em zero no sandbox. Não afirme que o dinheiro chegou. Renovação com falha real de cartão, reembolso e produção também não foram testados.
+- **Descobertas do teste cedo:** o Asaas recusou subcontas de pessoa física, a situação "aprovada" escondia dados pendentes e o campo do split tinha nome diferente da documentação (`percentageValue`). A Stripe também foi testada, com 10% de comissão.
+
+Evidência: [gateways-de-pagamento.md](../architecture/gateways-de-pagamento.md), RD-023 em `docs/requirements.md`.
+
+## 6. Cenários que a IA trouxe e que não tínhamos previsto
+
+O processo era perguntar (`/grill-me`) antes de codar. As perguntas e propostas da IA revelaram casos que a equipe não tinha listado. O Lucas decidia, e às vezes rejeitava.
+
+| Cenário | O que a IA levantou | Decisão humana |
+|---|---|---|
+| **Cliente deixa de pagar** | O que fazer com os agendamentos "pelo plano" do ciclo seguinte e com o atendimento que já aconteceu quando o aviso chega tarde | Cancelar se não houver pagamento até 2h antes (a proposta inicial, de cancelar na hora, não dava prazo ao cliente). O atendimento já realizado fica como **"pelo plano · não pago"**; transformá-lo em avulso foi rejeitado ([registro](../ai/2026-12-04-cancelamento-por-falta-de-pagamento.md)) |
+| **Não pagamento impossível de demonstrar** | Sem botões de simulação na assinatura ativa, o não pagamento não podia ser provocado pela tela | Botões de simulação aceitos ([registro](../ai/2026-12-05-aviso-de-nao-pagamento.md)) |
+| **Cancelamento sem tarefa agendada** | Aplicar o prazo na primeira consulta ou alteração da agenda depois do limite, sem *job* | Aceito |
+| **Convite por e-mail** | A IA recusou a conversão automática de conta por e-mail ou propôs um código presencial, apontando que, sem verificação, quem souber o e-mail e criar a conta antes do barbeiro entra no lugar dele | Lucas **aceitou o risco**, só com e-mail nunca usado, e deixou o convite do Neon Auth para avaliar depois |
+
+Outras regras fechadas no `/grill-me` e que valem como exemplo, mas **confirme com o Lucas se a ideia partiu da IA antes de afirmar isso**: se o barbeiro escolhido for ocupado por outro pedido, tenta-se outro livre (RD-026); a cota dos dependentes é uma só, dividida entre todos (RF-079); plano desativado não afeta quem já assina (RF-078).
+
+Também vale contar onde a IA errou: disse que o convite por e-mail exigiria contratar um serviço sem conferir (o Neon Auth tem um, em beta) e corrigiu depois de pesquisar. Além disso, o teste de ordem entre dois agendamentos no mesmo horário passou no computador e falhou no CI.
+
+## 7. Diferenciais do produto
+
+- **Agendamento sem preferência com destaque:** o cliente não escolhe o profissional e o sistema atribui por "menos atendimentos no mês", contando só agendados e concluídos (falta e cancelado não contam). O dono pode ligar "Priorizar o destaque": se o destaque estiver livre e fizer o serviço, ele recebe o pedido, e a vez passa pelo critério se não. O destaque ganha uma estrela na foto.
+  - **Decisão que mudou o desenho:** a primeira versão tinha destaque por mês e registro dos meses. O Lucas rejeitou depois de pronta e quis uma lista única, que vale na hora ([registro](../ai/2026-12-05-destaque-do-mes.md)).
+- **Planos com cotas:** serviços inclusos com quantidade por ciclo para o titular e outra para os dependentes. O agendamento mostra "Este agendamento está incluso no plano." antes de confirmar, e o saldo diminui.
+- **Comissão por serviço e financeiro:** o dono define a comissão do avulso e do plano, o barbeiro só vê a própria, e o financeiro separa recebidos, a receber, atraso e comissões.
+- **Escolha do profissional pela foto**, com escala semanal por barbeiro e convite por e-mail.
+- **Conta do balcão** gerada pelo dono, com e-mail e senha mostrados uma única vez.
+- **Isolamento entre barbearias:** o dono da segunda barbearia não vê nada da primeira.
+
+## 8. Uso de IA com decisão humana
+
+- Há um registro por mudança relevante em `docs/ai/`, com cinco campos: o que foi pedido, o que a IA propôs, o que a equipe decidiu ou rejeitou, os erros da IA e como foi verificado.
+- O agente não aprova PRs nem faz merge sem pedido explícito, e a IA nunca recebe segredo (o repositório é público).
+- **Regra escrita onde o agente lê** (`AGENTS.md`): o limite de PR só passou a funcionar quando virou instrução do agente.
+
+Evidência: [registro de IA](../ai/README.md).
+
+## 9. Melhoria contínua: histórias para contar
+
+1. **PRs enormes:** vimos o problema nas aulas, medimos os nossos e criamos o limite de 300 linhas.
+2. **404 só na Vercel:** a simulação local passou, mas as rotas com mais de um nível quebraram no deploy real. Publicar cedo deixou tempo para corrigir ([ADR 0008](../adr/0008-publicacao-na-vercel.md)).
+3. **O `.env` apontava para a produção:** testes gravaram lá. Passamos a conferir o banco de destino antes de rodar testes ou migrações.
+4. **Deadlock que só aparecia com repetição:** o teste de concorrência passava uma vez e falhava depois.
+5. **Retrospectivas por prioridade** em `docs/prioridades.md`, com o que mudou na prática (por exemplo, ver a tela no navegador antes de pedir revisão).
+
+## 10. Demo: o que mostrar e o que evitar
+
+- **Ordem sugerida:** cliente agenda sem preferência e vê "incluso no plano", depois o dono vê financeiro e dashboard, e por fim o barbeiro vê só a própria agenda.
+- **Pagamento ao vivo:** o captcha do Asaas é manual. Use a assinatura já ativa (Camila Duarte) ou assine com um cliente novo, só se houver tempo.
+- **Site publicado:** confirme antes que o último deploy inclui os merges mais recentes.
+- **Plano B:** sistema local (`npm run db:up`, `npm run db:preparar`, `npm run dev`) ou `npm run check` ([01-demo.md](01-demo.md)).
+- **Não há teste automatizado de navegador.** O fluxo completo foi feito à mão no site e no sandbox.
