@@ -15,7 +15,7 @@ Corrigir contradições do roteiro e criar os slides na mesma branch, com prints
 
 ## O que a equipe decidiu ou rejeitou
 
-Lucas pediu que os slides entrassem na mesma branch, sem merge ainda, e que tivessem prints e logos. Na revisão, Lucas rejeitou a frase de fechamento da abertura e o slogan da capa, que passou a ter só a logo e os nomes completos.
+Lucas pediu que os slides entrassem na mesma branch, sem merge ainda, e que tivessem prints e logos. Na revisão, Lucas rejeitou a frase de fechamento da abertura e o slogan da capa, que passou a ter só a logo e os nomes completos. Também tirou a frase do slide do problema, trocou o texto do sem preferência e pediu o caso de pedidos simultâneos nas regras de negócio.
 
 ## Erros ou limites da IA
 
