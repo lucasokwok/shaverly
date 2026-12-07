@@ -30,6 +30,7 @@ function sessaoFalsa({ conectado = false, senhaCerta = "segredo" } = {}) {
 const atendimento = {
   id: "00000000-0000-4000-8000-000000000099",
   inicio: "2026-12-01T17:30:00.000Z",
+  fim: "2026-12-01T18:15:00.000Z",
   fuso: "America/Sao_Paulo",
   precoCentavos: 5000,
   servico: "Corte",

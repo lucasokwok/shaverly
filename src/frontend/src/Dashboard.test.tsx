@@ -11,15 +11,23 @@ const soma = {
 };
 
 // A rede e a fronteira do frontend, por isso apenas o fetch e substituido.
-function apiResponde(linhas: object[] = [{ profissional: "Rafael", ...soma }]) {
+function apiResponde(
+  linhas: object[] = [{ profissional: "Rafael", ...soma }],
+  dias: object[] = [
+    { dia: "2026-12-01", valorCentavos: 4000 },
+    { dia: "2026-12-02", valorCentavos: 0 },
+    { dia: "2026-12-03", valorCentavos: 6000 },
+  ],
+) {
   const pedidos: string[] = [];
   vi.stubGlobal("fetch", async (url: string) => {
     pedidos.push(url);
-    return Response.json({ de: "2026-12-01", ate: "2026-12-31", linhas, total: soma });
+    return Response.json({ de: "2026-12-01", ate: "2026-12-31", linhas, total: soma, dias });
   });
   return pedidos;
 }
 
+const texto = (e: Element) => e.textContent!.replace(/\s/g, " ");
 const linhas = () => screen.getAllByRole("row").map((r) => r.textContent!.replace(/\s+/g, " "));
 const mudar = (rotulo: string, valor: string) =>
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } });
@@ -101,5 +109,40 @@ describe("dashboard (RD-024)", () => {
 
     expect(await screen.findByText("Nenhum atendimento concluído no período.")).toBeTruthy();
     expect(screen.queryByRole("table")).toBeNull();
+  });
+});
+
+describe("grafico de barras do dashboard (RD-028)", () => {
+  const dois = [
+    { profissional: "Marcos Andrade", ...soma, valorCentavos: 20000 },
+    { profissional: "Rafael Souza", ...soma, valorCentavos: 10000 },
+  ];
+
+  it("o dono ve uma barra por barbeiro, com o valor dos servicos", async () => {
+    apiResponde(dois);
+    render(<Dashboard />);
+
+    const figura = await screen.findByRole("img", { name: "Valor dos serviços por barbeiro" });
+    expect(texto(figura)).toContain("Marcos Andrade: R$ 200,00");
+    expect(texto(figura)).toContain("Rafael Souza: R$ 100,00");
+    expect(figura.querySelectorAll("rect")).toHaveLength(2);
+  });
+
+  it("o barbeiro ve uma barra por dia do periodo", async () => {
+    apiResponde();
+    render(<Dashboard individual />);
+
+    const figura = await screen.findByRole("img", { name: "Valor dos serviços por dia" });
+    expect(figura.querySelectorAll("rect")).toHaveLength(3);
+    expect(texto(figura)).toContain("01/12/2026: R$ 40,00");
+    expect(texto(figura)).toContain("03/12/2026: R$ 60,00");
+  });
+
+  it("sem atendimentos no periodo nao ha grafico", async () => {
+    apiResponde([], []);
+    render(<Dashboard />);
+
+    await screen.findByText("Nenhum atendimento concluído no período.");
+    expect(screen.queryByRole("img")).toBeNull();
   });
 });

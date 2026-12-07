@@ -1486,6 +1486,8 @@ export function criarRepositorio({ db }: Banco) {
           profissional: profissionais.nome,
           comissaoAvulso: servicos.comissaoAvulso,
           comissaoPlano: servicos.comissaoPlano,
+          // O dia no fuso da barbearia, para o valor por dia (RD-028).
+          dia: sql<string>`to_char(${dia}, 'YYYY-MM-DD')`,
         })
         .from(agendamentos)
         .innerJoin(barbearias, eq(barbearias.id, agendamentos.barbeariaId))

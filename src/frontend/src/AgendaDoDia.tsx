@@ -1,8 +1,11 @@
+import { AlternadorDeVisao } from "./AlternadorDeVisao.js";
 import { CampoDeData } from "./CampoDeData.js";
 import { useEffect, useState, type ReactNode } from "react";
 import { alterarSituacao, buscarAgenda, explicar, type AgendaDeUmDia } from "./api.js";
 import { CartaoDeAgendamento, PeloPlano } from "./CartaoDeAgendamento.js";
 import { FiltroDeBarbeiro } from "./FiltroDeBarbeiro.js";
+import { GradeDeHorarios } from "./GradeDeHorarios.js";
+import { PainelDoAgendamento } from "./PainelDoAgendamento.js";
 import { atendido, hora, rotuloDaMudanca, situacaoLida } from "./textos.js";
 
 // Concluir e a acao principal; as que desfazem sao secundarias (decisao 14).
@@ -38,6 +41,9 @@ export function AgendaDoDia({
   // O agendamento cujo cancelamento aguarda confirmacao.
   const [aCancelar, setACancelar] = useState("");
   const [barbeiro, setBarbeiro] = useState("");
+  // A grade e para quem ve a barbearia inteira (RD-028); o padrao e a lista.
+  const [visao, setVisao] = useState<"lista" | "grade">("lista");
+  const [selecionado, setSelecionado] = useState("");
 
   useEffect(() => {
     let atual = true;
@@ -91,6 +97,70 @@ export function AgendaDoDia({
     }
   }
 
+  const cartao = (a: AgendaDeUmDia["agendamentos"][number]) => (
+    <CartaoDeAgendamento
+      key={a.id}
+      quando={hora(a.inicio, a.fuso)}
+      titulo={atendido(a)}
+      detalhe={
+        <>
+          {a.servico} · {a.peloPlano && <><PeloPlano /> · </>}
+          {a.naoPago && "não pago · "}
+          {a.profissional} · {a.telefone ?? "sem telefone"}
+        </>
+      }
+      situacao={a.situacao}
+      selo={a.canceladoPor === "cliente" ? "Cancelado pelo cliente" : situacaoLida(a)}
+    >
+      {aCancelar === a.id ? (
+        <div className="confirmacao">
+          <strong>Cancelar este agendamento?</strong>
+          <div className="acoes">
+            <button
+              type="button"
+              className="destrutivo confirmar"
+              disabled={ocupado}
+              onClick={() => void alterar(a.id, "cancelado")}
+            >
+              Confirmar cancelamento
+            </button>
+            <button type="button" onClick={() => setACancelar("")}>
+              Voltar
+            </button>
+          </div>
+        </div>
+      ) : (
+        a.mudancas.length > 0 && (
+          <div className="acoes">
+            {a.mudancas.map((nova) => (
+              <button
+                key={nova}
+                type="button"
+                className={tomDaMudanca[nova]}
+                disabled={ocupado}
+                onClick={() =>
+                  nova === "cancelado" ? setACancelar(a.id) : void alterar(a.id, nova)
+                }
+              >
+                {rotuloDaMudanca(a.situacao, nova)}
+              </button>
+            ))}
+          </div>
+        )
+      )}
+    </CartaoDeAgendamento>
+  );
+
+  // Quem nao esta na lista de barbeiros, mas tem atendimento no dia, entra pelo nome.
+  const nomesDaGrade = barbeiro
+    ? [barbeiro]
+    : [...new Set([...(barbeiros ?? []), ...(agendamentos ?? []).map((a) => a.profissional)])];
+  const colunasDaGrade = nomesDaGrade
+    .sort((a, b) => a.localeCompare(b, "pt-BR"))
+    .map((nome) => ({ chave: nome, rotulo: nome }));
+  const emGrade = visao === "grade" && barbeiros !== undefined;
+  const marcado = agendamentos?.find((a) => a.id === selecionado);
+
   return (
     <section aria-label="Agenda">
       <div className="barra">
@@ -107,6 +177,7 @@ export function AgendaDoDia({
           />
         </p>
         <FiltroDeBarbeiro barbeiros={barbeiros} valor={barbeiro} aoMudar={setBarbeiro} />
+        {barbeiros && <AlternadorDeVisao nome="visao-da-agenda" valor={visao} aoMudar={setVisao} />}
         {acao}
       </div>
       {children}
@@ -118,61 +189,22 @@ export function AgendaDoDia({
           {doDia?.length ? "Nenhum agendamento deste barbeiro neste dia." : "Nenhum agendamento neste dia."}
         </p>
       )}
-      <ul className="lista">
-        {agendamentos?.map((a) => (
-          <CartaoDeAgendamento
-            key={a.id}
-            quando={hora(a.inicio, a.fuso)}
-            titulo={atendido(a)}
-            detalhe={
-              <>
-                {a.servico} · {a.peloPlano && <><PeloPlano /> · </>}
-                {a.naoPago && "não pago · "}
-                {a.profissional} · {a.telefone ?? "sem telefone"}
-              </>
-            }
-            situacao={a.situacao}
-            selo={a.canceladoPor === "cliente" ? "Cancelado pelo cliente" : situacaoLida(a)}
-          >
-            {aCancelar === a.id ? (
-              <div className="confirmacao">
-                <strong>Cancelar este agendamento?</strong>
-                <div className="acoes">
-                  <button
-                    type="button"
-                    className="destrutivo confirmar"
-                    disabled={ocupado}
-                    onClick={() => void alterar(a.id, "cancelado")}
-                  >
-                    Confirmar cancelamento
-                  </button>
-                  <button type="button" onClick={() => setACancelar("")}>
-                    Voltar
-                  </button>
-                </div>
-              </div>
-            ) : (
-              a.mudancas.length > 0 && (
-                <div className="acoes">
-                  {a.mudancas.map((nova) => (
-                    <button
-                      key={nova}
-                      type="button"
-                      className={tomDaMudanca[nova]}
-                      disabled={ocupado}
-                      onClick={() =>
-                        nova === "cancelado" ? setACancelar(a.id) : void alterar(a.id, nova)
-                      }
-                    >
-                      {rotuloDaMudanca(a.situacao, nova)}
-                    </button>
-                  ))}
-                </div>
-              )
-            )}
-          </CartaoDeAgendamento>
-        ))}
-      </ul>
+      {emGrade && agendamentos && (
+        <>
+          <GradeDeHorarios
+            rotulo="Grade da agenda"
+            agendamentos={agendamentos}
+            colunas={colunasDaGrade}
+            colunaDe={(a) => a.profissional}
+            selecionado={selecionado}
+            aoSelecionar={setSelecionado}
+          />
+          {marcado && (
+            <PainelDoAgendamento aoFechar={() => setSelecionado("")}>{cartao(marcado)}</PainelDoAgendamento>
+          )}
+        </>
+      )}
+      {!emGrade && <ul className="lista">{agendamentos?.map(cartao)}</ul>}
     </section>
   );
 }

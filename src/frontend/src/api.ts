@@ -61,6 +61,8 @@ const agenda = z.object({
   data: z.string(),
   agendamentos: z.array(
     atendimento.extend({
+      // Quando termina, para a grade da agenda (RD-028).
+      fim: z.string(),
       atendido: z.string(),
       responsavel: z.string().nullable(),
       telefone: z.string().nullable(),
@@ -78,6 +80,7 @@ const agendaDaSemana = z.object({
         atendimento
           .pick({ id: true, inicio: true, fuso: true, servico: true, peloPlano: true, naoPago: true })
           .extend({
+            fim: z.string(),
             atendido: z.string(),
             responsavel: z.string().nullable(),
             telefone: z.string().nullable(),
@@ -601,6 +604,8 @@ const desempenho = z.object({
   ate: z.string(),
   linhas: z.array(soma.extend({ profissional: z.string() })),
   total: soma,
+  // O valor dos servicos de cada dia do periodo (RD-028).
+  dias: z.array(z.object({ dia: z.string(), valorCentavos: z.number() })).default([]),
 });
 export type Desempenho = z.infer<typeof desempenho>;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lerPeriodo, resumirDesempenho, type Atendimento } from "../../nucleo/desempenho.js";
+import { lerPeriodo, resumirDesempenho, valorPorDia, type Atendimento } from "../../nucleo/desempenho.js";
 import { PERFIS, permite } from "../../nucleo/permissao.js";
 
 describe("periodo do dashboard (RD-024)", () => {
@@ -58,5 +58,33 @@ describe("atendimentos e comissoes por profissional (RD-024)", () => {
 
   it("o dono e o barbeiro veem o desempenho", () => {
     expect(PERFIS.filter((perfil) => permite(perfil, "ver-desempenho"))).toEqual(["dono", "barbeiro"]);
+  });
+});
+
+describe("valor dos servicos por dia (RD-028)", () => {
+  const feito = (dia: string, precoCentavos: number) => ({ dia, precoCentavos });
+
+  it("soma cada dia e traz os dias sem atendimento com zero, do primeiro ao ultimo dia", () => {
+    const atendimentos = [feito("2026-12-04", 4000), feito("2026-12-02", 5000), feito("2026-12-02", 3500)];
+
+    expect(valorPorDia(atendimentos, "2026-12-01", "2026-12-05")).toEqual([
+      { dia: "2026-12-01", valorCentavos: 0 },
+      { dia: "2026-12-02", valorCentavos: 8500 },
+      { dia: "2026-12-03", valorCentavos: 0 },
+      { dia: "2026-12-04", valorCentavos: 4000 },
+      { dia: "2026-12-05", valorCentavos: 0 },
+    ]);
+  });
+
+  it("atravessa a virada do mes e do ano", () => {
+    expect(valorPorDia([feito("2027-01-01", 100)], "2026-12-30", "2027-01-01")).toEqual([
+      { dia: "2026-12-30", valorCentavos: 0 },
+      { dia: "2026-12-31", valorCentavos: 0 },
+      { dia: "2027-01-01", valorCentavos: 100 },
+    ]);
+  });
+
+  it("um periodo de um dia so tem esse dia", () => {
+    expect(valorPorDia([], "2026-12-01", "2026-12-01")).toEqual([{ dia: "2026-12-01", valorCentavos: 0 }]);
   });
 });

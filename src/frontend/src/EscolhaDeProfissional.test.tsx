@@ -35,6 +35,16 @@ describe("escolha do profissional pela foto (RD-026)", () => {
     expect(rafael!.querySelector("img")!.getAttribute("src")).toBe(equipe[1]!.foto);
   });
 
+  it("mostra a foto, a inicial e o sem preferencia no tamanho grande (#276)", () => {
+    const { container } = render(
+      <EscolhaDeProfissional {...{ profissionais, equipe }} escolhido="" aoEscolher={() => {}} />,
+    );
+
+    const avatares = container.querySelectorAll(".avatar");
+    expect(avatares).toHaveLength(3);
+    for (const avatar of avatares) expect(avatar.classList.contains("grande")).toBe(true);
+  });
+
   it("avisa a escolha e marca o escolhido", () => {
     const aoEscolher = vi.fn();
     const { rerender } = render(

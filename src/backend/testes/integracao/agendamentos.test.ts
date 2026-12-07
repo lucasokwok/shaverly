@@ -496,6 +496,16 @@ describe("GET /api/agendamentos", () => {
     ]);
   });
 
+  it("traz o fim de cada agendamento, para a grade da agenda (RD-028)", async () => {
+    const { agendar, listar } = await preparar();
+    await agendar({ inicio: "2026-12-01T09:00" });
+
+    // O corte do cenario dura 45 minutos.
+    expect(await listar()).toMatchObject([
+      { inicio: "2026-12-01T12:00:00.000Z", fim: "2026-12-01T12:45:00.000Z" },
+    ]);
+  });
+
   it("abre em hoje, no fuso da barbearia, e mantem os que ja passaram", async () => {
     const { agendar, agenda, avancarPara } = await preparar();
     await agendar();
