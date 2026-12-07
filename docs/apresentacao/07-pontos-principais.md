@@ -7,7 +7,7 @@ Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde e
 **Sim, foi feito por feature.** Cada mudança nasceu de uma issue, ganhou uma branch curta (`feat/<n>-<assunto>`) e entrou por um PR. A `main` ficou protegida: nada foi commitado direto nela.
 
 - **Vertical por feature, horizontal por PR:** a regra do `shaverly-fluxo` manda fatiar na vertical, e as *features* foram entregues completas, uma de cada vez, da regra à tela. Mas, quando a feature passava de 300 linhas, o corte dentro dela foi **por camada**: núcleo, depois API, depois telas. O sem preferência saiu em três PRs, o critério ([#167](https://github.com/lucasokwok/shaverly/pull/167)), a API ([#168](https://github.com/lucasokwok/shaverly/pull/168)) e as telas ([#169](https://github.com/lucasokwok/shaverly/pull/169)). Planos e assinatura seguiram o mesmo caminho (API #96, tela #98, #100, #102 e assim por diante). O login também: backend ([#44](https://github.com/lucasokwok/shaverly/pull/44)) e depois a tela. Cada PR tinha testes e passava no CI, mas só o último deles entregava algo que o usuário via. Diga isso com franqueza: o ideal do processo era vertical, e na prática o limite de tamanho empurrou para um corte por camada.
-- **Limite de tamanho:** até 300 linhas por PR; de 301 a 500 é alerta amarelo; acima disso, divide-se a issue. A regra nasceu de uma observação nossa: PRs das aulas e os nossos #23, #25 e #33 tinham milhares de linhas ([issue #54](https://github.com/lucasokwok/shaverly/issues/54)).
+- **Limite de tamanho:** até 300 linhas por PR; de 301 a 500 é alerta amarelo; acima disso, divide-se a issue. A regra nasceu depois que os nossos primeiros PRs (#23, #25 e #33) passaram de milhares de linhas; a issue foi aberta pelo João ([#54](https://github.com/lucasokwok/shaverly/issues/54)). Veja a seção 13.
 - **Ordem decidida antes de codar:** a RD-026 fixa a ordem (sem preferência, destaque, barbeiros, convite, agenda de 7 dias, fotos) e manda cortar de trás para a frente se faltar tempo.
 - **Sem backlog antecipado:** a issue é criada quando o trabalho vai ser feito, e o plano e os cortes ficam em `docs/prioridades.md`.
 - **Cuidado ao afirmar:** a *organização do trabalho* é por feature. A *estrutura de pastas* do código é por camada (`nucleo/` e `casca/`), não por feature. Se perguntarem, diga isso.
@@ -171,13 +171,24 @@ Cada regra tem origem numa RD e é decidida por uma função pura, testada sem b
 
 Evidência: [registro de IA](../ai/README.md).
 
-## 13. Melhoria contínua: histórias para contar
+## 13. Melhorias no processo
 
-1. **PRs enormes:** vimos o problema nas aulas, medimos os nossos e criamos o limite de 300 linhas.
-2. **404 só na Vercel:** a simulação local passou, mas as rotas com mais de um nível quebraram no deploy real. Publicar cedo deixou tempo para corrigir ([ADR 0008](../adr/0008-publicacao-na-vercel.md)).
-3. **O `.env` apontava para a produção:** testes gravaram lá. Passamos a conferir o banco de destino antes de rodar testes ou migrações.
-4. **Deadlock que só aparecia com repetição:** o teste de concorrência passava uma vez e falhava depois.
-5. **Retrospectivas por prioridade** em `docs/prioridades.md`, com o que mudou na prática (por exemplo, ver a tela no navegador antes de pedir revisão).
+1. **Limite de tamanho do PR (a principal).**
+   - **O problema:** no começo não havia limite. O #23 teve +5.424 linhas, o #25 +4.573, o #33 +3.726 e o #44 +2.051. Com um PR tão grande, ficava difícil responder, quando o João perguntava por uma alteração, em qual PR ela tinha entrado, e difícil de revisar (relato do Lucas, sem registro disso na issue; a issue #54 só cita a dificuldade de revisar). Esses PRs entraram sem revisão registrada.
+   - **Quem propôs:** o João abriu a [issue #54](https://github.com/lucasokwok/shaverly/issues/54), apoiado nas aulas sobre pequenos lotes, PRs revisáveis e raio de impacto.
+   - **A regra:** até 300 linhas é verde, de 301 a 500 é amarelo (dividir ou justificar) e acima de 500 não abre PR, divide-se a issue. Vale para os agentes dos dois integrantes, porque está no `AGENTS.md` e no `shaverly-fluxo`.
+   - **Ajustes depois:** o `package-lock.json` e o *snapshot* das migrações saíram da contagem, e o modelo de PR passou a pedir o tamanho.
+   - **Decisão consciente:** a IA desaconselhou checar o tamanho no CI na semana da entrega, pelo atrito com casos legítimos, e a equipe seguiu assim ([registro](../ai/2026-12-02-tamanho-dos-prs.md)).
+   - **Resultado:** cada alteração tem um PR que cabe na cabeça, com título e linhas de código para apontar.
+2. **Aviso de revisão pendente:** antes de abrir um PR novo, o agente confere se há PR do outro integrante esperando a revisão da pessoa e avisa. É um aviso, não um bloqueio. A revisão é bem-vinda, mas não obrigatória, para não atrasar o prazo (decisão de 27/11, quando o PR #2 entrou sem revisão).
+3. **Regras de segurança do agente:** adicionar arquivos ao commit pelo nome, sem `git add .`, e não rodar formatadores em massa (regra 11 do `AGENTS.md`, de 03/12).
+4. **Conferir o banco antes de testar:** o `.env` apontava para a produção, e testes gravaram lá. Passamos a conferir o host do `DATABASE_URL` antes de rodar testes ou migrações (retrospectiva da prioridade 3).
+5. **Ver a tela no navegador antes de pedir revisão** e **conferir a base do PR antes do merge**, depois que um PR empilhado entrou na branch de baixo e não na `main` (#131). Ambas vêm da retrospectiva da prioridade 4.
+6. **Retrospectivas por prioridade** em `docs/prioridades.md`, com o que funcionou, o que atrapalhou e o que muda.
+
+**Aprendizados técnicos que também mudaram o jeito de trabalhar:**
+- **404 só na Vercel:** a simulação local passou, mas as rotas com mais de um nível quebraram no deploy real. Publicar cedo deixou tempo para corrigir ([ADR 0008](../adr/0008-publicacao-na-vercel.md)).
+- **Deadlock que só aparecia com repetição:** o teste de concorrência passava uma vez e falhava depois.
 
 ## 14. Demo: o que mostrar e o que evitar
 
