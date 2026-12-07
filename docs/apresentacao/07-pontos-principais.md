@@ -1,8 +1,33 @@
 # Pontos principais da apresentação
 
-Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde está a evidência. Só consta o que existe no repositório.
+Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde está a evidência. Só consta o que existe no repositório, ou está marcado como relato.
 
-## 1. Desenvolvimento por feature, em fatias
+**Nos slides, não cite números** de ADR, RD, PR ou issue. Eles aparecem aqui só para você achar a evidência.
+
+## 1. Abertura: o problema e a dor
+
+**A apresentação começa aqui, antes de qualquer tecnologia.** A origem é a experiência de quem usa barbearia (relato do Lucas e do João: o repositório não tem pesquisa de mercado, então apresente como vivência, não como dado).
+
+- **O cenário:** as barbearias já têm aplicativos, mas os que a dupla usa são ruins e faltam funcionalidades.
+- **A dor, em uma história:** o Lucas tem plano na barbearia dele, e o app não controla as cotas. Um dia foi cortar o cabelo e só ao chegar o barbeiro avisou que aquele agendamento seria **avulso**, e não pelo plano. O cliente descobre a cobrança na porta, e o barbeiro faz a conta de cabeça.
+- **Uma segunda dor:** na barbearia do Lucas nenhum plano inclui **dependentes**. Quem leva o filho paga avulso, ou não compra o plano.
+- **O que isso significa:** a falha não é de tecnologia. O app não sabe quanto do plano ainda resta, então a conversa difícil acontece no balcão, na hora errada.
+
+**Como o Shaverly responde (cada resposta vira um ponto do roteiro):**
+
+| A dor | A resposta no produto |
+|---|---|
+| O cliente não sabe se o agendamento é pelo plano | Antes de confirmar, a tela diz "Este agendamento está incluso no plano." ou que será avulso, com preço e motivo (sem saldo, serviço fora do plano, fora do ciclo ou pagamento em atraso) |
+| Ninguém controla a cota | O saldo do ciclo aparece para o cliente e para a equipe, e o sistema desconta e devolve sozinho (cancelar devolve, falta consome) |
+| Plano não serve a família | A cota tem parte para o titular e parte para os dependentes, definida por quem cria o plano |
+| O dono perde o controle do que o plano rende | Financeiro com recebidos, a receber, atraso e comissões, e a barbearia recebe pelo split automático |
+| O problema de pagamento aparece tarde | O não pagamento tem regra clara, com prazo, aviso ao cliente e o atendimento "pelo plano · não pago" |
+
+**Frase para fechar o slide:** "A gente não construiu mais um app de agenda. Construímos o controle do plano, que era o que faltava."
+
+**Cuidado:** não diga que os outros aplicativos "não têm" cota em geral. Diga que **os que vocês usam** não têm.
+
+## 2. Desenvolvimento por feature, em fatias
 
 **Sim, foi feito por feature.** Cada mudança nasceu de uma issue, ganhou uma branch curta (`feat/<n>-<assunto>`) e entrou por um PR. A `main` ficou protegida: nada foi commitado direto nela.
 
@@ -14,7 +39,7 @@ Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde e
 
 Evidência: [05-historico.md](05-historico.md), [prioridades](../prioridades.md), [fluxo dos agentes](../../.agents/skills/shaverly-fluxo/SKILL.md).
 
-## 2. Planejamento: do excesso de ideias ao essencial (YAGNI)
+## 3. Planejamento: do excesso de ideias ao essencial (YAGNI)
 
 - **Começo (relato do Lucas):** chuva de ideias, com tudo o que uma barbearia poderia querer. A visão inicial em `requirements.md` já previa lembretes por WhatsApp, por exemplo.
 - **Durante o desenvolvimento:** passamos a aplicar o YAGNI, só construindo o que era necessário agora. O repositório registra a prática, mas **não usa o termo "YAGNI"**: issues criadas só quando a mudança é planejada, sem backlog antecipado, e a regra "com falta de tempo, corta-se de baixo para cima".
@@ -25,7 +50,7 @@ Evidência: [05-historico.md](05-historico.md), [prioridades](../prioridades.md)
 
 Evidência: [prioridades](../prioridades.md), RD-013, RD-017, RD-026.
 
-## 3. TDD
+## 4. TDD
 
 Regra de negócio começa por um teste que falha, e o teste é visto falhar antes da implementação.
 
@@ -36,7 +61,7 @@ Regra de negócio começa por um teste que falha, e o teste é visto falhar ante
 
 Evidência: [04-testes.md](04-testes.md).
 
-## 4. Arquitetura
+## 5. Arquitetura
 
 - **É um monólito modular:** uma só aplicação (um repositório com `src/backend` e `src/frontend`, publicada como um site e uma função de API), dividida em módulos de domínio, e não em serviços separados. Os microsserviços foram descartados por custo de rede e operação sem necessidade ([ADR 0002](../adr/0002-monolito-modular-fcis.md)).
 - **Núcleo funcional e casca imperativa:** `nucleo/` não importa banco, HTTP, relógio nem aleatoriedade, e o ESLint impede a importação ([ADR 0002](../adr/0002-monolito-modular-fcis.md), `testes/unidade/fronteira-do-nucleo.test.ts`).
@@ -46,7 +71,7 @@ Evidência: [04-testes.md](04-testes.md).
 
 Evidência: [02-codigo.md](02-codigo.md), [ADRs](../adr/).
 
-## 5. O adapter do gateway e como ele funciona
+## 6. O adapter do gateway e como ele funciona
 
 - **A porta:** `nucleo/gateway-de-pagamento.ts` define o que o sistema precisa: iniciar a assinatura, cancelar e encerrar a cobrança mensal.
 - **Dois adapters:** `casca/gateway-asaas.ts` (real, em sandbox) e `casca/gateway-falso.ts` (local, com botões Aprovar e Recusar que só existem por variável de ambiente).
@@ -55,7 +80,7 @@ Evidência: [02-codigo.md](02-codigo.md), [ADRs](../adr/).
 - **O cartão nunca passa pelo sistema:** o cliente paga na página do gateway.
 - **Limite da abstração:** foi decidido que a assinatura recorrente fica no gateway, e não em cobrança manual nossa, porque trocar de gateway não pode piorar o uso ([aprendizados](06-aprendizados.md), [ADR 0004](../adr/0004-gateway-de-pagamento.md)).
 
-## 6. Split de pagamento
+## 7. Split de pagamento
 
 - **Como funciona:** o cliente assina um plano de R$ 80,00. O Shaverly retém 10% e 90% vão para a carteira da barbearia. No Asaas, o percentual incide sobre o **valor líquido**, então a taxa do gateway é repartida na mesma proporção (RF-081).
 - **Cada barbearia tem a própria carteira (subconta)** no gateway, e o repasse é feito pelo próprio gateway, não por nós.
@@ -65,7 +90,7 @@ Evidência: [02-codigo.md](02-codigo.md), [ADRs](../adr/).
 
 Evidência: [gateways-de-pagamento.md](../architecture/gateways-de-pagamento.md), RD-023 em `docs/requirements.md`.
 
-## 7. Cenários que a IA trouxe e que não tínhamos previsto
+## 8. Cenários que a IA trouxe e que não tínhamos previsto
 
 O processo era perguntar (`/grill-me`) antes de codar. As perguntas e propostas da IA revelaram casos que a equipe não tinha listado. O Lucas decidia, e às vezes rejeitava.
 
@@ -81,7 +106,7 @@ Outras regras fechadas no `/grill-me` e que valem como exemplo, mas **confirme c
 
 Também vale contar onde a IA errou: disse que o convite por e-mail exigiria contratar um serviço sem conferir (o Neon Auth tem um, em beta) e corrigiu depois de pesquisar. Além disso, o teste de ordem entre dois agendamentos no mesmo horário passou no computador e falhou no CI.
 
-## 8. Diferenciais do produto
+## 9. Diferenciais do produto
 
 - **Agendamento sem preferência com destaque:** o cliente não escolhe o profissional e o sistema atribui por "menos atendimentos no mês", contando só agendados e concluídos (falta e cancelado não contam). O dono pode ligar "Priorizar o destaque": se o destaque estiver livre e fizer o serviço, ele recebe o pedido, e a vez passa pelo critério se não. O destaque ganha uma estrela na foto.
   - **Decisão que mudou o desenho:** a primeira versão tinha destaque por mês e registro dos meses. O Lucas rejeitou depois de pronta e quis uma lista única, que vale na hora ([registro](../ai/2026-12-05-destaque-do-mes.md)).
@@ -91,7 +116,7 @@ Também vale contar onde a IA errou: disse que o convite por e-mail exigiria con
 - **Conta do balcão** gerada pelo dono, com e-mail e senha mostrados uma única vez.
 - **Isolamento entre barbearias:** o dono da segunda barbearia não vê nada da primeira.
 
-## 9. Regras de negócio que mostram domínio do projeto
+## 10. Regras de negócio que mostram domínio do projeto
 
 Cada regra tem origem numa RD e é decidida por uma função pura, testada sem banco.
 
@@ -129,7 +154,7 @@ Cada regra tem origem numa RD e é decidida por uma função pura, testada sem b
 **Perfis (RD-018)**
 - O barbeiro só vê a própria agenda e a própria comissão. O dono da segunda barbearia não vê nada da primeira.
 
-## 10. Tecnologias e para que serviram
+## 11. Tecnologias e para que serviram
 
 | Tecnologia | Para que foi usada |
 |---|---|
@@ -151,7 +176,7 @@ Cada regra tem origem numa RD e é decidida por uma função pura, testada sem b
 
 **Atenção ao Better Auth:** o Better Auth foi avaliado como alternativa no ADR 0007 (rodaria no nosso backend, com tabelas e sessões sob nossa responsabilidade) e **não foi adotado**. O login usa o Neon Auth. Se a ideia é dizer que o Better Auth está por baixo do Neon Auth, confirme na documentação do Neon antes, porque o repositório não afirma isso.
 
-## 11. Skills: `/grill-me`, `/to-spec` e o fluxo que adaptamos
+## 12. Skills: `/grill-me`, `/to-spec` e o fluxo que adaptamos
 
 **Comprovado no repositório:**
 - `grill-me`, `grilling` e `to-spec` vêm do repositório `mattpocock/skills` e foram instalados em 27/11/2026 (commit `f875490`, `skills-lock.json`).
@@ -163,7 +188,7 @@ Cada regra tem origem numa RD e é decidida por uma função pura, testada sem b
 - O que o repositório confirma é o resultado: ficaram as skills de entrevista e de especificação, e o resto virou o `shaverly-fluxo`, mais curto e com as regras do projeto (tamanho de PR, TDD, registro de IA, nada de formatadores).
 - Para o slide, vale uma frase de aprendizado: um fluxo genérico completo custava mais do que rendia, e um fluxo enxuto escrito para o projeto funcionou melhor. Se quiser, registre também quando a decisão foi tomada.
 
-## 12. Uso de IA com decisão humana
+## 13. Uso de IA com decisão humana
 
 - Há um registro por mudança relevante em `docs/ai/`, com cinco campos: o que foi pedido, o que a IA propôs, o que a equipe decidiu ou rejeitou, os erros da IA e como foi verificado.
 - O agente não aprova PRs nem faz merge sem pedido explícito, e a IA nunca recebe segredo (o repositório é público).
@@ -171,7 +196,7 @@ Cada regra tem origem numa RD e é decidida por uma função pura, testada sem b
 
 Evidência: [registro de IA](../ai/README.md).
 
-## 13. Melhorias no processo
+## 14. Melhorias no processo
 
 1. **Limite de tamanho do PR (a principal).**
    - **O problema:** no começo não havia limite. O #23 teve +5.424 linhas, o #25 +4.573, o #33 +3.726 e o #44 +2.051. Com um PR tão grande, ficava difícil responder, quando o João perguntava por uma alteração, em qual PR ela tinha entrado, e difícil de revisar (relato do Lucas, sem registro disso na issue; a issue #54 só cita a dificuldade de revisar). Esses PRs entraram sem revisão registrada.
@@ -190,7 +215,7 @@ Evidência: [registro de IA](../ai/README.md).
 - **404 só na Vercel:** a simulação local passou, mas as rotas com mais de um nível quebraram no deploy real. Publicar cedo deixou tempo para corrigir ([ADR 0008](../adr/0008-publicacao-na-vercel.md)).
 - **Deadlock que só aparecia com repetição:** o teste de concorrência passava uma vez e falhava depois.
 
-## 14. Demo: o que mostrar e o que evitar
+## 15. Demo: o que mostrar e o que evitar
 
 - **Ordem sugerida:** cliente agenda sem preferência e vê "incluso no plano", depois o dono vê financeiro e dashboard, e por fim o barbeiro vê só a própria agenda.
 - **Pagamento ao vivo:** o captcha do Asaas é manual. Use a assinatura já ativa (Camila Duarte) ou assine com um cliente novo, só se houver tempo.
