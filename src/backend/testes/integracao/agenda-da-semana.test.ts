@@ -69,7 +69,7 @@ describe("agenda de 7 dias do barbeiro (RD-026)", () => {
       ["2026-12-06", []],
     ]);
     expect(Object.keys(dias[0]!.agendamentos[0]!).sort()).toEqual([
-      "atendido", "fuso", "id", "inicio", "naoPago", "peloPlano", "responsavel", "servico",
+      "atendido", "fim", "fuso", "id", "inicio", "naoPago", "peloPlano", "responsavel", "servico",
       "telefone",
     ]);
   });
