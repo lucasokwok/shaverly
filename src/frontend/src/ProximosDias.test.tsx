@@ -55,8 +55,8 @@ describe("proximos 7 dias do barbeiro (RD-026)", () => {
       "14:30 Pedro (dependente de Carlos) Corte · pelo plano · 11999990000",
     );
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
-      "terça-feira, 01/12",
-      "quarta-feira, 02/12",
+      "terça-feira, 01/12/2026",
+      "quarta-feira, 02/12/2026",
     ]);
     expect(screen.getByText("Nenhum agendamento")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();

@@ -369,6 +369,16 @@ Shaverly é uma plataforma de gestão para barbearias com visão de gerenciament
 - **Mínimo de senha do Neon Auth: não verificado.** A documentação do Better Auth dá 8 como padrão e o código usa 8 (`SENHA_MINIMA`); se o projeto exigir mais, o cadastro é recusado e o dono vê a mensagem de tentar de novo, até a constante subir. O teste no projeto de desenvolvimento não foi feito, porque criaria uma conta de verdade no serviço de login.
 - **Sem ADR:** nada de arquitetura muda; a conta é criada pelo mesmo `/sign-up/email` que o `criarContas` e o aceite de convite usam.
 
+## RD-028 — Datas em dd/mm/aaaa, botões de dia, filtro, gráfico, grade e landing
+
+- **Status:** decidido por Lucas em 06/12/2026, por `/grill-me` (issues #258 a #267). Altera as decisões 1, 11 e 33 de `docs/design/sistema.md`, que deixavam a landing, a grade de agenda e os gráficos para depois, e a RD-025, que deixava o gráfico de barras de fora.
+- **Datas:** todo campo de data é digitado em `dd/mm/aaaa`, em texto com máscara e validação, sem o calendário do navegador (que não garante o formato). Por dentro continua a data ISO. As datas por extenso levam o ano.
+- **Cliente:** o dia do agendamento é escolhido em 8 botões (hoje e os 7 seguintes, a regra de antecedência não muda). Domingo e dias sem expediente continuam clicáveis e mostram "Nenhum horário livre neste dia". O balcão mantém o campo de data.
+- **Filtro:** dono e balcão filtram a Agenda e o Histórico por barbeiro ("Todos" é o padrão). O Dashboard já separa por barbeiro.
+- **Gráfico de barras** no Dashboard, em SVG próprio e sem biblioteca: o dono vê uma barra por barbeiro (valor dos serviços); o barbeiro, uma barra por dia do período (exige o valor por dia no backend).
+- **Grade de agenda:** alternador "Lista | Grade", com a lista como padrão. A grade tem linhas de 30 minutos, uma coluna por barbeiro no dia (dono e balcão) ou por dia nos próximos 7 dias (barbeiro), com altura proporcional à duração. A API passa a devolver o `fim`.
+- **Landing page** em `/sobre`, estática, sem CDN e sem a abertura 3D (que segue pausada), com o botão "Conheça o Shaverly" no login e o link "Entrar" de volta.
+
 ## Pergunta de descoberta — Q-007
 
 **Na conta única do cliente, seus próprios agendamentos e históricos de atendimentos de diferentes barbearias deverão aparecer em uma visão consolidada ou separados por barbearia?**

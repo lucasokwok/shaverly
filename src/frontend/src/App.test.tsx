@@ -254,7 +254,7 @@ describe("durante o uso", () => {
     const falsa = sessaoFalsa({ conectado: true });
     render(<App sessao={falsa.sessao} />);
     await screen.findByText(/Pedro/);
-    const mudarDeDia = () => preencher("Dia da agenda", "2026-12-02");
+    const mudarDeDia = () => preencher("Dia da agenda", "02/12/2026");
     return { servidor, mudarDeDia, ...falsa };
   }
 

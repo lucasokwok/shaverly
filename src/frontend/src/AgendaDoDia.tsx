@@ -1,3 +1,4 @@
+import { CampoDeData } from "./CampoDeData.js";
 import { useEffect, useState, type ReactNode } from "react";
 import { alterarSituacao, buscarAgenda, explicar, type AgendaDeUmDia } from "./api.js";
 import { CartaoDeAgendamento, PeloPlano } from "./CartaoDeAgendamento.js";
@@ -89,14 +90,13 @@ export function AgendaDoDia({
       <div className="barra">
         <p>
           <label htmlFor="dia-da-agenda">Dia da agenda</label>{" "}
-          <input
+          <CampoDeData
             id="dia-da-agenda"
-            type="date"
-            value={dia}
-            onChange={(e) => {
+            valor={dia}
+            aoMudar={(novo) => {
               setAviso("");
               setACancelar("");
-              setEscolhido(e.target.value);
+              setEscolhido(novo);
             }}
           />
         </p>

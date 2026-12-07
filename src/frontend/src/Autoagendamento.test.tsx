@@ -84,7 +84,7 @@ async function escolherHorario() {
   await screen.findByLabelText("Serviço");
   escolher("Serviço", "barba");
   escolherProfissional("marcos");
-  escolher("Dia", "2026-12-01");
+  escolher("Dia", "01/12/2026");
   fireEvent.click(await screen.findByRole("radio", { name: "09:15" }));
   // O botao espera o aviso sobre o plano.
   const botao = botaoAgendar();
@@ -133,7 +133,7 @@ describe("autoagendamento", () => {
     escolher("Serviço", "barba");
     expect(profissionais().map((o) => o.value)).toEqual(["sem-preferencia", "marcos"]);
     escolherProfissional("marcos");
-    escolher("Dia", "2026-12-01");
+    escolher("Dia", "01/12/2026");
     fireEvent.click(await screen.findByRole("radio", { name: "09:15" }));
 
     expect(pedidos).toContain(
@@ -150,7 +150,7 @@ describe("autoagendamento", () => {
     await screen.findByLabelText("Serviço");
     escolher("Serviço", "corte");
     escolherProfissional("rafael");
-    escolher("Dia", "2026-12-02");
+    escolher("Dia", "02/12/2026");
 
     expect(await screen.findByText("Nenhum horário livre neste dia.")).toBeTruthy();
   });
@@ -178,7 +178,7 @@ describe("autoagendamento", () => {
 
     expect(await screen.findByText("Agendamento confirmado.")).toBeTruthy();
     const confirmacao = document.body.textContent!.replace(/\s+/g, " ");
-    expect(confirmacao).toContain("Alfa: Barba com Marcos, terça-feira, 01/12, às 09:15. R$ 35,00");
+    expect(confirmacao).toContain("Alfa: Barba com Marcos, terça-feira, 01/12/2026, às 09:15. R$ 35,00");
     expect(pedidos.enviados).toEqual([
       {
         url: `/api/barbearias/${ALFA}/agendamentos`,
@@ -326,7 +326,7 @@ describe("autoagendamento", () => {
     escolher("Serviço", "barba");
     expect(profissionais().some((o) => o.checked)).toBe(false);
     escolherProfissional("sem-preferencia");
-    escolher("Dia", "2026-12-01");
+    escolher("Dia", "01/12/2026");
     fireEvent.click(await screen.findByRole("radio", { name: "09:15" }));
     const botao = botaoAgendar();
     await waitFor(() => expect(botao.disabled).toBe(false));
@@ -499,7 +499,7 @@ describe("cancelamento pelo cliente", () => {
     podeCancelar: true,
   };
   const pergunta =
-    "Cancelar Corte com Rafael, terça-feira, 01/12, às 10:00? " +
+    "Cancelar Corte com Rafael, terça-feira, 01/12/2026, às 10:00? " +
     "Depois de cancelado, só a barbearia pode desfazer.";
   async function abrirAlfa() {
     await screen.findByRole("button", { name: "Alfa" });

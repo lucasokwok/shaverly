@@ -86,9 +86,9 @@ describe("dashboard (RD-024)", () => {
     mudar("Período", "15");
     await vi.waitFor(() => expect(pedidos).toContain("/api/desempenho?periodo=15"));
     mudar("Período", "entre");
-    mudar("De", "2026-11-01");
+    mudar("De", "01/11/2026");
     expect(pedidos).toHaveLength(2);
-    mudar("Até", "2026-11-10");
+    mudar("Até", "10/11/2026");
 
     await vi.waitFor(() =>
       expect(pedidos[2]).toBe("/api/desempenho?periodo=entre&de=2026-11-01&ate=2026-11-10"),

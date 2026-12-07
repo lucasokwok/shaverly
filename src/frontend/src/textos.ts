@@ -37,13 +37,14 @@ export const tomDoAviso = (aviso: string) => (/salvo\.$/i.test(aviso) ? "sucesso
 
 export const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
-// Um dia agendavel, como "terça-feira, 01/12".
+// Um dia agendavel, como "terça-feira, 01/12/2026".
 export const diaPorExtenso = (dia: string) =>
   new Intl.DateTimeFormat("pt-BR", {
     timeZone: "UTC",
     weekday: "long",
     day: "2-digit",
     month: "2-digit",
+    year: "numeric",
   }).format(new Date(`${dia}T00:00:00Z`));
 
 export function quando({ inicio, fuso }: { inicio: string; fuso: string }) {

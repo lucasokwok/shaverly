@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { buscarHorarios, explicar, mensagens } from "./api.js";
+import { CampoDeData } from "./CampoDeData.js";
 
 type Consulta = { servicoId: string; profissionalId: string; data: string };
 
-// O calendario vai de hoje ate o limite; um dia digitado fora dele e explicado (decisao 26).
+// O dia e digitado em dd/mm/aaaa; um dia fora de hoje ate o limite e explicado (decisao 26).
 export function EscolhaDoDia({
   dias,
   escolhido,
@@ -17,15 +18,7 @@ export function EscolhaDoDia({
     <>
       <p>
         <label htmlFor="dia">Dia</label>{" "}
-        <input
-          id="dia"
-          type="date"
-          required
-          min={dias[0]}
-          max={dias.at(-1)}
-          value={escolhido}
-          onChange={(e) => aoEscolher(e.target.value)}
-        />
+        <CampoDeData id="dia" valor={escolhido} aoMudar={aoEscolher} />
       </p>
       {escolhido && !dias.includes(escolhido) && (
         <p role="alert">{mensagens["inicio-alem-do-limite"]}</p>

@@ -1,3 +1,4 @@
+import { CampoDeData } from "./CampoDeData.js";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { explicar } from "./api.js";
 
@@ -58,13 +59,17 @@ export function PorPeriodo<T extends { de: string; ate: string }>({
   const campo = (tipo: string, rotulo: string, valor: string, mudar: (novo: string) => void) => (
     <p>
       <label htmlFor={id + rotulo}>{rotulo}</label>{" "}
-      <input
-        id={id + rotulo}
-        type={tipo}
-        value={valor}
-        placeholder={tipo === "number" ? dados?.de.slice(0, 4) : undefined}
-        onChange={(e) => mudar(e.target.value)}
-      />
+      {tipo === "date" ? (
+        <CampoDeData id={id + rotulo} valor={valor} aoMudar={mudar} />
+      ) : (
+        <input
+          id={id + rotulo}
+          type={tipo}
+          value={valor}
+          placeholder={tipo === "number" ? dados?.de.slice(0, 4) : undefined}
+          onChange={(e) => mudar(e.target.value)}
+        />
+      )}
     </p>
   );
 
