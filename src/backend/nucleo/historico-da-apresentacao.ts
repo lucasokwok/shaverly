@@ -44,7 +44,7 @@ export function periodosDoDia(diaDaSemana: number, trabalhaAosSabados: boolean) 
 }
 
 // mulberry32: um sorteio pequeno e repetivel.
-function sorteio(semente: number) {
+export function sorteio(semente: number) {
   let s = semente >>> 0;
   return () => {
     s = (s + 0x6d2b79f5) >>> 0;

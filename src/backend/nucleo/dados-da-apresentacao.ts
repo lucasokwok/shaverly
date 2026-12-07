@@ -21,7 +21,17 @@ export type BarbeariaDaApresentacao = {
     servicos: { servico: string; titular: number; dependentes: number }[];
   }[];
   destaque?: string;
+  // Clientes e movimento ficticios; sem "desde", so as fichas.
+  historico: {
+    clientes: number;
+    desde?: string;
+    ocupacao?: number;
+    assinantes: { plano: string; situacao: "ativa" | "em-atraso" | "cancelada" }[];
+  };
 };
+
+// O ultimo dia do passado: a vespera da apresentacao.
+export const ULTIMO_DIA_DO_PASSADO = "2026-12-06";
 
 const servico = (
   nome: string,
@@ -72,6 +82,17 @@ export const DADOS_DA_APRESENTACAO: BarbeariaDaApresentacao[] = [
       },
     ],
     destaque: "Rafael Souza",
+    historico: {
+      clientes: 40,
+      desde: "2026-09-07",
+      ocupacao: 0.5,
+      assinantes: [
+        ...Array.from({ length: 4 }, () => ({ plano: "Clube Navalha", situacao: "ativa" as const })),
+        ...Array.from({ length: 2 }, () => ({ plano: "Plano Família", situacao: "ativa" as const })),
+        { plano: "Clube Navalha", situacao: "em-atraso" as const },
+        { plano: "Clube Navalha", situacao: "cancelada" as const },
+      ],
+    },
   },
   {
     nome: "Corte e Estilo Vila Mariana",
@@ -96,6 +117,15 @@ export const DADOS_DA_APRESENTACAO: BarbeariaDaApresentacao[] = [
         ],
       },
     ],
+    historico: {
+      clientes: 12,
+      desde: "2026-11-06",
+      ocupacao: 0.4,
+      assinantes: [
+        { plano: "Mensal Estilo", situacao: "ativa" },
+        { plano: "Mensal Estilo", situacao: "ativa" },
+      ],
+    },
   },
   {
     nome: "Old School Barbearia",
@@ -108,6 +138,7 @@ export const DADOS_DA_APRESENTACAO: BarbeariaDaApresentacao[] = [
       servico("Corte e barba na navalha", 70, 85),
     ],
     planos: [],
+    historico: { clientes: 3, assinantes: [] },
   },
 ];
 
@@ -125,7 +156,7 @@ export function conferirDados(barbearias: BarbeariaDaApresentacao[]): string[] {
   for (const email of repetidos(barbearias.map((b) => b.dono.email))) {
     problemas.push(`e-mail repetido: ${email}`);
   }
-  for (const { nome, dono, profissionais, servicos, planos, destaque } of barbearias) {
+  for (const { nome, dono, profissionais, servicos, planos, destaque, historico } of barbearias) {
     const equipe = profissionais.map((p) => p.nome);
     if (!equipe.includes(dono.nome)) problemas.push(`o dono de ${nome} nao corta`);
     for (const primeiro of repetidos(equipe.map((n) => semAcento(n.split(" ")[0]!)))) {
@@ -145,6 +176,12 @@ export function conferirDados(barbearias: BarbeariaDaApresentacao[]): string[] {
           problemas.push(`plano ${plano.nome} usa servico que a barbearia nao tem: ${usado}`);
         }
       }
+    }
+    for (const { plano } of historico.assinantes) {
+      if (!planos.some((p) => p.nome === plano)) problemas.push(`assinante de plano que ${nome} nao tem: ${plano}`);
+    }
+    if (historico.assinantes.length > historico.clientes) {
+      problemas.push(`${nome} tem mais assinantes que clientes`);
     }
     if (destaque && !equipe.includes(destaque)) {
       problemas.push(`destaque de ${nome} nao e da equipe: ${destaque}`);
