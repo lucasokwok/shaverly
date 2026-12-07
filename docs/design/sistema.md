@@ -19,7 +19,7 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 
 ## Decisões
 
-1. **Escopo:** o sistema adota o painel do protótipo. A animação 3D do bigode e a landing page seguem pausadas.
+1. **Escopo:** o sistema adota o painel do protótipo. A animação 3D do bigode segue pausada; a landing page entra em `/sobre`, sem a abertura 3D (RD-028).
 2. **Telas de entrada** (login, criar conta, completar dados): fundo Linho, logo oficial centralizada, formulário num cartão branco estreito e o slogan "Seu negócio no ritmo certo." em Paytone One.
 3. **Menu da equipe:** lateral, branco, com a logo; o item atual em Oliva Ação com texto Linho. Dono: Agenda · Histórico · Planos. Subconta: Agenda · Histórico, com o histórico na moldura da subconta. Barbeiro: só a Agenda, sem menu lateral.
 4. **Novo agendamento:** um botão no cabeçalho da Agenda abre o formulário acima da lista; ao salvar, fecha e a lista se atualiza.
@@ -29,7 +29,7 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 8. **Celular** (abaixo de 760px): o menu vira uma faixa horizontal no topo, rolável.
 9. **Aviso do sistema:** aparece só quando há problema (sem banco ou sem servidor), como faixa `critical`.
 10. **Selos de situação**, sempre com o texto: agendado `neutral`, concluído `success`, falta `serious`, cancelado (por qualquer motivo) `critical`. Assinatura: pendente `info`, ativa `success`, em atraso `warning`, cancelada `neutral`.
-11. **Agenda do dia:** lista por horário, sem grade por profissional. Cada agendamento é um cartão com faixa à esquerda (Oliva Ação quando agendado; a cor da situação nos demais), horário, cliente, serviço · profissional, selo e ações. A grade fica para os complementos.
+11. **Agenda do dia:** lista por horário, sem grade por profissional. Cada agendamento é um cartão com faixa à esquerda (Oliva Ação quando agendado; a cor da situação nos demais), horário, cliente, serviço · profissional, selo e ações. A grade (alternador "Lista | Grade") entra pela RD-028.
 12. **Fontes e logo:** arquivos dentro do projeto, sem CDN; o protótipo usa as fontes da landing page e o SVG oficial, e o app receberá cópias em `src/frontend/public/`. A logo usa o filtro provisório do protótipo sobre fundo claro.
 13. **Registro:** decisões visuais ficam neste arquivo, não em RDs.
 14. **Botões:** principal (Oliva Ação) para a ação que conclui a tarefa; secundário (contorno) para navegar ou desfazer; destrutivo (contorno `critical`) para cancelar ou marcar falta. Na confirmação de cancelamento, o botão que confirma fica preenchido em `critical`.
@@ -51,7 +51,7 @@ As telas são desenhadas primeiro num **protótipo estático** ([`prototypes/sis
 30. **Menu no computador** (completa a decisão 3): dono com Agenda · Histórico · Dashboard · Barbeiros (com foto, convite e "Sem preferência") · Serviços · Planos (com Assinantes); balcão com Agenda · Histórico.
 31. **Cliente no celular:** topo com o nome da barbearia, "Voltar às barbearias" e o botão da favorita. Agendar numa só página, na ordem serviço, profissional (grade de fotos, "Sem preferência" primeiro), calendário e horários (grade de botões). Barbearias, planos e agendamentos em cartões de largura total.
 32. **Barbeiro no celular:** na Agenda, cartões do dia com botões grandes; em Próximos 7 dias, a comissão do mês em destaque e uma lista por dia; no Dashboard, o período e os próprios números em indicadores empilhados.
-33. **Telas de gestão no computador:** Dashboard do dono com os totais em indicadores e a tabela por profissional, sem gráficos enquanto o conteúdo deles não for definido; Serviços e Assinantes em tabela; Barbeiros com um cartão por pessoa, com foto, convite e escala.
+33. **Telas de gestão no computador:** Dashboard do dono com os totais em indicadores e a tabela por profissional, com o gráfico de barras da RD-028 (uma barra por barbeiro para o dono, uma por dia para o barbeiro); Serviços e Assinantes em tabela; Barbeiros com um cartão por pessoa, com foto, convite e escala.
 34. **Organização do protótipo:** o `index.html` guarda os fluxos clicáveis; as telas novas ficam em `dono.html`, `balcao.html`, `barbeiro.html` e `cliente.html`, e os elementos em [`componentes.html`](../../prototypes/sistema/componentes.html), todos só em HTML e CSS. A identidade das decisões anteriores se mantém, e as telas cobrem o que o app faz, sem função nova.
 36. **Escolhas da aplicação no app** (propostas pela IA, aceitas por João em 06/12/2026): no celular, o selo fica na linha do horário, para um texto longo não espremer o cartão; no histórico, o dependente aparece nos detalhes, não no título; nos próximos 7 dias, o dia vazio é uma linha discreta; ao trocar de seção, o que foi digitado continua lá. Ficam também os textos do Financeiro: "Escolha um período de até 366 dias.", "(mensalidades: … · avulsos: …)" e "(assinaturas: …)". A 35 está na [#212](https://github.com/lucasokwok/shaverly/issues/212).
 

@@ -133,7 +133,7 @@ function Item({ agendamento: a, children }: { agendamento: AgendamentoDoCliente;
   );
 }
 
-// Ex.: "Cancelar Corte com Rafael, terça-feira, 01/12, às 10:00? ...", no fuso da barbearia.
+// Ex.: "Cancelar Corte com Rafael, terça-feira, 01/12/2026, às 10:00? ...", no fuso da barbearia.
 function pergunta({ servico, profissional, inicio, fuso }: Proximo) {
   const momento = new Date(inicio);
   const dia = new Intl.DateTimeFormat("pt-BR", {
@@ -141,6 +141,7 @@ function pergunta({ servico, profissional, inicio, fuso }: Proximo) {
     weekday: "long",
     day: "2-digit",
     month: "2-digit",
+    year: "numeric",
   }).format(momento);
   const hora = new Intl.DateTimeFormat("pt-BR", {
     timeZone: fuso,

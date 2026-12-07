@@ -142,7 +142,7 @@ async function continuarCom(telefone: string) {
 async function preencherHorario() {
   preencher("Serviço", servicoId);
   escolherProfissional(rafael.id);
-  preencher("Dia", "2026-12-01");
+  preencher("Dia", "01/12/2026");
   fireEvent.click(await screen.findByRole("radio", { name: "14:30" }));
 }
 
@@ -191,7 +191,7 @@ describe("agendamento pela barbearia", () => {
     await screen.findByLabelText("Serviço");
     await preencherHorario();
 
-    preencher("Dia", "2027-01-20");
+    preencher("Dia", "20/01/2027");
 
     expect(screen.getByText("Agende de hoje até no máximo 7 dias depois.")).toBeTruthy();
     expect(document.querySelector("input[name=horario]")).toBeNull();
@@ -203,7 +203,7 @@ describe("agendamento pela barbearia", () => {
     await screen.findByText("Cadastro encontrado: Carlos");
     preencher("Serviço", servicoId);
     escolherProfissional("sem-preferencia");
-    preencher("Dia", "2026-12-01");
+    preencher("Dia", "01/12/2026");
     fireEvent.click(await screen.findByRole("radio", { name: "14:30" }));
     await agendarQuandoLiberado();
 
@@ -352,7 +352,7 @@ describe("agendamento pela barbearia", () => {
     preencher("Serviço", servicoId);
     escolherProfissional(rafael.id);
 
-    preencher("Dia", "2026-11-28");
+    preencher("Dia", "28/11/2026");
 
     expect(await screen.findByText("Nenhum horário livre neste dia.")).toBeTruthy();
   });
@@ -608,7 +608,7 @@ describe("agenda do dia e historico", () => {
     expect(await cartao(/Rafael .*Agendado/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Concluir" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Desfazer cancelamento" })).toBeNull();
-    expect((campo("Dia da agenda") as HTMLInputElement).value).toBe("2026-12-01");
+    expect((campo("Dia da agenda") as HTMLInputElement).value).toBe("01/12/2026");
   });
 
   it("mostra pelo plano junto do atendimento (RF-085)", async () => {
@@ -729,7 +729,7 @@ describe("agenda do dia e historico", () => {
     render(<Agenda />);
     await cartao(/Rafael .*Agendado/);
 
-    preencher("Dia da agenda", "2026-11-20");
+    preencher("Dia da agenda", "20/11/2026");
 
     expect(await screen.findByText("Nenhum agendamento neste dia.")).toBeTruthy();
     expect(pedidos).toContain("/api/agendamentos?data=2026-11-20");
