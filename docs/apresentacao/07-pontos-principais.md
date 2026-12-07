@@ -18,10 +18,10 @@ Evidência: [05-historico.md](05-historico.md), [prioridades](../prioridades.md)
 
 - **Começo (relato do Lucas):** chuva de ideias, com tudo o que uma barbearia poderia querer. A visão inicial em `requirements.md` já previa lembretes por WhatsApp, por exemplo.
 - **Durante o desenvolvimento:** passamos a aplicar o YAGNI, só construindo o que era necessário agora. O repositório registra a prática, mas **não usa o termo "YAGNI"**: issues criadas só quando a mudança é planejada, sem backlog antecipado, e a regra "com falta de tempo, corta-se de baixo para cima".
-- **Prioridades em ordem:** seis prioridades (fundação, agenda confiável, acesso e publicação, assinaturas, desempenho, complementos), e cada prioridade só começava com a anterior entregue. Dentro dos complementos, a ordem também era fixa.
+- **Prioridades em ordem:** seis prioridades (fundação, agenda confiável, acesso e publicação, assinaturas, desempenho, complementos), sem datas por etapa. A ordem diz o que vem primeiro, e o que está embaixo é cortado primeiro. Dá para adiantar tarefas de qualquer prioridade, e uma tarefa parada por fator externo não segura as outras. Dentro dos complementos, a ordem também era fixa.
 - **Cortes registrados com motivo (05/12/2026, por falta de tempo):** a integração com o WhatsApp, o segundo adapter de gateway real e os benefícios (regras nunca definidas). Também ficaram para depois a verificação de telefone (RD-017) e os gráficos.
 - **Replanejamento:** as três sprints de 3 dias foram trocadas por prioridades no primeiro dia (RD-013), porque a Sprint 2 acumulava sete entregas e o pagamento todo ficava no fim. Em 05/12 a tela de serviços foi adiantada junto da comissão.
-- **O corte do WhatsApp é a prova do método:** a regra da cobrança não precisou de lembrete externo; o cliente vê os agendamentos ameaçados na própria tela ("sem e-mail nem WhatsApp", RD-023).
+- **Efeito do corte do WhatsApp:** o aviso de não pagamento ficou só na tela do cliente, que vê os agendamentos ameaçados e o horário limite, sem e-mail nem WhatsApp (RD-023).
 
 Evidência: [prioridades](../prioridades.md), RD-013, RD-017, RD-026.
 
