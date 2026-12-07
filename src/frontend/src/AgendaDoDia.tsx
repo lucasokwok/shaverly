@@ -2,6 +2,7 @@ import { CampoDeData } from "./CampoDeData.js";
 import { useEffect, useState, type ReactNode } from "react";
 import { alterarSituacao, buscarAgenda, explicar, type AgendaDeUmDia } from "./api.js";
 import { CartaoDeAgendamento, PeloPlano } from "./CartaoDeAgendamento.js";
+import { FiltroDeBarbeiro } from "./FiltroDeBarbeiro.js";
 import { atendido, hora, rotuloDaMudanca, situacaoLida } from "./textos.js";
 
 // Concluir e a acao principal; as que desfazem sao secundarias (decisao 14).
@@ -18,10 +19,13 @@ export function AgendaDoDia({
   versao,
   aoAlterar,
   acao,
+  barbeiros,
   children,
 }: {
   versao: number;
   aoAlterar: () => void;
+  // Quem pode ser filtrado; o barbeiro nao recebe a lista, pois ja ve so os proprios.
+  barbeiros?: string[];
   // O botao ao lado do dia, e o que ele abre acima da lista.
   acao?: ReactNode;
   children?: ReactNode;
@@ -33,6 +37,7 @@ export function AgendaDoDia({
   const [ocupado, setOcupado] = useState(false);
   // O agendamento cujo cancelamento aguarda confirmacao.
   const [aCancelar, setACancelar] = useState("");
+  const [barbeiro, setBarbeiro] = useState("");
 
   useEffect(() => {
     let atual = true;
@@ -68,7 +73,8 @@ export function AgendaDoDia({
 
   const dia = escolhido || (agenda?.data ?? "");
   // A lista de outro dia nao aparece enquanto a nova carrega.
-  const agendamentos = agenda?.data === dia ? agenda.agendamentos : null;
+  const doDia = agenda?.data === dia ? agenda.agendamentos : null;
+  const agendamentos = barbeiro ? (doDia?.filter((a) => a.profissional === barbeiro) ?? null) : doDia;
 
   async function alterar(id: string, situacao: string) {
     setACancelar("");
@@ -100,13 +106,18 @@ export function AgendaDoDia({
             }}
           />
         </p>
+        <FiltroDeBarbeiro barbeiros={barbeiros} valor={barbeiro} aoMudar={setBarbeiro} />
         {acao}
       </div>
       {children}
       <p role="status" className="erro">
         {aviso}
       </p>
-      {agendamentos?.length === 0 && <p className="estado">Nenhum agendamento neste dia.</p>}
+      {agendamentos?.length === 0 && (
+        <p className="estado">
+          {doDia?.length ? "Nenhum agendamento deste barbeiro neste dia." : "Nenhum agendamento neste dia."}
+        </p>
+      )}
       <ul className="lista">
         {agendamentos?.map((a) => (
           <CartaoDeAgendamento

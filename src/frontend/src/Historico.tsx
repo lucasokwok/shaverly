@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { buscarHistorico, explicar, type HistoricoDoCliente } from "./api.js";
 import { CartaoDeAgendamento, Valor } from "./CartaoDeAgendamento.js";
+import { FiltroDeBarbeiro } from "./FiltroDeBarbeiro.js";
 import { quando, situacaoLida } from "./textos.js";
 
-export function Historico() {
+export function Historico({ barbeiros }: { barbeiros?: string[] }) {
   const [telefone, setTelefone] = useState("");
   const [historico, setHistorico] = useState<HistoricoDoCliente | null>(null);
   const [aviso, setAviso] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const [barbeiro, setBarbeiro] = useState("");
 
   async function consultar(evento: FormEvent) {
     evento.preventDefault();
@@ -46,9 +48,12 @@ export function Historico() {
       {historico?.cadastro && (
         <>
           <h3>Histórico de {historico.cadastro.nome}</h3>
+          <FiltroDeBarbeiro barbeiros={barbeiros} valor={barbeiro} aoMudar={setBarbeiro} />
           {historico.agendamentos.length === 0 && <p className="estado">Nada no histórico ainda.</p>}
           <ul className="lista">
-            {historico.agendamentos.map((a) => (
+            {historico.agendamentos
+              .filter((a) => !barbeiro || a.profissional === barbeiro)
+              .map((a) => (
               <CartaoDeAgendamento
                 key={a.id}
                 quando={quando(a)}
