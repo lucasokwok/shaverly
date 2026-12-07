@@ -9,8 +9,8 @@ Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde e
 **A apresentação começa aqui, antes de qualquer tecnologia.** A origem é a experiência de quem usa barbearia (relato do Lucas e do João: o repositório não tem pesquisa de mercado, então apresente como vivência, não como dado).
 
 - **O cenário:** as barbearias já têm aplicativos, mas os que a dupla usa são ruins e faltam funcionalidades.
-- **A dor, em uma história:** o Lucas tem plano na barbearia dele, e o app não controla as cotas. Um dia foi cortar o cabelo e só ao chegar o barbeiro avisou que aquele agendamento seria **avulso**, e não pelo plano. O cliente descobre a cobrança na porta, e o barbeiro faz a conta de cabeça.
-- **Uma segunda dor:** na barbearia do Lucas nenhum plano inclui **dependentes**. Quem leva o filho paga avulso, ou não compra o plano.
+- **A dor, em uma história:** o Lucas tem plano na barbearia dele, e o app não controla as cotas. Um dia foi cortar o cabelo e só ao chegar o barbeiro avisou que aquele agendamento seria **avulso**, e não pelo plano. O aviso veio tarde demais, quando o cliente já estava lá.
+- **Uma segunda dor:** na barbearia do Lucas nenhum plano inclui **dependentes**.
 - **O que isso significa:** a falha não é de tecnologia. O app não sabe quanto do plano ainda resta, então a conversa difícil acontece no balcão, na hora errada.
 
 **Como o Shaverly responde (cada resposta vira um ponto do roteiro):**
@@ -32,7 +32,7 @@ Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde e
 **Sim, foi feito por feature.** Cada mudança nasceu de uma issue, ganhou uma branch curta (`feat/<n>-<assunto>`) e entrou por um PR. A `main` ficou protegida: nada foi commitado direto nela.
 
 - **Vertical por feature, horizontal por PR:** a regra do `shaverly-fluxo` manda fatiar na vertical, e as *features* foram entregues completas, uma de cada vez, da regra à tela. Mas, quando a feature passava de 300 linhas, o corte dentro dela foi **por camada**: núcleo, depois API, depois telas. O sem preferência saiu em três PRs, o critério ([#167](https://github.com/lucasokwok/shaverly/pull/167)), a API ([#168](https://github.com/lucasokwok/shaverly/pull/168)) e as telas ([#169](https://github.com/lucasokwok/shaverly/pull/169)). Planos e assinatura seguiram o mesmo caminho (API #96, tela #98, #100, #102 e assim por diante). O login também: backend ([#44](https://github.com/lucasokwok/shaverly/pull/44)) e depois a tela. Cada PR tinha testes e passava no CI, mas só o último deles entregava algo que o usuário via. Diga isso com franqueza: o ideal do processo era vertical, e na prática o limite de tamanho empurrou para um corte por camada.
-- **Limite de tamanho:** até 300 linhas por PR; de 301 a 500 é alerta amarelo; acima disso, divide-se a issue. A regra nasceu depois que os nossos primeiros PRs (#23, #25 e #33) passaram de milhares de linhas; a issue foi aberta pelo João ([#54](https://github.com/lucasokwok/shaverly/issues/54)). Veja a seção 13.
+- **Limite de tamanho:** até 300 linhas por PR; de 301 a 500 é alerta amarelo; acima disso, divide-se a issue. A regra nasceu depois que os nossos primeiros PRs (#23, #25 e #33) passaram de milhares de linhas; a issue foi aberta pelo João ([#54](https://github.com/lucasokwok/shaverly/issues/54)). Veja a seção 14.
 - **Ordem decidida antes de codar:** a RD-026 fixa a ordem (sem preferência, destaque, barbeiros, convite, agenda de 7 dias, fotos) e manda cortar de trás para a frente se faltar tempo.
 - **Sem backlog antecipado:** a issue é criada quando o trabalho vai ser feito, e o plano e os cortes ficam em `docs/prioridades.md`.
 - **Cuidado ao afirmar:** a *organização do trabalho* é por feature. A *estrutura de pastas* do código é por camada (`nucleo/` e `casca/`), não por feature. Se perguntarem, diga isso.
