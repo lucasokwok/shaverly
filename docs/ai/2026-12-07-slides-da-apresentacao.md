@@ -15,7 +15,7 @@ Corrigir contradições do roteiro e criar os slides na mesma branch, com prints
 
 ## O que a equipe decidiu ou rejeitou
 
-Lucas pediu que os slides entrassem na mesma branch, sem merge ainda, e que tivessem prints e logos. A revisão do conteúdo dos slides está pendente.
+Lucas pediu que os slides entrassem na mesma branch, sem merge ainda, e que tivessem prints e logos. Na revisão, Lucas rejeitou a frase de fechamento da abertura e o slogan da capa, que passou a ter só a logo e os nomes completos.
 
 ## Erros ou limites da IA
 
