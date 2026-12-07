@@ -220,3 +220,28 @@ Evidência: [registro de IA](../ai/README.md).
 - **Site publicado:** confirme antes que o último deploy inclui os merges mais recentes.
 - **Plano B:** sistema local (`npm run db:up`, `npm run db:preparar`, `npm run dev`) ou `npm run check` ([01-demo.md](01-demo.md)).
 - **Não há teste automatizado de navegador.** O fluxo completo foi feito à mão no site e no sandbox.
+
+## 16. Prints de tela para os slides
+
+**Não foram gerados ainda.** Quando for pedido para montar os slides, capturar estas quatro telas antes, com o Playwright, e salvar em uma pasta de imagens da apresentação. Barbearia da apresentação: **Navalha de Ouro Barbearia**.
+
+**Como capturar:**
+- **De onde:** site publicado, com os dados fictícios da demonstração. Confirmar antes se o último deploy é o da `main`.
+- **Tamanho:** desktop. Mesmo enquadramento nos quatro, para ficarem coerentes no slide.
+- **Contas:** os e-mails e as senhas ficam em `credenciais-demo.local.md`, ignorado pelo git. **Não copiar e-mail nem senha para o documento, para os slides ou para o nome do arquivo.**
+- **Regra de ouro:** não clicar em "Confirmar" no agendamento. Parar na tela com o aviso, para não criar agendamento nos dados da demo.
+- **Conferir antes de salvar:** nenhum dado real ou segredo visível, e a barbearia no cabeçalho é a Navalha de Ouro.
+
+| # | Tela | Conta (da demo) | O que precisa aparecer | Slide |
+|---|---|---|---|---|
+| 1 | Agendamento com o aviso do plano, antes de confirmar | Camila Duarte (cliente que assina o plano na Navalha de Ouro) | O texto "Este agendamento está incluso no plano." depois de escolher serviço, profissional, dia e horário. Escolher um serviço incluso no plano e um horário dentro do ciclo pago | Abertura: a dor. Fica ao lado do print do outro aplicativo |
+| 2 | "Minha assinatura" com o saldo | Camila Duarte | O saldo do ciclo separado entre titular e dependentes | Abertura: a dor, e planos |
+| 3 | Escolha do profissional com "Sem preferência" | Camila Duarte | "Sem preferência" como primeira opção, as fotos e a estrela no destaque (Rafael Souza) | Diferenciais |
+| 4 | Financeiro do dono | Marcos Andrade (dono da Navalha de Ouro) | Recebidos, a receber, atraso e comissões, no período com mais dados | Diferenciais e split |
+
+**Ao lado do print 1:** o print do outro aplicativo, tirado pelo Lucas, que mostra o preço de avulso antes de confirmar. Ocultar o nome do aplicativo e da barbearia. A legenda é o contraste: lá o valor de avulso aparece antes de confirmar e só depois muda, aqui o aviso vem antes.
+
+**Se algo não aparecer como esperado:**
+- **Sem saldo no print 2:** a assinatura da Camila pode estar com o ciclo vencido. Conferir a situação dela antes de capturar.
+- **Sem destaque no print 3:** conferir se o dono definiu o destaque. A estrela aparece mesmo com a prioridade desligada.
+- **Financeiro vazio no print 4:** escolher outro período, pois a barbearia tem cerca de 3 meses de histórico fictício.
