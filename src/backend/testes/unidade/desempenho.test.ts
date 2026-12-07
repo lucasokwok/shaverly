@@ -68,23 +68,23 @@ describe("valor dos servicos por dia (RD-028)", () => {
     const atendimentos = [feito("2026-12-04", 4000), feito("2026-12-02", 5000), feito("2026-12-02", 3500)];
 
     expect(valorPorDia(atendimentos, "2026-12-01", "2026-12-05")).toEqual([
-      { dia: "2026-12-01", valorCentavos: 0 },
-      { dia: "2026-12-02", valorCentavos: 8500 },
-      { dia: "2026-12-03", valorCentavos: 0 },
-      { dia: "2026-12-04", valorCentavos: 4000 },
-      { dia: "2026-12-05", valorCentavos: 0 },
+      { dia: "2026-12-01", valorCentavos: 0, atendimentos: 0 },
+      { dia: "2026-12-02", valorCentavos: 8500, atendimentos: 2 },
+      { dia: "2026-12-03", valorCentavos: 0, atendimentos: 0 },
+      { dia: "2026-12-04", valorCentavos: 4000, atendimentos: 1 },
+      { dia: "2026-12-05", valorCentavos: 0, atendimentos: 0 },
     ]);
   });
 
   it("atravessa a virada do mes e do ano", () => {
     expect(valorPorDia([feito("2027-01-01", 100)], "2026-12-30", "2027-01-01")).toEqual([
-      { dia: "2026-12-30", valorCentavos: 0 },
-      { dia: "2026-12-31", valorCentavos: 0 },
-      { dia: "2027-01-01", valorCentavos: 100 },
+      { dia: "2026-12-30", valorCentavos: 0, atendimentos: 0 },
+      { dia: "2026-12-31", valorCentavos: 0, atendimentos: 0 },
+      { dia: "2027-01-01", valorCentavos: 100, atendimentos: 1 },
     ]);
   });
 
   it("um periodo de um dia so tem esse dia", () => {
-    expect(valorPorDia([], "2026-12-01", "2026-12-01")).toEqual([{ dia: "2026-12-01", valorCentavos: 0 }]);
+    expect(valorPorDia([], "2026-12-01", "2026-12-01")).toEqual([{ dia: "2026-12-01", valorCentavos: 0, atendimentos: 0 }]);
   });
 });

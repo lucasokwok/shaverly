@@ -48,6 +48,21 @@ describe("grafico de barras", () => {
     expect(rotulos[0]).toBe("01/12");
   });
 
+  it("mostra sobre a barra o texto de marca quando a barra o traz, em vez do valor (#284)", () => {
+    const { container } = render(
+      <GraficoDeBarras
+        titulo="Valor"
+        barras={[
+          { rotulo: "01/12", valorCentavos: 4000, sobre: "2", detalhe: "2 serviços" },
+          { rotulo: "02/12", valorCentavos: 0, sobre: "0" },
+        ]}
+      />,
+    );
+
+    expect(Array.from(container.querySelectorAll("text.valor")).map((t) => t.textContent)).toEqual(["2", "0"]);
+    expect(texto(container)).toContain("01/12: 2 serviços, R$ 40,00");
+  });
+
   it("nao desenha nada sem barras", () => {
     const { container } = render(<GraficoDeBarras titulo="Valor" barras={[]} />);
     expect(container.querySelector("svg")).toBeNull();

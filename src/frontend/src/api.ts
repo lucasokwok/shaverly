@@ -605,7 +605,9 @@ const desempenho = z.object({
   linhas: z.array(soma.extend({ profissional: z.string() })),
   total: soma,
   // O valor dos servicos de cada dia do periodo (RD-028).
-  dias: z.array(z.object({ dia: z.string(), valorCentavos: z.number() })).default([]),
+  dias: z
+    .array(z.object({ dia: z.string(), valorCentavos: z.number(), atendimentos: z.number().default(0) }))
+    .default([]),
 });
 export type Desempenho = z.infer<typeof desempenho>;
 
