@@ -12,6 +12,7 @@ Pacote pedido na véspera da apresentação: gráfico de barras no Dashboard, gr
 ## O que a IA propôs
 
 - Dividir em 10 fatias, uma issue e um PR cada, para respeitar o limite de tamanho, na ordem: datas, botões de dia, filtro, agregado por dia, gráfico, landing, botão no login, `fim` na API, grade do dia e grade de 7 dias.
+- **Fatia 4a (#261):** `valorPorDia` no núcleo (soma por dia e zero nos dias sem atendimento, do primeiro ao último dia), o `dia` no fuso da barbearia no repositório e o campo `dias` na resposta de `/api/desempenho`. A autorização não mudou: o barbeiro continua vendo só os próprios.
 - **Fatia 3 (#260):** `FiltroDeBarbeiro` ("Barbeiro: Todos") na Agenda do dia e no Histórico, filtrando no frontend pelo nome completo do barbeiro; escondido para o barbeiro e quando há menos de dois. Os nomes vêm dos serviços do catálogo.
 - **Fatia 2 (#259):** os 8 botões de dia no agendamento do cliente (`BotoesDeDia`), no lugar do campo de data; o balcão manteve o campo.
 - **Fatia 1 (#258):** `data.ts` com as conversões puras (`paraTexto`, `deTexto`, `mascarar`) e `CampoDeData`, um campo de texto com máscara que só avisa uma data completa e válida. Trocou o `type="date"` de "Dia", "Dia da agenda", "De" e "Até". As datas por extenso passaram a levar o ano, inclusive na confirmação de cancelamento.
@@ -26,6 +27,7 @@ Lucas escolheu o campo de texto com máscara, mesmo perdendo o calendário do na
 
 ## Como foi verificado
 
+- Fatia 4a (#261): 3 testes de unidade da função pura e 2 de integração (dono e barbeiro), vistos falhar antes; suíte inteira do backend com banco local: 615 testes passando (os testes rodaram com `DATABASE_URL` local, pois o `.env` aponta para o Neon).
 - Fatia 3 (#260): 4 testes novos (agenda, aviso sem atendimento, filtro escondido e histórico), 3 vistos falhar antes; 234 testes do frontend passando em 3 rodadas. O stub do histórico só passou depois de incluir o campo `dependente`, que o esquema do frontend exige.
 - Fatia 2 (#259): `BotoesDeDia` (8 botões: hoje e os 7 seguintes, com dia da semana e dd/mm), 3 testes novos escritos antes e vistos falhar; o teste do autoagendamento passou a clicar no botão. 230 testes do frontend passando em 5 rodadas seguidas.
 - Fatia 1: 17 testes novos (conversões e campo), escritos antes e vistos falhar; 226 testes do frontend passando; tipos e lint sem erro.
