@@ -11,11 +11,11 @@ Corrigir contradições do roteiro e criar os slides na mesma branch, com prints
 
 ## O que a IA propôs
 
-19 slides em `.pptx`, com PDF de reserva, na paleta e nas fontes da marca, com o conteúdo de `docs/apresentacao/` e notas do apresentador. Prints do site publicado com contas fictícias. Logos do Simple Icons (CC0) e, para o Playwright, do Devicon (MIT).
+20 slides em `.pptx`, com PDF de reserva, na paleta e nas fontes da marca, com o conteúdo de `docs/apresentacao/` e notas do apresentador. Prints do site publicado com contas fictícias. Logos do Simple Icons (CC0) e, para o Playwright, do Devicon (MIT).
 
 ## O que a equipe decidiu ou rejeitou
 
-Lucas pediu que os slides entrassem na mesma branch, sem merge ainda, e que tivessem prints e logos. Na revisão, Lucas rejeitou a frase de fechamento da abertura e o slogan da capa, que passou a ter só a logo e os nomes completos. Também tirou a frase do slide do problema, trocou o texto do sem preferência e pediu o caso de pedidos simultâneos nas regras de negócio.
+Lucas pediu que os slides entrassem na mesma branch, sem merge ainda, e que tivessem prints e logos. Na revisão, Lucas rejeitou a frase de fechamento da abertura e o slogan da capa, que passou a ter só a logo e os nomes completos. Também tirou a frase do slide do problema, trocou o texto do sem preferência e pediu o caso de pedidos simultâneos nas regras de negócio, a frase "Nunca confie no frontend" e um slide de planos e situações da assinatura.
 
 ## Erros ou limites da IA
 
