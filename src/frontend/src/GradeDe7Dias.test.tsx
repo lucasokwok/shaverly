@@ -82,7 +82,10 @@ describe("grade dos proximos 7 dias do barbeiro (RD-028)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Andre/ }));
 
-    expect(within(screen.getByRole("listitem")).getByText(/Andre/)).toBeTruthy();
+    const painel = screen.getByRole("dialog", { name: "Agendamento selecionado" });
+    expect(within(painel).getByText(/Andre/)).toBeTruthy();
+    fireEvent.click(within(painel).getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("sem agendamentos na semana, avisa e nao desenha a grade", async () => {

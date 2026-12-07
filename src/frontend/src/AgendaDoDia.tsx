@@ -5,6 +5,7 @@ import { alterarSituacao, buscarAgenda, explicar, type AgendaDeUmDia } from "./a
 import { CartaoDeAgendamento, PeloPlano } from "./CartaoDeAgendamento.js";
 import { FiltroDeBarbeiro } from "./FiltroDeBarbeiro.js";
 import { GradeDeHorarios } from "./GradeDeHorarios.js";
+import { PainelDoAgendamento } from "./PainelDoAgendamento.js";
 import { atendido, hora, rotuloDaMudanca, situacaoLida } from "./textos.js";
 
 // Concluir e a acao principal; as que desfazem sao secundarias (decisao 14).
@@ -198,7 +199,9 @@ export function AgendaDoDia({
             selecionado={selecionado}
             aoSelecionar={setSelecionado}
           />
-          {marcado && <ul className="lista">{cartao(marcado)}</ul>}
+          {marcado && (
+            <PainelDoAgendamento aoFechar={() => setSelecionado("")}>{cartao(marcado)}</PainelDoAgendamento>
+          )}
         </>
       )}
       {!emGrade && <ul className="lista">{agendamentos?.map(cartao)}</ul>}

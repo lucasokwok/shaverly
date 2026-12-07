@@ -57,7 +57,7 @@ export function Login({
       <button type="button" onClick={aoSerConvidado}>
         Sou barbeiro convidado
       </button>{" "}
-      <a className="botao" href="/sobre">
+      <a className="botao principal canto" href="/sobre">
         Conheça o Shaverly
       </a>
     </section>
