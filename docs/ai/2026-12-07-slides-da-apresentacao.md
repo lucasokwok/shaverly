@@ -11,7 +11,7 @@ Corrigir contradições do roteiro e criar os slides na mesma branch, com prints
 
 ## O que a IA propôs
 
-16 slides em `.pptx`, com PDF de reserva, na paleta e nas fontes da marca, com o conteúdo de `docs/apresentacao/` e notas do apresentador. Prints do site publicado com contas fictícias. Logos do Simple Icons (CC0) e, para o Playwright, do Devicon (MIT).
+15 slides em `.pptx`, com PDF de reserva, na paleta e nas fontes da marca, com o conteúdo de `docs/apresentacao/` e notas do apresentador. Prints do site publicado com contas fictícias. Logos do Simple Icons (CC0) e, para o Playwright, do Devicon (MIT).
 
 ## O que a equipe decidiu ou rejeitou
 
