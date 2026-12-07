@@ -33,7 +33,7 @@ export function EscolhaDeProfissional({
         {profissionais.length > 0 && (
           <label className="opcao">
             {opcao(SEM_PREFERENCIA)}
-            <span className="avatar" aria-hidden="true">
+            <span className="avatar grande" aria-hidden="true">
               ?
             </span>{" "}
             Sem preferência
@@ -46,9 +46,9 @@ export function EscolhaDeProfissional({
             <label key={p.id} className="opcao">
               {opcao(p.id)}
               {barbeiro?.foto ? (
-                <img className="avatar" src={barbeiro.foto} alt="" />
+                <img className="avatar grande" src={barbeiro.foto} alt="" />
               ) : (
-                <span className="avatar" aria-hidden="true">
+                <span className="avatar grande" aria-hidden="true">
                   {Array.from(rotulo)[0]!.toUpperCase()}
                 </span>
               )}{" "}
