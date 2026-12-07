@@ -6,7 +6,7 @@ Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde e
 
 **Sim, foi feito por feature.** Cada mudança nasceu de uma issue, ganhou uma branch curta (`feat/<n>-<assunto>`) e entrou por um PR. A `main` ficou protegida: nada foi commitado direto nela.
 
-- **Fatia vertical:** uma feature grande foi entregue em PRs pequenos, cada um com um comportamento que dá para ver. Exemplo: o agendamento sem preferência saiu em três PRs, com o critério ([#167](https://github.com/lucasokwok/shaverly/pull/167)), a API ([#168](https://github.com/lucasokwok/shaverly/pull/168)) e as telas ([#169](https://github.com/lucasokwok/shaverly/pull/169)). Outro exemplo é o login, com o backend ([#44](https://github.com/lucasokwok/shaverly/pull/44)) e depois a tela.
+- **Vertical por feature, horizontal por PR:** a regra do `shaverly-fluxo` manda fatiar na vertical, e as *features* foram entregues completas, uma de cada vez, da regra à tela. Mas, quando a feature passava de 300 linhas, o corte dentro dela foi **por camada**: núcleo, depois API, depois telas. O sem preferência saiu em três PRs, o critério ([#167](https://github.com/lucasokwok/shaverly/pull/167)), a API ([#168](https://github.com/lucasokwok/shaverly/pull/168)) e as telas ([#169](https://github.com/lucasokwok/shaverly/pull/169)). Planos e assinatura seguiram o mesmo caminho (API #96, tela #98, #100, #102 e assim por diante). O login também: backend ([#44](https://github.com/lucasokwok/shaverly/pull/44)) e depois a tela. Cada PR tinha testes e passava no CI, mas só o último deles entregava algo que o usuário via. Diga isso com franqueza: o ideal do processo era vertical, e na prática o limite de tamanho empurrou para um corte por camada.
 - **Limite de tamanho:** até 300 linhas por PR; de 301 a 500 é alerta amarelo; acima disso, divide-se a issue. A regra nasceu de uma observação nossa: PRs das aulas e os nossos #23, #25 e #33 tinham milhares de linhas ([issue #54](https://github.com/lucasokwok/shaverly/issues/54)).
 - **Ordem decidida antes de codar:** a RD-026 fixa a ordem (sem preferência, destaque, barbeiros, convite, agenda de 7 dias, fotos) e manda cortar de trás para a frente se faltar tempo.
 - **Sem backlog antecipado:** a issue é criada quando o trabalho vai ser feito, e o plano e os cortes ficam em `docs/prioridades.md`.
@@ -38,6 +38,7 @@ Evidência: [04-testes.md](04-testes.md).
 
 ## 4. Arquitetura
 
+- **É um monólito modular:** uma só aplicação (um repositório com `src/backend` e `src/frontend`, publicada como um site e uma função de API), dividida em módulos de domínio, e não em serviços separados. Os microsserviços foram descartados por custo de rede e operação sem necessidade ([ADR 0002](../adr/0002-monolito-modular-fcis.md)).
 - **Núcleo funcional e casca imperativa:** `nucleo/` não importa banco, HTTP, relógio nem aleatoriedade, e o ESLint impede a importação ([ADR 0002](../adr/0002-monolito-modular-fcis.md), `testes/unidade/fronteira-do-nucleo.test.ts`).
 - **Portas e adapters:** o domínio conhece só a porta do gateway.
 - **Segurança no backend:** a autorização é decidida por função pura e a rota sem ação declarada é recusada. Todo dado de gestão é limitado à barbearia do usuário, e o conflito de horário é garantido pelo banco.
@@ -70,7 +71,8 @@ O processo era perguntar (`/grill-me`) antes de codar. As perguntas e propostas 
 
 | Cenário | O que a IA levantou | Decisão humana |
 |---|---|---|
-| **Cliente deixa de pagar** | O que fazer com os agendamentos "pelo plano" do ciclo seguinte e com o atendimento que já aconteceu quando o aviso chega tarde | Cancelar se não houver pagamento até 2h antes (a proposta inicial, de cancelar na hora, não dava prazo ao cliente). O atendimento já realizado fica como **"pelo plano · não pago"**; transformá-lo em avulso foi rejeitado ([registro](../ai/2026-12-04-cancelamento-por-falta-de-pagamento.md)) |
+| **Agendamento que cai no próximo ciclo do plano** | O que fazer com um atendimento marcado depois do fim do ciclo pago, quando a próxima mensalidade ainda não foi cobrada | Com a assinatura ativa, ele **já conta na cota do ciclo seguinte, presumindo que o pagamento virá** (issue #113). Se o pagamento é confirmado, nada muda. Se o gateway avisa que não foi pago, o agendamento é cancelado, a menos que o pagamento seja confirmado até 2h antes do início; com o aviso a menos de 2h, cancela na hora. Ninguém desfaz esse cancelamento, e um pagamento posterior não o restaura. Avulsos e agendamentos do ciclo pago continuam |
+| **O cenário mais improvável: "pelo plano · não pago"** | O atendimento já aconteceu quando o aviso de não pagamento chega tarde. A IA poupou o já realizado e, diante da discordância sobre transformá-lo em avulso, apresentou quatro alternativas | O atendimento fica no histórico como **"pelo plano · não pago"**, e volta a "pelo plano" se o pagamento chegar; transformá-lo em avulso foi rejeitado ([registro](../ai/2026-12-04-cancelamento-por-falta-de-pagamento.md)). O cliente vê no sistema os agendamentos ameaçados e o horário limite de cada um, sem e-mail nem WhatsApp |
 | **Não pagamento impossível de demonstrar** | Sem botões de simulação na assinatura ativa, o não pagamento não podia ser provocado pela tela | Botões de simulação aceitos ([registro](../ai/2026-12-05-aviso-de-nao-pagamento.md)) |
 | **Cancelamento sem tarefa agendada** | Aplicar o prazo na primeira consulta ou alteração da agenda depois do limite, sem *job* | Aceito |
 | **Convite por e-mail** | A IA recusou a conversão automática de conta por e-mail ou propôs um código presencial, apontando que, sem verificação, quem souber o e-mail e criar a conta antes do barbeiro entra no lugar dele | Lucas **aceitou o risco**, só com e-mail nunca usado, e deixou o convite do Neon Auth para avaliar depois |
@@ -89,7 +91,67 @@ Também vale contar onde a IA errou: disse que o convite por e-mail exigiria con
 - **Conta do balcão** gerada pelo dono, com e-mail e senha mostrados uma única vez.
 - **Isolamento entre barbearias:** o dono da segunda barbearia não vê nada da primeira.
 
-## 9. Skills: `/grill-me`, `/to-spec` e o fluxo que adaptamos
+## 9. Regras de negócio que mostram domínio do projeto
+
+Cada regra tem origem numa RD e é decidida por uma função pura, testada sem banco.
+
+**Agenda e situação do agendamento (RD-014, RD-015)**
+- **Só 7 dias à frente** (RF-035): agenda-se de hoje até 7 dias depois, no fuso da barbearia. Hoje, só horários que ainda não começaram, sem antecedência mínima.
+- **Falta e conclusão só a partir do início** (RF-038): a barbearia não marca "falta" antes do horário, e o sistema não impõe tolerância. Está em `nucleo/situacao.ts` (`agora >= inicio`).
+- **Cancelar vale antes, durante ou depois do horário**, e cancelamento e falta liberam o horário. Concluir antes do fim libera o tempo restante.
+- **Passou do fim sem ninguém mexer?** O sistema presume concluído (RF-039).
+- **Desfazer só antes do fim**, e a troca é recusada se o horário já foi ocupado por outro agendamento.
+- **Cancelamento feito pelo sistema** (falta de pagamento ou fim da assinatura) **não é desfeito por ninguém**. O campo `canceladoPor` guarda quem cancelou.
+- **Conflito garantido pelo banco** (restrição de sobreposição), e o mesmo titular tem uma reserva por vez e até 4 por cadastro (RD-016).
+
+**Clientes (RD-009)**
+- O telefone identifica o cadastro. O dependente fica sob o responsável. Agendar sem telefone não cria cadastro.
+
+**Direcionamento "sem preferência" (RD-011, RD-026)**
+1. O cliente vê os horários livres de todos os profissionais vinculados ao serviço e não escolhe um. A confirmação diz quem foi atribuído.
+2. **Destaque primeiro:** se o dono ligou "Priorizar o destaque" (começa desligado) e o destaque está livre e faz o serviço, ele recebe o pedido.
+3. **Critério do dono:** "menos atendimentos" ou "aleatório". No primeiro, o empate é resolvido por sorteio.
+4. **Quem conta como atendimento:** só agendados e concluídos **no mês do horário escolhido**. Falta e cancelado não contam.
+5. **Se o escolhido foi ocupado por outro pedido** no mesmo instante, tenta-se o próximo da ordem.
+6. O sorteio entra no núcleo como valor, então a ordem é testável sem aleatoriedade (`ordemDeAtribuicao`).
+
+**Planos e cotas (RD-023)**
+- O dono cria o plano com serviços e quantidades; o plano não é editado, só desativado, e quem já assina não é afetado.
+- A cota do titular e a dos dependentes são separadas, e a dos dependentes é uma só, dividida entre todos.
+- **Cancelar devolve a cota, falta consome**, e desfazer recalcula.
+- Um agendamento avulso nunca vira "pelo plano", mesmo que uma cota seja liberada depois.
+- Sem saldo ou com serviço fora do plano, o agendamento sai avulso, e a tela avisa antes de confirmar.
+- **Só o aviso do gateway ativa** a assinatura. Uma assinatura em andamento por barbearia (RF-080).
+- **Cancelar a assinatura:** as cobranças param na hora, o saldo vale até o fim do ciclo pago e não há reembolso pelo sistema (RF-087).
+- **Em atraso:** sem carência. Os agendamentos já marcados pelo plano continuam, mas novos saem avulsos (RF-086).
+- **Taxa do Shaverly de 10%**, igual para todas, sobre o valor líquido (RF-081).
+
+**Perfis (RD-018)**
+- O barbeiro só vê a própria agenda e a própria comissão. O dono da segunda barbearia não vê nada da primeira.
+
+## 10. Tecnologias e para que serviram
+
+| Tecnologia | Para que foi usada |
+|---|---|
+| **TypeScript** (Node 24, npm workspaces) | Uma só linguagem no backend e no frontend, em um repositório com dois pacotes |
+| **Fastify** | A API HTTP. Também repassa o login ao Neon Auth, pelo nosso endereço |
+| **Zod** | Validação de entrada nas rotas e no frontend |
+| **PostgreSQL 17** | O banco. Garante o conflito de horário com uma restrição de sobreposição |
+| **Docker** (`compose.yaml`) | Sobe o PostgreSQL local com `npm run db:up`, com *healthcheck*, para desenvolver e rodar os testes de integração com banco real |
+| **Neon** | PostgreSQL serverless na nuvem, o banco de produção e dos dados da demo |
+| **Drizzle ORM e drizzle-kit** | Esquema, consultas e migrações do banco |
+| **Neon Auth** | Contas, senhas e emissão do token do login por e-mail e senha. O backend confere o token com a biblioteca **jose** e consulta a liberação de acesso a cada pedido ([ADR 0007](../adr/0007-neon-auth-com-repasse.md)) |
+| **React 19 e Vite** | A interface (as telas dos três perfis) |
+| **Vitest, Testing Library e jsdom** | Testes do núcleo, da API com banco real e das telas |
+| **ESLint** | Qualidade do código e a fronteira do núcleo, que não pode importar banco, HTTP ou relógio |
+| **GitHub Actions** | CI obrigatório para o merge: tipos, lint, testes, build e `npm audit` |
+| **Vercel** | Hospedagem: o frontend estático e a API como função serverless, na região de São Paulo. O deploy é manual ([ADR 0008](../adr/0008-publicacao-na-vercel.md)) |
+| **Asaas (sandbox)** | O gateway real: assinatura recorrente, página de pagamento, *webhook* e split |
+| **Playwright** | Conferir as telas no navegador e criar os clientes da demonstração. Ainda não há teste automatizado de navegador |
+
+**Atenção ao Better Auth:** o Better Auth foi avaliado como alternativa no ADR 0007 (rodaria no nosso backend, com tabelas e sessões sob nossa responsabilidade) e **não foi adotado**. O login usa o Neon Auth. Se a ideia é dizer que o Better Auth está por baixo do Neon Auth, confirme na documentação do Neon antes, porque o repositório não afirma isso.
+
+## 11. Skills: `/grill-me`, `/to-spec` e o fluxo que adaptamos
 
 **Comprovado no repositório:**
 - `grill-me`, `grilling` e `to-spec` vêm do repositório `mattpocock/skills` e foram instalados em 27/11/2026 (commit `f875490`, `skills-lock.json`).
@@ -101,7 +163,7 @@ Também vale contar onde a IA errou: disse que o convite por e-mail exigiria con
 - O que o repositório confirma é o resultado: ficaram as skills de entrevista e de especificação, e o resto virou o `shaverly-fluxo`, mais curto e com as regras do projeto (tamanho de PR, TDD, registro de IA, nada de formatadores).
 - Para o slide, vale uma frase de aprendizado: um fluxo genérico completo custava mais do que rendia, e um fluxo enxuto escrito para o projeto funcionou melhor. Se quiser, registre também quando a decisão foi tomada.
 
-## 10. Uso de IA com decisão humana
+## 12. Uso de IA com decisão humana
 
 - Há um registro por mudança relevante em `docs/ai/`, com cinco campos: o que foi pedido, o que a IA propôs, o que a equipe decidiu ou rejeitou, os erros da IA e como foi verificado.
 - O agente não aprova PRs nem faz merge sem pedido explícito, e a IA nunca recebe segredo (o repositório é público).
@@ -109,7 +171,7 @@ Também vale contar onde a IA errou: disse que o convite por e-mail exigiria con
 
 Evidência: [registro de IA](../ai/README.md).
 
-## 11. Melhoria contínua: histórias para contar
+## 13. Melhoria contínua: histórias para contar
 
 1. **PRs enormes:** vimos o problema nas aulas, medimos os nossos e criamos o limite de 300 linhas.
 2. **404 só na Vercel:** a simulação local passou, mas as rotas com mais de um nível quebraram no deploy real. Publicar cedo deixou tempo para corrigir ([ADR 0008](../adr/0008-publicacao-na-vercel.md)).
@@ -117,7 +179,7 @@ Evidência: [registro de IA](../ai/README.md).
 4. **Deadlock que só aparecia com repetição:** o teste de concorrência passava uma vez e falhava depois.
 5. **Retrospectivas por prioridade** em `docs/prioridades.md`, com o que mudou na prática (por exemplo, ver a tela no navegador antes de pedir revisão).
 
-## 12. Demo: o que mostrar e o que evitar
+## 14. Demo: o que mostrar e o que evitar
 
 - **Ordem sugerida:** cliente agenda sem preferência e vê "incluso no plano", depois o dono vê financeiro e dashboard, e por fim o barbeiro vê só a própria agenda.
 - **Pagamento ao vivo:** o captcha do Asaas é manual. Use a assinatura já ativa (Camila Duarte) ou assine com um cliente novo, só se houver tempo.
