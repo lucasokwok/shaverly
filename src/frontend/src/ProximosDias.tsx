@@ -4,6 +4,7 @@ import { AlternadorDeVisao } from "./AlternadorDeVisao.js";
 import { CartaoDeAgendamento, PeloPlano } from "./CartaoDeAgendamento.js";
 import { paraTexto } from "./data.js";
 import { GradeDeHorarios } from "./GradeDeHorarios.js";
+import { PainelDoAgendamento } from "./PainelDoAgendamento.js";
 import { atendido, diaPorExtenso, hora, moeda } from "./textos.js";
 
 // Os horarios marcados do barbeiro de hoje aos 6 dias seguintes, e a comissao dos
@@ -84,7 +85,9 @@ export function ProximosDias({ versao = 0 }: { versao?: number }) {
             selecionado={selecionado}
             aoSelecionar={setSelecionado}
           />
-          {marcado && <ul className="lista">{cartao(marcado)}</ul>}
+          {marcado && (
+            <PainelDoAgendamento aoFechar={() => setSelecionado("")}>{cartao(marcado)}</PainelDoAgendamento>
+          )}
         </>
       )}
       {visao === "lista" && dias.map((dia) => (

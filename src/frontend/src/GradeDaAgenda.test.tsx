@@ -100,17 +100,29 @@ describe("grade do dia (RD-028)", () => {
     expect(screen.queryByRole("button", { name: /Isabela Pacheco/ })).toBeNull();
   });
 
-  it("ao acionar um agendamento, mostra o cartao com as mudancas de situacao", async () => {
+  it("ao acionar um agendamento, abre o cartao num painel com as mudancas de situacao, e Fechar o tira", async () => {
     montar();
     await screen.findByText(/Isabela Pacheco/);
     visao("Grade");
 
     fireEvent.click(screen.getByRole("button", { name: /Ivan Teixeira/ }));
 
-    const cartao = screen.getByRole("listitem");
-    expect(within(cartao).getByText(/Ivan Teixeira/)).toBeTruthy();
-    expect(within(cartao).getByRole("button", { name: rotuloDaMudanca("agendado", "concluido") })).toBeTruthy();
-    expect(within(cartao).getByRole("button", { name: rotuloDaMudanca("agendado", "cancelado") })).toBeTruthy();
+    const painel = screen.getByRole("dialog", { name: "Agendamento selecionado" });
+    expect(within(painel).getByText(/Ivan Teixeira/)).toBeTruthy();
+    expect(within(painel).getByRole("button", { name: rotuloDaMudanca("agendado", "concluido") })).toBeTruthy();
+    expect(within(painel).getByRole("button", { name: rotuloDaMudanca("agendado", "cancelado") })).toBeTruthy();
+
+    fireEvent.click(within(painel).getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("sem nada selecionado, nao ha cartao em lista abaixo da grade", async () => {
+    montar();
+    await screen.findByText(/Isabela Pacheco/);
+    visao("Grade");
+
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("sem agendamentos no dia, nao desenha a grade", async () => {
