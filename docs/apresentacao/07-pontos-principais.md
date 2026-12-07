@@ -9,19 +9,17 @@ Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde e
 **A apresentação começa aqui, antes de qualquer tecnologia.** A origem é a experiência de quem usa barbearia (relato do Lucas e do João: o repositório não tem pesquisa de mercado, então apresente como vivência, não como dado).
 
 - **O cenário:** as barbearias já têm aplicativos, mas os que a dupla usa são ruins e faltam funcionalidades.
-- **A dor, em uma história:** o Lucas tem plano na barbearia dele, e o app não controla as cotas. Um dia foi cortar o cabelo e só ao chegar o barbeiro avisou que aquele agendamento seria **avulso**, e não pelo plano. O aviso veio tarde demais, quando o cliente já estava lá.
+- **A dor, em uma história:** o Lucas tem plano na barbearia dele, e o app **controla** as cotas, mas **comunica mal**. Ao confirmar o agendamento, a tela mostra o valor como se fosse avulso. Só depois de confirmar, se houver cota, o preço é zerado. Em nenhum momento o app diz quantas cotas ainda restam. Um dia o Lucas não percebeu que o valor tinha continuado como avulso (ou seja, não havia cota) e só descobriu ao chegar na barbearia, onde teve que pagar um corte avulso.
 - **Uma segunda dor:** na barbearia do Lucas nenhum plano inclui **dependentes**.
-- **O que isso significa:** a falha não é de tecnologia. O app não sabe quanto do plano ainda resta, então a conversa difícil acontece no balcão, na hora errada.
+- **O que isso significa:** o problema não é falta de controle, é falta de **clareza no momento da decisão**. O cliente confirma sem saber se aquilo sai pelo plano, e a surpresa vem depois, na hora de pagar.
 
 **Como o Shaverly responde (cada resposta vira um ponto do roteiro):**
 
 | A dor | A resposta no produto |
 |---|---|
-| O cliente não sabe se o agendamento é pelo plano | Antes de confirmar, a tela diz "Este agendamento está incluso no plano." ou que será avulso, com preço e motivo (sem saldo, serviço fora do plano, fora do ciclo ou pagamento em atraso) |
-| Ninguém controla a cota | O saldo do ciclo aparece para o cliente e para a equipe, e o sistema desconta e devolve sozinho (cancelar devolve, falta consome) |
-| Plano não serve a família | A cota tem parte para o titular e parte para os dependentes, definida por quem cria o plano |
-| O dono perde o controle do que o plano rende | Financeiro com recebidos, a receber, atraso e comissões, e a barbearia recebe pelo split automático |
-| O problema de pagamento aparece tarde | O não pagamento tem regra clara, com prazo, aviso ao cliente e o atendimento "pelo plano · não pago" |
+| Confirma mostrando preço de avulso, e só depois o preço muda | Antes de confirmar, a tela diz "Este agendamento está incluso no plano." ou que será avulso, com preço e motivo (sem saldo, serviço fora do plano, fora do ciclo ou pagamento em atraso), sem clique extra |
+| Não sei quantas cotas ainda tenho | O saldo do ciclo aparece para o cliente em "Minha assinatura", e para a equipe ao escolher o cliente, separado entre titular e dependentes |
+| O plano não inclui dependentes | A cota tem uma parte para o titular e outra para os dependentes, definidas por quem cria o plano |
 
 **Frase para fechar o slide:** "A gente não construiu mais um app de agenda. Construímos o controle do plano, que era o que faltava."
 
