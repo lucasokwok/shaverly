@@ -224,3 +224,13 @@ dl:not(.indicadores) dd { overflow-wrap: anywhere; }
   .movel .menu button[aria-current="page"] { border-top-color: var(--olive-action); background: none; color: var(--olive-action); }
 }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+
+/* Grafico de barras do dashboard (RD-028) */
+.grafico { margin: 1.25rem 0; }
+.grafico figcaption { margin-bottom: .5rem; font-weight: 600; }
+.grafico svg { display: block; width: 100%; height: auto; max-height: 260px; }
+.grafico rect { fill: var(--olive-action); }
+.grafico line { stroke: var(--border); }
+.grafico text { fill: var(--ink-muted); font-size: 11px; text-anchor: middle; }
+.grafico .valor { fill: var(--ink); font-weight: 600; }
+
