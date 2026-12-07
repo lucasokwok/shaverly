@@ -21,9 +21,9 @@ Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde e
 | Não sei quantas cotas ainda tenho | O saldo do ciclo aparece para o cliente em "Minha assinatura", e para a equipe ao escolher o cliente, separado entre titular e dependentes |
 | O plano não inclui dependentes | A cota tem uma parte para o titular e outra para os dependentes, definidas por quem cria o plano |
 
-**Frase para fechar o slide:** "A gente não construiu mais um app de agenda. Construímos o controle do plano, que era o que faltava."
+**Frase para fechar o slide:** "A gente não construiu mais um app de agenda. Construímos a clareza do plano, que era o que faltava."
 
-**Cuidado:** não diga que os outros aplicativos "não têm" cota em geral. Diga que **os que vocês usam** não têm.
+**Cuidado:** não diga que os outros aplicativos não controlam cotas. O que o Lucas usa controla, mas comunica mal. Fale só dos **que vocês usam**, não de todos.
 
 ## 2. Desenvolvimento por feature, em fatias
 
@@ -223,7 +223,7 @@ Evidência: [registro de IA](../ai/README.md).
 
 ## 16. Prints de tela para os slides
 
-**Não foram gerados ainda.** Quando for pedido para montar os slides, capturar estas quatro telas antes, com o Playwright, e salvar em uma pasta de imagens da apresentação. Barbearia da apresentação: **Navalha de Ouro Barbearia**.
+**Em 07/12:** os [slides](slides.pptx) usam as telas 3 e 4, além do dashboard e da agenda do barbeiro, em [`imagens/`](imagens/). As telas 1 e 2 não foram capturadas: a conta da Camila estava sem assinatura no site. Barbearia da apresentação: **Navalha de Ouro Barbearia**.
 
 **Como capturar:**
 - **De onde:** site publicado, com os dados fictícios da demonstração. Confirmar antes se o último deploy é o da `main`.

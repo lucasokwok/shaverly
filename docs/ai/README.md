@@ -118,3 +118,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 06/12 | [Comando demo:semear](2026-12-06-demo-semear.md) | A trava de sandbox parou o envio ao Asaas por causa de aspas no `.env`; a falha de rede quase duplicou uma carteira |
 | 06/12 | [Datas, botões de dia, filtro, gráfico, grade e landing](2026-12-06-pacote-datas-agenda-landing.md) | Uma falha isolada em um teste da Agenda não foi investigada |
 | 07/12 | [Material e pontos principais da apresentação](2026-12-07-material-da-apresentacao.md) | A IA escreveu "fatia vertical" para PRs cortados por camada, e a dor do cliente foi mal entendida até o Lucas corrigir |
+| 07/12 | [Slides da apresentação](2026-12-07-slides-da-apresentacao.md) | As telas do plano ficaram sem print por falta de assinatura ativa na demo |
