@@ -1,9 +1,10 @@
+import { AlternadorDeVisao } from "./AlternadorDeVisao.js";
 import { CampoDeData } from "./CampoDeData.js";
 import { useEffect, useState, type ReactNode } from "react";
 import { alterarSituacao, buscarAgenda, explicar, type AgendaDeUmDia } from "./api.js";
 import { CartaoDeAgendamento, PeloPlano } from "./CartaoDeAgendamento.js";
 import { FiltroDeBarbeiro } from "./FiltroDeBarbeiro.js";
-import { GradeDoDia } from "./GradeDoDia.js";
+import { GradeDeHorarios } from "./GradeDeHorarios.js";
 import { atendido, hora, rotuloDaMudanca, situacaoLida } from "./textos.js";
 
 // Concluir e a acao principal; as que desfazem sao secundarias (decisao 14).
@@ -149,6 +150,13 @@ export function AgendaDoDia({
     </CartaoDeAgendamento>
   );
 
+  // Quem nao esta na lista de barbeiros, mas tem atendimento no dia, entra pelo nome.
+  const nomesDaGrade = barbeiro
+    ? [barbeiro]
+    : [...new Set([...(barbeiros ?? []), ...(agendamentos ?? []).map((a) => a.profissional)])];
+  const colunasDaGrade = nomesDaGrade
+    .sort((a, b) => a.localeCompare(b, "pt-BR"))
+    .map((nome) => ({ chave: nome, rotulo: nome }));
   const emGrade = visao === "grade" && barbeiros !== undefined;
   const marcado = agendamentos?.find((a) => a.id === selecionado);
 
@@ -168,17 +176,7 @@ export function AgendaDoDia({
           />
         </p>
         <FiltroDeBarbeiro barbeiros={barbeiros} valor={barbeiro} aoMudar={setBarbeiro} />
-        {barbeiros && (
-          <fieldset className="alternador">
-            <legend>Visão</legend>
-            {(["lista", "grade"] as const).map((v) => (
-              <label key={v} className="opcao">
-                <input type="radio" name="visao" checked={visao === v} onChange={() => setVisao(v)} />
-                {v === "lista" ? "Lista" : "Grade"}
-              </label>
-            ))}
-          </fieldset>
-        )}
+        {barbeiros && <AlternadorDeVisao nome="visao-da-agenda" valor={visao} aoMudar={setVisao} />}
         {acao}
       </div>
       {children}
@@ -192,9 +190,11 @@ export function AgendaDoDia({
       )}
       {emGrade && agendamentos && (
         <>
-          <GradeDoDia
+          <GradeDeHorarios
+            rotulo="Grade da agenda"
             agendamentos={agendamentos}
-            colunas={barbeiro ? [barbeiro] : barbeiros}
+            colunas={colunasDaGrade}
+            colunaDe={(a) => a.profissional}
             selecionado={selecionado}
             aoSelecionar={setSelecionado}
           />

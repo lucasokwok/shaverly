@@ -81,8 +81,8 @@ describe("grade do dia (RD-028)", () => {
     const diego = screen.getByRole("button", { name: /Ivan Teixeira/ });
     const altura = (e: HTMLElement) => parseFloat(e.style.height);
     expect(altura(rafael)).toBeCloseTo(altura(diego) * 1.5, 5);
-    expect(rafael.closest("[data-barbeiro]")!.getAttribute("data-barbeiro")).toBe("Rafael Souza");
-    expect(diego.closest("[data-barbeiro]")!.getAttribute("data-barbeiro")).toBe("Diego Martins");
+    expect(rafael.closest("[data-coluna]")!.getAttribute("data-coluna")).toBe("Rafael Souza");
+    expect(diego.closest("[data-coluna]")!.getAttribute("data-coluna")).toBe("Diego Martins");
     expect(rafael.style.top).toBe(diego.style.top);
     expect(parseFloat(screen.getByRole("button", { name: /Kleber Correia/ }).style.top)).toBeGreaterThan(
       parseFloat(rafael.style.top),
