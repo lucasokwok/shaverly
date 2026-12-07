@@ -84,7 +84,7 @@ async function escolherHorario() {
   await screen.findByLabelText("Serviço");
   escolher("Serviço", "barba");
   escolherProfissional("marcos");
-  escolher("Dia", "01/12/2026");
+  escolherDia("2026-12-01");
   fireEvent.click(await screen.findByRole("radio", { name: "09:15" }));
   // O botao espera o aviso sobre o plano.
   const botao = botaoAgendar();
@@ -95,6 +95,8 @@ const escolher = (rotulo: string, valor: string) =>
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } });
 const profissionais = () =>
   Array.from(document.querySelectorAll<HTMLInputElement>("input[name=profissional]"));
+const escolherDia = (iso: string) =>
+  fireEvent.click(document.querySelector<HTMLInputElement>(`input[name=dia][value="${iso}"]`)!);
 const escolherProfissional = (id: string) =>
   fireEvent.click(profissionais().find((o) => o.value === id)!);
 // O do formulario: o menu tem um item com o mesmo nome.
@@ -133,7 +135,7 @@ describe("autoagendamento", () => {
     escolher("Serviço", "barba");
     expect(profissionais().map((o) => o.value)).toEqual(["sem-preferencia", "marcos"]);
     escolherProfissional("marcos");
-    escolher("Dia", "01/12/2026");
+    escolherDia("2026-12-01");
     fireEvent.click(await screen.findByRole("radio", { name: "09:15" }));
 
     expect(pedidos).toContain(
@@ -150,7 +152,7 @@ describe("autoagendamento", () => {
     await screen.findByLabelText("Serviço");
     escolher("Serviço", "corte");
     escolherProfissional("rafael");
-    escolher("Dia", "02/12/2026");
+    escolherDia("2026-12-02");
 
     expect(await screen.findByText("Nenhum horário livre neste dia.")).toBeTruthy();
   });
@@ -326,7 +328,7 @@ describe("autoagendamento", () => {
     escolher("Serviço", "barba");
     expect(profissionais().some((o) => o.checked)).toBe(false);
     escolherProfissional("sem-preferencia");
-    escolher("Dia", "01/12/2026");
+    escolherDia("2026-12-01");
     fireEvent.click(await screen.findByRole("radio", { name: "09:15" }));
     const botao = botaoAgendar();
     await waitFor(() => expect(botao.disabled).toBe(false));

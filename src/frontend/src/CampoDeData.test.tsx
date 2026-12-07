@@ -56,6 +56,13 @@ describe("campo de data", () => {
     expect(screen.getByRole("alert")).toBeTruthy();
   });
 
+  it("acompanha o dia que muda por fora, no mesmo instante", () => {
+    const { rerender } = render(<CampoDeData id="d" valor="2026-12-01" aoMudar={() => {}} />);
+    rerender(<CampoDeData id="d" valor="2026-12-09" aoMudar={() => {}} />);
+
+    expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("09/12/2026");
+  });
+
   it("limpar o campo limpa o dia", () => {
     render(<Teste />);
     fireEvent.change(campo(), { target: { value: "" } });

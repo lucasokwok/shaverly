@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { deTexto, mascarar, paraTexto } from "./data.js";
 
 // Campo de data digitado em dd/mm/aaaa. So avisa uma data completa e valida; limpar o campo limpa o dia.
@@ -11,13 +11,10 @@ export function CampoDeData({
   valor: string;
   aoMudar: (iso: string) => void;
 }) {
-  const [texto, setTexto] = useState(paraTexto(valor));
+  // O que a pessoa digitou vale enquanto o dia nao mudar; se mudou por fora, o texto e o do dia.
+  const [rascunho, setRascunho] = useState<{ texto: string; base: string } | null>(null);
   const [erro, setErro] = useState("");
-
-  // Se o dia mudou por fora (outro botao, outro campo), o texto acompanha.
-  useEffect(() => {
-    setTexto((atual) => (deTexto(atual) === valor ? atual : paraTexto(valor)));
-  }, [valor]);
+  const texto = rascunho && rascunho.base === valor ? rascunho.texto : paraTexto(valor);
 
   const invalida = "Informe uma data válida, no formato dd/mm/aaaa.";
 
@@ -34,7 +31,7 @@ export function CampoDeData({
         aria-invalid={erro ? true : undefined}
         onChange={(e) => {
           const novo = mascarar(e.target.value);
-          setTexto(novo);
+          setRascunho({ texto: novo, base: valor });
           if (novo === "") {
             setErro("");
             aoMudar("");
