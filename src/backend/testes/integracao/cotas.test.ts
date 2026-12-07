@@ -538,6 +538,17 @@ describe("dashboard de comissoes (RD-024)", () => {
     expect(await ver("periodo=entre&de=2026-12-02&ate=2026-12-01")).toEqual({ erro: "periodo-invalido" });
   });
 
+  it("traz o valor dos servicos de cada dia do periodo, com zero nos dias sem atendimento (RD-028)", async () => {
+    const { ver } = await atendidos();
+
+    expect((await ver("periodo=entre&de=2026-11-29&ate=2026-12-02")).dias).toEqual([
+      { dia: "2026-11-29", valorCentavos: 0 },
+      { dia: "2026-11-30", valorCentavos: 5000 },
+      { dia: "2026-12-01", valorCentavos: 5000 },
+      { dia: "2026-12-02", valorCentavos: 0 },
+    ]);
+  });
+
   it("nao conta a falta nem o que ainda nao terminou", async () => {
     const { ver, alterar, doDia, peloCliente } = await atendidos();
     await alterar((await doDia("2026-11-30"))[0]!.id, "falta");
@@ -567,6 +578,10 @@ describe("dashboard de comissoes (RD-024)", () => {
 
     expect(await ver("periodo=30", await entrar("barbeiro", barbearia.marcos))).toMatchObject({ linhas: [] });
     expect(await ver("periodo=30", await entrar("barbeiro", barbearia.rafael))).toMatchObject({ total: { atendimentos: 2 } });
+    // Os dias do barbeiro somam so o que ele fez.
+    const dias = (resposta: { dias: { valorCentavos: number }[] }) => resposta.dias.reduce((t, d) => t + d.valorCentavos, 0);
+    expect(dias(await ver("periodo=30", await entrar("barbeiro", barbearia.marcos)))).toBe(0);
+    expect(dias(await ver("periodo=30", await entrar("barbeiro", barbearia.rafael)))).toBe(10000);
     expect(await ver("periodo=30", await entrar("subconta", null))).toEqual({ erro: "acao-nao-permitida" });
     const outra = await cenario();
     expect(await ver("periodo=30", outra.equipe)).toMatchObject({ linhas: [] });

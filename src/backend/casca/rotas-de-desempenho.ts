@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { lerPeriodo, PERIODOS, resumirDesempenho } from "../nucleo/desempenho.js";
+import { lerPeriodo, PERIODOS, resumirDesempenho, valorPorDia } from "../nucleo/desempenho.js";
 import { diasAgendaveis } from "../nucleo/disponibilidade.js";
 import { profissionalDoRecorte } from "../nucleo/permissao.js";
 import type { Repositorio } from "./repositorio.js";
@@ -30,6 +30,6 @@ export function registrarRotasDeDesempenho(
     const { de, ate } = periodo;
     const recorte = profissionalDoRecorte(request.acesso);
     const atendimentos = await repositorio.atendimentos(barbeariaId, de, ate, agora, recorte);
-    return { de, ate, ...resumirDesempenho(atendimentos) };
+    return { de, ate, ...resumirDesempenho(atendimentos), dias: valorPorDia(atendimentos, de, ate) };
   });
 }
