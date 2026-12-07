@@ -115,3 +115,4 @@ Uma entrada por mudança relevante, criada a partir de [`modelo.md`](modelo.md),
 | 06/12 | [Favicon do site](2026-12-06-favicon.md) | A primeira versão saiu com a escala do bigode errada; foi pega na prévia |
 | 06/12 | [Aba Preferências com a conta do balcão](2026-12-06-aba-preferencias.md) | O teste achou uma mensagem minha que contradizia "sem senha" |
 | 06/12 | [Histórico fictício da apresentação](2026-12-06-historico-da-apresentacao.md) | `Map.groupBy` passou no Vitest e falhou no `tsc` do projeto |
+| 06/12 | [Comando demo:semear](2026-12-06-demo-semear.md) | A trava de sandbox parou o envio ao Asaas por causa de aspas no `.env`; a falha de rede quase duplicou uma carteira |

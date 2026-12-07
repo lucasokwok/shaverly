@@ -9,6 +9,7 @@
     "db:preparar": "tsx --env-file=../../.env casca/preparar.ts",
     "contas:criar": "tsx --env-file=../../.env casca/criar-contas.ts",
     "contas:retirar": "tsx --env-file=../../.env casca/retirar-acesso.ts",
+    "demo:semear": "tsx --env-file=../../.env casca/semear-apresentacao.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json"
