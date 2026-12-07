@@ -12,6 +12,7 @@ Pacote pedido na véspera da apresentação: gráfico de barras no Dashboard, gr
 ## O que a IA propôs
 
 - Dividir em 10 fatias, uma issue e um PR cada, para respeitar o limite de tamanho, na ordem: datas, botões de dia, filtro, agregado por dia, gráfico, landing, botão no login, `fim` na API, grade do dia e grade de 7 dias.
+- **Fatia 5 (#263):** landing em `/sobre`, estática, em `src/frontend/public/sobre/`: sem CDN, sem JavaScript e sem a abertura 3D (o `script.js` do protótipo só tinha a abertura e o aviso de rolagem), fontes e logo servidos pelo projeto, rewrite `/sobre` no `vercel.json` antes do catch-all e link "Entrar" de volta ao app. O cabeçalho foi movido para o topo.
 - **Fatia 4b (#262):** `GraficoDeBarras` em SVG próprio (cores por token, valor no título de cada barra, rótulos esparsos quando há muitas barras) e a ligação com o Dashboard: o dono vê uma barra por barbeiro e o barbeiro, uma por dia (campo `dias` da fatia 4a). O gráfico só aparece com atendimentos no período.
 - **Fatia 4a (#261):** `valorPorDia` no núcleo (soma por dia e zero nos dias sem atendimento, do primeiro ao último dia), o `dia` no fuso da barbearia no repositório e o campo `dias` na resposta de `/api/desempenho`. A autorização não mudou: o barbeiro continua vendo só os próprios.
 - **Fatia 3 (#260):** `FiltroDeBarbeiro` ("Barbeiro: Todos") na Agenda do dia e no Histórico, filtrando no frontend pelo nome completo do barbeiro; escondido para o barbeiro e quando há menos de dois. Os nomes vêm dos serviços do catálogo.
@@ -28,8 +29,11 @@ Lucas escolheu o campo de texto com máscara, mesmo perdendo o calendário do na
 
 - Nos testes do gráfico, o `toContain("R$ 200,00")` falhou porque o `Intl` separa o R$ do número com espaço não separável; a IA normalizou os espaços no teste, como os outros testes do projeto já fazem.
 
+- Na landing, a IA usou primeiro o `logo.svg` do app, que é a versão clara e sumia no fundo linho; só a captura de tela mostrou o erro, e passou a usar a logo oficial de `assets/branding`. Um corte de CSS por `index` pegou a primeira ocorrência de `.skip-link:focus` e duplicou meia folha; foi visto pelo tamanho do arquivo e refeito.
+
 ## Como foi verificado
 
+- Fatia 5 (#263): 4 testes (sem CDN/script, arquivos existentes por caminho absoluto, link Entrar, rewrite antes do catch-all), vistos falhar antes. Conferi a página no `vite preview` em 1280px com Chromium; o rewrite do Vercel só valida no deploy.
 - Fatia 4b (#262): 7 testes novos (4 do gráfico e 3 do Dashboard), vistos falhar antes; 241 testes do frontend em 3 rodadas, tipos, lint e build sem erro. O desenho em si (proporções, rótulos) não foi visto numa tela real nesta fatia.
 - Fatia 4a (#261): 3 testes de unidade da função pura e 2 de integração (dono e barbeiro), vistos falhar antes; suíte inteira do backend com banco local: 615 testes passando (os testes rodaram com `DATABASE_URL` local, pois o `.env` aponta para o Neon).
 - Fatia 3 (#260): 4 testes novos (agenda, aviso sem atendimento, filtro escondido e histórico), 3 vistos falhar antes; 234 testes do frontend passando em 3 rodadas. O stub do histórico só passou depois de incluir o campo `dependente`, que o esquema do frontend exige.

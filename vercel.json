@@ -7,6 +7,7 @@
   "git": { "deploymentEnabled": false },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/sobre", "destination": "/sobre/index.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
