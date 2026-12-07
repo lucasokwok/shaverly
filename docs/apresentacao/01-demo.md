@@ -31,6 +31,19 @@
 | Com o pagamento simulado, recusar a próxima cobrança | Prazo de 2h, "Cancelado por falta de pagamento" e "pelo plano · não pago" (RF-086) | sistema local; um agendamento depois do fim do ciclo | #118, #121 |
 | Como dono, desativar um plano e ver os assinantes, ordenando pelo vencimento | O plano sai de venda sem afetar quem assina (RF-078, RF-088) | uma assinatura | #146, #150 |
 | Como dono, definir as comissões de um serviço e consultar o dashboard por período | Comissão do avulso e do plano; o barbeiro só vê a própria (RD-024) | atendimentos já concluídos e comissões acima de zero | #153, #157 |
+| Como dono, criar e editar serviços pela tela | Só o dono cria; a comissão do serviço fica no cadastro (RD-024) | `npm run demo:semear` | #161, #162 |
+| Como cliente, agendar sem preferência de profissional, e como dono escolher o destaque | O sistema escolhe o profissional pelo critério; o destaque do mês tem prioridade (RD-026) | `npm run demo:semear` | #167 a #169, #172, #173 |
+| Como dono, cadastrar um barbeiro com escala e foto, e convidar outro por e-mail | Escala semanal, foto no quadro de escolha e convite que o convidado aceita criando a conta (RD-026) | `npm run demo:semear` | #175 a #177, #179 a #182, #189, #190 |
+| Como barbeiro, ver a agenda dos próximos 7 dias | Só a própria agenda | a conta do Rafael Souza | #184 |
+| Como dono, gerar a conta do balcão na aba Preferências | E-mail e senha aparecem uma única vez (RD-027) | a conta de um dono | #245, #246, #250 |
+| Como dono, abrir o financeiro | Recebidos, a receber, atraso e comissões por barbeiro (RD-025) | assinaturas e atendimentos do `demo:semear` | #165, #211 |
+| Escolher o dia pelos 8 botões e digitar datas em dd/mm/aaaa | Todos os campos de data usam o mesmo formato | uma conta de cliente | #268, #269 |
+| Deixar a Agenda aberta e ver um agendamento novo aparecer sozinho | A Agenda se atualiza para dono e barbeiro | duas abas | #244 |
+| Filtrar a Agenda e o Histórico por barbeiro | O dono e o balcão filtram por profissional (aparece com 2 ou mais barbeiros); o barbeiro já vê só os próprios | `npm run demo:semear` | #270 |
+
+## Dados da demonstração
+
+`npm run demo:semear` cria 3 barbearias fictícias, equipe, planos, clientes, assinaturas e cerca de 2,6 mil agendamentos ([#252](https://github.com/lucasokwok/shaverly/pull/252), [#256](https://github.com/lucasokwok/shaverly/pull/256), [#257](https://github.com/lucasokwok/shaverly/pull/257)). As contas e senhas ficam em `docs/apresentacao/credenciais-demo.local.md`, que o git ignora.
 
 O login exige internet.
 
