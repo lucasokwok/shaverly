@@ -11,5 +11,6 @@ Um arquivo por item exigido no enunciado. Preencher ao longo do desenvolvimento,
 | Histórico no GitHub | [05-historico.md](05-historico.md) |
 | Decisões, dificuldades e aprendizados | [06-aprendizados.md](06-aprendizados.md) |
 | Pontos principais para os slides | [07-pontos-principais.md](07-pontos-principais.md) |
+| Slides | [slides.pptx](slides.pptx) e [slides.pdf](slides.pdf) |
 
 Critério fundamental do enunciado: desenvolvimento incremental, feedback, testes, integração, colaboração e melhoria contínua.

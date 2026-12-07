@@ -223,7 +223,7 @@ Evidência: [registro de IA](../ai/README.md).
 
 ## 16. Prints de tela para os slides
 
-**Não foram gerados ainda.** Quando for pedido para montar os slides, capturar estas quatro telas antes, com o Playwright, e salvar em uma pasta de imagens da apresentação. Barbearia da apresentação: **Navalha de Ouro Barbearia**.
+**Em 07/12:** os [slides](slides.pptx) usam as telas 3 e 4, além do dashboard e da agenda do barbeiro, em [`imagens/`](imagens/). As telas 1 e 2 não foram capturadas: a conta da Camila estava sem assinatura no site. Barbearia da apresentação: **Navalha de Ouro Barbearia**.
 
 **Como capturar:**
 - **De onde:** site publicado, com os dados fictícios da demonstração. Confirmar antes se o último deploy é o da `main`.
