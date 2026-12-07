@@ -130,7 +130,8 @@ export function gerarAgenda(entrada: EntradaDoHistorico): AgendamentoGerado[] {
                 situacao === "cancelado" ? (sortear() < 0.7 ? "cliente" : "barbearia") : null,
             });
           }
-          cursor += servico.duracaoMinutos;
+          // O proximo horario volta para a grade, como os horarios que o sistema oferece.
+          cursor = Math.ceil((cursor + servico.duracaoMinutos) / GRADE) * GRADE;
         }
       }
     }

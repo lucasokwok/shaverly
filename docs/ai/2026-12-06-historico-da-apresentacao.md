@@ -28,6 +28,7 @@ Lucas aprovou por `/grill-me` o volume (~40 clientes e 3 meses na Navalha de Our
 ## Erros ou limites da IA
 
 - Na 2ª fatia, os dois testes novos de `conferirDados` (assinante de plano inexistente e mais assinantes que clientes) foram escritos junto com a regra, e não antes. Os demais testes seguiram o TDD.
+- O gerador da 1ª fatia deixava horários fora da grade de 15 minutos (09:40, 10:25) depois de um serviço de 40 minutos. O teste não pegou porque os serviços dele só tinham 30, 45 e 75 minutos. A IA viu na Agenda de 07/12 pelo site, reforçou o teste com um serviço de 40 minutos, viu-o falhar, corrigiu o cursor e regravou: apagou só os 2.626 agendamentos gerados (conferindo a contagem na transação) e rodou o comando de novo, com 0 fora da grade no Neon.
 - Ao convidar o barbeiro pelo Playwright, o seletor XPath da IA pegou o campo de convite do card seguinte: o convite do Rafael foi gravado no Thiago. A IA percebeu pelo nome no cabeçalho depois do aceite e religou o acesso ao Rafael com um `UPDATE` condicionado ao estado, no Neon.
 
 - `Map.groupBy` passou nos testes do Vitest, mas o `tsc` do projeto não o conhece (biblioteca configurada abaixo de ES2024). A IA trocou por um agrupamento manual.
