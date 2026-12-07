@@ -277,6 +277,7 @@ export function registrarRotasDeAgendamento(
         ).map((a) => ({
           id: a.id,
           inicio: a.inicio,
+          fim: a.fim,
           fuso: a.fuso,
           servico: a.servico,
           atendido: a.atendido,
