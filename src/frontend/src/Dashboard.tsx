@@ -30,6 +30,9 @@ export function Dashboard({
                   rotulo: paraTexto(d.dia).slice(0, 5),
                   nome: paraTexto(d.dia),
                   valorCentavos: d.valorCentavos,
+                  // O numero de servicos do dia vai sobre a barra (#284).
+                  sobre: String(d.atendimentos),
+                  detalhe: `${d.atendimentos} ${d.atendimentos === 1 ? "serviço" : "serviços"}`,
                 }))}
               />
             ) : (

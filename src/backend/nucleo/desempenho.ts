@@ -65,16 +65,23 @@ export function resumirDesempenho(atendimentos: Atendimento[]) {
   };
 }
 
-// O valor dos servicos de cada dia, do primeiro ao ultimo, com zero nos dias sem atendimento (RD-028).
+// O valor e o numero dos servicos de cada dia, do primeiro ao ultimo, com zero nos dias sem
+// atendimento (RD-028, #284).
 // Os dias sao "AAAA-MM-DD" do fuso da barbearia, como o periodo.
 export function valorPorDia(atendimentos: { dia: string; precoCentavos: number }[], de: string, ate: string) {
-  const porDia = new Map<string, number>();
-  for (const a of atendimentos) porDia.set(a.dia, (porDia.get(a.dia) ?? 0) + a.precoCentavos);
-  const dias: { dia: string; valorCentavos: number }[] = [];
+  const porDia = new Map<string, { valorCentavos: number; atendimentos: number }>();
+  for (const a of atendimentos) {
+    const soma = porDia.get(a.dia) ?? { valorCentavos: 0, atendimentos: 0 };
+    porDia.set(a.dia, {
+      valorCentavos: soma.valorCentavos + a.precoCentavos,
+      atendimentos: soma.atendimentos + 1,
+    });
+  }
+  const dias: { dia: string; valorCentavos: number; atendimentos: number }[] = [];
   const fim = Date.parse(`${ate}T00:00:00Z`);
   for (let t = Date.parse(`${de}T00:00:00Z`); t <= fim; t += 86_400_000) {
     const dia = new Date(t).toISOString().slice(0, 10);
-    dias.push({ dia, valorCentavos: porDia.get(dia) ?? 0 });
+    dias.push({ dia, ...(porDia.get(dia) ?? { valorCentavos: 0, atendimentos: 0 }) });
   }
   return dias;
 }

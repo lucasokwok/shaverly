@@ -14,9 +14,9 @@ const soma = {
 function apiResponde(
   linhas: object[] = [{ profissional: "Rafael", ...soma }],
   dias: object[] = [
-    { dia: "2026-12-01", valorCentavos: 4000 },
-    { dia: "2026-12-02", valorCentavos: 0 },
-    { dia: "2026-12-03", valorCentavos: 6000 },
+    { dia: "2026-12-01", valorCentavos: 4000, atendimentos: 2 },
+    { dia: "2026-12-02", valorCentavos: 0, atendimentos: 0 },
+    { dia: "2026-12-03", valorCentavos: 6000, atendimentos: 3 },
   ],
 ) {
   const pedidos: string[] = [];
@@ -134,8 +134,19 @@ describe("grafico de barras do dashboard (RD-028)", () => {
 
     const figura = await screen.findByRole("img", { name: "Valor dos serviços por dia" });
     expect(figura.querySelectorAll("rect")).toHaveLength(3);
-    expect(texto(figura)).toContain("01/12/2026: R$ 40,00");
-    expect(texto(figura)).toContain("03/12/2026: R$ 60,00");
+    expect(texto(figura)).toContain("01/12/2026: 2 serviços, R$ 40,00");
+    expect(texto(figura)).toContain("03/12/2026: 3 serviços, R$ 60,00");
+  });
+
+  it("o barbeiro ve, sobre a barra de cada dia, o numero de servicos do dia (#284)", async () => {
+    apiResponde();
+    render(<Dashboard individual />);
+
+    const figura = await screen.findByRole("img", { name: "Valor dos serviços por dia" });
+    const sobre = Array.from(figura.querySelectorAll("text.valor")).map((t) => t.textContent);
+    expect(sobre).toEqual(["2", "0", "3"]);
+    expect(texto(figura)).toContain("01/12/2026: 2 serviços, R$ 40,00");
+    expect(texto(figura)).toContain("02/12/2026: 0 serviços, R$ 0,00");
   });
 
   it("sem atendimentos no periodo nao ha grafico", async () => {

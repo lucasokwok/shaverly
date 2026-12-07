@@ -5,6 +5,9 @@ export type Barra = {
   // O nome completo, para quem passa o cursor ou usa leitor de tela; sem ele vale o rotulo.
   nome?: string;
   valorCentavos: number;
+  // O texto sobre a barra, no lugar do valor, e o que o titulo diz antes do valor (#284).
+  sobre?: string;
+  detalhe?: string;
 };
 
 const ALTURA = 130;
@@ -35,11 +38,11 @@ export function GraficoDeBarras({ titulo, barras }: { titulo: string; barras: Ba
           const x = 12 + i * passo;
           return (
             <g key={`${b.rotulo} ${i}`}>
-              <title>{`${b.nome ?? b.rotulo}: ${reais(b.valorCentavos)}`}</title>
+              <title>{`${b.nome ?? b.rotulo}: ${b.detalhe ? `${b.detalhe}, ` : ""}${reais(b.valorCentavos)}`}</title>
               <rect x={x} y={ALTURA + 20 - altura} width={largura} height={altura} rx="2" />
-              {poucas && (
+              {(poucas || b.sobre !== undefined) && (
                 <text className="valor" x={x + largura / 2} y={ALTURA + 14 - altura}>
-                  {reais(b.valorCentavos)}
+                  {b.sobre ?? reais(b.valorCentavos)}
                 </text>
               )}
               {i % cada === 0 && (
