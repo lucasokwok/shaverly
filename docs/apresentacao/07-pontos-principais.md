@@ -21,9 +21,9 @@ Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde e
 | Não sei quantas cotas ainda tenho | O saldo do ciclo aparece para o cliente em "Minha assinatura", e para a equipe ao escolher o cliente, separado entre titular e dependentes |
 | O plano não inclui dependentes | A cota tem uma parte para o titular e outra para os dependentes, definidas por quem cria o plano |
 
-**Frase para fechar o slide:** "A gente não construiu mais um app de agenda. Construímos o controle do plano, que era o que faltava."
+**Frase para fechar o slide:** "A gente não construiu mais um app de agenda. Construímos a clareza do plano, que era o que faltava."
 
-**Cuidado:** não diga que os outros aplicativos "não têm" cota em geral. Diga que **os que vocês usam** não têm.
+**Cuidado:** não diga que os outros aplicativos não controlam cotas. O que o Lucas usa controla, mas comunica mal. Fale só dos **que vocês usam**, não de todos.
 
 ## 2. Desenvolvimento por feature, em fatias
 

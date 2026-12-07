@@ -32,7 +32,7 @@
 | Como dono, desativar um plano e ver os assinantes, ordenando pelo vencimento | O plano sai de venda sem afetar quem assina (RF-078, RF-088) | uma assinatura | #146, #150 |
 | Como dono, definir as comissões de um serviço e consultar o dashboard por período | Comissão do avulso e do plano; o barbeiro só vê a própria (RD-024) | atendimentos já concluídos e comissões acima de zero | #153, #157 |
 | Como dono, criar e editar serviços pela tela | Só o dono cria; a comissão do serviço fica no cadastro (RD-024) | `npm run demo:semear` | #161, #162 |
-| Como cliente, agendar sem preferência de profissional, e como dono escolher o destaque | O sistema escolhe o profissional pelo critério; o destaque do mês tem prioridade (RD-026) | `npm run demo:semear` | #167 a #169, #172, #173 |
+| Como cliente, agendar sem preferência de profissional, e como dono escolher o destaque | O sistema escolhe o profissional pelo critério; o destaque só tem prioridade se o dono ligar "Priorizar o destaque" (RD-026) | `npm run demo:semear` | #167 a #169, #172, #173 |
 | Como dono, cadastrar um barbeiro com escala e foto, e convidar outro por e-mail | Escala semanal, foto no quadro de escolha e convite que o convidado aceita criando a conta (RD-026) | `npm run demo:semear` | #175 a #177, #179 a #182, #189, #190 |
 | Como barbeiro, ver a agenda dos próximos 7 dias | Só a própria agenda | a conta do Rafael Souza | #184 |
 | Como dono, gerar a conta do balcão na aba Preferências | E-mail e senha aparecem uma única vez (RD-027) | a conta de um dono | #245, #246, #250 |
