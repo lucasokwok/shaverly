@@ -4,7 +4,7 @@ Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde e
 
 ## 1. Desenvolvimento por feature, em fatias
 
-**Sim, foi feito por feature.** Cada mudança nasceu de uma issue, ganhou uma branch curta (`feat/<n>-<assunto>`) e entrou por um PR. O repositório tem 105 registros de IA e 105 branches `feat/`, e a `main` ficou protegida: nada foi commitado direto nela.
+**Sim, foi feito por feature.** Cada mudança nasceu de uma issue, ganhou uma branch curta (`feat/<n>-<assunto>`) e entrou por um PR. A `main` ficou protegida: nada foi commitado direto nela.
 
 - **Fatia vertical:** uma feature grande foi entregue em PRs pequenos, cada um com um comportamento que dá para ver. Exemplo: o agendamento sem preferência saiu em três PRs, com o critério ([#167](https://github.com/lucasokwok/shaverly/pull/167)), a API ([#168](https://github.com/lucasokwok/shaverly/pull/168)) e as telas ([#169](https://github.com/lucasokwok/shaverly/pull/169)). Outro exemplo é o login, com o backend ([#44](https://github.com/lucasokwok/shaverly/pull/44)) e depois a tela.
 - **Limite de tamanho:** até 300 linhas por PR; de 301 a 500 é alerta amarelo; acima disso, divide-se a issue. A regra nasceu de uma observação nossa: PRs das aulas e os nossos #23, #25 e #33 tinham milhares de linhas ([issue #54](https://github.com/lucasokwok/shaverly/issues/54)).
@@ -14,7 +14,18 @@ Roteiro de conteúdo para montar os slides. Cada ponto traz o que dizer e onde e
 
 Evidência: [05-historico.md](05-historico.md), [prioridades](../prioridades.md), [fluxo dos agentes](../../.agents/skills/shaverly-fluxo/SKILL.md).
 
-## 2. TDD
+## 2. Planejamento: do excesso de ideias ao essencial (YAGNI)
+
+- **Começo (relato do Lucas):** chuva de ideias, com tudo o que uma barbearia poderia querer. A visão inicial em `requirements.md` já previa lembretes por WhatsApp, por exemplo.
+- **Durante o desenvolvimento:** passamos a aplicar o YAGNI, só construindo o que era necessário agora. O repositório registra a prática, mas **não usa o termo "YAGNI"**: issues criadas só quando a mudança é planejada, sem backlog antecipado, e a regra "com falta de tempo, corta-se de baixo para cima".
+- **Prioridades em ordem:** seis prioridades (fundação, agenda confiável, acesso e publicação, assinaturas, desempenho, complementos), e cada prioridade só começava com a anterior entregue. Dentro dos complementos, a ordem também era fixa.
+- **Cortes registrados com motivo (05/12/2026, por falta de tempo):** a integração com o WhatsApp, o segundo adapter de gateway real e os benefícios (regras nunca definidas). Também ficaram para depois a verificação de telefone (RD-017) e os gráficos.
+- **Replanejamento:** as três sprints de 3 dias foram trocadas por prioridades no primeiro dia (RD-013), porque a Sprint 2 acumulava sete entregas e o pagamento todo ficava no fim. Em 05/12 a tela de serviços foi adiantada junto da comissão.
+- **O corte do WhatsApp é a prova do método:** a regra da cobrança não precisou de lembrete externo; o cliente vê os agendamentos ameaçados na própria tela ("sem e-mail nem WhatsApp", RD-023).
+
+Evidência: [prioridades](../prioridades.md), RD-013, RD-017, RD-026.
+
+## 3. TDD
 
 Regra de negócio começa por um teste que falha, e o teste é visto falhar antes da implementação.
 
@@ -25,7 +36,7 @@ Regra de negócio começa por um teste que falha, e o teste é visto falhar ante
 
 Evidência: [04-testes.md](04-testes.md).
 
-## 3. Arquitetura
+## 4. Arquitetura
 
 - **Núcleo funcional e casca imperativa:** `nucleo/` não importa banco, HTTP, relógio nem aleatoriedade, e o ESLint impede a importação ([ADR 0002](../adr/0002-monolito-modular-fcis.md), `testes/unidade/fronteira-do-nucleo.test.ts`).
 - **Portas e adapters:** o domínio conhece só a porta do gateway.
@@ -34,7 +45,7 @@ Evidência: [04-testes.md](04-testes.md).
 
 Evidência: [02-codigo.md](02-codigo.md), [ADRs](../adr/).
 
-## 4. O adapter do gateway e como ele funciona
+## 5. O adapter do gateway e como ele funciona
 
 - **A porta:** `nucleo/gateway-de-pagamento.ts` define o que o sistema precisa: iniciar a assinatura, cancelar e encerrar a cobrança mensal.
 - **Dois adapters:** `casca/gateway-asaas.ts` (real, em sandbox) e `casca/gateway-falso.ts` (local, com botões Aprovar e Recusar que só existem por variável de ambiente).
@@ -43,7 +54,7 @@ Evidência: [02-codigo.md](02-codigo.md), [ADRs](../adr/).
 - **O cartão nunca passa pelo sistema:** o cliente paga na página do gateway.
 - **Limite da abstração:** foi decidido que a assinatura recorrente fica no gateway, e não em cobrança manual nossa, porque trocar de gateway não pode piorar o uso ([aprendizados](06-aprendizados.md), [ADR 0004](../adr/0004-gateway-de-pagamento.md)).
 
-## 5. Split de pagamento
+## 6. Split de pagamento
 
 - **Como funciona:** o cliente assina um plano de R$ 80,00. O Shaverly retém 10% e 90% vão para a carteira da barbearia. No Asaas, o percentual incide sobre o **valor líquido**, então a taxa do gateway é repartida na mesma proporção (RF-081).
 - **Cada barbearia tem a própria carteira (subconta)** no gateway, e o repasse é feito pelo próprio gateway, não por nós.
@@ -53,7 +64,7 @@ Evidência: [02-codigo.md](02-codigo.md), [ADRs](../adr/).
 
 Evidência: [gateways-de-pagamento.md](../architecture/gateways-de-pagamento.md), RD-023 em `docs/requirements.md`.
 
-## 6. Cenários que a IA trouxe e que não tínhamos previsto
+## 7. Cenários que a IA trouxe e que não tínhamos previsto
 
 O processo era perguntar (`/grill-me`) antes de codar. As perguntas e propostas da IA revelaram casos que a equipe não tinha listado. O Lucas decidia, e às vezes rejeitava.
 
@@ -68,7 +79,7 @@ Outras regras fechadas no `/grill-me` e que valem como exemplo, mas **confirme c
 
 Também vale contar onde a IA errou: disse que o convite por e-mail exigiria contratar um serviço sem conferir (o Neon Auth tem um, em beta) e corrigiu depois de pesquisar. Além disso, o teste de ordem entre dois agendamentos no mesmo horário passou no computador e falhou no CI.
 
-## 7. Diferenciais do produto
+## 8. Diferenciais do produto
 
 - **Agendamento sem preferência com destaque:** o cliente não escolhe o profissional e o sistema atribui por "menos atendimentos no mês", contando só agendados e concluídos (falta e cancelado não contam). O dono pode ligar "Priorizar o destaque": se o destaque estiver livre e fizer o serviço, ele recebe o pedido, e a vez passa pelo critério se não. O destaque ganha uma estrela na foto.
   - **Decisão que mudou o desenho:** a primeira versão tinha destaque por mês e registro dos meses. O Lucas rejeitou depois de pronta e quis uma lista única, que vale na hora ([registro](../ai/2026-12-05-destaque-do-mes.md)).
@@ -78,7 +89,7 @@ Também vale contar onde a IA errou: disse que o convite por e-mail exigiria con
 - **Conta do balcão** gerada pelo dono, com e-mail e senha mostrados uma única vez.
 - **Isolamento entre barbearias:** o dono da segunda barbearia não vê nada da primeira.
 
-## 8. Skills: `/grill-me`, `/to-spec` e o fluxo que adaptamos
+## 9. Skills: `/grill-me`, `/to-spec` e o fluxo que adaptamos
 
 **Comprovado no repositório:**
 - `grill-me`, `grilling` e `to-spec` vêm do repositório `mattpocock/skills` e foram instalados em 27/11/2026 (commit `f875490`, `skills-lock.json`).
@@ -90,7 +101,7 @@ Também vale contar onde a IA errou: disse que o convite por e-mail exigiria con
 - O que o repositório confirma é o resultado: ficaram as skills de entrevista e de especificação, e o resto virou o `shaverly-fluxo`, mais curto e com as regras do projeto (tamanho de PR, TDD, registro de IA, nada de formatadores).
 - Para o slide, vale uma frase de aprendizado: um fluxo genérico completo custava mais do que rendia, e um fluxo enxuto escrito para o projeto funcionou melhor. Se quiser, registre também quando a decisão foi tomada.
 
-## 9. Uso de IA com decisão humana
+## 10. Uso de IA com decisão humana
 
 - Há um registro por mudança relevante em `docs/ai/`, com cinco campos: o que foi pedido, o que a IA propôs, o que a equipe decidiu ou rejeitou, os erros da IA e como foi verificado.
 - O agente não aprova PRs nem faz merge sem pedido explícito, e a IA nunca recebe segredo (o repositório é público).
@@ -98,7 +109,7 @@ Também vale contar onde a IA errou: disse que o convite por e-mail exigiria con
 
 Evidência: [registro de IA](../ai/README.md).
 
-## 10. Melhoria contínua: histórias para contar
+## 11. Melhoria contínua: histórias para contar
 
 1. **PRs enormes:** vimos o problema nas aulas, medimos os nossos e criamos o limite de 300 linhas.
 2. **404 só na Vercel:** a simulação local passou, mas as rotas com mais de um nível quebraram no deploy real. Publicar cedo deixou tempo para corrigir ([ADR 0008](../adr/0008-publicacao-na-vercel.md)).
@@ -106,7 +117,7 @@ Evidência: [registro de IA](../ai/README.md).
 4. **Deadlock que só aparecia com repetição:** o teste de concorrência passava uma vez e falhava depois.
 5. **Retrospectivas por prioridade** em `docs/prioridades.md`, com o que mudou na prática (por exemplo, ver a tela no navegador antes de pedir revisão).
 
-## 11. Demo: o que mostrar e o que evitar
+## 12. Demo: o que mostrar e o que evitar
 
 - **Ordem sugerida:** cliente agenda sem preferência e vê "incluso no plano", depois o dono vê financeiro e dashboard, e por fim o barbeiro vê só a própria agenda.
 - **Pagamento ao vivo:** o captcha do Asaas é manual. Use a assinatura já ativa (Camila Duarte) ou assine com um cliente novo, só se houver tempo.
